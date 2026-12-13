@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 
 import PanditsScreen from "../../app/(protected)/pandits/index";
 import { getNextPanditsPageParam, panditFilters, serviceParamForFilter } from "../../src/features/pandits/panditFilters";
@@ -71,20 +71,21 @@ describe("Pandit list screen", () => {
     };
   });
 
-  it("shows a loading skeleton while pandits load", () => {
+  it("shows a loading skeleton while pandits load", async () => {
     mockQueryState = { isPending: true, isError: false };
-    const screen = render(<PanditsScreen />);
+    const screen = await render(<PanditsScreen />);
     expect(screen.getByTestId("pandits-loading")).toBeTruthy();
   });
 
-  it("renders a pandit card on success with discovery details", () => {
-    const screen = render(<PanditsScreen />);
+  it("renders a pandit card on success with discovery details", async () => {
+    const screen = await render(<PanditsScreen />);
     expect(screen.getByText("Pandits")).toBeTruthy();
     expect(screen.getByPlaceholderText("Search Pandits or services...")).toBeTruthy();
     expect(screen.getByTestId("pandit-card-pandit-1")).toBeTruthy();
     expect(screen.getByText("Pandit Ramesh Sharma")).toBeTruthy();
     expect(screen.getByText("18 years experience")).toBeTruthy();
-    expect(screen.getByText("Thane, Maharashtra")).toBeTruthy();
+    // The screen header shows the same location, so look inside the card.
+    expect(within(screen.getByTestId("pandit-card-pandit-1")).getByText("Thane, Maharashtra")).toBeTruthy();
     expect(screen.getByText("Marathi • Hindi • Sanskrit")).toBeTruthy();
     expect(screen.getByText("⭐ 4.8")).toBeTruthy();
     expect(screen.getByText("(214)")).toBeTruthy();
@@ -93,42 +94,42 @@ describe("Pandit list screen", () => {
     expect(screen.getByText("From ₹999.00")).toBeTruthy();
   });
 
-  it("does NOT render a Book Now action (booking is a later slice)", () => {
-    const screen = render(<PanditsScreen />);
+  it("does NOT render a Book Now action (booking is a later slice)", async () => {
+    const screen = await render(<PanditsScreen />);
     expect(screen.queryByText("Book Now")).toBeNull();
     expect(screen.getByText("View Profile")).toBeTruthy();
   });
 
-  it("navigates to the pandit profile when View Profile is pressed", () => {
-    const screen = render(<PanditsScreen />);
-    fireEvent.press(screen.getByTestId("view-profile-pandit-1"));
+  it("navigates to the pandit profile when View Profile is pressed", async () => {
+    const screen = await render(<PanditsScreen />);
+    await fireEvent.press(screen.getByTestId("view-profile-pandit-1"));
     expect(mockPush).toHaveBeenCalledWith("/(protected)/pandits/pandit-1");
   });
 
-  it("renders the empty state with Clear Filters when a search yields nothing", () => {
+  it("renders the empty state with Clear Filters when a search yields nothing", async () => {
     mockQueryState = { isPending: false, isError: false, data: { pages: [{ items: [], page: 1, pageSize: 20, totalCount: 0 }] } };
-    const screen = render(<PanditsScreen />);
-    fireEvent.changeText(screen.getByPlaceholderText("Search Pandits or services..."), "zzz");
+    const screen = await render(<PanditsScreen />);
+    await fireEvent.changeText(screen.getByPlaceholderText("Search Pandits or services..."), "zzz");
     expect(screen.getByTestId("pandits-empty")).toBeTruthy();
     expect(screen.getByText("No Pandits found")).toBeTruthy();
     expect(screen.getByText("Clear Filters")).toBeTruthy();
   });
 
-  it("renders an error state with retry when loading fails", () => {
+  it("renders an error state with retry when loading fails", async () => {
     mockQueryState = { isPending: false, isError: true };
-    const screen = render(<PanditsScreen />);
+    const screen = await render(<PanditsScreen />);
     expect(screen.getByTestId("pandits-error")).toBeTruthy();
     expect(screen.getByText("Unable to load pandits")).toBeTruthy();
   });
 
-  it("supports search input and filter chips", () => {
-    const screen = render(<PanditsScreen />);
+  it("supports search input and filter chips", async () => {
+    const screen = await render(<PanditsScreen />);
     const searchInput = screen.getByPlaceholderText("Search Pandits or services...");
-    fireEvent.changeText(searchInput, "Ganesh");
+    await fireEvent.changeText(searchInput, "Ganesh");
     expect(searchInput.props.value).toBe("Ganesh");
 
     const wedding = screen.getByTestId("pandit-filter-wedding");
-    fireEvent.press(wedding);
+    await fireEvent.press(wedding);
     expect(wedding.props.accessibilityState.selected).toBe(true);
   });
 });

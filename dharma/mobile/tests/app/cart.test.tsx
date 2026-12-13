@@ -41,8 +41,8 @@ describe("Cart screen", () => {
     jest.clearAllMocks();
   });
 
-  it("renders server-derived item and price summary", () => {
-    const screen = render(<CartScreen />);
+  it("renders server-derived item and price summary", async () => {
+    const screen = await render(<CartScreen />);
 
     expect(screen.getByText("My Cart")).toBeTruthy();
     expect(screen.getByText("Pooja Samagri Shop")).toBeTruthy();
@@ -53,15 +53,15 @@ describe("Cart screen", () => {
     expect(screen.getByLabelText("Continue")).toBeTruthy();
   });
 
-  it("navigates to order review when Continue is pressed", () => {
-    const screen = render(<CartScreen />);
+  it("navigates to order review when Continue is pressed", async () => {
+    const screen = await render(<CartScreen />);
 
-    fireEvent.press(screen.getByLabelText("Continue"));
+    await fireEvent.press(screen.getByLabelText("Continue"));
 
     expect(mockPush).toHaveBeenCalledWith("/(protected)/order-review");
   });
 
-  it("blocks Continue while the cart contains unavailable items", () => {
+  it("blocks Continue while the cart contains unavailable items", async () => {
     jest.mocked(require("@tanstack/react-query").useQuery).mockReturnValueOnce({
       data: {
         id: "cart-1",
@@ -80,10 +80,12 @@ describe("Cart screen", () => {
       refetch: jest.fn(),
     });
 
-    const screen = render(<CartScreen />);
+    const screen = await render(<CartScreen />);
 
     const continueButton = screen.getByLabelText("Continue");
-    expect(continueButton.props.disabled).toBe(true);
+    expect(continueButton).toBeDisabled();
+    await fireEvent.press(continueButton);
+    expect(mockPush).not.toHaveBeenCalled();
     expect(screen.getByText("Remove unavailable items")).toBeTruthy();
   });
 });

@@ -25,59 +25,59 @@ import {
 
 describe("Dharma Design System Components", () => {
   describe("DharmaLogo", () => {
-    it("renders DHARMA text in default size", () => {
-      const screen = render(<DharmaLogo />);
+    it("renders DHARMA text in default size", async () => {
+      const screen = await render(<DharmaLogo />);
       expect(screen.getByText("DHARMA")).toBeTruthy();
     });
 
-    it("renders in small and large size", () => {
-      const smallScreen = render(<DharmaLogo size="small" />);
+    it("renders in small and large size", async () => {
+      const smallScreen = await render(<DharmaLogo size="small" />);
       expect(smallScreen.getByText("DHARMA")).toBeTruthy();
 
-      const largeScreen = render(<DharmaLogo size="large" />);
+      const largeScreen = await render(<DharmaLogo size="large" />);
       expect(largeScreen.getByText("DHARMA")).toBeTruthy();
     });
   });
 
   describe("DharmaButton", () => {
-    it("renders title and handles onPress", () => {
+    it("renders title and handles onPress", async () => {
       const onPress = jest.fn();
-      const screen = render(<DharmaButton title="Test Button" onPress={onPress} />);
+      const screen = await render(<DharmaButton title="Test Button" onPress={onPress} />);
 
       const button = screen.getByText("Test Button");
-      fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(onPress).toHaveBeenCalledTimes(1);
     });
 
-    it("displays loading indicator when loading is true", () => {
+    it("displays loading indicator when loading is true", async () => {
       const onPress = jest.fn();
-      const screen = render(
+      const screen = await render(
         <DharmaButton title="Submit" onPress={onPress} loading={true} />
       );
 
       expect(screen.queryByText("Submit")).toBeNull();
       expect(screen.getByLabelText("Submit loading")).toBeTruthy();
 
-      fireEvent.press(screen.getByLabelText("Submit loading"));
+      await fireEvent.press(screen.getByLabelText("Submit loading"));
       expect(onPress).not.toHaveBeenCalled();
     });
 
-    it("does not call onPress when disabled", () => {
+    it("does not call onPress when disabled", async () => {
       const onPress = jest.fn();
-      const screen = render(
+      const screen = await render(
         <DharmaButton title="Disabled" onPress={onPress} disabled={true} />
       );
 
-      fireEvent.press(screen.getByText("Disabled"));
+      await fireEvent.press(screen.getByText("Disabled"));
       expect(onPress).not.toHaveBeenCalled();
     });
   });
 
   describe("PhoneInput", () => {
-    it("renders label, country code, and handles text input", () => {
+    it("renders label, country code, and handles text input", async () => {
       const onChangeText = jest.fn();
-      const screen = render(
+      const screen = await render(
         <PhoneInput
           value=""
           onChangeText={onChangeText}
@@ -90,13 +90,13 @@ describe("Dharma Design System Components", () => {
       expect(screen.getByText("+91")).toBeTruthy();
 
       const input = screen.getByPlaceholderText("Enter mobile number");
-      fireEvent.changeText(input, "9876543210");
+      await fireEvent.changeText(input, "9876543210");
 
       expect(onChangeText).toHaveBeenCalledWith("9876543210");
     });
 
-    it("renders error message when error prop is provided", () => {
-      const screen = render(
+    it("renders error message when error prop is provided", async () => {
+      const screen = await render(
         <PhoneInput
           value=""
           onChangeText={jest.fn()}
@@ -109,9 +109,9 @@ describe("Dharma Design System Components", () => {
   });
 
   describe("PasswordInput", () => {
-    it("renders password input and handles show/hide toggle", () => {
+    it("renders password input and handles show/hide toggle", async () => {
       const onChangeText = jest.fn();
-      const screen = render(
+      const screen = await render(
         <PasswordInput
           value="mySecret"
           onChangeText={onChangeText}
@@ -124,13 +124,13 @@ describe("Dharma Design System Components", () => {
       expect(input.props.secureTextEntry).toBe(true);
 
       const toggleButton = screen.getByLabelText("Show password");
-      fireEvent.press(toggleButton);
+      await fireEvent.press(toggleButton);
 
       expect(input.props.secureTextEntry).toBe(false);
     });
 
-    it("renders error message when error is present", () => {
-      const screen = render(
+    it("renders error message when error is present", async () => {
+      const screen = await render(
         <PasswordInput
           value=""
           onChangeText={jest.fn()}
@@ -143,9 +143,9 @@ describe("Dharma Design System Components", () => {
   });
 
   describe("DharmaCheckbox", () => {
-    it("renders label and toggles on press", () => {
+    it("renders label and toggles on press", async () => {
       const onToggle = jest.fn();
-      const screen = render(
+      const screen = await render(
         <DharmaCheckbox
           label="Remember me"
           checked={false}
@@ -155,16 +155,16 @@ describe("Dharma Design System Components", () => {
 
       expect(screen.getByText("Remember me")).toBeTruthy();
       const checkbox = screen.getByLabelText("Remember me");
-      fireEvent.press(checkbox);
+      await fireEvent.press(checkbox);
 
       expect(onToggle).toHaveBeenCalledTimes(1);
     });
   });
 
   describe("OtpInput", () => {
-    it("renders 6 digit cells and handles input", () => {
+    it("renders 6 digit cells and handles input", async () => {
       const onChangeText = jest.fn();
-      const screen = render(
+      const screen = await render(
         <OtpInput
           value="123"
           onChangeText={onChangeText}
@@ -176,13 +176,13 @@ describe("Dharma Design System Components", () => {
       expect(screen.getByText("3")).toBeTruthy();
 
       const input = screen.getByLabelText("6-digit verification code");
-      fireEvent.changeText(input, "123456");
+      await fireEvent.changeText(input, "123456");
 
       expect(onChangeText).toHaveBeenCalledWith("123456");
     });
 
-    it("displays error message when error is provided", () => {
-      const screen = render(
+    it("displays error message when error is provided", async () => {
+      const screen = await render(
         <OtpInput
           value=""
           onChangeText={jest.fn()}
@@ -195,16 +195,16 @@ describe("Dharma Design System Components", () => {
   });
 
   describe("Onboarding Components", () => {
-    it("renders ServiceBadge with accessible label", () => {
-      const screen = render(
+    it("renders ServiceBadge with accessible label", async () => {
+      const screen = await render(
         <ServiceBadge type="pandits" label="Pandits" />
       );
       expect(screen.getByText("Pandits")).toBeTruthy();
       expect(screen.getByLabelText("Pandits")).toBeTruthy();
     });
 
-    it("renders FeatureRow with title and subtitle", () => {
-      const screen = render(
+    it("renders FeatureRow with title and subtitle", async () => {
+      const screen = await render(
         <FeatureRow
           type="samagri"
           title="Pooja Samagri"
@@ -215,22 +215,22 @@ describe("Dharma Design System Components", () => {
       expect(screen.getByText("Pure & authentic items")).toBeTruthy();
     });
 
-    it("renders TrustItem with label", () => {
-      const screen = render(
+    it("renders TrustItem with label", async () => {
+      const screen = await render(
         <TrustItem type="booking" title="Easy Booking" />
       );
       expect(screen.getByText("Easy Booking")).toBeTruthy();
     });
 
-    it("renders OnboardingPagination with active and inactive indicators", () => {
-      const screen = render(
+    it("renders OnboardingPagination with active and inactive indicators", async () => {
+      const screen = await render(
         <OnboardingPagination currentStep={2} totalSteps={3} />
       );
       expect(screen.getByLabelText("Step 2 of 3")).toBeTruthy();
     });
 
-    it("renders TempleIllustration, PrayingPersonIllustration, and MandalaBackground without errors", () => {
-      const screen = render(
+    it("renders TempleIllustration, PrayingPersonIllustration, and MandalaBackground without errors", async () => {
+      const screen = await render(
         <>
           <TempleIllustration />
           <PrayingPersonIllustration />
@@ -242,26 +242,26 @@ describe("Dharma Design System Components", () => {
   });
 
   describe("Home Components", () => {
-    it("renders HomeHeader with location and notification badge", () => {
-      const screen = render(
+    it("renders HomeHeader with location and notification badge", async () => {
+      const screen = await render(
         <HomeHeader location="Mumbai, Maharashtra" unreadCount={3} />
       );
       expect(screen.getByText("Mumbai, Maharashtra")).toBeTruthy();
       expect(screen.getByText("3")).toBeTruthy();
     });
 
-    it("renders HomeGreeting with user name and fallback", () => {
-      const screen = render(<HomeGreeting displayName="Anita" />);
+    it("renders HomeGreeting with user name and fallback", async () => {
+      const screen = await render(<HomeGreeting displayName="Anita" />);
       expect(screen.getByText("Namaste, Anita 🙏")).toBeTruthy();
       expect(screen.getByText("What would you like to do today?")).toBeTruthy();
 
-      const fallbackScreen = render(<HomeGreeting displayName={null} />);
+      const fallbackScreen = await render(<HomeGreeting displayName={null} />);
       expect(fallbackScreen.getByText("Namaste, Devotee 🙏")).toBeTruthy();
     });
 
-    it("renders DharmaSearchBar and responds to input", () => {
+    it("renders DharmaSearchBar and responds to input", async () => {
       const onChangeText = jest.fn();
-      const screen = render(
+      const screen = await render(
         <DharmaSearchBar
           value=""
           onChangeText={onChangeText}
@@ -271,13 +271,13 @@ describe("Dharma Design System Components", () => {
 
       const input = screen.getByPlaceholderText("Search Dharma...");
       expect(input).toBeTruthy();
-      fireEvent.changeText(input, "Pooja");
+      await fireEvent.changeText(input, "Pooja");
       expect(onChangeText).toHaveBeenCalledWith("Pooja");
     });
 
-    it("renders ExploreServices with all 4 services", () => {
+    it("renders ExploreServices with all 4 services", async () => {
       const onSelect = jest.fn();
-      const screen = render(<ExploreServices onSelectService={onSelect} />);
+      const screen = await render(<ExploreServices onSelectService={onSelect} />);
 
       expect(screen.getByText("Explore Services")).toBeTruthy();
       expect(screen.getByText("Pandits")).toBeTruthy();
@@ -285,11 +285,11 @@ describe("Dharma Design System Components", () => {
       expect(screen.getByText("Pure Veg Restaurants")).toBeTruthy();
       expect(screen.getByText("Delivery Services")).toBeTruthy();
 
-      fireEvent.press(screen.getByTestId("service-card-pandits"));
+      await fireEvent.press(screen.getByTestId("service-card-pandits"));
       expect(onSelect).toHaveBeenCalledWith("pandits");
     });
 
-    it("renders UpcomingBooking with active booking data", () => {
+    it("renders UpcomingBooking with active booking data", async () => {
       const sampleBooking = {
         id: "b-1",
         poojaName: "Griha Pravesh Pooja",
@@ -298,23 +298,23 @@ describe("Dharma Design System Components", () => {
         status: "Confirmed",
       };
 
-      const screen = render(<UpcomingBooking booking={sampleBooking} />);
+      const screen = await render(<UpcomingBooking booking={sampleBooking} />);
       expect(screen.getByText("Griha Pravesh Pooja")).toBeTruthy();
       expect(screen.getByText("Pandit Rajesh Shastri")).toBeTruthy();
       expect(screen.getByText("Confirmed")).toBeTruthy();
     });
 
-    it("renders UpcomingBooking empty state", () => {
-      const screen = render(<UpcomingBooking booking={null} />);
+    it("renders UpcomingBooking empty state", async () => {
+      const screen = await render(<UpcomingBooking booking={null} />);
       expect(screen.getByText("No upcoming bookings")).toBeTruthy();
       expect(
         screen.getByText("Explore services to make your first sacred booking")
       ).toBeTruthy();
     });
 
-    it("renders BottomTabBar and handles tab clicks", () => {
+    it("renders BottomTabBar and handles tab clicks", async () => {
       const onTabPress = jest.fn();
-      const screen = render(
+      const screen = await render(
         <BottomTabBar activeTab="home" onTabPress={onTabPress} />
       );
 
@@ -324,7 +324,7 @@ describe("Dharma Design System Components", () => {
       expect(screen.getByText("Notifications")).toBeTruthy();
       expect(screen.getByText("Profile")).toBeTruthy();
 
-      fireEvent.press(screen.getByTestId("tab-bookings"));
+      await fireEvent.press(screen.getByTestId("tab-bookings"));
       expect(onTabPress).toHaveBeenCalledWith("bookings");
     });
   });

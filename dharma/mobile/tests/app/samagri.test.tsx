@@ -72,8 +72,8 @@ describe("Pooja Samagri screen", () => {
     expect(getLocalProductImage("catalog/unknown.png")).toBeUndefined();
   });
 
-  it("keeps the catalog structure and local cart visible", () => {
-    const screen = render(<SamagriScreen />);
+  it("keeps the catalog structure and local cart visible", async () => {
+    const screen = await render(<SamagriScreen />);
 
     expect(screen.getByText("Pooja Samagri")).toBeTruthy();
     expect(screen.getByPlaceholderText("Search items...")).toBeTruthy();

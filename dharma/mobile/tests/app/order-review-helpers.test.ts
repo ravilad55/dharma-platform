@@ -84,6 +84,19 @@ describe("getOrderCreateErrorMessage", () => {
     const error = axiosError(500, { response: { status: 500, data: { detail: "secret internal stack" } } });
     expect(getOrderCreateErrorMessage(error)).toBe("We couldn't place your order. Please check the network and try again.");
   });
+
+  it.each([500, 502, 503])("never shows the server title or detail for %i", (status) => {
+    const error = axiosError(status, {
+      message: "Request failed with status code " + status,
+      response: { status, data: { title: "NullReferenceException", detail: "secret internal stack" } },
+    });
+    expect(getOrderCreateErrorMessage(error)).toBe("We couldn't place your order. Please check the network and try again.");
+  });
+
+  it("does not show the raw client message for a 5xx without a body", () => {
+    const error = axiosError(500, { message: "Request failed with status code 500", response: { status: 500 } });
+    expect(getOrderCreateErrorMessage(error)).toBe("We couldn't place your order. Please check the network and try again.");
+  });
 });
 
 describe("buildAddressLines", () => {

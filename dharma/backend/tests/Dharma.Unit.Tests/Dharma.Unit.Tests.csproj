@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Dharma.Infrastructure\Dharma.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Dharma.Shared\Dharma.Shared.csproj" />
     <ProjectReference Include="..\..\src\Identity\Domain\Dharma.Identity.Domain.csproj" />
     <ProjectReference Include="..\..\src\Identity\Application\Dharma.Identity.Application.csproj" />

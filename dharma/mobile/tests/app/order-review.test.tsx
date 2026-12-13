@@ -114,3 +114,122 @@ function renderReview() {
 function networkError() {
   return { isAxiosError: true, message: "Network Error", code: "ERR_NETWORK" };
 }
+
+const genericFailure = "We couldn't place your order. Please check the network and try again.";
+
+function serverError(status: number) {
+  return {
+    isAxiosError: true,
+    message: `Request failed with status code ${status}`,
+    response: { status, data: { title: "NullReferenceException", detail: "secret internal stack" } },
+  };
+}
+
+async function renderReadyReview() {
+  const screen = await renderReview();
+  await waitFor(() => expect(screen.getByTestId("place-order")).not.toBeDisabled());
+  return screen;
+}
+
+describe("Order review screen", () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    useAuthStore.setState({ status: "authenticated" });
+    useOrderReviewStore.getState().setSelectedAddressId(null);
+    seed();
+  });
+
+  afterEach(() => queryClient.clear());
+
+  it("places the order for the default address and opens the created order", async () => {
+    mockCreateOrder.mockResolvedValue(createdOrder);
+    const screen = await renderReadyReview();
+    expect(screen.getByText("Brass Diya Set")).toBeTruthy();
+    expect(screen.getByText("Ravi Sharma")).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("place-order"));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/order-created-123"));
+    expect(mockCreateOrder).toHaveBeenCalledTimes(1);
+    expect(mockCreateOrder).toHaveBeenCalledWith({ addressId: "addr-home" }, "idem-key-1");
+    expect(screen.queryByTestId("review-order-error")).toBeNull();
+  });
+
+  it("places the order for the address the customer selected", async () => {
+    useOrderReviewStore.getState().setSelectedAddressId("addr-work");
+    mockCreateOrder.mockResolvedValue(createdOrder);
+    const screen = await renderReadyReview();
+
+    await fireEvent.press(screen.getByTestId("place-order"));
+
+    await waitFor(() => expect(mockCreateOrder).toHaveBeenCalledWith({ addressId: "addr-work" }, "idem-key-1"));
+    await waitFor(() => expect(useOrderReviewStore.getState().selectedAddressId).toBeNull());
+  });
+
+  it("shows a generic message for a server failure without internal details", async () => {
+    mockCreateOrder.mockRejectedValue(serverError(500));
+    const screen = await renderReadyReview();
+
+    await fireEvent.press(screen.getByTestId("place-order"));
+
+    expect(await screen.findByText(genericFailure)).toBeTruthy();
+    expect(screen.queryByText(/NullReferenceException|secret internal stack|status code/)).toBeNull();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("reuses the idempotency key when retrying after a network failure", async () => {
+    mockRandomUUID.mockReturnValueOnce("first-key").mockReturnValue("second-key");
+    mockCreateOrder.mockRejectedValueOnce(networkError()).mockResolvedValueOnce(createdOrder);
+    const screen = await renderReadyReview();
+
+    await fireEvent.press(screen.getByTestId("place-order"));
+    expect(await screen.findByText("Unable to connect to Dharma server. Please check your network connection.")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("place-order")).not.toBeDisabled());
+    await fireEvent.press(screen.getByTestId("place-order"));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    expect(mockCreateOrder.mock.calls.map((call) => call[1])).toEqual(["first-key", "first-key"]);
+  });
+
+  it("reloads the cart when the server reports that it changed", async () => {
+    mockCreateOrder.mockRejectedValue(serverError(409));
+    const screen = await renderReadyReview();
+
+    await fireEvent.press(screen.getByTestId("place-order"));
+
+    expect(await screen.findByText("Your cart has changed. Please review your cart again.")).toBeTruthy();
+    await waitFor(() => expect(mockGetCart).toHaveBeenCalledTimes(2));
+  });
+
+  it("submits only once when Place Order is pressed again while in progress", async () => {
+    mockCreateOrder.mockReturnValue(new Promise(() => {}));
+    const screen = await renderReadyReview();
+    const button = screen.getByTestId("place-order");
+
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    await waitFor(() => expect(button).toBeDisabled());
+    await fireEvent.press(button);
+
+    expect(mockCreateOrder).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not allow ordering while the cart has unavailable items", async () => {
+    seed(unavailableCartFixture);
+    const screen = await renderReview();
+
+    expect(await screen.findByTestId("review-invalid-items")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("place-order"));
+
+    expect(screen.getByTestId("place-order")).toBeDisabled();
+    expect(mockCreateOrder).not.toHaveBeenCalled();
+  });
+
+  it("shows the empty cart state and keeps ordering disabled", async () => {
+    seed(emptyCartFixture);
+    const screen = await renderReview();
+
+    expect(await screen.findByTestId("review-empty-cart")).toBeTruthy();
+    expect(screen.getByTestId("place-order")).toBeDisabled();
+  });
+});

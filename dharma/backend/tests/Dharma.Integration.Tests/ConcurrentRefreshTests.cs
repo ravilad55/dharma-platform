@@ -57,6 +57,8 @@ public sealed class RedisMySqlWebApplicationFactory : WebApplicationFactory<Prog
         _ = CreateClient();
         await using var scope = Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
+        if (dbContext.Database.GetDbConnection().Database != _databaseName)
+            throw new InvalidOperationException("Refusing to delete a database that this test run did not name.");
         await dbContext.Database.EnsureDeletedAsync();
         await dbContext.Database.MigrateAsync();
     }

@@ -29,15 +29,15 @@ describe("Home Pandits navigation", () => {
     });
   });
 
-  it("navigates to the Pandit discovery screen when the Pandits card is pressed", () => {
-    const screen = render(<HomeScreen />);
-    fireEvent.press(screen.getByTestId("service-card-pandits"));
+  it("navigates to the Pandit discovery screen when the Pandits card is pressed", async () => {
+    const screen = await render(<HomeScreen />);
+    await fireEvent.press(screen.getByTestId("service-card-pandits"));
     expect(mockPush).toHaveBeenCalledWith("/(protected)/pandits");
   });
 
-  it("still navigates to Pooja Samagri (existing behaviour is preserved)", () => {
-    const screen = render(<HomeScreen />);
-    fireEvent.press(screen.getByTestId("service-card-samagri"));
+  it("still navigates to Pooja Samagri (existing behaviour is preserved)", async () => {
+    const screen = await render(<HomeScreen />);
+    await fireEvent.press(screen.getByTestId("service-card-samagri"));
     expect(mockPush).toHaveBeenCalledWith("/(protected)/samagri");
   });
 });

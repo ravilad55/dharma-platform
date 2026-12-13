@@ -11,14 +11,18 @@ using Dharma.SharedKernel.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using StackExchange.Redis;
 
 namespace Dharma.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddDharmaInfrastructure(this IServiceCollection services, IConfiguration configuration, Microsoft.Extensions.Hosting.IHostEnvironment environment)
+    private static readonly string[] RequiredKeys = ["ConnectionStrings:Default", "Redis:ConnectionString"];
+
+    public static IServiceCollection AddDharmaInfrastructure(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
+        EnsureRequiredConfiguration(configuration, environment);
         services.AddIdentityInfrastructure(configuration, environment);
         services.AddScoped<ICatalogQueryService, PoojaSamagriCatalogQueryService>();
         services.AddScoped<IPanditQueryService, EfPanditQueryService>();
@@ -57,6 +61,20 @@ public static class DependencyInjection
         }
 
         return services;
+    }
+
+    // Without these settings the registrations above fall back to in-memory persistence and no-op
+    // locking and rate limiting, which is acceptable only for local development and tests.
+    private static void EnsureRequiredConfiguration(IConfiguration configuration, IHostEnvironment environment)
+    {
+        if (environment.IsDevelopment() || environment.IsEnvironment("Test"))
+            return;
+
+        var missing = RequiredKeys
+            .Where(key => string.IsNullOrWhiteSpace(configuration[key]))
+            .ToArray();
+        if (missing.Length > 0)
+            throw new InvalidOperationException($"Missing required configuration for the {environment.EnvironmentName} environment: {string.Join(", ", missing)}.");
     }
 
 }

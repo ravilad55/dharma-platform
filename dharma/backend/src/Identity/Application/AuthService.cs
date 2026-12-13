@@ -83,6 +83,9 @@ public sealed class AuthService(
             ?? throw new AuthException("otp_superseded", 409, "The verification code is no longer valid.");
 
         AuthSession? result = null;
+        AuthException? failure = null;
+        // Rejections are thrown only after the transaction commits, so that the attempt count,
+        // lockout and audit record are not rolled back with it.
         await transactionBoundary.ExecuteAsync(async ct =>
         {
             var challenge = await store.GetChallengeAsync(request.ChallengeId, ct);
@@ -95,7 +98,8 @@ public sealed class AuthService(
                     CorrelationId = Guid.NewGuid().ToString(),
                     SafeMetadata = Mask(phone.Normalized)
                 }, ct);
-                throw new AuthException("otp_invalid", 401, "The verification code is invalid.");
+                failure = new AuthException("otp_invalid", 401, "The verification code is invalid.");
+                return;
             }
 
             if (!challenge.IsCurrent(now))
@@ -112,7 +116,8 @@ public sealed class AuthService(
                     CorrelationId = Guid.NewGuid().ToString(),
                     SafeMetadata = Mask(phone.Normalized)
                 }, ct);
-                throw new AuthException(code, status, code == "otp_attempts_exceeded" ? "Too many verification attempts." : "The verification code is invalid or expired.");
+                failure = new AuthException(code, status, code == "otp_attempts_exceeded" ? "Too many verification attempts." : "The verification code is invalid or expired.");
+                return;
             }
 
             if (!PasswordHash.Verify(request.Otp, challenge.CodeHash))
@@ -128,7 +133,8 @@ public sealed class AuthService(
                     CorrelationId = Guid.NewGuid().ToString(),
                     SafeMetadata = Mask(phone.Normalized)
                 }, ct);
-                throw new AuthException(locked ? "otp_attempts_exceeded" : "otp_invalid", locked ? 429 : 401, locked ? "Too many verification attempts." : "The verification code is invalid.");
+                failure = new AuthException(locked ? "otp_attempts_exceeded" : "otp_invalid", locked ? 429 : 401, locked ? "Too many verification attempts." : "The verification code is invalid.");
+                return;
             }
 
             challenge.Verify(now);
@@ -162,6 +168,7 @@ public sealed class AuthService(
             }, ct);
         }, cancellationToken);
 
+        if (failure is not null) throw failure;
         return result!;
     }
 

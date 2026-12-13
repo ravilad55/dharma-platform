@@ -1,12 +1,27 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
+using Dharma.Infrastructure.Persistence;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Dharma.Integration.Tests;
 
-public sealed class ApiFoundationTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public sealed class ApiFoundationTests(IsolatedWebApplicationFactory factory) : IClassFixture<IsolatedWebApplicationFactory>
 {
     private readonly HttpClient client = factory.CreateClient();
+
+    [Fact]
+    public void TestHostHasNoDatabaseOrRedisConfigured()
+    {
+        var configuration = factory.Services.GetRequiredService<IConfiguration>();
+
+        Assert.Equal("Test", factory.Services.GetRequiredService<IHostEnvironment>().EnvironmentName);
+        Assert.True(string.IsNullOrEmpty(configuration["ConnectionStrings:Default"]));
+        Assert.True(string.IsNullOrEmpty(configuration["Redis:ConnectionString"]));
+        using var scope = factory.Services.CreateScope();
+        Assert.Null(scope.ServiceProvider.GetService<DharmaDbContext>());
+    }
 
     [Fact]
     public async Task LiveHealthCheckIsAvailable()

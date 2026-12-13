@@ -109,21 +109,21 @@ describe("Orders screens", () => {
     });
   });
 
-  it("shows skeleton cards while orders load", () => {
+  it("shows skeleton cards while orders load", async () => {
     mockUseInfiniteQuery.mockReturnValue(infiniteState({ isPending: true }));
 
-    const screen = renderWithClient(<OrdersScreen />);
+    const screen = await renderWithClient(<OrdersScreen />);
 
     expect(screen.getByTestId("orders-loading")).toBeTruthy();
     expect(screen.getByText("My Orders")).toBeTruthy();
   });
 
-  it("displays server orders with status and totals", () => {
+  it("displays server orders with status and totals", async () => {
     mockUseInfiniteQuery.mockReturnValue(
       infiniteState({ data: { pages: [{ items: [orderSummary], page: 1, pageSize: 20, totalCount: 1 }] } })
     );
 
-    const screen = renderWithClient(<OrdersScreen />);
+    const screen = await renderWithClient(<OrdersScreen />);
 
     expect(screen.getByText("Order #DHM-20260915-0001")).toBeTruthy();
     expect(screen.getByText("15 Sep 2026")).toBeTruthy();
@@ -131,57 +131,57 @@ describe("Orders screens", () => {
     expect(screen.getByText("₹798.00")).toBeTruthy();
   });
 
-  it("navigates to order details when an order card is pressed", () => {
+  it("navigates to order details when an order card is pressed", async () => {
     mockUseInfiniteQuery.mockReturnValue(
       infiniteState({ data: { pages: [{ items: [orderSummary], page: 1, pageSize: 20, totalCount: 1 }] } })
     );
 
-    const screen = renderWithClient(<OrdersScreen />);
-    fireEvent.press(screen.getByTestId("order-card-order-1"));
+    const screen = await renderWithClient(<OrdersScreen />);
+    await fireEvent.press(screen.getByTestId("order-card-order-1"));
 
     expect(mockPush).toHaveBeenCalledWith("/(protected)/orders/order-1");
   });
 
-  it("shows the empty state with the samagri CTA", () => {
+  it("shows the empty state with the samagri CTA", async () => {
     mockUseInfiniteQuery.mockReturnValue(
       infiniteState({ data: { pages: [{ items: [], page: 1, pageSize: 20, totalCount: 0 }] } })
     );
 
-    const screen = renderWithClient(<OrdersScreen />);
+    const screen = await renderWithClient(<OrdersScreen />);
 
     expect(screen.getByTestId("orders-empty")).toBeTruthy();
     expect(screen.getByText("No orders yet")).toBeTruthy();
 
-    fireEvent.press(screen.getByText("Explore Pooja Samagri"));
+    await fireEvent.press(screen.getByText("Explore Pooja Samagri"));
     expect(mockReplace).toHaveBeenCalledWith("/(protected)/samagri");
   });
 
-  it("shows the error state with retry", () => {
+  it("shows the error state with retry", async () => {
     const refetch = jest.fn();
     mockUseInfiniteQuery.mockReturnValue(
       infiniteState({ isError: true, error: new Error("Network Error"), refetch })
     );
 
-    const screen = renderWithClient(<OrdersScreen />);
+    const screen = await renderWithClient(<OrdersScreen />);
     expect(screen.getByTestId("orders-error")).toBeTruthy();
 
-    fireEvent.press(screen.getByLabelText("Try Again"));
+    await fireEvent.press(screen.getByLabelText("Try Again"));
     expect(refetch).toHaveBeenCalled();
   });
 
-  it("shows skeleton rows while order details load", () => {
+  it("shows skeleton rows while order details load", async () => {
     mockUseQuery.mockReturnValue({ isPending: true, isError: false, data: undefined });
 
-    const screen = renderWithClient(<OrderDetailsScreen />);
+    const screen = await renderWithClient(<OrderDetailsScreen />);
 
     expect(screen.getByTestId("order-loading")).toBeTruthy();
     expect(screen.getByText("Order Details")).toBeTruthy();
   });
 
-  it("displays snapshots and server totals without recalculating", () => {
+  it("displays snapshots and server totals without recalculating", async () => {
     mockUseQuery.mockReturnValue({ isPending: false, isError: false, data: orderDetails, refetch: jest.fn() });
 
-    const screen = renderWithClient(<OrderDetailsScreen />);
+    const screen = await renderWithClient(<OrderDetailsScreen />);
 
     expect(screen.getByText("Order #DHM-20260915-0001")).toBeTruthy();
     expect(screen.getByText("Brass Diya Set")).toBeTruthy();
@@ -194,7 +194,7 @@ describe("Orders screens", () => {
     expect(screen.getAllByText("₹798.00").length).toBeGreaterThanOrEqual(2);
   });
 
-  it("renders an unknown future status safely", () => {
+  it("renders an unknown future status safely", async () => {
     mockUseQuery.mockReturnValue({
       isPending: false,
       isError: false,
@@ -202,15 +202,15 @@ describe("Orders screens", () => {
       refetch: jest.fn(),
     });
 
-    const screen = renderWithClient(<OrderDetailsScreen />);
+    const screen = await renderWithClient(<OrderDetailsScreen />);
     expect(screen.getByText("Status unavailable")).toBeTruthy();
   });
 
-  it("shows a user-friendly 404 for missing orders", () => {
+  it("shows a user-friendly 404 for missing orders", async () => {
     const notFound = { isAxiosError: true, response: { status: 404, data: {} } };
     mockUseQuery.mockReturnValue({ isPending: false, isError: true, error: notFound, refetch: jest.fn() });
 
-    const screen = renderWithClient(<OrderDetailsScreen />);
+    const screen = await renderWithClient(<OrderDetailsScreen />);
     expect(screen.getByText("Order not found")).toBeTruthy();
     expect(screen.queryByText("404")).toBeNull();
   });

@@ -25,6 +25,11 @@ export function getErrorMessage(
     const axiosError = error as AxiosError<ApiProblemDetails>;
     const data = axiosError.response?.data;
 
+    // Server failure details are internal; never show them to customers.
+    if ((axiosError.response?.status ?? 0) >= 500) {
+      return defaultMessage;
+    }
+
     if (data?.title) {
       return data.title;
     }

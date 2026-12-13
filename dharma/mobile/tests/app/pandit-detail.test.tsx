@@ -65,14 +65,14 @@ describe("Pandit detail screen", () => {
     mockQueryState = { isPending: false, isError: false, data: panditDetail };
   });
 
-  it("shows a loading skeleton while the profile loads", () => {
+  it("shows a loading skeleton while the profile loads", async () => {
     mockQueryState = { isPending: true, isError: false };
-    const screen = render(<PanditDetailScreen />);
+    const screen = await render(<PanditDetailScreen />);
     expect(screen.getByTestId("pandit-detail-loading")).toBeTruthy();
   });
 
-  it("renders the pandit profile and services on success", () => {
-    const screen = render(<PanditDetailScreen />);
+  it("renders the pandit profile and services on success", async () => {
+    const screen = await render(<PanditDetailScreen />);
     expect(screen.getAllByText("Pandit Ramesh Sharma").length).toBeGreaterThan(0);
     expect(screen.getByText("⭐ 4.8")).toBeTruthy();
     expect(screen.getByText("(214 reviews)")).toBeTruthy();
@@ -87,52 +87,52 @@ describe("Pandit detail screen", () => {
     expect(screen.getByText("From ₹999.00")).toBeTruthy();
   });
 
-  it("shows the next-slice note and NO booking/payment action", () => {
-    const screen = render(<PanditDetailScreen />);
+  it("shows the next-slice note and NO booking/payment action", async () => {
+    const screen = await render(<PanditDetailScreen />);
     expect(screen.getByTestId("booking-next-slice-note")).toBeTruthy();
     expect(screen.queryByText("Book Now")).toBeNull();
     expect(screen.queryByText("Pay")).toBeNull();
   });
 
-  it("has no Continue button until a service is selected", () => {
-    const screen = render(<PanditDetailScreen />);
+  it("has no Continue button until a service is selected", async () => {
+    const screen = await render(<PanditDetailScreen />);
     expect(screen.queryByTestId("continue-button")).toBeNull();
   });
 
-  it("selects a service, keeps only one selected, and retains it in the store", () => {
-    const screen = render(<PanditDetailScreen />);
-    fireEvent.press(screen.getByTestId("service-card-svc-1"));
+  it("selects a service, keeps only one selected, and retains it in the store", async () => {
+    const screen = await render(<PanditDetailScreen />);
+    await fireEvent.press(screen.getByTestId("service-card-svc-1"));
     expect(useServiceSelectionStore.getState().selected?.serviceId).toBe("svc-1");
 
     // Selecting a second service replaces the first (one at a time).
-    fireEvent.press(screen.getByTestId("service-card-svc-2"));
+    await fireEvent.press(screen.getByTestId("service-card-svc-2"));
     expect(useServiceSelectionStore.getState().selected?.serviceId).toBe("svc-2");
     expect(useServiceSelectionStore.getState().selected?.panditId).toBe("pandit-1");
   });
 
-  it("shows Continue after selecting and navigates to the confirmation, retaining selection", () => {
-    const screen = render(<PanditDetailScreen />);
-    fireEvent.press(screen.getByTestId("service-card-svc-1"));
+  it("shows Continue after selecting and navigates to the confirmation, retaining selection", async () => {
+    const screen = await render(<PanditDetailScreen />);
+    await fireEvent.press(screen.getByTestId("service-card-svc-1"));
     const continueButton = screen.getByTestId("continue-button");
     expect(continueButton).toBeTruthy();
-    fireEvent.press(continueButton);
-    expect(mockPush).toHaveBeenCalledWith("/(protected)/pandits/service-selected");
+    await fireEvent.press(continueButton);
+    expect(mockPush).toHaveBeenCalledWith("/(protected)/pandits/select-date");
     // Selection persists after continuing (retained for the next step).
     expect(useServiceSelectionStore.getState().selected?.serviceName).toBe("Satyanarayan Puja");
   });
 
-  it("renders a not-found state for an unknown pandit (404)", () => {
+  it("renders a not-found state for an unknown pandit (404)", async () => {
     const notFound = { isAxiosError: true, response: { status: 404 } };
     mockQueryState = { isPending: false, isError: true, error: notFound };
-    const screen = render(<PanditDetailScreen />);
+    const screen = await render(<PanditDetailScreen />);
     expect(screen.getByTestId("pandit-detail-not-found")).toBeTruthy();
     expect(screen.getByText("Pandit not found")).toBeTruthy();
   });
 
-  it("renders an error state with retry on a non-404 failure", () => {
+  it("renders an error state with retry on a non-404 failure", async () => {
     const failure = { isAxiosError: true, response: { status: 500 } };
     mockQueryState = { isPending: false, isError: true, error: failure };
-    const screen = render(<PanditDetailScreen />);
+    const screen = await render(<PanditDetailScreen />);
     expect(screen.getByTestId("pandit-detail-error")).toBeTruthy();
     expect(screen.getByText("Unable to load profile")).toBeTruthy();
   });

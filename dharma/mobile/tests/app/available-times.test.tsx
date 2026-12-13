@@ -53,14 +53,14 @@ describe("Available Times screen", () => {
     mockAvailabilityState = { isPending: false, isError: false, data: slots };
   });
 
-  it("shows a loading skeleton while times load", () => {
+  it("shows a loading skeleton while times load", async () => {
     mockAvailabilityState = { isPending: true, isError: false };
-    const screen = render(<AvailableTimesScreen />);
+    const screen = await render(<AvailableTimesScreen />);
     expect(screen.getByTestId("times-loading")).toBeTruthy();
   });
 
-  it("renders slots with the timezone and status labels", () => {
-    const screen = render(<AvailableTimesScreen />);
+  it("renders slots with the timezone and status labels", async () => {
+    const screen = await render(<AvailableTimesScreen />);
     expect(screen.getByTestId("times-list")).toBeTruthy();
     expect(screen.getByText("Times shown in Asia/Kolkata")).toBeTruthy();
     expect(screen.getByText("9:00 AM")).toBeTruthy();
@@ -69,41 +69,41 @@ describe("Available Times screen", () => {
     expect(screen.getByText("Booked")).toBeTruthy();
   });
 
-  it("only allows selecting Available slots and retains the chosen slot", () => {
-    const screen = render(<AvailableTimesScreen />);
+  it("only allows selecting Available slots and retains the chosen slot", async () => {
+    const screen = await render(<AvailableTimesScreen />);
 
     // Tapping a booked slot does nothing (no continue button appears).
-    fireEvent.press(screen.getByTestId("slot-slot-2"));
+    await fireEvent.press(screen.getByTestId("slot-slot-2"));
     expect(screen.queryByTestId("time-continue-button")).toBeNull();
 
     // Tapping an available slot selects it and reveals Continue.
-    fireEvent.press(screen.getByTestId("slot-slot-1"));
+    await fireEvent.press(screen.getByTestId("slot-slot-1"));
     const continueButton = screen.getByTestId("time-continue-button");
     expect(continueButton).toBeTruthy();
 
-    fireEvent.press(continueButton);
+    await fireEvent.press(continueButton);
     expect(mockPush).toHaveBeenCalledWith("/(protected)/pandits/time-selected");
     expect(useServiceSelectionStore.getState().selectedSlot?.slotId).toBe("slot-1");
   });
 
-  it("shows an empty state when there are no available slots", () => {
+  it("shows an empty state when there are no available slots", async () => {
     mockAvailabilityState = {
       isPending: false,
       isError: false,
       data: { date: "2030-06-15", timezone: "Asia/Kolkata", slots: [{ id: "x", startAt: "2030-06-15T09:00:00+05:30", endAt: "2030-06-15T10:00:00+05:30", status: "Booked" }] },
     };
-    const screen = render(<AvailableTimesScreen />);
+    const screen = await render(<AvailableTimesScreen />);
     expect(screen.getByTestId("times-empty")).toBeTruthy();
   });
 
-  it("shows an error state with retry on failure", () => {
+  it("shows an error state with retry on failure", async () => {
     mockAvailabilityState = { isPending: false, isError: true };
-    const screen = render(<AvailableTimesScreen />);
+    const screen = await render(<AvailableTimesScreen />);
     expect(screen.getByTestId("times-error")).toBeTruthy();
   });
 
-  it("does not render any booking or payment action", () => {
-    const screen = render(<AvailableTimesScreen />);
+  it("does not render any booking or payment action", async () => {
+    const screen = await render(<AvailableTimesScreen />);
     expect(screen.queryByText("Book Now")).toBeNull();
     expect(screen.queryByText("Pay")).toBeNull();
     expect(screen.queryByText("Confirm Booking")).toBeNull();

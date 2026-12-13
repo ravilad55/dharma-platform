@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "csharp-dev-tools": {
+      "command": "C:\\Users\\RaviLad\\.csharp-dev-tools\\bin\\csdt-mcp.cmd",
+      "args": []
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import HomeScreen from "../../app/(protected)/home";
 import { useAuthStore } from "../../src/auth/store";
@@ -41,22 +41,22 @@ describe("Dharma Customer Home Screen (Screen #8)", () => {
     });
   });
 
-  it("renders location selector with default Thane location and notification badge", () => {
-    const screen = render(<HomeScreen />);
+  it("renders location selector with default Thane location and notification badge", async () => {
+    const screen = await render(<HomeScreen />);
 
     expect(screen.getByText("Thane, Maharashtra")).toBeTruthy();
     expect(screen.getByLabelText("Notifications, 2 unread")).toBeTruthy();
     expect(screen.getByText("2")).toBeTruthy();
   });
 
-  it("renders personalized greeting with authenticated user displayName", () => {
-    const screen = render(<HomeScreen />);
+  it("renders personalized greeting with authenticated user displayName", async () => {
+    const screen = await render(<HomeScreen />);
 
     expect(screen.getByText("Namaste, Ravi Sharma 🙏")).toBeTruthy();
     expect(screen.getByText("What would you like to do today?")).toBeTruthy();
   });
 
-  it("renders safe fallback 'Devotee' when user displayName is unavailable", () => {
+  it("renders safe fallback 'Devotee' when user displayName is unavailable", async () => {
     useAuthStore.setState({
       user: {
         id: "usr-555",
@@ -66,32 +66,32 @@ describe("Dharma Customer Home Screen (Screen #8)", () => {
       },
     });
 
-    const screen = render(<HomeScreen />);
+    const screen = await render(<HomeScreen />);
 
     expect(screen.getByText("Namaste, Devotee 🙏")).toBeTruthy();
   });
 
-  it("does NOT display internal debug details (Account Scope, User ID, Session ID)", () => {
-    const screen = render(<HomeScreen />);
+  it("does NOT display internal debug details (Account Scope, User ID, Session ID)", async () => {
+    const screen = await render(<HomeScreen />);
 
     expect(screen.queryByText("Account Scope")).toBeNull();
     expect(screen.queryByText("User ID")).toBeNull();
     expect(screen.queryByText("Session ID")).toBeNull();
   });
 
-  it("renders search bar with search placeholder and voice search mic icon", () => {
-    const screen = render(<HomeScreen />);
+  it("renders search bar with search placeholder and voice search mic icon", async () => {
+    const screen = await render(<HomeScreen />);
 
     const searchInput = screen.getByPlaceholderText("Search Dharma...");
     expect(searchInput).toBeTruthy();
     expect(screen.getByLabelText("Voice search")).toBeTruthy();
 
-    fireEvent.changeText(searchInput, "Satyanarayan");
+    await fireEvent.changeText(searchInput, "Satyanarayan");
     expect(searchInput.props.value).toBe("Satyanarayan");
   });
 
-  it("renders Explore Services with View All and all 4 service cards", () => {
-    const screen = render(<HomeScreen />);
+  it("renders Explore Services with View All and all 4 service cards", async () => {
+    const screen = await render(<HomeScreen />);
 
     expect(screen.getByText("View All")).toBeTruthy();
     expect(screen.getByText("Pandits")).toBeTruthy();
@@ -100,24 +100,24 @@ describe("Dharma Customer Home Screen (Screen #8)", () => {
     expect(screen.getByText("Delivery Services")).toBeTruthy();
   });
 
-  it("handles clicking on individual service cards", () => {
-    const screen = render(<HomeScreen />);
+  it("handles clicking on individual service cards", async () => {
+    const screen = await render(<HomeScreen />);
 
     const panditsCard = screen.getByTestId("service-card-pandits");
-    fireEvent.press(panditsCard);
+    await fireEvent.press(panditsCard);
 
     const samagriCard = screen.getByTestId("service-card-samagri");
-    fireEvent.press(samagriCard);
+    await fireEvent.press(samagriCard);
 
     const restaurantsCard = screen.getByTestId("service-card-restaurants");
-    fireEvent.press(restaurantsCard);
+    await fireEvent.press(restaurantsCard);
 
     const deliveryCard = screen.getByTestId("service-card-delivery");
-    fireEvent.press(deliveryCard);
+    await fireEvent.press(deliveryCard);
   });
 
-  it("renders Upcoming Booking section with empty state when no active booking", () => {
-    const screen = render(<HomeScreen />);
+  it("renders Upcoming Booking section with empty state when no active booking", async () => {
+    const screen = await render(<HomeScreen />);
 
     expect(screen.getByText("Upcoming Booking")).toBeTruthy();
     expect(screen.getByText("No upcoming bookings")).toBeTruthy();
@@ -126,11 +126,11 @@ describe("Dharma Customer Home Screen (Screen #8)", () => {
     ).toBeTruthy();
 
     const exploreBtn = screen.getByTestId("explore-first-booking-button");
-    fireEvent.press(exploreBtn);
+    await fireEvent.press(exploreBtn);
   });
 
-  it("renders 5 bottom navigation tabs with Home initially selected", () => {
-    const screen = render(<HomeScreen />);
+  it("renders 5 bottom navigation tabs with Home initially selected", async () => {
+    const screen = await render(<HomeScreen />);
 
     expect(screen.getByTestId("tab-home")).toBeTruthy();
     expect(screen.getByTestId("tab-bookings")).toBeTruthy();
@@ -145,7 +145,7 @@ describe("Dharma Customer Home Screen (Screen #8)", () => {
     expect(bookingsTab.props.accessibilityState.selected).toBe(false);
 
     // Press another tab
-    fireEvent.press(bookingsTab);
+    await fireEvent.press(bookingsTab);
     expect(bookingsTab.props.accessibilityState.selected).toBe(true);
   });
 
@@ -153,21 +153,19 @@ describe("Dharma Customer Home Screen (Screen #8)", () => {
     const mockLogout = jest.fn().mockResolvedValue(undefined);
     useAuthStore.setState({ logout: mockLogout });
 
-    const screen = render(<HomeScreen />);
+    const screen = await render(<HomeScreen />);
     const profileTab = screen.getByTestId("tab-profile");
 
-    await act(async () => {
-      fireEvent.press(profileTab);
-    });
+    await fireEvent.press(profileTab);
 
     await waitFor(() => {
       expect(mockLogout).toHaveBeenCalled();
     });
   });
 
-  it("redirects to login when user is unauthenticated", () => {
+  it("redirects to login when user is unauthenticated", async () => {
     useAuthStore.setState({ status: "unauthenticated" });
-    render(<HomeScreen />);
+    await render(<HomeScreen />);
 
     expect(mockRedirectHref).toBe("/(public)/login");
   });

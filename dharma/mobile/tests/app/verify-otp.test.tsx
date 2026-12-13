@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import VerifyOtpScreen from "../../app/(public)/verify-otp";
 import { useAuthStore } from "../../src/auth/store";
@@ -40,8 +40,8 @@ describe("Verify OTP Screen", () => {
     });
   });
 
-  it("renders the verification screen with masked phone number and 6-digit input", () => {
-    const screen = render(<VerifyOtpScreen />);
+  it("renders the verification screen with masked phone number and 6-digit input", async () => {
+    const screen = await render(<VerifyOtpScreen />);
 
     expect(screen.getByText("DHARMA")).toBeTruthy();
     expect(screen.getByText("Verify Phone")).toBeTruthy();
@@ -50,17 +50,17 @@ describe("Verify OTP Screen", () => {
     expect(screen.getByText("← Change mobile number")).toBeTruthy();
   });
 
-  it("disables the Verify button when fewer than 6 digits are entered", () => {
-    const screen = render(<VerifyOtpScreen />);
+  it("disables the Verify button when fewer than 6 digits are entered", async () => {
+    const screen = await render(<VerifyOtpScreen />);
     const otpInput = screen.getByLabelText("6-digit verification code");
     const verifyButton = screen.getByTestId("verify-submit-button");
 
     expect(verifyButton.props.accessibilityState.disabled).toBe(true);
 
-    fireEvent.changeText(otpInput, "1234");
+    await fireEvent.changeText(otpInput, "1234");
     expect(verifyButton.props.accessibilityState.disabled).toBe(true);
 
-    fireEvent.changeText(otpInput, "123456");
+    await fireEvent.changeText(otpInput, "123456");
     expect(verifyButton.props.accessibilityState.disabled).toBe(false);
   });
 
@@ -68,15 +68,13 @@ describe("Verify OTP Screen", () => {
     const mockVerify = jest.fn().mockResolvedValueOnce(undefined);
     useAuthStore.setState({ verifyOtp: mockVerify });
 
-    const screen = render(<VerifyOtpScreen />);
+    const screen = await render(<VerifyOtpScreen />);
     const otpInput = screen.getByLabelText("6-digit verification code");
     const verifyButton = screen.getByTestId("verify-submit-button");
 
-    fireEvent.changeText(otpInput, "123456");
+    await fireEvent.changeText(otpInput, "123456");
 
-    await act(async () => {
-      fireEvent.press(verifyButton);
-    });
+    await fireEvent.press(verifyButton);
 
     await waitFor(() => {
       expect(mockVerify).toHaveBeenCalledWith("123456", "customer-mobile-device");
@@ -97,26 +95,24 @@ describe("Verify OTP Screen", () => {
     });
     useAuthStore.setState({ verifyOtp: mockVerify });
 
-    const screen = render(<VerifyOtpScreen />);
+    const screen = await render(<VerifyOtpScreen />);
     const otpInput = screen.getByLabelText("6-digit verification code");
     const verifyButton = screen.getByTestId("verify-submit-button");
 
-    fireEvent.changeText(otpInput, "654321");
+    await fireEvent.changeText(otpInput, "654321");
 
-    await act(async () => {
-      fireEvent.press(verifyButton);
-    });
+    await fireEvent.press(verifyButton);
 
     await waitFor(() => {
       expect(screen.getByText("The verification code is invalid.")).toBeTruthy();
     });
   });
 
-  it("navigates back to login when change mobile number link is pressed", () => {
-    const screen = render(<VerifyOtpScreen />);
+  it("navigates back to login when change mobile number link is pressed", async () => {
+    const screen = await render(<VerifyOtpScreen />);
     const changePhoneLink = screen.getByText("← Change mobile number");
 
-    fireEvent.press(changePhoneLink);
+    await fireEvent.press(changePhoneLink);
 
     expect(router.replace).toHaveBeenCalledWith("/(public)/login");
   });

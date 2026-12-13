@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import LoginScreen from "../../app/(public)/login";
 import { useAuthStore } from "../../src/auth/store";
@@ -30,8 +30,8 @@ describe("Dharma Login Screen (Screen #4)", () => {
     });
   });
 
-  it("renders all visual elements from the Dharma design reference", () => {
-    const screen = render(<LoginScreen />);
+  it("renders all visual elements from the Dharma design reference", async () => {
+    const screen = await render(<LoginScreen />);
 
     // Branding & Header
     expect(screen.getByText("DHARMA")).toBeTruthy();
@@ -58,8 +58,8 @@ describe("Dharma Login Screen (Screen #4)", () => {
     expect(screen.getByText("Sign Up")).toBeTruthy();
   });
 
-  it("toggles password visibility when eye icon is pressed", () => {
-    const screen = render(<LoginScreen />);
+  it("toggles password visibility when eye icon is pressed", async () => {
+    const screen = await render(<LoginScreen />);
     const passwordInput = screen.getByPlaceholderText("Enter your password");
     const toggleButton = screen.getByLabelText("Show password");
 
@@ -67,41 +67,41 @@ describe("Dharma Login Screen (Screen #4)", () => {
     expect(passwordInput.props.secureTextEntry).toBe(true);
 
     // Toggle to visible
-    fireEvent.press(toggleButton);
+    await fireEvent.press(toggleButton);
     expect(passwordInput.props.secureTextEntry).toBe(false);
 
     // Toggle back to hidden
     const hideButton = screen.getByLabelText("Hide password");
-    fireEvent.press(hideButton);
+    await fireEvent.press(hideButton);
     expect(passwordInput.props.secureTextEntry).toBe(true);
   });
 
-  it("toggles the Remember me checkbox", () => {
-    const screen = render(<LoginScreen />);
+  it("toggles the Remember me checkbox", async () => {
+    const screen = await render(<LoginScreen />);
     const checkbox = screen.getByTestId("remember-me-checkbox");
 
     expect(checkbox.props.accessibilityState.checked).toBe(false);
-    fireEvent.press(checkbox);
+    await fireEvent.press(checkbox);
     expect(checkbox.props.accessibilityState.checked).toBe(true);
   });
 
   it("validates empty phone number when attempting Continue with OTP", async () => {
-    const screen = render(<LoginScreen />);
+    const screen = await render(<LoginScreen />);
     const otpButton = screen.getByTestId("otp-button");
 
-    fireEvent.press(otpButton);
+    await fireEvent.press(otpButton);
 
     expect(screen.getByText("Please enter your mobile number.")).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
   });
 
   it("validates invalid 5-digit phone number", async () => {
-    const screen = render(<LoginScreen />);
+    const screen = await render(<LoginScreen />);
     const phoneInput = screen.getByPlaceholderText("Enter mobile number");
     const otpButton = screen.getByTestId("otp-button");
 
-    fireEvent.changeText(phoneInput, "12345");
-    fireEvent.press(otpButton);
+    await fireEvent.changeText(phoneInput, "12345");
+    await fireEvent.press(otpButton);
 
     expect(screen.getByText("Please enter a valid 10-digit mobile number.")).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
@@ -111,14 +111,12 @@ describe("Dharma Login Screen (Screen #4)", () => {
     const mockRequestOtp = jest.fn().mockResolvedValue({ challengeId: "chal-123" });
     useAuthStore.setState({ requestOtp: mockRequestOtp });
 
-    const screen = render(<LoginScreen />);
+    const screen = await render(<LoginScreen />);
     const phoneInput = screen.getByPlaceholderText("Enter mobile number");
     const otpButton = screen.getByTestId("otp-button");
 
-    fireEvent.changeText(phoneInput, "9876543210");
-    await act(async () => {
-      fireEvent.press(otpButton);
-    });
+    await fireEvent.changeText(phoneInput, "9876543210");
+    await fireEvent.press(otpButton);
 
     await waitFor(() => {
       expect(mockRequestOtp).toHaveBeenCalledWith("+919876543210", "customer-mobile-device");
@@ -142,14 +140,12 @@ describe("Dharma Login Screen (Screen #4)", () => {
     });
     useAuthStore.setState({ requestOtp: mockRequestOtp });
 
-    const screen = render(<LoginScreen />);
+    const screen = await render(<LoginScreen />);
     const phoneInput = screen.getByPlaceholderText("Enter mobile number");
     const otpButton = screen.getByTestId("otp-button");
 
-    fireEvent.changeText(phoneInput, "9876543210");
-    await act(async () => {
-      fireEvent.press(otpButton);
-    });
+    await fireEvent.changeText(phoneInput, "9876543210");
+    await fireEvent.press(otpButton);
 
     await waitFor(() => {
       expect(
@@ -158,24 +154,24 @@ describe("Dharma Login Screen (Screen #4)", () => {
     });
   });
 
-  it("handles password login button by validating fields and advising OTP flow", () => {
-    const screen = render(<LoginScreen />);
+  it("handles password login button by validating fields and advising OTP flow", async () => {
+    const screen = await render(<LoginScreen />);
     const phoneInput = screen.getByPlaceholderText("Enter mobile number");
     const passwordInput = screen.getByPlaceholderText("Enter your password");
     const loginButton = screen.getByTestId("login-button");
 
     // Attempt with empty phone
-    fireEvent.press(loginButton);
+    await fireEvent.press(loginButton);
     expect(screen.getByText("Please enter your mobile number.")).toBeTruthy();
 
     // Enter valid phone but empty password
-    fireEvent.changeText(phoneInput, "9876543210");
-    fireEvent.press(loginButton);
+    await fireEvent.changeText(phoneInput, "9876543210");
+    await fireEvent.press(loginButton);
     expect(screen.getByText("Please enter your password.")).toBeTruthy();
 
     // Enter password and press Login
-    fireEvent.changeText(passwordInput, "secret123");
-    fireEvent.press(loginButton);
+    await fireEvent.changeText(passwordInput, "secret123");
+    await fireEvent.press(loginButton);
 
     expect(
       screen.getByText(
@@ -184,11 +180,11 @@ describe("Dharma Login Screen (Screen #4)", () => {
     ).toBeTruthy();
   });
 
-  it("handles Forgot Password action safely", () => {
-    const screen = render(<LoginScreen />);
+  it("handles Forgot Password action safely", async () => {
+    const screen = await render(<LoginScreen />);
     const forgotButton = screen.getByLabelText("Forgot Password?");
 
-    fireEvent.press(forgotButton);
+    await fireEvent.press(forgotButton);
 
     expect(
       screen.getByText(
@@ -197,11 +193,11 @@ describe("Dharma Login Screen (Screen #4)", () => {
     ).toBeTruthy();
   });
 
-  it("handles Sign Up link click", () => {
-    const screen = render(<LoginScreen />);
+  it("handles Sign Up link click", async () => {
+    const screen = await render(<LoginScreen />);
     const signUpLink = screen.getByText("Sign Up");
 
-    fireEvent.press(signUpLink);
+    await fireEvent.press(signUpLink);
 
     expect(
       screen.getByText(

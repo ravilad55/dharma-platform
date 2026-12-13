@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import OnboardingScreen1 from "../../app/(onboarding)/onboarding-1";
@@ -43,8 +43,8 @@ describe("Dharma Onboarding Experience (Screens 1, 2, 3)", () => {
   });
 
   describe("Screen 1 — Splash / Onboarding 1", () => {
-    it("renders headline, logo, and all 4 horizontal service badges", () => {
-      const screen = render(<OnboardingScreen1 />);
+    it("renders headline, logo, and all 4 horizontal service badges", async () => {
+      const screen = await render(<OnboardingScreen1 />);
 
       expect(screen.getByText("DHARMA")).toBeTruthy();
       expect(
@@ -62,26 +62,26 @@ describe("Dharma Onboarding Experience (Screens 1, 2, 3)", () => {
       expect(screen.getByText("Login")).toBeTruthy();
     });
 
-    it("navigates to Screen 2 when Get Started is pressed", () => {
-      const screen = render(<OnboardingScreen1 />);
+    it("navigates to Screen 2 when Get Started is pressed", async () => {
+      const screen = await render(<OnboardingScreen1 />);
       const getStartedButton = screen.getByTestId("onboarding-get-started-button");
 
-      fireEvent.press(getStartedButton);
+      await fireEvent.press(getStartedButton);
       expect(router.push).toHaveBeenCalledWith("/(onboarding)/onboarding-2");
     });
 
-    it("navigates directly to Login when Login link is pressed", () => {
-      const screen = render(<OnboardingScreen1 />);
+    it("navigates directly to Login when Login link is pressed", async () => {
+      const screen = await render(<OnboardingScreen1 />);
       const loginLink = screen.getByTestId("onboarding-login-link");
 
-      fireEvent.press(loginLink);
+      await fireEvent.press(loginLink);
       expect(router.push).toHaveBeenCalledWith("/(public)/login");
     });
   });
 
   describe("Screen 2 — Splash / Onboarding 2", () => {
-    it("renders heading, 4 feature rows, temple illustration, and pagination dot 2", () => {
-      const screen = render(<OnboardingScreen2 />);
+    it("renders heading, 4 feature rows, temple illustration, and pagination dot 2", async () => {
+      const screen = await render(<OnboardingScreen2 />);
 
       expect(
         screen.getByText("Everything you need\nin one place")
@@ -108,18 +108,18 @@ describe("Dharma Onboarding Experience (Screens 1, 2, 3)", () => {
       expect(screen.getByText("Next")).toBeTruthy();
     });
 
-    it("navigates to Screen 3 when Next is pressed", () => {
-      const screen = render(<OnboardingScreen2 />);
+    it("navigates to Screen 3 when Next is pressed", async () => {
+      const screen = await render(<OnboardingScreen2 />);
       const nextButton = screen.getByTestId("onboarding-next-button");
 
-      fireEvent.press(nextButton);
+      await fireEvent.press(nextButton);
       expect(router.push).toHaveBeenCalledWith("/(onboarding)/onboarding-3");
     });
   });
 
   describe("Screen 3 — Splash / Onboarding 3", () => {
-    it("renders spiritual journey heading, 4 trust pillars, and pagination dot 3", () => {
-      const screen = render(<OnboardingScreen3 />);
+    it("renders spiritual journey heading, 4 trust pillars, and pagination dot 3", async () => {
+      const screen = await render(<OnboardingScreen3 />);
 
       expect(
         screen.getByText("Made for your\nspiritual journey")
@@ -138,12 +138,10 @@ describe("Dharma Onboarding Experience (Screens 1, 2, 3)", () => {
       const setCompletedSpy = jest.fn().mockResolvedValue(undefined);
       useAuthStore.setState({ setOnboardingCompleted: setCompletedSpy });
 
-      const screen = render(<OnboardingScreen3 />);
+      const screen = await render(<OnboardingScreen3 />);
       const finishButton = screen.getByTestId("onboarding-finish-button");
 
-      await act(async () => {
-        fireEvent.press(finishButton);
-      });
+      await fireEvent.press(finishButton);
 
       await waitFor(() => {
         expect(setCompletedSpy).toHaveBeenCalledWith(true);
