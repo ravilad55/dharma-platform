@@ -1,6 +1,12 @@
 import { AxiosError, AxiosHeaders, type AxiosResponse } from "axios";
 
-import { genericErrorMessage, getErrorMessage, isClientError, normalizeApiError } from "./errors";
+import {
+  genericErrorMessage,
+  getErrorMessage,
+  getFieldErrors,
+  isClientError,
+  normalizeApiError,
+} from "./errors";
 
 function httpError(status: number, data: object = {}, headers: Record<string, string> = {}) {
   const config = { headers: new AxiosHeaders() };
@@ -64,5 +70,42 @@ describe("isClientError", () => {
     expect(isClientError(httpError(404))).toBe(true);
     expect(isClientError(httpError(503))).toBe(false);
     expect(isClientError(new Error("x"))).toBe(false);
+  });
+});
+
+describe("getFieldErrors", () => {
+  it("returns the first message per field of a 400 or 409 problem", () => {
+    const error = httpError(400, {
+      code: "product_invalid",
+      errors: { price: ["Use at most two decimal places.", "second"], sku: ["SKU is required."] },
+    });
+    expect(getFieldErrors(error)).toEqual({
+      price: "Use at most two decimal places.",
+      sku: "SKU is required.",
+    });
+    expect(
+      getFieldErrors(httpError(409, { code: "sku_taken", errors: { sku: ["Taken."] } })),
+    ).toEqual({
+      sku: "Taken.",
+    });
+  });
+
+  it("ignores other statuses and malformed payloads", () => {
+    expect(getFieldErrors(httpError(500, { errors: { name: ["internal"] } }))).toEqual({});
+    expect(getFieldErrors(httpError(400, { errors: { name: "not-an-array" } }))).toEqual({});
+    expect(getFieldErrors(new Error("x"))).toEqual({});
+  });
+
+  it("maps catalog problem codes to friendly messages", () => {
+    expect(getErrorMessage(httpError(413, { code: "image_too_large" }))).toBe(
+      "Images can be at most 5 MB.",
+    );
+    expect(getErrorMessage(httpError(403, { code: "review_forbidden" }))).toMatch(/administrators/);
+    expect(getErrorMessage(httpError(503, { code: "image_storage_unavailable" }))).toMatch(
+      /not available right now/,
+    );
+    expect(getErrorMessage(httpError(500, { code: "image_storage_unavailable" }))).toBe(
+      genericErrorMessage,
+    );
   });
 });

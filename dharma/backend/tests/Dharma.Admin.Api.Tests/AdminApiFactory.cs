@@ -4,6 +4,7 @@ using Dharma.Identity.Domain;
 using Dharma.Identity.Infrastructure;
 using Dharma.Infrastructure.Persistence;
 using Dharma.PoojaSamagri.Application;
+using Dharma.Tests.Catalog;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -25,6 +26,8 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
 
     public CapturingOtpProvider Otp { get; } = new();
     public InMemoryShopStore Shops { get; } = new();
+    public InMemoryCatalogAdminStore Catalog { get; } = new();
+    public TempDirectoryImageStorage Images { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -39,8 +42,17 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
                 throw new InvalidOperationException("The isolated test host must not register a database.");
             services.AddSingleton<IOtpProvider>(Otp);
             services.AddSingleton<IShopStore>(Shops);
+            services.AddSingleton<ICategoryAdminStore>(Catalog);
+            services.AddSingleton<IProductAdminStore>(Catalog);
+            services.AddSingleton<IProductImageStorage>(Images);
             services.AddSingleton<ICatalogQueryService, StubCatalog>();
         });
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing) Images.Dispose();
     }
 
     public IIdentityStore Identity => Services.GetRequiredService<IIdentityStore>();
@@ -111,6 +123,9 @@ public sealed class InMemoryShopStore : IShopStore
     public Task<ShopSnapshot?> GetShopAsync(Guid shopId, CancellationToken cancellationToken = default) =>
         Task.FromResult(shops.GetValueOrDefault(shopId));
 
+    public Task<IReadOnlyList<ShopSnapshot>> ListShopsOwnedByAsync(Guid ownerUserId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<ShopSnapshot>>(shops.Values.Where(s => s.OwnerUserId == ownerUserId).OrderBy(s => s.Name).ToArray());
+
     public Task<PagedResult<ShopSnapshot>> ListShopsAsync(ShopListQuery query, CancellationToken cancellationToken = default)
     {
         var all = shops.Values.OrderBy(s => s.Name).ToArray();
@@ -130,4 +145,7 @@ public sealed class StubCatalog : ICatalogQueryService
 
     public Task<ProductDetailsDto?> GetProductAsync(Guid id, CancellationToken cancellationToken = default) =>
         Task.FromResult<ProductDetailsDto?>(null);
+
+    public Task<string?> GetVisibleProductImageKeyAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult<string?>(null);
 }

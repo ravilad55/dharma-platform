@@ -18,6 +18,7 @@ import { getCategories, getProducts, Product } from "../../src/api/catalog";
 import { getErrorMessage } from "../../src/api/errors";
 import { borderRadius, colors, DharmaSearchBar, shadows, spacing } from "../../src/design-system";
 import { getLocalProductImage } from "../../src/features/samagri/productImages";
+import { resolveRemoteProductImageUri } from "../../src/features/samagri/remoteProductImage";
 
 const CART_BAR_HEIGHT = 74;
 const categoryLabels = ["Kits", "Diyas", "Flowers", "Incense", "More"];
@@ -25,7 +26,8 @@ const categoryLabels = ["Kits", "Diyas", "Flowers", "Incense", "More"];
 function ProductImage({ imageReference }: { imageReference?: string | null }) {
   const LocalImage = getLocalProductImage(imageReference);
   if (LocalImage) return <LocalImage width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />;
-  if (imageReference) return <Image source={{ uri: imageReference }} style={styles.image} resizeMode="cover" />;
+  const remoteUri = resolveRemoteProductImageUri(imageReference);
+  if (remoteUri) return <Image source={{ uri: remoteUri }} style={styles.image} resizeMode="cover" />;
   return <View style={styles.imagePlaceholder}><Text style={styles.imagePlaceholderText}>Dharma</Text><Text style={styles.imagePlaceholderSubtext}>Pooja Samagri</Text></View>;
 }
 

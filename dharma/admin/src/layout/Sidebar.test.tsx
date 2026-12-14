@@ -33,7 +33,7 @@ describe("Sidebar", () => {
 
   it("limits shop owners to their own shop", () => {
     renderAsSignedIn(<Sidebar />, [PortalRole.PoojaShop]);
-    expect(navLinks()).toEqual(["Dashboard", "My shop productsPlanned", "My shop ordersPlanned"]);
+    expect(navLinks()).toEqual(["Dashboard", "My shop products", "My shop ordersPlanned"]);
   });
 
   it("marks the current page", () => {

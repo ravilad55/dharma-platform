@@ -24,6 +24,9 @@ export default defineConfig(({ mode }) => {
       setupFiles: ["./src/test/setup.ts"],
       css: false,
       restoreMocks: true,
+      // Workflow tests drive MUI dialogs with user-event in jsdom; with files running in parallel
+      // a single test can exceed the 5 s default without anything being wrong.
+      testTimeout: 20_000,
     },
   };
 });

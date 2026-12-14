@@ -123,7 +123,7 @@ public sealed class RoleManagementServiceTests
     {
         using var store = new InMemoryIdentityStore();
         var admin = await SeedAsync(store, "+919800000001", Role.Admin);
-        var service = new RoleManagementService(store, new ThrowingAuditTrail(), new NoOpTransactionBoundary(), TimeProvider.System, NullLogger<RoleManagementService>.Instance);
+        var service = new RoleManagementService(store, new NoShops(), new ThrowingAuditTrail(), new NoOpTransactionBoundary(), TimeProvider.System, NullLogger<RoleManagementService>.Instance);
 
         var exception = await Assert.ThrowsAsync<RoleManagementException>(() =>
             service.AssignRoleAsync(new AuditActor(admin, Guid.NewGuid(), "c"), admin, RoleCodes.PoojaShop, "r1-x"));
@@ -137,7 +137,7 @@ public sealed class RoleManagementServiceTests
         var admin = await SeedAsync(inner, "+919800000011", Role.Admin);
         var target = await SeedAsync(inner, "+919800000012", Role.Customer);
         var trail = new InMemoryAdminAuditTrail();
-        var service = new RoleManagementService(new ExplodingStore(inner), trail, new NoOpTransactionBoundary(), TimeProvider.System, NullLogger<RoleManagementService>.Instance);
+        var service = new RoleManagementService(new ExplodingStore(inner), new NoShops(), trail, new NoOpTransactionBoundary(), TimeProvider.System, NullLogger<RoleManagementService>.Instance);
 
         await Assert.ThrowsAsync<TimeoutException>(() =>
             service.AssignRoleAsync(new AuditActor(admin, Guid.NewGuid(), "c"), target, RoleCodes.PoojaShop, RoleManagementService.VersionOf([RoleCodes.Customer])));
@@ -169,4 +169,9 @@ public sealed class RoleManagementServiceTests
         public Task StageRoleAssignmentAsync(Guid userId, Role role, DateTimeOffset assignedAt, CancellationToken cancellationToken) => throw new TimeoutException("database timeout");
         public Task StageRoleRemovalAsync(Guid userId, Role role, CancellationToken cancellationToken) => throw new TimeoutException("database timeout");
     }
+}
+
+internal sealed class NoShops : IShopOwnershipQuery
+{
+    public Task<int> CountShopsOwnedByAsync(Guid userId, CancellationToken cancellationToken = default) => Task.FromResult(0);
 }

@@ -305,6 +305,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.Property(category => category.Description).HasMaxLength(500);
             entity.HasIndex(category => category.Name).IsUnique();
             entity.HasIndex(category => new { category.IsActive, category.SortOrder });
+            // Optimistic concurrency reuses the existing UpdatedAtUtc column (no version column).
+            entity.Property(category => category.UpdatedAtUtc).IsConcurrencyToken();
         });
 
         modelBuilder.Entity<ProductRecord>(entity =>
@@ -317,10 +319,13 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.Property(product => product.Currency).HasMaxLength(3).IsRequired();
             entity.Property(product => product.ImageUrl).HasMaxLength(500);
             entity.Property(product => product.Price).HasPrecision(18, 2);
+            entity.Property(product => product.ApprovalStatus).HasConversion<string>().HasMaxLength(20).IsRequired();
             entity.HasIndex(product => new { product.PoojaShopId, product.Sku }).IsUnique();
             entity.HasIndex(product => new { product.CategoryId, product.IsActive, product.IsAvailable });
             entity.HasOne(product => product.Shop).WithMany().HasForeignKey(product => product.PoojaShopId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(product => product.Category).WithMany().HasForeignKey(product => product.CategoryId).OnDelete(DeleteBehavior.Restrict);
+            // Optimistic concurrency reuses the existing UpdatedAtUtc column (no version column).
+            entity.Property(product => product.UpdatedAtUtc).IsConcurrencyToken();
         });
 
         // Store the language list as a single delimited column. Keeps the discovery slice simple while
@@ -429,6 +434,8 @@ public sealed class ProductRecord
     public string? ImageUrl { get; set; }
     public bool IsActive { get; set; }
     public bool IsAvailable { get; set; }
+    /// <summary>Moderation state; customers see Approved products only. Existing rows were migrated as Approved.</summary>
+    public Dharma.PoojaSamagri.Application.ProductApprovalStatus ApprovalStatus { get; set; } = Dharma.PoojaSamagri.Application.ProductApprovalStatus.Approved;
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }
     public PoojaShopRecord Shop { get; set; } = null!;

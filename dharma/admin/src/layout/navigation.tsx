@@ -89,7 +89,7 @@ export const navSections: NavSection[] = [
         path: "/my-shop/products",
         icon: <Inventory2OutlinedIcon />,
         roles: shopOwner,
-        availability: "planned",
+        availability: "available",
       },
     ],
   },

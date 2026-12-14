@@ -1,5 +1,7 @@
 using Dharma.Identity.Application;
 using Dharma.Identity.Domain;
+using Dharma.Infrastructure.Auditing;
+using Dharma.SharedKernel.Abstractions;
 using Dharma.Unit.Tests.TestSupport;
 
 namespace Dharma.Unit.Tests;
@@ -11,11 +13,12 @@ public sealed class AdminBootstrapServiceTests
 
     private readonly RollbackIdentityDatabase database = new();
     private readonly ControllableLock distributedLock = new();
+    private readonly InMemoryAdminAuditTrail adminAudit = new();
     private readonly AdminBootstrapService service;
 
     public AdminBootstrapServiceTests()
     {
-        service = new AdminBootstrapService(database, database, distributedLock, database);
+        service = new AdminBootstrapService(database, database, distributedLock, database, adminAudit);
     }
 
     [Fact]
@@ -33,6 +36,14 @@ public sealed class AdminBootstrapServiceTests
         var audit = Assert.Single(database.Audits);
         Assert.Equal(("AdminBootstrap", "Success", user.Id), (audit.EventType, audit.Outcome, audit.UserId));
         Assert.DoesNotContain(Phone, audit.SafeMetadata);
+
+        // Approved Phase 0 decision 5: the grant is also an administrative audit record.
+        var adminRecord = Assert.Single(adminAudit.Entries);
+        Assert.Equal((AdminBootstrapService.AuditAction, "user", user.Id.ToString(), AdminAuditOutcome.Succeeded),
+            (adminRecord.Action, adminRecord.TargetType, adminRecord.TargetId, adminRecord.Outcome));
+        Assert.Equal(AuditActor.SystemOperatorId, adminRecord.Actor.UserId);
+        Assert.Equal(RoleCodes.Admin, adminRecord.After!["roles"]);
+        Assert.DoesNotContain(adminRecord.After.Values, value => value!.Contains("98111", StringComparison.Ordinal) || value.Contains("Ops", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -47,6 +58,7 @@ public sealed class AdminBootstrapServiceTests
         Assert.Equal(first.UserId, second.UserId);
         Assert.Single(database.Users);
         Assert.Single(database.Audits, a => a.Outcome == "Skipped");
+        Assert.Single(adminAudit.Entries); // the first run only; a repeat changes nothing
     }
 
     [Fact]
@@ -60,6 +72,7 @@ public sealed class AdminBootstrapServiceTests
         Assert.False(result.Succeeded);
         Assert.Single(database.Users);
         Assert.Single(database.Audits, a => a.Outcome == "Refused" && a.Reason == "AdminAlreadyExists");
+        Assert.Single(adminAudit.Entries, e => e.Outcome == AdminAuditOutcome.Denied && e.Reason == "admin_already_exists");
     }
 
     [Fact]

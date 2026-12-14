@@ -1,3 +1,4 @@
+using Dharma.PoojaSamagri.Application;
 using Dharma.Order.Application;
 using Dharma.Order.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -16,13 +17,13 @@ public sealed class EfCartStore(DharmaDbContext dbContext) : ICartStore, IOrderC
                           where item.CartId == cart.Id
                           select new { item.Id, item.ProductId, ProductName = product.Name, product.ImageUrl, item.Quantity, item.UnitPrice, product.IsAvailable, ShopName = shop.Name })
             .ToListAsync(cancellationToken);
-        var items = rows.Select(row => new CartItemDto(row.Id, row.ProductId, row.ProductName, row.ImageUrl, row.Quantity, row.UnitPrice, row.UnitPrice * row.Quantity, row.IsAvailable)).ToArray();
+        var items = rows.Select(row => new CartItemDto(row.Id, row.ProductId, row.ProductName, ProductImageKeys.CustomerUrl(row.ProductId, row.ImageUrl), row.Quantity, row.UnitPrice, row.UnitPrice * row.Quantity, row.IsAvailable)).ToArray();
         var subtotal = items.Sum(item => item.Subtotal);
         return new CartDto(cart.Id, cart.ShopId, rows.FirstOrDefault()?.ShopName, cart.Currency, items, subtotal, 0m, 0m, subtotal, items.Sum(item => item.Quantity));
     }
 
     public Task<CartProductData?> GetProductAsync(Guid productId, CancellationToken cancellationToken) => dbContext.Products.AsNoTracking().Where(x => x.Id == productId)
-        .Select(x => new CartProductData(x.Id, x.PoojaShopId, x.Shop.Name, x.Name, x.ImageUrl, x.Price, x.Currency, x.IsActive && x.IsAvailable && x.Category.IsActive && x.Shop.IsActive))
+        .Select(x => new CartProductData(x.Id, x.PoojaShopId, x.Shop.Name, x.Name, x.ImageUrl, x.Price, x.Currency, x.IsActive && x.IsAvailable && x.ApprovalStatus == Dharma.PoojaSamagri.Application.ProductApprovalStatus.Approved && x.Category.IsActive && x.Shop.IsActive))
         .SingleOrDefaultAsync(cancellationToken);
 
     public Task<bool> CartExistsAsync(Guid customerId, CancellationToken cancellationToken) => dbContext.Carts.AnyAsync(x => x.CustomerId == customerId, cancellationToken);
@@ -94,7 +95,7 @@ public sealed class EfCartStore(DharmaDbContext dbContext) : ICartStore, IOrderC
             row.Currency,
             row.Product is null || row.Category is null || row.Shop is null
                 ? null
-                : new RevalidationProductData(row.Product.PoojaShopId, new OrderProductSnapshotData(row.Product.Id, row.Product.Name, row.Product.Sku, row.Product.Price, 0m, 0m, row.Product.Currency), row.Product.IsActive && row.Product.IsAvailable && row.Category.IsActive && row.Shop.IsActive)))
+                : new RevalidationProductData(row.Product.PoojaShopId, new OrderProductSnapshotData(row.Product.Id, row.Product.Name, row.Product.Sku, row.Product.Price, 0m, 0m, row.Product.Currency), row.Product.IsActive && row.Product.IsAvailable && row.Product.ApprovalStatus == Dharma.PoojaSamagri.Application.ProductApprovalStatus.Approved && row.Category.IsActive && row.Shop.IsActive)))
             .ToArray();
         return new CartRevalidationData(cart.Id, cart.CustomerId, shopId, cart.Currency, items);
     }

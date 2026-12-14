@@ -36,4 +36,7 @@ public interface ICatalogQueryService
     Task<IReadOnlyList<ProductCategoryDto>> GetCategoriesAsync(CancellationToken cancellationToken = default);
     Task<PagedResult<ProductSummaryDto>> GetProductsAsync(ProductQuery query, CancellationToken cancellationToken = default);
     Task<ProductDetailsDto?> GetProductAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>The stored image value of a product customers can see; null when hidden, missing or without image.</summary>
+    Task<string?> GetVisibleProductImageKeyAsync(Guid id, CancellationToken cancellationToken = default);
 }

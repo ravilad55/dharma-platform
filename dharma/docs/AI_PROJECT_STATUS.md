@@ -770,3 +770,96 @@ Details: [`architecture/25-admin-audit-and-role-management.md`](architecture/25-
 
 See doc 25 §8: DB-level `REVOKE UPDATE, DELETE` on the audit table, audit retention, phone search,
 removing POOJA_SHOP from current shop owners, bootstrap audit, product/order row versions.
+
+## 16. E-commerce Admin Phase 1: catalog administration (2026-12-14, uncommitted)
+
+Details: [`architecture/26-catalog-administration.md`](architecture/26-catalog-administration.md).
+
+- **Phase 0 decisions 1–6 (approved):** runtime DB grants procedure `scripts/db/runtime-user-grants.sql`
+  (no UPDATE/DELETE on `admin_audit_events`; re-run after each migration); retention/export/read
+  policy proposed in doc 26 §8 (sign-off needed); exact phone search confirmed; POOJA_SHOP removal
+  blocked while the user owns a shop (409 `owns_shops`); `bootstrap-admin` audited; product and
+  category concurrency via the existing `UpdatedAtUtc` (EF concurrency token, `If-Match`, 412/428).
+- **Categories (ADMIN):** list/search/filter/sort/paging incl. inactive, details, create, edit,
+  activate/deactivate, audited. No hierarchy (not in the schema).
+- **Products:** admin (all shops) and Pooja Shop Owner (`/partner/shops/{shopId}/…`, ownership
+  checked on every call, client shop ids never trusted). Create, edit, activate/deactivate,
+  approve/reject (admin only), one image (byte-validated JPEG/PNG/WebP ≤ 5 MB through a storage
+  port; local adapter in Development/Test; S3 adapter pending).
+- **Schema:** one additive column `products.ApprovalStatus varchar(20) NOT NULL DEFAULT 'Approved'`
+  (migration `20261214094716_AddProductApprovalStatus`; applied to the isolated test DB only). The
+  customer catalog, cart and checkout now also require `Approved`.
+- **Portal:** `/catalog/categories` and `/catalog/products` are management pages;
+  `/my-shop/products` replaces its placeholder. New shared `FormDialog` and
+  `applyServerFieldErrors`. Pandits, Bookings, Orders, Shops and Customers placeholders unchanged.
+
+### 16.1 Tests (2026-12-14, isolated MySQL 3307 / Redis 6380, run sequentially)
+
+| Suite | Result |
+|---|---|
+| Backend `Dharma.Architecture.Tests` | 20/20 passed |
+| Backend `Dharma.Integration.Tests` | 85/85 passed |
+| Backend `Dharma.Unit.Tests` | 237/237 passed |
+| Backend `Dharma.Admin.Api.Tests` (incl. 4 new catalog MySQL tests and the grants test) | 72/72 passed |
+| Admin portal Vitest | 89/89 passed (19 files) |
+| Admin portal typecheck, lint, format check, build | clean (existing chunk-size warning) |
+| Leftover `dharma_it_*` databases / `dharma_rt_*` users | none |
+
+Notes: one earlier full-solution run hit MySQL command timeouts in all Admin MySQL fixtures
+(`MigrateAsync`) after an earlier run had been cut off mid-way; the projects then passed alone and
+the full solution passed on rerun. Not reproduced, but watch for it. Vitest `testTimeout` raised to
+20 s (dialog workflow tests exceeded 5 s under parallel load; no assertion failures).
+
+### 16.2 Open items
+
+S3 image provider (local storage in place, §17); Dharma-operated shop flag and shop CRUD; rejection reasons; audit
+retention policy sign-off; grants procedure in the deployment runbook; removal of the unused
+read-only `CatalogController`. See doc 26 §9.
+
+## 17. Local product image storage (2026-12-14, uncommitted)
+
+Details: doc 26 §6 ([`architecture/26-catalog-administration.md`](architecture/26-catalog-administration.md));
+setup and backup: [`development/local-development.md`](development/local-development.md).
+
+- **Storage port** `IProductImageStorage` (save, open, delete) with a `LocalProductImageStorage`
+  file-system provider. Configured with `ProductImageStorage:Provider` (`None` default, `Local` in
+  Development/Test only; startup throws elsewhere, and for unknown providers such as `S3`) and
+  `ProductImageStorage:Local:RootPath` (relative to the content root, or absolute; created at
+  startup). Both Development hosts use `backend/storage/product-images`, git-ignored.
+- **No schema change, no migration:** the relative key `products/{productId}/{guid}.{ext}` is
+  stored in the existing `products.ImageUrl`. Seeded bundled references and external URLs pass
+  through unchanged.
+- **Security:** JPEG/PNG/WebP detected from the bytes, ≤ 5 MB; server-generated keys checked by a
+  strict pattern and kept inside the root (no traversal, client file names never used, no
+  overwrite); physical paths never returned. A storage failure answers 503 and changes nothing.
+- **Authorized serving** (no static files; the Admin API `/media` path was removed):
+  customer `GET api/v1/products/{id}/image` (customer-visible products only), admin
+  `GET api/v1/admin/products/{id}/image`, owner
+  `GET api/v1/partner/shops/{shopId}/products/{productId}/image` (own shops only). Missing → 404
+  `image_not_found`; `nosniff`, sandbox CSP, short cache.
+- **Contract note:** `imageUrl` in customer catalog, product detail and cart DTOs is now an
+  API-relative path (`/api/v1/products/{id}/image?v=…`) for uploaded images. The mobile app resolves
+  it against the API origin; bundled references keep working.
+- **Portal:** new `ProductImage` component loads images with the bearer token and shows a
+  placeholder when there is no image or it cannot be loaded. **Mobile:** samagri list and order
+  review show uploaded images.
+- Not done (by instruction): S3 provider, AWS SDK, any production setup.
+
+### 17.1 Tests (2026-12-14, isolated MySQL 3307 / Redis 6380, run sequentially)
+
+| Suite | Result |
+|---|---|
+| Backend `Dharma.Architecture.Tests` | 20/20 passed |
+| Backend `Dharma.Integration.Tests` (incl. 7 new `CustomerProductImageTests`) | 92/92 passed |
+| Backend `Dharma.Unit.Tests` (incl. new `LocalProductImageStorageTests`) | 261/261 passed |
+| Backend `Dharma.Admin.Api.Tests` | 74/74 passed |
+| Admin portal Vitest | 95/95 passed (21 files) |
+| Admin portal typecheck, lint, format check, build | clean |
+| Mobile Jest | 169/170 passed; 1 failure, pre-existing (see below) |
+| Leftover `dharma_it_*` databases / `dharma_rt_*` users / image temp directories | none |
+
+Pre-existing mobile problems, checked against the committed versions and not caused by this change:
+`order-review.test.tsx` "submits only once when Place Order is pressed again while in progress"
+fails (2 calls instead of 1, also with the change reverted); `npm run typecheck` fails with TS5101
+(`baseUrl` deprecated in `tsconfig.json`); `npm run lint` reports 3 `react-hooks/static-components`
+errors (cart, order-review, samagri) and 2 warnings.

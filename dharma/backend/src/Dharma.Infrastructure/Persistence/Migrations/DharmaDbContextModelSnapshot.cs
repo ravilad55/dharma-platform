@@ -1027,6 +1027,7 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
@@ -1044,6 +1045,11 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
+
+                    b.Property<string>("ApprovalStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
 
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("char(36)");
@@ -1088,6 +1094,7 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(100)");
 
                     b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");

@@ -22,6 +22,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\InMemoryCatalogAdminStore.cs" Link="Shared\InMemoryCatalogAdminStore.cs" />
+    <Compile Include="..\Shared\InMemoryCatalogAdminStore.Products.cs" Link="Shared\InMemoryCatalogAdminStore.Products.cs" />
+    <Compile Include="..\Shared\TempDirectoryImageStorage.cs" Link="Shared\TempDirectoryImageStorage.cs" />
     <Compile Include="..\Shared\IsolatedTestInfrastructure.cs" Link="Shared\IsolatedTestInfrastructure.cs" />
   </ItemGroup>
 

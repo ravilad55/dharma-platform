@@ -88,6 +88,15 @@ public sealed class AdminAuthorizationMySqlTests(AdminMySqlFactory factory) : IC
             var customerRoles = await db.IdentityUserRoles.Where(ur => ur.UserId == customerId)
                 .Join(db.IdentityRoles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Code).ToListAsync();
             Assert.Equal([RoleCodes.Customer], customerRoles);
+
+            // Approved Phase 0 decision 5: one success record for the grant, one denial per refused
+            // run, none for the repeat. Actor is the system operator; no phone is stored.
+            var bootstrapAudit = await db.AdminAuditEvents.AsNoTracking()
+                .Where(audit => audit.Action == AdminBootstrapService.AuditAction).ToListAsync();
+            Assert.Single(bootstrapAudit, audit => audit.Outcome == Dharma.SharedKernel.Abstractions.AdminAuditOutcome.Succeeded);
+            Assert.Equal(2, bootstrapAudit.Count(audit => audit.Outcome == Dharma.SharedKernel.Abstractions.AdminAuditOutcome.Denied && audit.Reason == "admin_already_exists"));
+            Assert.All(bootstrapAudit, audit => Assert.Equal(Dharma.SharedKernel.Abstractions.AuditActor.SystemOperatorId, audit.ActorUserId));
+            Assert.All(bootstrapAudit, audit => Assert.DoesNotContain("96000000", audit.Changes ?? string.Empty, StringComparison.Ordinal));
         }
 
         var admin = await LoginAsync(adminPhone);

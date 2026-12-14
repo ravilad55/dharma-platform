@@ -57,14 +57,6 @@ export const plannedModules = {
       "List and view bookings across pandits",
     ],
   },
-  myShopProducts: {
-    title: "My shop products",
-    summary: "Manage the products of the shop you own.",
-    requiredCapabilities: [
-      "Shop-owner products API limited to the owner's shop",
-      "Create, edit, price and hide products",
-    ],
-  },
   myShopOrders: {
     title: "My shop orders",
     summary: "See and fulfil orders placed with your shop.",

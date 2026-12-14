@@ -138,6 +138,7 @@ public interface IRoleManagementService
 /// </summary>
 public sealed partial class RoleManagementService(
     IRoleAdministrationStore store,
+    IShopOwnershipQuery shopOwnership,
     IAdminAuditTrail auditTrail,
     ITransactionBoundary transactionBoundary,
     TimeProvider clock,
@@ -226,6 +227,10 @@ public sealed partial class RoleManagementService(
                 if (!assign && code == RoleCodes.Admin && target.IsActive
                     && await store.CountActiveUsersWithRoleAsync(RoleCodes.Admin, ct) <= 1)
                     throw Denied("last_admin", 409, "This is the last active administrator. Grant ADMIN to someone else first.");
+                // A shop owner keeps POOJA_SHOP until every shop they own is reassigned (approved Phase 0 decision 4).
+                if (!assign && code == RoleCodes.PoojaShop
+                    && await shopOwnership.CountShopsOwnedByAsync(userId, ct) > 0)
+                    throw Denied("owns_shops", 409, "This user still owns a shop. Reassign or transfer the shop first.");
 
                 var now = clock.GetUtcNow();
                 if (assign) await store.StageRoleAssignmentAsync(userId, role, now, ct);

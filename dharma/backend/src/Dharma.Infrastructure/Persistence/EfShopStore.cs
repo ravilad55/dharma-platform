@@ -24,4 +24,12 @@ public sealed class EfShopStore(DharmaDbContext dbContext) : IShopStore
             .ToListAsync(cancellationToken);
         return new PagedResult<ShopSnapshot>(items, query.Page, query.PageSize, totalCount);
     }
+
+    public async Task<IReadOnlyList<ShopSnapshot>> ListShopsOwnedByAsync(Guid ownerUserId, CancellationToken cancellationToken = default) =>
+        await dbContext.PoojaShops.AsNoTracking()
+            .Where(shop => shop.OwnerUserId == ownerUserId)
+            .OrderBy(shop => shop.Name)
+            .ThenBy(shop => shop.Id)
+            .Select(shop => new ShopSnapshot(shop.Id, shop.OwnerUserId, shop.Name, shop.IsActive, shop.CreatedAtUtc, shop.UpdatedAtUtc))
+            .ToListAsync(cancellationToken);
 }

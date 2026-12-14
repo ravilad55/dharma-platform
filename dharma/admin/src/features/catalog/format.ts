@@ -1,3 +1,5 @@
+import type { ApprovalStatus } from "./types";
+
 const formatters = new Map<string, Intl.NumberFormat>();
 
 export function formatMoney(amount: number, currency: string): string {
@@ -8,3 +10,9 @@ export function formatMoney(amount: number, currency: string): string {
   }
   return formatter.format(amount);
 }
+
+export const approvalLabels: Record<ApprovalStatus, string> = {
+  pending_review: "Pending review",
+  approved: "Approved",
+  rejected: "Rejected",
+};

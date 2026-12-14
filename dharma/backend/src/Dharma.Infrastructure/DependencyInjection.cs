@@ -1,4 +1,5 @@
 using Dharma.Infrastructure.Auditing;
+using Dharma.Infrastructure.Media;
 using Dharma.Infrastructure.Messaging;
 using Dharma.Infrastructure.Persistence;
 using Dharma.Infrastructure.Redis;
@@ -30,7 +31,15 @@ public static class DependencyInjection
         services.AddSingleton<IAdminAuditTrail>(sp => sp.GetRequiredService<InMemoryAdminAuditTrail>());
         services.AddScoped<ICatalogQueryService, PoojaSamagriCatalogQueryService>();
         services.AddScoped<IShopStore, EfShopStore>();
-        services.AddScoped<IShopAccessService, ShopAccessService>();
+        services.AddScoped<ShopAccessService>();
+        services.AddScoped<IShopAccessService>(sp => sp.GetRequiredService<ShopAccessService>());
+        services.AddScoped<IShopOwnershipQuery>(sp => sp.GetRequiredService<ShopAccessService>());
+        services.AddScoped<AuditedCatalogOperation>();
+        services.AddScoped<ICategoryAdminStore, EfCategoryAdminStore>();
+        services.AddScoped<ICategoryAdministrationService, CategoryAdministrationService>();
+        services.AddScoped<IProductAdminStore, EfProductAdminStore>();
+        services.AddScoped<IProductAdministrationService, ProductAdministrationService>();
+        AddProductImageStorage(services, configuration, environment);
         services.AddScoped<IPanditQueryService, EfPanditQueryService>();
         services.AddScoped<IAvailabilityQueryService, EfAvailabilityQueryService>();
         services.AddScoped<ICartService, CartService>();
@@ -69,6 +78,12 @@ public static class DependencyInjection
         }
 
         return services;
+    }
+
+    private static void AddProductImageStorage(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        services.AddScoped<ICustomerProductImageService, CustomerProductImageService>();
+        services.AddSingleton(ProductImageStorageFactory.Create(configuration, environment));
     }
 
     // Without these settings the registrations above fall back to in-memory persistence and no-op

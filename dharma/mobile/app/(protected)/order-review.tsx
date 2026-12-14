@@ -24,18 +24,20 @@ import { buildAddressLines } from "../../src/features/orders/addressFormat";
 import { getOrderCreateErrorMessage, selectPreferredAddress } from "../../src/features/orders/orderReview";
 import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
 import { getLocalProductImage } from "../../src/features/samagri/productImages";
+import { resolveRemoteProductImageUri } from "../../src/features/samagri/remoteProductImage";
 import { formatMoney } from "../../src/utils/money";
 import { generateIdempotencyKey } from "../../src/utils/idempotencyKey";
 
 function ReviewItemRow({ item, currency }: { item: CartItem; currency: string }) {
   const LocalImage = getLocalProductImage(item.imageUrl);
+  const remoteUri = resolveRemoteProductImageUri(item.imageUrl);
   return (
     <View style={styles.itemCard} testID={`review-item-${item.id}`}>
       <View style={styles.itemImage}>
         {LocalImage ? (
           <LocalImage width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
-        ) : item.imageUrl ? (
-          <Image source={{ uri: item.imageUrl }} style={styles.itemImageUri} resizeMode="cover" />
+        ) : remoteUri ? (
+          <Image source={{ uri: remoteUri }} style={styles.itemImageUri} resizeMode="cover" />
         ) : (
           <Text style={styles.placeholder}>Dharma</Text>
         )}

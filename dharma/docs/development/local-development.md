@@ -107,6 +107,45 @@ Foundation endpoints:
 - `GET /health/live`
 - `GET /health/ready`
 
+### Product image storage (local, development only)
+
+Product images are stored on disk and served through the APIs (with authorization), never as
+static files. Both hosts read this from `appsettings.Development.json`:
+
+```json
+"ProductImageStorage": {
+  "Provider": "Local",
+  "Local": { "RootPath": "../../storage/product-images" }
+}
+```
+
+- The relative `RootPath` resolves against each host's project folder, so both hosts use
+  `backend/storage/product-images`. The folder is created on startup and is git-ignored
+  (`backend/storage/`); never commit uploaded files. An absolute path also works, for example via
+  an environment variable: `ProductImageStorage__Local__RootPath=D:/dharma-images`.
+- Files are named `products/{productId}/{random id}.{jpg|png|webp}`. The database
+  (`products.ImageUrl`) holds only this relative key, so the folder and the database must be kept
+  together.
+- `Local` is refused outside Development/Test. Without the section (`Provider=None`), uploads answer
+  503 and image requests answer 404.
+- Local storage is for development only. It lives on one machine and is **not shared** between API
+  instances or containers. In production a different provider (S3, not implemented yet) replaces it
+  without code or data changes beyond copying the files (doc 26 §6.3).
+
+**Back up** local images together with the database, so keys and files match. Stop the APIs (or
+make sure no uploads are running), then copy the folder:
+
+```powershell
+Copy-Item -Recurse backend/storage/product-images D:/backups/dharma-product-images-$(Get-Date -Format yyyyMMdd)
+```
+
+```bash
+tar -czf dharma-product-images-$(date +%Y%m%d).tar.gz -C backend/storage product-images
+```
+
+Restore by copying the folder back to the same `RootPath`. Images whose files are missing show a
+placeholder (the API answers 404 `image_not_found`).
+
 ## Mobile
 
 Install dependencies and run the Expo Router app:

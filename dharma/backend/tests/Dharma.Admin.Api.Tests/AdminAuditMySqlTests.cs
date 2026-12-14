@@ -10,6 +10,7 @@ using Dharma.SharedKernel.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using MySqlConnector;
 
 namespace Dharma.Admin.Api.Tests;
 
@@ -66,6 +67,7 @@ public sealed class AdminAuditMySqlTests(AdminMySqlFactory factory) : IClassFixt
             // commit fails after the change and its success record were both staged.
             var service = new RoleManagementService(
                 new FailingCommitStore(new EfRoleAdministrationStore(db), db),
+                scope.ServiceProvider.GetRequiredService<IShopOwnershipQuery>(),
                 new EfAdminAuditTrail(db, scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>()),
                 new EfTransactionBoundary(db), TimeProvider.System, NullLogger<RoleManagementService>.Instance);
             await Assert.ThrowsAnyAsync<DbUpdateException>(() => service.AssignRoleAsync(
@@ -127,6 +129,70 @@ public sealed class AdminAuditMySqlTests(AdminMySqlFactory factory) : IClassFixt
         });
         await ExecuteAsync(async db =>
             Assert.Equal(AdminAuditOutcome.Succeeded, (await db.AdminAuditEvents.AsNoTracking().SingleAsync(audit => audit.CorrelationId == "mysql-immutable-1")).Outcome));
+    }
+
+    /// <summary>
+    /// Approved Phase 0 decision 1: scripts/db/runtime-user-grants.sql, applied to a real MySQL user
+    /// on the isolated server, leaves that user unable to update or delete audit records while the
+    /// application's normal reads, inserts, updates and row locks keep working.
+    /// </summary>
+    [Fact]
+    public async Task RuntimeDatabaseUser_CanAppendAuditRecords_ButNeverUpdateOrDeleteThem()
+    {
+        string rootConnection;
+        await using (var scope = factory.Services.CreateAsyncScope())
+            rootConnection = scope.ServiceProvider.GetRequiredService<DharmaDbContext>().Database.GetConnectionString()!;
+        var database = new MySqlConnectionStringBuilder(rootConnection).Database;
+        var user = $"dharma_rt_{Guid.NewGuid():N}"[..30];
+        // Test-only credential for a throwaway user on the isolated server; it is never logged.
+        var password = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
+
+        await using var root = new MySqlConnection(rootConnection);
+        await root.OpenAsync();
+        try
+        {
+            foreach (var statement in SqlScript.Statements(await File.ReadAllTextAsync(SqlScript.Locate("scripts/db/runtime-user-grants.sql"))))
+                await ExecuteSqlAsync(root, statement);
+            await ExecuteSqlAsync(root, $"CREATE USER '{user}'@'%' IDENTIFIED BY '{password}'");
+            // An over-broad grant that the procedure must narrow.
+            await ExecuteSqlAsync(root, $"GRANT SELECT, INSERT, UPDATE, DELETE ON `{database}`.* TO '{user}'@'%'");
+            await ExecuteSqlAsync(root, $"CALL dharma_grant_runtime_privileges('{database}', '{user}', '%')");
+
+            var runtime = new MySqlConnectionStringBuilder(rootConnection) { UserID = user, Password = password, Database = database }.ConnectionString;
+            await using var app = new MySqlConnection(runtime);
+            await app.OpenAsync();
+
+            var id = Guid.NewGuid().ToString();
+            await ExecuteSqlAsync(app, "INSERT INTO admin_audit_events (Id, OccurredAtUtc, ActorUserId, Action, TargetType, TargetId, Outcome, CorrelationId) " +
+                $"VALUES ('{id}', UTC_TIMESTAMP(6), '{Guid.NewGuid()}', 'test.grant.check', 'user', 'x', 'Succeeded', 'grants-1')");
+            await using (var count = new MySqlCommand($"SELECT COUNT(*) FROM admin_audit_events WHERE Id = '{id}'", app))
+                Assert.Equal(1L, Convert.ToInt64(await count.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture));
+
+            var update = await Assert.ThrowsAsync<MySqlException>(() => ExecuteSqlAsync(app, $"UPDATE admin_audit_events SET Outcome = 'Failed' WHERE Id = '{id}'"));
+            Assert.Equal(MySqlErrorCode.TableAccessDenied, update.ErrorCode);
+            var delete = await Assert.ThrowsAsync<MySqlException>(() => ExecuteSqlAsync(app, $"DELETE FROM admin_audit_events WHERE Id = '{id}'"));
+            Assert.Equal(MySqlErrorCode.TableAccessDenied, delete.ErrorCode);
+
+            // Other tables stay fully usable, including the role-change row lock.
+            await ExecuteSqlAsync(app, "UPDATE roles SET Description = Description WHERE Code = 'ADMIN'");
+            await ExecuteSqlAsync(app, "DELETE FROM user_roles WHERE UserId = 'no-such-user'");
+            await using (var transaction = await app.BeginTransactionAsync())
+            {
+                await using var lockCommand = new MySqlCommand("SELECT Id FROM roles WHERE Code = 'ADMIN' FOR UPDATE", app, transaction);
+                await lockCommand.ExecuteScalarAsync();
+                await transaction.RollbackAsync();
+            }
+        }
+        finally
+        {
+            await ExecuteSqlAsync(root, $"DROP USER IF EXISTS '{user}'@'%'");
+        }
+    }
+
+    private static async Task ExecuteSqlAsync(MySqlConnection connection, string sql)
+    {
+        await using var command = new MySqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
     }
 
     [Theory]
@@ -244,5 +310,44 @@ public sealed class AdminAuditMySqlTests(AdminMySqlFactory factory) : IClassFixt
         if (ifMatch is not null) message.Headers.TryAddWithoutValidation("If-Match", $"\"{ifMatch}\"");
         if (correlationId is not null) message.Headers.Add("X-Correlation-ID", correlationId);
         return client.SendAsync(message);
+    }
+}
+
+/// <summary>Runs repository SQL files written for the mysql client (DELIMITER aware).</summary>
+internal static class SqlScript
+{
+    public static string Locate(string relativePath)
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, relativePath);
+            if (File.Exists(candidate)) return candidate;
+        }
+        throw new FileNotFoundException($"Could not find {relativePath} above {AppContext.BaseDirectory}.");
+    }
+
+    public static IEnumerable<string> Statements(string script)
+    {
+        var delimiter = ";";
+        var current = new System.Text.StringBuilder();
+        foreach (var rawLine in script.Split('\n'))
+        {
+            var line = rawLine.TrimEnd('\r');
+            var trimmed = line.Trim();
+            if (current.Length == 0 && (trimmed.Length == 0 || trimmed.StartsWith("--", StringComparison.Ordinal))) continue;
+            if (trimmed.StartsWith("DELIMITER ", StringComparison.OrdinalIgnoreCase))
+            {
+                delimiter = trimmed["DELIMITER ".Length..].Trim();
+                continue;
+            }
+            if (trimmed.EndsWith(delimiter, StringComparison.Ordinal))
+            {
+                current.AppendLine(line.TrimEnd()[..^delimiter.Length]);
+                yield return current.ToString();
+                current.Clear();
+            }
+            else current.AppendLine(line);
+        }
+        if (current.ToString().Trim().Length > 0) yield return current.ToString();
     }
 }

@@ -1,3 +1,5 @@
+using Dharma.SharedKernel.Abstractions;
+
 namespace Dharma.PoojaSamagri.Application;
 
 /// <summary>A pooja shop as administrators see it, including its owner.</summary>
@@ -42,6 +44,9 @@ public interface IShopStore
 {
     Task<ShopSnapshot?> GetShopAsync(Guid shopId, CancellationToken cancellationToken = default);
     Task<PagedResult<ShopSnapshot>> ListShopsAsync(ShopListQuery query, CancellationToken cancellationToken = default);
+
+    /// <summary>Shops owned by the user, by name. A user owns at most a handful of shops.</summary>
+    Task<IReadOnlyList<ShopSnapshot>> ListShopsOwnedByAsync(Guid ownerUserId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -56,10 +61,25 @@ public interface IShopAccessService
 
     /// <summary>One shop, if it exists and <paramref name="ownerUserId"/> owns it; otherwise null.</summary>
     Task<OwnedShopDto?> GetOwnedShopAsync(Guid ownerUserId, Guid shopId, CancellationToken cancellationToken = default);
+
+    /// <summary>The shops <paramref name="ownerUserId"/> owns. Never includes anyone else's shop.</summary>
+    Task<IReadOnlyList<OwnedShopDto>> ListOwnedShopsAsync(Guid ownerUserId, CancellationToken cancellationToken = default);
 }
 
-public sealed class ShopAccessService(IShopStore store) : IShopAccessService
+public sealed class ShopAccessService(IShopStore store) : IShopAccessService, IShopOwnershipQuery
 {
+    public async Task<IReadOnlyList<OwnedShopDto>> ListOwnedShopsAsync(Guid ownerUserId, CancellationToken cancellationToken = default)
+    {
+        if (ownerUserId == Guid.Empty) return [];
+        var shops = await store.ListShopsOwnedByAsync(ownerUserId, cancellationToken);
+        return shops.Where(shop => shop.OwnerUserId == ownerUserId)
+            .Select(shop => new OwnedShopDto(shop.Id, shop.Name, shop.IsActive, shop.CreatedAtUtc, shop.UpdatedAtUtc))
+            .ToArray();
+    }
+
+    public async Task<int> CountShopsOwnedByAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        userId == Guid.Empty ? 0 : (await store.ListShopsOwnedByAsync(userId, cancellationToken)).Count;
+
     public async Task<PagedResult<AdminShopDto>> ListShopsAsync(ShopListQuery query, CancellationToken cancellationToken = default)
     {
         var page = await store.ListShopsAsync(query, cancellationToken);

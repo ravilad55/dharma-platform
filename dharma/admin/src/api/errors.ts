@@ -8,6 +8,8 @@ export interface ApiProblem {
   detail?: string;
   code?: string;
   traceId?: string;
+  /** Field validation messages keyed by camelCase field name (catalog administration). */
+  errors?: Record<string, string[]>;
 }
 
 export interface NormalizedApiError {
@@ -38,6 +40,23 @@ const codeMessages: Record<string, string> = {
   user_not_found: "The user was not found.",
   role_not_manageable: "This role cannot be managed from the portal.",
   users_query_invalid: "Please check the search and filters and try again.",
+  owns_shops: "This user still owns a shop. Reassign or transfer the shop first.",
+  // Catalog administration (Dharma.Admin.Api product, category and partner endpoints).
+  category_invalid: "Please check the highlighted fields and try again.",
+  product_invalid: "Please check the highlighted fields and try again.",
+  category_name_taken: "Another category already uses this name.",
+  sku_taken: "Another product of this shop already uses this SKU.",
+  category_not_found: "The category was not found. It may have been removed.",
+  product_not_found: "The product was not found. It may have been removed.",
+  shop_not_found: "The shop was not found or you do not manage it.",
+  review_forbidden: "Only Dharma administrators can approve or reject products.",
+  categories_query_invalid: "Please check the search and filters and try again.",
+  products_query_invalid: "Please check the search and filters and try again.",
+  shops_query_invalid: "Please check the search and filters and try again.",
+  image_required: "Choose an image file.",
+  image_too_large: "Images can be at most 5 MB.",
+  image_type_unsupported: "Use a JPEG, PNG or WebP image.",
+  image_storage_unavailable: "Image uploads are not available right now. Please try again later.",
 };
 
 const statusMessages: Record<number, string> = {
@@ -47,6 +66,8 @@ const statusMessages: Record<number, string> = {
   404: "The requested item was not found.",
   409: "This item was changed by someone else. Refresh and try again.",
   412: "This item was changed by someone else. Refresh and try again.",
+  413: "The file is too large.",
+  415: "This file type is not supported.",
   422: "Please check the details you entered and try again.",
   428: "This item could not be updated safely. Refresh and try again.",
 };
@@ -69,6 +90,29 @@ export function normalizeApiError(error: unknown): NormalizedApiError {
  * Converts any failure into a message that is safe to show. Server-side details (stack traces,
  * exception text, 5xx problem details) are never surfaced.
  */
+/**
+ * Field messages from a 400/409 problem's `errors` extension (catalog administration), first message
+ * per field. The server writes these as user-facing validation text, so they can be shown as-is.
+ */
+export function getFieldErrors(error: unknown): Record<string, string> {
+  if (!isAxiosError<ApiProblem>(error) || !error.response) return {};
+  const { status, data } = error.response;
+  if ((status !== 400 && status !== 409) || !data?.errors || typeof data.errors !== "object") {
+    return {};
+  }
+  const fields: Record<string, string> = {};
+  for (const [field, messages] of Object.entries(data.errors)) {
+    const first = Array.isArray(messages) ? messages[0] : undefined;
+    if (typeof first === "string" && first.length > 0) fields[field] = first;
+  }
+  return fields;
+}
+
+/** `code` of an API problem, if the failure was one. */
+export function getErrorCode(error: unknown): string | undefined {
+  return normalizeApiError(error).code;
+}
+
 export function getErrorMessage(error: unknown, fallback = genericErrorMessage): string {
   const normalized = normalizeApiError(error);
 
@@ -76,7 +120,10 @@ export function getErrorMessage(error: unknown, fallback = genericErrorMessage):
     return "Unable to reach the Dharma server. Check your connection and try again.";
   }
   if (normalized.kind !== "http" || normalized.status === undefined) return fallback;
-  if (normalized.status >= 500) return fallback;
+  // 5xx stays generic, except a 503 with a known code (e.g. image storage temporarily unavailable).
+  const knownUnavailable =
+    normalized.status === 503 && normalized.code !== undefined && normalized.code in codeMessages;
+  if (normalized.status >= 500 && !knownUnavailable) return fallback;
 
   if (normalized.status === 429 || normalized.code === "rate_limited") {
     return normalized.retryAfterSeconds

@@ -599,18 +599,20 @@ Status 2026-12-14: implemented (uncommitted) except the row versions. See
 | Role-management API and access-control page | M | D15 | ✅ |
 | Admin endpoint-policy enumeration test | S | — | ✅ |
 | Reusable portal components (data table, confirm dialog, status chip, upload) | M | — | ✅ table, filter bar, confirm dialog, form error, permission controls. Upload deferred to Phase 1 (images). |
-| Row versions on `products` and `orders` (part of S3 and S6) | S | migration approval | ⏸ Deferred to Phases 1/2. Role changes use a derived version + `If-Match` (no column). |
+| Row versions on `products` and `orders` (part of S3 and S6) | S | migration approval | ✅ products and categories (Phase 1): existing `UpdatedAtUtc` as EF concurrency token, `If-Match`, no new column. Orders: Phase 2. |
 
 ### Phase 1: catalog administration
 
-| Item | Complexity | Depends on |
-|---|---|---|
-| Admin catalog query service (inactive items, shop filter) | S | — |
-| Category CRUD (API and UI) | S | D11, Phase 0 audit |
-| Shop CRUD, activation, `IsPlatformOperated`, owner "my shops" | M | D1, D2, S1 |
-| Product create and edit for admin and owner, with an ownership test matrix | L | D10, S3, Phase 0 |
-| Product image (single, S3 pre-signed) | M | S3/CloudFront |
-| Shop onboarding workflow | L | D13, S1, role API |
+Status 2026-12-14: see [26](26-catalog-administration.md).
+
+| Item | Complexity | Depends on | Status |
+|---|---|---|---|
+| Admin catalog query service (inactive items, shop filter) | S | — | ✅ |
+| Category CRUD (API and UI) | S | D11, Phase 0 audit | ✅ (no hierarchy: not in schema) |
+| Shop CRUD, activation, `IsPlatformOperated`, owner "my shops" | M | D1, D2, S1 | ⏸ owner "my shops" list only (`GET partner/shops`); shop CRUD and flag not started |
+| Product create and edit for admin and owner, with an ownership test matrix | L | D10, S3, Phase 0 | ✅ incl. approval workflow (`products.ApprovalStatus`) |
+| Product image (single, S3 pre-signed) | M | S3/CloudFront | ◐ upload through the API with byte validation and a storage port; local adapter for dev/test; S3 adapter pending |
+| Shop onboarding workflow | L | D13, S1, role API | ⏸ |
 
 ### Phase 2: inventory and order operations
 

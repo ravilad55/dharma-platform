@@ -1,3 +1,4 @@
+using Dharma.Api.Hosting;
 using Dharma.PoojaSamagri.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,7 @@ namespace Dharma.Api.Controllers;
 
 [ApiController]
 [Route("api/v1")]
-public sealed class ProductsController(ICatalogQueryService catalogQueryService) : ControllerBase
+public sealed class ProductsController(ICatalogQueryService catalogQueryService, ICustomerProductImageService productImages) : ControllerBase
 {
     [AllowAnonymous]
     [HttpGet("product-categories")]
@@ -42,5 +43,21 @@ public sealed class ProductsController(ICatalogQueryService catalogQueryService)
     {
         var product = await catalogQueryService.GetProductAsync(id, cancellationToken);
         return product is null ? NotFound() : Ok(product);
+    }
+
+    /// <summary>
+    /// A product's image, for products the customer catalog shows (active, available, approved,
+    /// active category and shop). Hidden products answer 404 like missing ones.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet("products/{id:guid}/image")]
+    [ProducesResponseType(typeof(FileStreamResult), StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetProductImage(Guid id, CancellationToken cancellationToken)
+    {
+        var image = await productImages.OpenAsync(id, cancellationToken);
+        // Short public caching: the URL changes when the image does, and a hidden product stops
+        // being served within minutes.
+        return image is null ? this.ImageNotFound() : this.ImageFile(image.Content, image.ContentType, "public, max-age=300");
     }
 }

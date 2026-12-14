@@ -14,7 +14,17 @@ public enum AdminAuditOutcome
 }
 
 /// <summary>Who performed an administrative operation, and the request it belongs to.</summary>
-public sealed record AuditActor(Guid UserId, Guid SessionId, string CorrelationId);
+public sealed record AuditActor(Guid UserId, Guid SessionId, string CorrelationId)
+{
+    /// <summary>
+    /// Actor id of operator commands that run outside the API with deployment credentials (for
+    /// example <c>bootstrap-admin</c>). It is not a user account.
+    /// </summary>
+    public static readonly Guid SystemOperatorId = Guid.Parse("00000000-0000-0000-0000-00000000005e");
+
+    /// <summary>An operator command run outside the API, with a fresh correlation id.</summary>
+    public static AuditActor SystemOperator() => new(SystemOperatorId, Guid.Empty, Guid.NewGuid().ToString("N"));
+}
 
 /// <summary>
 /// One administrative audit record. Use <see cref="Create"/>: it validates the identifiers and

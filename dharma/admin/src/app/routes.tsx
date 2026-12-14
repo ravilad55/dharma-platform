@@ -5,6 +5,7 @@ import { LoginPage } from "@/features/auth/LoginPage";
 import { RequireAuth, RequireRole } from "@/features/auth/guards";
 import { PortalRole } from "@/features/auth/roles";
 import { CategoriesPage } from "@/features/catalog/CategoriesPage";
+import { MyShopProductsPage } from "@/features/catalog/MyShopProductsPage";
 import { ProductsPage } from "@/features/catalog/ProductsPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { NotFoundPage } from "@/features/errors/NotFoundPage";
@@ -91,7 +92,7 @@ export const routes: RouteObject[] = [
             path: "my-shop/products",
             element: (
               <RequireRole allowed={shopOwner}>
-                <PlannedModulePage moduleKey="myShopProducts" />
+                <MyShopProductsPage />
               </RequireRole>
             ),
           },

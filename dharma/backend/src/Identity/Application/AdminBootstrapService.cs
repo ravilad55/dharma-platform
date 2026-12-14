@@ -34,15 +34,20 @@ public sealed record AdminBootstrapResult(AdminBootstrapOutcome Outcome, Guid? U
 /// never promoted.</item>
 /// <item>Running it again with the same phone changes nothing and reports success.</item>
 /// <item>Every outcome, refusals included, is written to <c>auth_audit_events</c>.</item>
+/// <item>The ADMIN grant and the refusals are also written to <c>admin_audit_events</c>, in the same
+/// transaction, with the system operator as the actor (approved Phase 0 decision 5).</item>
 /// </list>
 /// </summary>
 public sealed class AdminBootstrapService(
     IIdentityStore store,
     IAuditPublisher auditPublisher,
     IDistributedLock distributedLock,
-    ITransactionBoundary transactionBoundary)
+    ITransactionBoundary transactionBoundary,
+    IAdminAuditTrail adminAuditTrail,
+    TimeProvider? clock = null)
 {
     public const int MaxDisplayNameLength = 200;
+    public const string AuditAction = "identity.admin.bootstrap";
     private const string LockKey = "identity:admin-bootstrap";
 
     public async Task<AdminBootstrapResult> BootstrapAsync(string? phoneNumber, string? displayName, CancellationToken cancellationToken = default)
@@ -59,6 +64,7 @@ public sealed class AdminBootstrapService(
             return new(AdminBootstrapOutcome.Busy, null, "Another bootstrap run is in progress. Try again later.");
 
         AdminBootstrapResult? result = null;
+        var actor = AuditActor.SystemOperator();
         await transactionBoundary.ExecuteAsync(async ct =>
         {
             var existing = await store.GetUserByPhoneAsync(phone!.Normalized, ct);
@@ -71,6 +77,8 @@ public sealed class AdminBootstrapService(
                     ? new(AdminBootstrapOutcome.AlreadyBootstrapped, existing!.Id, "This phone number already belongs to an administrator. Nothing was changed.")
                     : new(AdminBootstrapOutcome.AdminAlreadyExists, null, "An administrator already exists. Bootstrap is disabled.");
                 await AuditAsync(isSameAdmin ? "Skipped" : "Refused", isSameAdmin ? null : "AdminAlreadyExists", existing?.Id, phone, ct);
+                // A repeat run changes nothing, so only the refusal is an administrative event.
+                if (!isSameAdmin) StageAdminAudit(actor, existing?.Id, AdminAuditOutcome.Denied, "admin_already_exists");
                 return;
             }
 
@@ -79,6 +87,7 @@ public sealed class AdminBootstrapService(
                 result = new(AdminBootstrapOutcome.ExistingAccountNotEligible, null,
                     "An account with this phone number already exists and cannot be promoted. Use a phone number with no Dharma account.");
                 await AuditAsync("Refused", "ExistingAccount", existing.Id, phone, ct);
+                StageAdminAudit(actor, existing.Id, AdminAuditOutcome.Denied, "existing_account");
                 return;
             }
 
@@ -94,11 +103,20 @@ public sealed class AdminBootstrapService(
 
             await store.SaveUserRoleAsync(new UserRole { UserId = user.Id, RoleId = adminRole.Id }, ct);
             await AuditAsync("Success", null, user.Id, phone, ct);
+            StageAdminAudit(actor, user.Id, AdminAuditOutcome.Succeeded, null);
             result = new(AdminBootstrapOutcome.Created, user.Id, "Administrator account created.");
         }, cancellationToken);
 
         return result!;
     }
+
+    // Role codes only: the phone number and display name are not recorded.
+    private void StageAdminAudit(AuditActor actor, Guid? userId, AdminAuditOutcome outcome, string? reason) =>
+        adminAuditTrail.Stage(AdminAuditEntry.Create(
+            actor, AuditAction, "user", userId?.ToString() ?? "unknown", outcome, (clock ?? TimeProvider.System).GetUtcNow(), reason,
+            after: outcome == AdminAuditOutcome.Succeeded
+                ? new Dictionary<string, string?>(StringComparer.Ordinal) { ["roles"] = RoleCodes.Admin, ["role"] = RoleCodes.Admin }
+                : null));
 
     private Task AuditAsync(string outcome, string? reason, Guid? userId, PhoneNumber phone, CancellationToken cancellationToken) =>
         auditPublisher.PublishAsync(new AuthAuditEvent

@@ -55,6 +55,9 @@ Admin API:
 | `GET /api/v1/admin/shops` | `AdminOnly` |
 | `GET /api/v1/partner/shops/{shopId}` | `PoojaShopOnly` + ownership through `pooja_shops.OwnerUserId` (404 if not owned) |
 | `GET /api/v1/product-categories`, `/products`, `/products/{id}` | `AdminOnly` (shop-owner product access is deferred until ownership enforcement exists) |
+| `GET /api/v1/partner/shops` | `PoojaShopOnly`; only the caller's shops |
+| `/api/v1/admin/product-categories/**`, `/api/v1/admin/products/**` | `AdminOnly` (catalog administration, see [26](26-catalog-administration.md)) |
+| `/api/v1/partner/shops/{shopId}/product-categories`, `/api/v1/partner/shops/{shopId}/products/**` | `PoojaShopOnly` + ownership checked in the service on every call (404 if not owned) |
 
 Every admin endpoint without an explicit policy falls back to `PortalUser` (default **and** fallback
 policy). The admin login routes moved from `/auth/admin/*` on the customer host to `/auth/*` on the

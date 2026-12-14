@@ -43,6 +43,17 @@ public sealed class ShopAccessServiceTests
         Assert.Contains(page.Items, s => s.Id == ShopB.Id && !s.IsActive && s.OwnerUserId == OwnerB);
     }
 
+    [Fact]
+    public async Task OwnedShops_AndOwnershipCount_CoverOnlyTheOwnersShops()
+    {
+        var owned = await service.ListOwnedShopsAsync(OwnerA);
+
+        Assert.Equal([ShopA.Id], owned.Select(s => s.Id));
+        Assert.Equal(1, await service.CountShopsOwnedByAsync(OwnerA));
+        Assert.Equal(0, await service.CountShopsOwnedByAsync(Guid.NewGuid()));
+        Assert.Empty(await service.ListOwnedShopsAsync(Guid.Empty));
+    }
+
     [Theory]
     [InlineData(0, 20)]
     [InlineData(1, 0)]
@@ -60,5 +71,8 @@ public sealed class ShopAccessServiceTests
 
         public Task<PagedResult<ShopSnapshot>> ListShopsAsync(ShopListQuery query, CancellationToken cancellationToken = default) =>
             Task.FromResult(new PagedResult<ShopSnapshot>(shops.Skip(query.Skip).Take(query.PageSize).ToArray(), query.Page, query.PageSize, shops.Length));
+
+        public Task<IReadOnlyList<ShopSnapshot>> ListShopsOwnedByAsync(Guid ownerUserId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<ShopSnapshot>>(shops.Where(s => s.OwnerUserId == ownerUserId).ToArray());
     }
 }

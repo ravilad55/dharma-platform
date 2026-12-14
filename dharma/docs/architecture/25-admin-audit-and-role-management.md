@@ -167,6 +167,9 @@ Bookings placeholders are unchanged.
 
 ## 8. Decisions needing approval
 
+All six were approved on 2026-12-14 and implemented or verified in Phase 1; see
+[26 §2](26-catalog-administration.md#2-phase-0-decisions-approved--verification). Original list:
+
 1. Revoke `UPDATE, DELETE` on `admin_audit_events` from the application DB user (DB-level
    immutability).
 2. Audit retention and export policy, and who may read the audit (viewer is Phase 5).

@@ -46,7 +46,27 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
     /// </summary>
     private static readonly HashSet<string> KnownPartnerEndpoints = new(StringComparer.Ordinal)
     {
-        "GET api/v1/partner/shops/{shopId:guid}"
+        "GET api/v1/partner/shops",
+        "GET api/v1/partner/shops/{shopId:guid}",
+        "GET api/v1/partner/shops/{shopId:guid}/product-categories",
+        "GET api/v1/partner/shops/{shopId:guid}/products",
+        "GET api/v1/partner/shops/{shopId:guid}/products/{productId:guid}",
+        "POST api/v1/partner/shops/{shopId:guid}/products",
+        "PUT api/v1/partner/shops/{shopId:guid}/products/{productId:guid}",
+        "POST api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/activate",
+        "POST api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/deactivate",
+        "GET api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/image",
+        "PUT api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/image",
+        "DELETE api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/image"
+    };
+
+    /// <summary>
+    /// Partner endpoints without a shop id: they are filtered by the signed-in owner instead, and
+    /// have their own test below. Every other partner endpoint must be scoped by {shopId:guid}.
+    /// </summary>
+    private static readonly HashSet<string> OwnerFilteredPartnerEndpoints = new(StringComparer.Ordinal)
+    {
+        "GET api/v1/partner/shops"
     };
 
     private static readonly HashSet<string> KnownPolicies = new(StringComparer.Ordinal)
@@ -128,25 +148,99 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
     {
         var partner = Endpoints().Where(endpoint => endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal)).ToArray();
         Assert.Equal(KnownPartnerEndpoints.Order(StringComparer.Ordinal), partner.Select(endpoint => endpoint.Key).Order(StringComparer.Ordinal));
-        Assert.All(partner, endpoint => Assert.Contains("{shopId:guid}", endpoint.Pattern, StringComparison.Ordinal));
+        Assert.All(partner.Where(endpoint => !OwnerFilteredPartnerEndpoints.Contains(endpoint.Key)),
+            endpoint => Assert.Contains("{shopId:guid}", endpoint.Pattern, StringComparison.Ordinal));
 
         var ownerA = await factory.SeedUserAsync("+919420000011", RoleCodes.PoojaShop);
         var ownerB = await factory.SeedUserAsync("+919420000012", RoleCodes.PoojaShop);
         var admin = await factory.SeedUserAsync("+919420000013", RoleCodes.Admin);
         var shopA = Guid.NewGuid();
+        var shopB = Guid.NewGuid();
         factory.Shops.Add(shopA, ownerA.Id, "Shop A");
+        factory.Shops.Add(shopB, ownerB.Id, "Shop B");
+        var category = factory.Catalog.AddCategory($"Policy sweep {Guid.NewGuid():N}");
+        // With a stored image, so the image endpoint has something to serve to the right owner.
+        var imageKey = PoojaSamagri.Application.ProductImageKeys.New(Guid.NewGuid(), ".png");
+        await factory.Images.SaveAsync(imageKey, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], "image/png");
+        var productA = factory.Catalog.AddProduct(shopA, "Shop A", category, "Shop A lamp", "SWEEP-A", imageUrl: imageKey);
         var tokenA = AdminApiFactory.MintAccessToken(ownerA, await factory.SeedSessionAsync(ownerA), AuthPolicyOptions.AdminAudience, RoleCodes.PoojaShop);
         var tokenB = AdminApiFactory.MintAccessToken(ownerB, await factory.SeedSessionAsync(ownerB), AuthPolicyOptions.AdminAudience, RoleCodes.PoojaShop);
         var adminToken = AdminApiFactory.MintAccessToken(admin, await factory.SeedSessionAsync(admin), AuthPolicyOptions.AdminAudience, RoleCodes.Admin);
         using var client = factory.CreateClient();
+        var values = new Dictionary<string, Guid>(StringComparer.Ordinal) { ["shopId"] = shopA, ["productId"] = productA.Id };
 
-        foreach (var endpoint in partner.Where(endpoint => endpoint.Method == "GET"))
+        foreach (var endpoint in partner.Where(endpoint => endpoint.Method == "GET" && !OwnerFilteredPartnerEndpoints.Contains(endpoint.Key)))
         {
-            var url = "/" + FillRoute(endpoint.Pattern, shopA);
+            var url = "/" + FillRoute(endpoint.Pattern, values);
             Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, url, tokenA));
             Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(client, url, tokenB));
             Assert.Equal(HttpStatusCode.Forbidden, await StatusAsync(client, url, adminToken));
         }
+
+        // Every write on shop A's data, sent by shop B's owner with a valid body and the current
+        // version, is answered as missing and changes nothing; an administrator is refused outright.
+        var version = Dharma.SharedKernel.Abstractions.EntityVersion.Of(productA.UpdatedAtUtc);
+        foreach (var endpoint in partner.Where(endpoint => endpoint.Method != "GET"))
+        {
+            var url = "/" + FillRoute(endpoint.Pattern, values);
+            Assert.True(await WriteStatusAsync(client, endpoint, url, tokenB, version, category.Id) == HttpStatusCode.NotFound, $"{endpoint.Key} did not refuse another owner");
+            Assert.True(await WriteStatusAsync(client, endpoint, url, adminToken, version, category.Id) == HttpStatusCode.Forbidden, $"{endpoint.Key} did not refuse an administrator");
+        }
+        var unchanged = factory.Catalog.Product(productA.Id)!;
+        Assert.Equal(("Shop A lamp", true, (string?)imageKey, productA.UpdatedAtUtc), (unchanged.Name, unchanged.IsActive, unchanged.ImageUrl, unchanged.UpdatedAtUtc));
+        Assert.Contains(imageKey, factory.Images.Keys); // the image file was not removed either
+        Assert.DoesNotContain((await factory.Catalog.ListProductsAsync(PoojaSamagri.Application.AdminProductQuery.Create(pageSize: 100))).Items,
+            product => product.Name == "Intruder product");
+    }
+
+    private static async Task<HttpStatusCode> WriteStatusAsync(HttpClient client, EndpointInfo endpoint, string url, string token, string version, Guid categoryId)
+    {
+        using var request = new HttpRequestMessage(new HttpMethod(endpoint.Method), url);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        request.Headers.TryAddWithoutValidation("If-Match", $"\"{version}\"");
+        if (endpoint.Pattern.EndsWith("/image", StringComparison.Ordinal) && endpoint.Method == "PUT")
+        {
+            var form = new MultipartFormDataContent();
+            var file = new ByteArrayContent([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13]);
+            file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            form.Add(file, "file", "lamp.png");
+            request.Content = form;
+        }
+        else if (endpoint.Method is "POST" or "PUT" && (endpoint.Pattern.EndsWith("/products", StringComparison.Ordinal) || endpoint.Pattern.EndsWith("{productId:guid}", StringComparison.Ordinal)))
+        {
+            request.Content = System.Net.Http.Json.JsonContent.Create(new { categoryId, name = "Intruder product", sku = "SWEEP-A", price = 1m, isAvailable = true });
+        }
+        using var response = await client.SendAsync(request);
+        return response.StatusCode;
+    }
+
+    [Fact]
+    public async Task OwnerFilteredPartnerList_ReturnsOnlyTheCallersShops()
+    {
+        var ownerA = await factory.SeedUserAsync("+919420000021", RoleCodes.PoojaShop);
+        var ownerB = await factory.SeedUserAsync("+919420000022", RoleCodes.PoojaShop);
+        var admin = await factory.SeedUserAsync("+919420000023", RoleCodes.Admin);
+        var shopA = Guid.NewGuid();
+        var shopB = Guid.NewGuid();
+        factory.Shops.Add(shopA, ownerA.Id, "List shop A");
+        factory.Shops.Add(shopB, ownerB.Id, "List shop B");
+        using var client = factory.CreateClient();
+
+        async Task<string> BodyAsync(User user, string role)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/partner/shops");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",
+                AdminApiFactory.MintAccessToken(user, await factory.SeedSessionAsync(user), AuthPolicyOptions.AdminAudience, role));
+            using var response = await client.SendAsync(request);
+            return $"{(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}";
+        }
+
+        var listA = await BodyAsync(ownerA, RoleCodes.PoojaShop);
+        Assert.StartsWith("200 ", listA, StringComparison.Ordinal);
+        Assert.Contains(shopA.ToString(), listA, StringComparison.Ordinal);
+        Assert.DoesNotContain(shopB.ToString(), listA, StringComparison.Ordinal);
+        Assert.DoesNotContain(shopA.ToString(), await BodyAsync(ownerB, RoleCodes.PoojaShop), StringComparison.Ordinal);
+        Assert.StartsWith("403 ", await BodyAsync(admin, RoleCodes.Admin), StringComparison.Ordinal);
     }
 
     private static async Task<HttpStatusCode> StatusAsync(HttpClient client, string url, string token)
@@ -180,11 +274,14 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
             .ToList();
     }
 
-    private static string FillRoute(string pattern, Guid id) =>
+    private static string FillRoute(string pattern, Guid id) => FillRoute(pattern, new Dictionary<string, Guid>(StringComparer.Ordinal), id);
+
+    private static string FillRoute(string pattern, Dictionary<string, Guid> values, Guid? fallback = null) =>
         RouteParameter().Replace(pattern, match => match.Groups["name"].Value switch
         {
             "roleCode" => RoleCodes.Admin,
-            _ => id.ToString()
+            var name when values.TryGetValue(name, out var value) => value.ToString(),
+            _ => (fallback ?? Guid.NewGuid()).ToString()
         });
 
     [GeneratedRegex("\\{(?<name>[A-Za-z]+)(:[^}]*)?\\}")]

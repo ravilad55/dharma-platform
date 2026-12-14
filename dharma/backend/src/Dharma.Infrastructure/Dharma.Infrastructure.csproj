@@ -13,6 +13,9 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.20" />
+    <!-- Direct reference: Pomelo 8.0.3 only brings Relational 8.0.13, and Design (PrivateAssets=all) does not flow
+         8.0.20 to the hosts, so the Admin API would load 8.0.13 at runtime and fail building the model. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.20" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.20">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

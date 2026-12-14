@@ -81,6 +81,15 @@ public sealed class AdminRoleManagementApiTests(AdminApiFactory factory) : IClas
         Assert.Equal("CUSTOMER,POOJA_SHOP", record.After!["roles"]);
         Assert.Equal(TimeSpan.Zero, record.OccurredAtUtc.Offset);
 
+        // Approved Phase 0 decision 4: an owner keeps POOJA_SHOP until the shop is transferred.
+        using var refused = await SendAsync(HttpMethod.Delete, $"/api/v1/admin/users/{target.User.Id}/roles/POOJA_SHOP", admin.Token, afterAssign.Version, correlationId: "corr-remove-0");
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal("owns_shops", await CodeAsync(refused));
+        var denied = Assert.Single(Audit.Entries, entry => entry.Actor.CorrelationId == "corr-remove-0");
+        Assert.Equal((AdminAuditOutcome.Denied, "owns_shops"), (denied.Outcome, denied.Reason));
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(HttpMethod.Get, $"/api/v1/partner/shops/{shopId}", target.Token)).StatusCode);
+
+        factory.Shops.Add(shopId, admin.User.Id, "Target shop"); // ownership transferred
         using var removed = await SendAsync(HttpMethod.Delete, $"/api/v1/admin/users/{target.User.Id}/roles/POOJA_SHOP", admin.Token, afterAssign.Version, correlationId: "corr-remove-1");
         Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(HttpMethod.Get, $"/api/v1/partner/shops/{shopId}", target.Token)).StatusCode);
