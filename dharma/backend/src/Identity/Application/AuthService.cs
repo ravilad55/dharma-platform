@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using Dharma.Identity.Domain;
 using Dharma.SharedKernel.Abstractions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Dharma.Identity.Application;
 
@@ -13,8 +15,22 @@ public sealed class AuthService(
     TimeProvider clock,
     IDistributedLock distributedLock,
     IAuthRateLimiter rateLimiter,
-    ITransactionBoundary transactionBoundary) : IAuthService
+    ITransactionBoundary transactionBoundary,
+    ILogger<AuthService>? logger = null) : IAuthService
 {
+    private readonly ILogger log = logger ?? NullLogger<AuthService>.Instance;
+
+    // Never include the phone number, the OTP or provider messages: only ids, durations and type names.
+    private static readonly Action<ILogger, Guid, string, Exception?> LogAdminOtpDeliveryFailed =
+        LoggerMessage.Define<Guid, string>(LogLevel.Warning, new EventId(1001, "AdminOtpDeliveryFailed"),
+            "Admin OTP delivery failed for challenge {ChallengeId} ({Failure}); the caller received the generic response.");
+    private static readonly Action<ILogger, Guid, string, Exception?> LogAdminOtpDeliveryAuditFailed =
+        LoggerMessage.Define<Guid, string>(LogLevel.Error, new EventId(1002, "AdminOtpDeliveryAuditFailed"),
+            "Could not audit the failed admin OTP delivery for challenge {ChallengeId} ({ExceptionType}).");
+    private static readonly Action<ILogger, double, double, Exception?> LogAdminOtpMinimumExceeded =
+        LoggerMessage.Define<double, double>(LogLevel.Warning, new EventId(1003, "AdminOtpMinimumResponseTimeExceeded"),
+            "Admin OTP request took {ElapsedMs} ms, longer than the configured minimum of {MinimumMs} ms; response timing may reveal account eligibility. Raise Authentication:AdminOtpMinimumResponseTime.");
+
     /// <summary>
     /// Customer mode registers unknown phones as customers. Admin mode never registers anyone and
     /// admits only existing, active ADMIN or POOJA_SHOP accounts. Both share one OTP implementation:
@@ -30,8 +46,51 @@ public sealed class AuthService(
     public Task<OtpRequestResult> RequestOtpAsync(OtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) =>
         RequestOtpCoreAsync(request, ipAddress, RequireClient(AuthClient.Customer, LoginMode.Customer), cancellationToken);
 
-    public Task<OtpRequestResult> RequestAdminOtpAsync(OtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) =>
-        RequestOtpCoreAsync(request, ipAddress, RequireClient(AuthClient.Admin, LoginMode.Admin), cancellationToken);
+    /// <summary>
+    /// Admin OTP request. Every outcome that is not a cancellation (code sent, decoy challenge,
+    /// provider failure, validation error or rate limit) completes no sooner than
+    /// <see cref="AuthPolicyOptions.AdminOtpMinimumResponseTime"/> after this method starts, so the time
+    /// taken does not reveal whether the phone belongs to an eligible account.
+    /// </summary>
+    public async Task<OtpRequestResult> RequestAdminOtpAsync(OtpRequest request, string? ipAddress, CancellationToken cancellationToken = default)
+    {
+        var mode = RequireClient(AuthClient.Admin, LoginMode.Admin);
+        var started = clock.GetTimestamp();
+        OtpRequestResult result;
+        try
+        {
+            result = await RequestOtpCoreAsync(request, ipAddress, mode, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            await WaitForAdminMinimumResponseTimeAsync(started, cancellationToken);
+            throw;
+        }
+        await WaitForAdminMinimumResponseTimeAsync(started, cancellationToken);
+        return result;
+    }
+
+    private async Task WaitForAdminMinimumResponseTimeAsync(long started, CancellationToken cancellationToken)
+    {
+        var minimum = policy.AdminOtpMinimumResponseTime;
+        var elapsed = clock.GetElapsedTime(started);
+        if (elapsed >= minimum)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (minimum > TimeSpan.Zero)
+                LogAdminOtpMinimumExceeded(log, Math.Round(elapsed.TotalMilliseconds), minimum.TotalMilliseconds, null);
+            return;
+        }
+
+        // Timers run on a coarse system tick and may fire slightly early, so wait until the
+        // high-resolution elapsed time has really reached the minimum.
+        while (elapsed < minimum)
+        {
+            var wait = TimeSpan.FromMilliseconds(Math.Ceiling((minimum - elapsed).TotalMilliseconds));
+            await Task.Delay(wait, clock, cancellationToken);
+            elapsed = clock.GetElapsedTime(started);
+        }
+    }
 
     public Task<AuthSession> VerifyOtpAsync(VerifyOtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) =>
         VerifyOtpCoreAsync(request, ipAddress, RequireClient(AuthClient.Customer, LoginMode.Customer), cancellationToken);
@@ -92,7 +151,11 @@ public sealed class AuthService(
             }, ct);
         }, cancellationToken);
 
-        if (deliver)
+        if (deliver && mode == LoginMode.Admin)
+        {
+            await DeliverAdminOtpAsync(phone.Normalized, otp, challenge.Id, cancellationToken);
+        }
+        else if (deliver)
         {
             var delivery = await otpProvider.SendAsync(phone.Normalized, otp, cancellationToken);
             if (!delivery.Accepted)
@@ -105,6 +168,53 @@ public sealed class AuthService(
 
         return new OtpRequestResult(challenge.Id, Mask(phone.Normalized), challenge.ExpiresAt, challenge.ResendAvailableAt);
     }
+
+    /// <summary>
+    /// Sends an admin OTP. If the provider rejects the request or throws, the caller still receives
+    /// the generic accepted response: a 503 would reveal that the phone is eligible, because ineligible
+    /// phones never reach the provider. The challenge is left exactly like a decoy challenge (current,
+    /// with a code nobody knows), so verification also behaves identically. The failure is logged and
+    /// audited without the phone number, the code or provider messages. Cancellation still propagates.
+    /// </summary>
+    private async Task DeliverAdminOtpAsync(string normalizedPhone, string otp, Guid challengeId, CancellationToken cancellationToken)
+    {
+        string? failure;
+        try
+        {
+            var delivery = await otpProvider.SendAsync(normalizedPhone, otp, cancellationToken);
+            failure = delivery.Accepted ? null : "ProviderRejected";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex) // any provider error is contained; only its type name is recorded
+        {
+            failure = Truncate($"ProviderException:{ex.GetType().Name}", 100);
+        }
+
+        if (failure is null) return;
+
+        LogAdminOtpDeliveryFailed(log, challengeId, failure, null);
+        try
+        {
+            await transactionBoundary.ExecuteAsync(ct => auditPublisher.PublishAsync(new AuthAuditEvent
+            {
+                EventType = "AdminOtpDeliveryFailed",
+                ChallengeId = challengeId,
+                Outcome = "Failed",
+                Reason = failure,
+                CorrelationId = Guid.NewGuid().ToString(),
+                SafeMetadata = Mask(normalizedPhone)
+            }, ct), cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogAdminOtpDeliveryAuditFailed(log, challengeId, ex.GetType().Name, null);
+        }
+    }
+
+    private static string Truncate(string value, int maxLength) => value.Length <= maxLength ? value : value[..maxLength];
 
     private async Task<AuthSession> VerifyOtpCoreAsync(VerifyOtpRequest request, string? ipAddress, LoginMode mode, CancellationToken cancellationToken)
     {
@@ -384,13 +494,14 @@ public sealed class AuthService(
         return ToCurrentUser(user, session, roles);
     }
 
-    public async Task<AccountAccess?> GetAccountAccessAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default)
+    public async Task<AccountAccess?> GetAccountAccessAsync(Guid userId, Guid sessionId, bool includeRoles = true, CancellationToken cancellationToken = default)
     {
         var user = await store.GetUserAsync(userId, cancellationToken);
         if (user is null) return null;
         var session = await store.GetSessionAsync(sessionId, cancellationToken);
         var sessionActive = session is not null && session.UserId == userId && session.IsActive(clock.GetUtcNow());
-        return new AccountAccess(user.IsActive, sessionActive, await GetRoleCodesAsync(userId, cancellationToken));
+        var roles = includeRoles ? await GetRoleCodesAsync(userId, cancellationToken) : [];
+        return new AccountAccess(user.IsActive, sessionActive, roles);
     }
 
     private Session NewSession(Guid userId, DateTimeOffset now) => new() { UserId = userId, ExpiresAt = now.Add(policy.RefreshTokenLifetime) };

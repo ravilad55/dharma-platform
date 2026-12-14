@@ -49,12 +49,16 @@ Redis on `127.0.0.1:6380`, with their own containers and volumes.
 ```bash
 docker compose -f docker-compose.test.yml up -d --wait
 
-export DHARMA_TEST_MYSQL='Server=localhost;Port=3307;User=root;Password=dharma_test_root;'
-export DHARMA_TEST_REDIS='localhost:6380'
-dotnet test backend/Dharma.sln
+export DHARMA_TEST_MYSQL='Server=127.0.0.1;Port=3307;User=root;Password=dharma_test_root;'
+export DHARMA_TEST_REDIS='127.0.0.1:6380'
+dotnet test backend/Dharma.sln -m:1   # one test project at a time on the shared test stack
 
 docker compose -f docker-compose.test.yml down      # add -v to delete the test volumes
 ```
+
+Use `127.0.0.1`, not `localhost`. The containers publish IPv4 only, and on Windows `localhost` tries
+`::1` first, which adds about 2 s to every MySQL connection open. Measured on 2026-12-14: an account
+check went from 2.08 s to 56 ms at p50.
 
 Guard rails (`backend/tests/Shared/IsolatedTestInfrastructure.cs`):
 
@@ -86,6 +90,10 @@ dotnet run --project backend/src/Dharma.Api/Dharma.Api.csproj
 # so start the customer API (or apply migrations) first.
 dotnet run --project backend/src/Dharma.Admin.Api/Dharma.Admin.Api.csproj
 ```
+
+Admin OTP requests always take at least `Authentication:AdminOtpMinimumResponseTime` (default
+`00:00:02`, allowed range above 0 up to 30 s), so response time does not reveal which phones are
+administrators. Keep it above the SMS provider's worst-case latency.
 
 Create the first administrator (only while no ADMIN exists; never promotes an existing account):
 

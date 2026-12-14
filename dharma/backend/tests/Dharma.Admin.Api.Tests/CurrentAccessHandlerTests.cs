@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Dharma.Admin.Api.Authorization;
+using Dharma.Api.Hosting.Authorization;
 using Dharma.Identity.Application;
 using Dharma.Identity.Domain;
 using Microsoft.AspNetCore.Authorization;
@@ -59,20 +60,53 @@ public sealed class CurrentAccessHandlerTests
         Assert.True(result.HasSucceeded);
     }
 
-    private static async Task<AuthorizationHandlerContext> EvaluateAsync(AccountAccess? access, CurrentAccessRequirement requirement, params string[] claimedRoles)
+    [Fact]
+    public async Task RoleRequirement_OnAHostThatDoesNotLoadRoles_FailsClosed()
+    {
+        var result = await EvaluateAsync(new AccountAccess(true, true, [RoleCodes.Admin]), new CurrentAccessRequirement(AdminRole, true), loadRoles: false);
+
+        Assert.False(result.HasSucceeded);
+        Assert.Contains(result.FailureReasons, reason => reason.Message == "roles_not_loaded");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheHostSettingDecidesWhetherRolesAreQueried(bool loadRoles)
+    {
+        var service = new FixedAccessAuthService(new AccountAccess(true, true, []));
+        await EvaluateAsync(service, new CurrentAccessRequirement(null, true), loadRoles);
+
+        Assert.Equal(loadRoles, service.LastIncludeRoles);
+    }
+
+    private static Task<AuthorizationHandlerContext> EvaluateAsync(AccountAccess? access, CurrentAccessRequirement requirement, params string[] claimedRoles) =>
+        EvaluateAsync(new FixedAccessAuthService(access), requirement, loadRoles: true, claimedRoles);
+
+    private static Task<AuthorizationHandlerContext> EvaluateAsync(AccountAccess? access, CurrentAccessRequirement requirement, bool loadRoles) =>
+        EvaluateAsync(new FixedAccessAuthService(access), requirement, loadRoles);
+
+    private static async Task<AuthorizationHandlerContext> EvaluateAsync(FixedAccessAuthService service, CurrentAccessRequirement requirement, bool loadRoles, params string[] claimedRoles)
     {
         var claims = new List<Claim> { new("sub", Guid.NewGuid().ToString()), new("sid", Guid.NewGuid().ToString()) };
         claims.AddRange(claimedRoles.Select(role => new Claim(ClaimTypes.Role, role)));
         var user = new ClaimsPrincipal(new ClaimsIdentity(claims, "Bearer"));
         var context = new AuthorizationHandlerContext([requirement], user, null);
-        var handler = new CurrentAccessHandler(new CurrentAccountAccess(new FixedAccessAuthService(access)), new HttpContextAccessor());
+        var options = new CurrentAccessOptions(loadRoles);
+        var handler = new CurrentAccessHandler(new CurrentAccountAccess(service, options), new HttpContextAccessor(), options);
         await handler.HandleAsync(context);
         return context;
     }
 
     private sealed class FixedAccessAuthService(AccountAccess? access) : IAuthService
     {
-        public Task<AccountAccess?> GetAccountAccessAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default) => Task.FromResult(access);
+        public bool? LastIncludeRoles { get; private set; }
+
+        public Task<AccountAccess?> GetAccountAccessAsync(Guid userId, Guid sessionId, bool includeRoles = true, CancellationToken cancellationToken = default)
+        {
+            LastIncludeRoles = includeRoles;
+            return Task.FromResult(access);
+        }
         public Task<OtpRequestResult> RequestOtpAsync(OtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<AuthSession> VerifyOtpAsync(VerifyOtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<AuthSession> RefreshAsync(RefreshRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();

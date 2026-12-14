@@ -79,7 +79,10 @@ public sealed class JwtTokenService : ITokenService
             Issuer = policy.Issuer,
             Audience = policy.Audience,
             Expires = expires.UtcDateTime,
-            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256)
+            // The kid lets validators pick the right key during a rotation overlap.
+            SigningCredentials = new SigningCredentials(
+                new SymmetricSecurityKey(key) { KeyId = string.IsNullOrWhiteSpace(policy.SigningKeyId) ? null : policy.SigningKeyId },
+                SecurityAlgorithms.HmacSha256)
         };
         var handler = new JwtSecurityTokenHandler();
         return (handler.WriteToken(handler.CreateToken(descriptor)), expires);
@@ -95,6 +98,9 @@ public static class IdentityDependencyInjection
     {
         services.AddOptions<AuthPolicyOptions>()
             .Bind(configuration.GetSection("Authentication"))
+            .Validate(options => options.AdminOtpMinimumResponseTime > TimeSpan.Zero
+                    && options.AdminOtpMinimumResponseTime <= AuthPolicyOptions.MaxAdminOtpMinimumResponseTime,
+                "Authentication:AdminOtpMinimumResponseTime must be greater than zero and at most 30 seconds.")
             .ValidateOnStart();
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<AuthPolicyOptions>>().Value);
         services.AddSingleton<IIdentityStore, InMemoryIdentityStore>();

@@ -43,7 +43,11 @@ public sealed class CustomerApiFactory : WebApplicationFactory<Program>
 
     /// <summary>An access token signed with this host's key but issued for <paramref name="audience"/>.</summary>
     public static string MintAccessToken(User user, Session session, string audience, params string[] roles) =>
-        new JwtTokenService(Options.Create(new AuthPolicyOptions { SigningKey = SigningKey, Audience = audience }))
+        Mint(user, session, audience, AuthPolicyOptions.CustomerIssuer, SigningKey, roles);
+
+    /// <summary>An access token with the issuer and signing key chosen by the test.</summary>
+    public static string Mint(User user, Session session, string audience, string issuer, string signingKey, params string[] roles) =>
+        new JwtTokenService(Options.Create(new AuthPolicyOptions { SigningKey = signingKey, Audience = audience, Issuer = issuer }))
             .CreateAccessToken(user, session, roles).Token;
 }
 
@@ -76,6 +80,20 @@ public sealed class CustomerApiSeparationTests(CustomerApiFactory factory) : ICl
         Assert.Equal(HttpStatusCode.Unauthorized, (await Get("/api/v1/cart", adminToken)).StatusCode);
         // The same token for the customer audience is accepted, so only the audience made the difference.
         Assert.Equal(HttpStatusCode.OK, (await Get("/api/v1/auth/me", customerToken)).StatusCode);
+    }
+
+    [Fact]
+    public async Task TokenSignedWithAnotherKey_IsRejected_EvenWithCustomerAudienceAndIssuer()
+    {
+        var (user, session) = await SeedSessionAsync("+919500000011", RoleCodes.Customer);
+        const string adminHostKey = "a-different-hosts-signing-key-0123456789";
+        var foreign = CustomerApiFactory.Mint(user, session, AuthPolicyOptions.CustomerAudience, AuthPolicyOptions.CustomerIssuer, adminHostKey, RoleCodes.Customer);
+        var adminIssuer = CustomerApiFactory.Mint(user, session, AuthPolicyOptions.CustomerAudience, AuthPolicyOptions.AdminIssuer, CustomerApiFactory.SigningKey, RoleCodes.Customer);
+        var own = CustomerApiFactory.MintAccessToken(user, session, AuthPolicyOptions.CustomerAudience, RoleCodes.Customer);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Get("/api/v1/auth/me", foreign)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Get("/api/v1/auth/me", adminIssuer)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Get("/api/v1/auth/me", own)).StatusCode);
     }
 
     [Fact]

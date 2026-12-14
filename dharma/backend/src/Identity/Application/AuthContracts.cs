@@ -13,10 +13,22 @@ public enum AuthClient
     Admin
 }
 
+/// <summary>A validation-only signing key kept during rotation.</summary>
+public sealed class JwtSigningKey
+{
+    public string KeyId { get; init; } = string.Empty;
+    public string Key { get; init; } = string.Empty;
+}
+
 public sealed record AuthPolicyOptions
 {
     public const string CustomerAudience = "dharma-customer";
     public const string AdminAudience = "dharma-admin-api";
+    public const string CustomerIssuer = "dharma-api";
+    public const string AdminIssuer = "dharma-admin-api";
+
+    /// <summary>HMAC-SHA256 keys must be at least 256 bits (32 bytes of the UTF-8 key string).</summary>
+    public const int MinimumSigningKeyBytes = 32;
 
     /// <summary>
     /// Start of every refresh token issued by the admin API. The stored hash covers the whole token,
@@ -38,10 +50,40 @@ public sealed record AuthPolicyOptions
     public TimeSpan AccessTokenLifetime { get; init; } = TimeSpan.FromMinutes(10);
     public TimeSpan RefreshTokenLifetime { get; init; } = TimeSpan.FromDays(30);
     public TimeSpan RefreshTokenIdleLifetime { get; init; } = TimeSpan.FromDays(7);
-    public string Issuer { get; init; } = "dharma-api";
+    public string Issuer { get; init; } = CustomerIssuer;
     public string Audience { get; init; } = CustomerAudience;
+
+    /// <summary>
+    /// The host's active signing key: signs every access token this host issues. Each API host has
+    /// its own key (its own secret), so neither host can validate the other's tokens.
+    /// </summary>
     public string SigningKey { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Identifier of <see cref="SigningKey"/>, written as the JWT <c>kid</c> header. Required in
+    /// Production so keys can be rotated. Tokens issued without a <c>kid</c> are still validated
+    /// against every accepted key.
+    /// </summary>
+    public string? SigningKeyId { get; init; }
+
+    /// <summary>
+    /// Earlier keys of this host, accepted for validation only during a rotation overlap and never
+    /// used for signing. Remove each one once every token it signed has expired (access-token
+    /// lifetime plus clock skew).
+    /// </summary>
+    public IReadOnlyList<JwtSigningKey> PreviousSigningKeys { get; init; } = [];
     public int MaxSessionsPerUser { get; init; } = 5;
+
+    /// <summary>
+    /// Admin API only: every admin OTP request takes at least this long, measured from the start of
+    /// the request handling, whether or not the phone is eligible and a code is sent. This hides the
+    /// SMS-provider round trip that only eligible phones incur. Set it above the provider's
+    /// worst-case latency. Configured as <c>Authentication:AdminOtpMinimumResponseTime</c>.
+    /// </summary>
+    public TimeSpan AdminOtpMinimumResponseTime { get; init; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>Upper bound accepted for <see cref="AdminOtpMinimumResponseTime"/>.</summary>
+    public static readonly TimeSpan MaxAdminOtpMinimumResponseTime = TimeSpan.FromSeconds(30);
 }
 
 public sealed record OtpRequest(string PhoneNumber, string DeviceId);
@@ -91,7 +133,12 @@ public interface IAuthService
     /// The account's current status, session status and roles from the database, or null when the
     /// user does not exist. Used to authorize admin API requests without trusting token claims.
     /// </summary>
-    Task<AccountAccess?> GetAccountAccessAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// The account's current state for per-request authorization: active flag, whether the given
+    /// session exists, belongs to the user and is active (not revoked, not expired), and, when
+    /// <paramref name="includeRoles"/> is true, the current role codes. Null if the user does not exist.
+    /// </summary>
+    Task<AccountAccess?> GetAccountAccessAsync(Guid userId, Guid sessionId, bool includeRoles = true, CancellationToken cancellationToken = default);
 }
 
 public sealed class AuthException(string code, int statusCode, string message) : Exception(message)

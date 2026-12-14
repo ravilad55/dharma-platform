@@ -89,3 +89,22 @@ LEFT JOIN customer_profiles cp ON cp.UserId = u.Id
 WHERE cp.UserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.UserId = u.Id)
 ORDER BY owned_shops DESC, u.CreatedAt;
+
+-- -------------------------------------------------------------------------------------
+-- SECTION D: manual role assignment template (NOT run; per-account decision required)
+-- -------------------------------------------------------------------------------------
+-- For an account listed in SECTION C that the product owner approves as a shop owner.
+-- Replace <USER_ID>, review, run with ROLLBACK first, then COMMIT only with approval.
+-- Admins are never created here: use the bootstrap-admin command.
+/*
+START TRANSACTION;
+INSERT IGNORE INTO roles (Id, Code, Description)
+VALUES ('22222222-2222-2222-2222-222222222222', 'POOJA_SHOP', 'Pooja shop owner');
+INSERT IGNORE INTO user_roles (UserId, RoleId, AssignedAt)
+SELECT u.Id, r.Id, UTC_TIMESTAMP(6)
+FROM users u JOIN roles r ON r.Code = 'POOJA_SHOP'
+WHERE u.Id = '<USER_ID>'
+  AND EXISTS (SELECT 1 FROM pooja_shops s WHERE s.OwnerUserId = u.Id);
+SELECT ROW_COUNT() AS pooja_shop_roles_granted;
+ROLLBACK;   -- <-- COMMIT only with approval
+*/

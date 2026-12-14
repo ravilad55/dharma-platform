@@ -9,6 +9,8 @@
 - Branch: `developer` — HEAD `3e5a51a` (Merge PR #1, `feature/booking-03-availability`)
 - Branch update: P0 fixes from §3.2 were committed as `0805c2a` on `feature/admin-panel-project`.
 - Admin portal Phase 1 (frontend only) is in progress on this branch; see §10.
+- Admin scope (2026-12-14): E-commerce Admin first, then Pandit Management, then Booking Management;
+  Restaurant needs separate approval. See §14.
 - Backend authorization phase (2026-12-14, uncommitted): database roles, admin OTP login, policies,
   first-admin bootstrap, CORS. See §11.
 - Admin API host split (2026-12-14, uncommitted): new `Dharma.Admin.Api` (audience `dharma-admin-api`)
@@ -323,7 +325,7 @@ From `17-approved-v1-decisions.md` unless noted:
    - commit on a feature branch and open a PR to `developer`
 2. **Remaining P0 fixes:**
    - fail startup when `Authentication:SigningKey` is missing in any non-Development/Test environment
-   - enforce `User.IsActive`
+   - ~~enforce `User.IsActive`~~ done for every authenticated customer request (§13.7)
    - return 401 (not 500) from `CustomerId()`
    - replay on an idempotency unique-key race instead of returning 500
    - generate a per-install UUID `deviceId` (persisted in SecureStore)
@@ -347,8 +349,11 @@ From `17-approved-v1-decisions.md` unless noted:
    - Order payment and status transitions
    - Inventory reservation
    - Production SMS OTP provider
-8. **Later:** Restaurant/menu → Delivery → Notifications (FCM) → reviews/favorites/profile/settings
-   → OpenSearch search → E2E tests → Admin web portal and Partner app.
+8. **Admin portal:** follow the phased admin scope in §14: E-commerce Admin (roadmap in
+   `architecture/24-ecommerce-admin-gap-analysis.md`), then Pandit Management, then Booking
+   Management.
+9. **Later:** Restaurant/menu (needs approval) → Delivery → Notifications (FCM) →
+   reviews/favorites/profile/settings → OpenSearch search → E2E tests → Partner app.
 
 ---
 
@@ -481,16 +486,14 @@ Build: 0 errors; MSB3277 warning (EF Core Relational 8.0.13 vs 8.0.20), which wa
 
 ### 12.2 Open items
 
-1. **Admin OTP dispatch (approval needed).** Reliable background dispatch was requested. It is not
-   possible without a schema change: the outbox has no dispatcher, lease or attempt columns, and an
-   OTP in its payload would be plain text. Sending stays synchronous. Options:
-   - (a) Durable outbox dispatch. Needs approval for a migration (lease and attempt columns), plus code
-     encryption or reference-only payloads.
-   - (b) Recommended first step: a fixed minimum response time for admin `request-otp` on both the
-     eligible and the ineligible path. This needs no infrastructure change and closes the timing gap.
-   - (c) An in-memory queue. Not durable, so it is rejected.
-2. **Timing side channel.** Admin `request-otp` for an eligible phone waits for the SMS provider, but an
-   ineligible phone does not. Option 1(b) addresses this.
+1. **Admin OTP dispatch: option (b) implemented (approved 2026-12-14).** Every admin `request-otp`
+   takes at least `Authentication:AdminOtpMinimumResponseTime` (default 2 s, validated 0 < x ≤ 30 s).
+   Provider failures on the admin API return the generic 202 and are logged and audited
+   (`AdminOtpDeliveryFailed`) without codes or secrets. Details: `22-admin-api-host.md`. Durable
+   background dispatch (option a) remains unimplemented; it would need a migration.
+2. **Timing side channel, residual.** Equalised up to the configured minimum. A provider call slower
+   than the minimum still makes that request slower; it is logged as
+   `AdminOtpMinimumResponseTimeExceeded`.
 3. **Customer API role lag.** A deactivated customer keeps access to customer endpoints until the access
    token expires (≤ 10 min), but cannot refresh or call `/me`.
 4. **Shared signing key and issuer** across hosts. Audience is the boundary; per-host keys would be
@@ -503,12 +506,233 @@ Build: 0 errors; MSB3277 warning (EF Core Relational 8.0.13 vs 8.0.20), which wa
 8. **Deployment.** Two ECS services and CloudFront routing to the admin host are not yet designed in
    `10-deployment.md`.
 9. **Admin audit table:** still unapproved; not created.
-10. **Intermittent `ConcurrentRefreshTests` failure (cause not confirmed).**
-    - In 3 of 14 full-suite runs, neither of two simultaneous refreshes of the same token returned 200
-      (`ConcurrentRefresh_WithSameToken_*` twice, `ConcurrentRefresh_Repeated_RunsSafely` once).
-      Two of those runs overlapped with other test processes on the same isolated Redis.
-    - It never reproduced in 12 isolated runs or in 6 consecutive clean full runs.
-    - Failing safe means no duplicate rotation was observed. The refresh logic differs from the
-      committed version only in a read-only user lookup before consumption.
-    - These tests had no earlier baseline: they had never been run before.
-    - The assertion now reports both status codes and bodies, so the next occurrence can be diagnosed.
+10. **Intermittent `ConcurrentRefreshTests` failure: cause not confirmed, not fixed.** Evidence so far:
+    - In 3 of 14 full-suite runs (all test classes in parallel), neither of two simultaneous refreshes
+      returned 200. Two of those runs overlapped with other test processes on the same Redis.
+    - Code analysis: only the request that wins the Redis lock can return 200, and the loser can only
+      get 409. So in those runs the winner itself failed (401 or 500). That points to an infrastructure
+      error under load (for example a Redis or MySQL timeout) rather than a rotation bug. The refresh
+      path differs from the committed version only by a read-only user lookup.
+    - Investigation on the isolated stack, refresh class only, no full suites:
+      - 8/8 class runs passed with no load.
+      - 8/8 passed under CPU stress (8 busy processes).
+      - Two Redis fault-injection attempts (pausing writes right after the verify step) were
+        inconclusive, because the pause did not land in time.
+    - Proven deterministically (`RefreshLockFailureTests`): a failing lock store or a held lock never
+      consumes or revokes the token, and a retry succeeds.
+    - The assertion now prints both status codes and bodies, and server logs are printed for failing
+      tests. The next occurrence will identify the failing request.
+
+### 12.3 Admin OTP minimum response time: tests (2026-12-14)
+
+| Suite | Result |
+|---|---|
+| `Dharma.Unit.Tests` (16 new in `AdminOtpResponseTimeTests`, 2 new in `RefreshLockFailureTests`) | 154/154 |
+| `Dharma.Admin.Api.Tests` non-MySQL (3 new in `AdminOtpResponseTests`: identical HTTP responses, config validation) | 25/25 |
+| `AdminAuthorizationMySqlTests` (isolated MySQL 3307 / Redis 6380) | 1/1 |
+| `Dharma.Architecture.Tests` | 17/17 |
+| Customer DB-free integration (`AuthApiTests`, `ApiFoundationTests`, `CustomerApiSeparationTests`, CORS) | 31/31; customer OTP test files unchanged |
+| `ConcurrentRefreshTests` class alone on the isolated stack | 8/8 without load and 8/8 under CPU stress (3 tests per run) |
+
+---
+
+## 13. P0 security and reliability pass (2026-12-14, uncommitted)
+
+No schema or migration changes. Customer authentication contracts are unchanged.
+
+### 13.1 Separate JWT signing keys (done)
+
+- Each host signs and validates with **its own** key (`Authentication:SigningKey` from its own
+  secret).
+- The admin host now also has its own issuer, `dharma-admin-api`, alongside its own audience. The
+  customer issuer and audience are unchanged.
+- Rotation:
+  - `Authentication:SigningKeyId` is written as the JWT `kid`, and is required in Production.
+  - `Authentication:PreviousSigningKeys[]` are accepted for validation only.
+  - Tokens without a `kid` are still validated (backward compatible).
+- Startup refuses:
+  - the other host's issuer or audience;
+  - keys shorter than 32 bytes;
+  - duplicate previous key ids, or a previous key equal to the active one.
+- Each host logs its key id and a 12-character fingerprint (EventId 2001 `JwtSigningKeys`).
+- An architecture test forbids keys in committed settings files.
+- Code:
+  - `Dharma.Api.Hosting/Configuration/JwtSigningKeys.cs`, `DharmaHostExtensions.cs`;
+  - `AuthContracts.cs`, `AuthInfrastructure.cs` (`kid`);
+  - admin `appsettings.json` (issuer).
+- Rotation runbook: `docs/architecture/23-api-hosts-deployment.md` §10.
+
+### 13.2 Intermittent concurrent-refresh failure (cause identified and reproduced; test made deterministic)
+
+- **Evidence.** In both failing full-suite runs whose output was kept, the refresh step executed the
+  reuse-detection writes (`UPDATE refresh_token_nodes SET RevokedAt`, `UPDATE sessions SET State`).
+  Passing runs only execute those in the later, deliberate reuse step.
+- **Which assertion failed.** The failing line was `Assert.Equal(1, failed)`, the 409 count, not the
+  success count. The §12 note misread this.
+- **Cause.** Under full-suite load, the second "concurrent" request sometimes reached the Redis lock
+  only after the first had completed and released it. It then found the token consumed, which is
+  reuse by design: 401 `refresh_reuse_detected`, and the family is revoked. The result was one 200
+  and one 401 instead of one 200 and one 409. This is a **test timing assumption**, not a rotation
+  bug.
+- **Reproduced deterministically** on the isolated stack by
+  `DuplicateRefresh_ArrivingAfterTheFirstCompleted_IsTreatedAsReuse`: the same token is refreshed again
+  after the first refresh completed. It gives the same SQL and responses.
+- **Fix (tests only).** `ContentionGateLock` wraps the real Redis lock, so the request that wins the
+  lock holds it until the competing request has tried and failed. The concurrency tests now really
+  overlap. Failure messages now include both responses, what the lock gate saw, and the session's
+  audit trail.
+- **Product finding (decision needed, not changed).** A real client that retries a refresh after its
+  first response was lost is treated as token theft: the session is revoked and the user is signed
+  out. This is the approved strict-rotation design. A short grace period for the immediate retry
+  would be a security trade-off that needs approval.
+
+### 13.3 Customer API access after deactivation: approved and implemented (see §13.7)
+
+The previous worst case was a 10 min token lifetime plus the 5 min default clock skew: **15 min**.
+That applied after deactivation, logout and revocation by reuse detection. Every protected customer
+endpoint now checks the account and session per request.
+
+### 13.4 Role backfill dry run (done, read-only)
+
+`docs/development/role-backfill-dry-run-2026-12-14.md`. On the development database:
+- **0** CUSTOMER backfills needed.
+- **1** account for a manual decision: the development seed shop owner, who has no role. Candidate
+  for `POOJA_SHOP`; this needs approval.
+- No COMMIT was run.
+
+### 13.5 Production deployment design (done, not deployed)
+
+`docs/architecture/23-api-hosts-deployment.md`. Deployment blockers found:
+- B1: no production SMS provider.
+- B2: no forwarded-header handling. The per-IP OTP limit becomes global behind CloudFront and the ALB.
+- B3: no production migration job.
+- B4: readiness checks no dependencies.
+- B5: admin audit table and role API still unapproved.
+
+### 13.6 Tests (2026-12-14, isolated MySQL 3307 / Redis 6380; each DB suite run once, the refresh class run repeatedly on its own)
+
+| Suite | Result |
+|---|---|
+| `Dharma.Unit.Tests` | 154/154 |
+| `Dharma.Architecture.Tests` (+2: no keys in settings, per-host issuers) | 19/19 |
+| `Dharma.Admin.Api.Tests` (+12 `SigningKeyTests`; includes the MySQL end-to-end test) | 37/37 |
+| `Dharma.Integration.Tests` (+1 key-separation test, +1 reuse reproduction) | 72/72 |
+| `ConcurrentRefreshTests` alone (gated) | 5/5 runs plain and 5/5 under CPU stress, 4 tests each |
+
+**P0 checklist:** [x] separate signing keys · [x] refresh flake (test deterministic) · [x] immediate customer access revocation (§13.7, all tests passing) · [x] backfill dry run · [x] deployment design · [ ] admin audit table and role API (separate approval)
+
+### 13.7 Immediate customer API access revocation (approved P0, implemented and tested 2026-12-14)
+
+**Before.** A customer access token stayed usable for up to **15 minutes** (10 min lifetime plus
+5 min default clock skew) after any of these:
+- deactivation;
+- logout;
+- session revocation or expiry;
+- revocation by refresh-token reuse detection.
+
+**Now.** Every protected customer endpoint re-reads the account and the token's session from MySQL on
+each request. This covers both the `CustomerOnly` policy and plain `[Authorize]` through the default
+policy.
+- Allowed only when the user exists and is active, and the session exists, belongs to that user, is
+  `Active`, and has not expired. Otherwise **401** with a bearer challenge.
+- Mechanism: the admin API's `CurrentAccessRequirement`/handler, moved unchanged into
+  `Dharma.Api.Hosting/Authorization/CurrentAccess.cs` and shared by both hosts.
+  - The customer host skips the role query (`loadRoles: false`).
+  - `GetAccountAccessAsync` gained an optional `includeRoles` parameter.
+- **Fail closed.** A database error during the check reaches the global handler. The response is a
+  generic 500 `request-failed` ProblemDetails with a correlation id; the request is never served.
+- Unchanged:
+  - anonymous endpoints, including the catalog;
+  - JWT lifetime and clock skew;
+  - refresh rotation and reuse detection;
+  - customer OTP;
+  - admin authentication;
+  - response contracts, apart from the earlier 401.
+- No schema change, no migration, no cache, no Redis revocation list.
+- Docs: `14-authentication-architecture.md` §4, `16-authentication-security.md`,
+  `22-admin-api-host.md`.
+
+**Tests** (isolated MySQL 3307 / Redis 6380; projects run one at a time):
+- **New: `CustomerAccessRevocationTests`** (MySQL). Each test signs in for real, changes the account
+  or session after the token is issued, and reuses the same token:
+  - active session allowed;
+  - deactivation gives 401, and reactivation restores access;
+  - session Revoked / SecurityRevoked / Expired gives 401;
+  - logout gives 401;
+  - refresh-token reuse makes both the old and the rotated access token 401;
+  - a session past its expiry gives 401;
+  - another user's session, an unknown session or an unknown user gives 401;
+  - the anonymous catalog is unchanged, even with a revoked token;
+  - the customer sign-in and refresh flow is unchanged.
+- **New: `CustomerAccessFailClosedTests`:**
+  - a failing identity store gives 500 with a generic body that leaks no detail;
+  - endpoint coverage: every non-anonymous controller action carries the check.
+- **New architecture test** `CustomerPoliciesRevalidateAccountAndSessionPerRequest`; the admin
+  architecture test now points at the shared handler.
+- **Mutation check.** With the original customer policies restored temporarily, 9 of the 13 new
+  tests fail. The 4 that pass are the "unchanged behaviour" and fail-closed cases.
+- **Existing test fixed (tests only):** `OrderCreationTests.ConcurrentSameKeyCreatesExactlyOneOrder`.
+  - It failed 5/5 with the change and passed 5/5 without it.
+  - Diagnosis: the duplicate request reached the non-waiting cart lock after the first had finished,
+    because it was still opening a second MySQL connection for the new check. It then received the
+    idempotent replay: 201 with the same order. The database held exactly 1 order, so behaviour was
+    correct; the test's overlap assumption was not.
+  - Fix: `ContentionGateLock` (renamed property `LockGate`, with a new `GatedKeyPrefix`) now forces the
+    overlap for this test as well. The test keeps its assertions: one 201, one 409, one order.
+
+| Suite (final run, `dotnet test Dharma.sln -m:1`) | Result |
+|---|---|
+| `Dharma.Architecture.Tests` | 20/20 |
+| `Dharma.Integration.Tests` (+13 new) | 85/85 |
+| `Dharma.Unit.Tests` | 154/154 |
+| `Dharma.Admin.Api.Tests` | 40/40 |
+
+**Performance** (isolated stack on a Windows dev machine; temporary probe, now removed):
+- Queries: 2 extra SELECTs per protected request (1 before, 3 after on `GET /addresses`). Both are
+  primary-key lookups: EXPLAIN shows `const`, `PRIMARY`, 1 row each.
+- The check alone, in a new scope per call with a warm pool: p50 49–56 ms, p95 71–149 ms.
+- End-to-end latency, old vs new: p50 44/72 ms vs 59/72 ms. The difference is within run-to-run
+  noise in this environment, so no reliable latency delta could be measured.
+- With `localhost` in the connection string, every connection open costs about 2 s here (IPv6
+  fallback). Use `127.0.0.1`; `local-development.md` has been updated.
+
+**Limitations / risks:**
+- Every authenticated customer request now depends on MySQL: an outage fails these requests closed.
+- Two extra queries per request, with no caching (as instructed).
+- `/auth/me` still repeats the user and session read in `GetCurrentUserAsync`, as on the admin API.
+- A deactivated customer's logout now answers 401 instead of 204. The session is unusable either
+  way.
+- The customer role still comes from the token: removing CUSTOMER takes effect at the next refresh.
+
+---
+
+## 14. Admin portal scope and phased roadmap (2026-12-14)
+
+Detailed gap analysis and the E-commerce roadmap are in
+[`architecture/24-ecommerce-admin-gap-analysis.md`](architecture/24-ecommerce-admin-gap-analysis.md).
+
+| Order | Admin area | Status |
+|---|---|---|
+| 1 | **Pooja Samagri / E-commerce Admin** | **Current focus.** All new admin development goes here. |
+| 2 | Pandit Management | After E-commerce Admin is complete. Not started. |
+| 3 | Booking Management | After Pandit Management. Not started. |
+| — | Restaurant Management | Outside the current scope until separately approved. |
+
+**While E-commerce Admin is in progress:**
+- Keep the Pandits and Bookings navigation entries, their placeholder pages, and the dashboard
+  cards and shortcuts. Do not remove or hide them.
+- Do not implement Pandit or Booking admin functionality yet.
+- Keep the existing Pandit and Booking backend projects, APIs, database entities and documentation
+  unchanged.
+
+**E-commerce Admin delivery phases:**
+- **0:** audit table, role API, admin endpoint-policy test, shared components, row versions.
+- **1:** categories, shops, products and images, onboarding.
+- **2:** inventory and reservation, order queues and transitions, shop self-delivery, customer
+  management.
+- **3:** payments, webhooks and refunds.
+- **4:** outbox dispatcher, notifications and coupons.
+- **5:** dashboard KPIs, reports, audit viewer, end-to-end tests.
+
+**Decisions:** D1–D15 in the gap analysis §9. D15 (admin audit table and role-management API) blocks
+Phase 0.

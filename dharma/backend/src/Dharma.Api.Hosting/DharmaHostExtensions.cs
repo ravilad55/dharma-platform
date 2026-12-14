@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
@@ -29,6 +30,12 @@ public sealed record DharmaHostOptions(string Title, string Description, AuthCli
 /// </summary>
 public static class DharmaHostExtensions
 {
+    // Key id and a non-reversible fingerprint only: lets operators confirm that the hosts use different
+    // keys and that a rotation took effect, without exposing key material.
+    private static readonly Action<ILogger, string, string, string, string, string, int, Exception?> LogSigningKeys =
+        LoggerMessage.Define<string, string, string, string, string, int>(LogLevel.Information, new EventId(2001, "JwtSigningKeys"),
+            "{Title}: JWT issuer {Issuer}, audience {Audience}, signing key {KeyId} (fingerprint {Fingerprint}), {PreviousKeyCount} previous key(s) accepted for validation.");
+
     public static WebApplicationBuilder AddDharmaHost(this WebApplicationBuilder builder, DharmaHostOptions options)
     {
         EnsureSigningKey(builder);
@@ -36,11 +43,9 @@ public static class DharmaHostExtensions
         // The host, not configuration, decides which client it serves. Configuration supplies the
         // audience value for the environment; the admin host refuses the customer audience.
         builder.Services.PostConfigure<AuthPolicyOptions>(policy => policy.Client = options.Client);
-        var authPolicy = builder.Configuration.GetSection("Authentication").Get<AuthPolicyOptions>() ?? new AuthPolicyOptions();
-        if (string.IsNullOrWhiteSpace(authPolicy.Audience))
-            throw new InvalidOperationException("Authentication:Audience must be configured.");
-        if (options.Client == AuthClient.Admin && authPolicy.Audience == AuthPolicyOptions.CustomerAudience)
-            throw new InvalidOperationException("The admin API must not use the customer token audience.");
+        var authPolicy = ReadAuthPolicy(builder.Configuration);
+        // Own key, own issuer, own audience: refuses to start if any is shared with the other host.
+        JwtSigningKeys.Validate(authPolicy, options.Client, builder.Environment.IsProduction());
 
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
@@ -60,7 +65,8 @@ public static class DharmaHostExtensions
                 ValidAudience = authPolicy.Audience,
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(authPolicy.SigningKey)),
+                // The active key and any rotation-overlap keys of this host only.
+                IssuerSigningKeys = JwtSigningKeys.ValidationKeys(authPolicy),
                 NameClaimType = System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub,
                 RoleClaimType = System.Security.Claims.ClaimTypes.Role
             };
@@ -101,12 +107,19 @@ public static class DharmaHostExtensions
             }
         });
 
+        var authPolicy = ReadAuthPolicy(app.Configuration);
+        LogSigningKeys(app.Logger, options.Title, authPolicy.Issuer, authPolicy.Audience, authPolicy.SigningKeyId ?? "(no kid)",
+            JwtSigningKeys.Fingerprint(authPolicy.SigningKey), authPolicy.PreviousSigningKeys.Count, null);
+
         app.MapControllers();
         app.MapGet("/api/v1", () => TypedResults.Ok(new { name = options.Title, version = "v1" })).AllowAnonymous();
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
         app.MapHealthChecks("/health/ready").AllowAnonymous();
         return app;
     }
+
+    private static AuthPolicyOptions ReadAuthPolicy(IConfiguration configuration) =>
+        configuration.GetSection("Authentication").Get<AuthPolicyOptions>() ?? new AuthPolicyOptions();
 
     private static void EnsureSigningKey(WebApplicationBuilder builder)
     {

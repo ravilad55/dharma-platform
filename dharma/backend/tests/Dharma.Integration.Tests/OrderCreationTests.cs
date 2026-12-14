@@ -74,11 +74,27 @@ public sealed class OrderCreationTests(RedisMySqlWebApplicationFactory factory) 
     public async Task ConcurrentSameKeyCreatesExactlyOneOrder()
     {
         var setup = await CreateCheckoutSetup("+919876543325", "order-concurrent");
-        var first = CreateOrderResponse(setup.AddressId, "order-concurrent-1");
-        var second = CreateOrderResponse(setup.AddressId, "order-concurrent-1");
-        await Task.WhenAll(first, second);
+        // Each request first checks the account and session in MySQL, so on its own the second one can
+        // reach the cart lock after the first has finished and get the idempotent replay. The gate holds
+        // the first lease until the second attempt arrives, so the two genuinely overlap.
+        factory.LockGate.GatedKeyPrefix = $"cart:customer:{setup.CustomerId}";
+        factory.LockGate.Enabled = true;
+        Task<HttpResponseMessage> first, second;
+        try
+        {
+            first = CreateOrderResponse(setup.AddressId, "order-concurrent-1");
+            second = CreateOrderResponse(setup.AddressId, "order-concurrent-1");
+            await Task.WhenAll(first, second);
+        }
+        finally
+        {
+            factory.LockGate.Enabled = false;
+            factory.LockGate.GatedKeyPrefix = "auth:refresh:";
+        }
 
-        Assert.Equal(1, new[] { first.Result, second.Result }.Count(response => response.StatusCode == HttpStatusCode.Created));
+        var statuses = new[] { first.Result, second.Result }.Select(response => response.StatusCode).ToArray();
+        Assert.True(statuses.Count(status => status == HttpStatusCode.Created) == 1 && statuses.Count(status => status == HttpStatusCode.Conflict) == 1,
+            $"expected one 201 and one 409, got [{string.Join(", ", statuses)}]; lock gate: {factory.LockGate.LastOutcome}");
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
         Assert.Single(await db.Orders.Where(item => item.CustomerId == setup.CustomerId).ToListAsync());

@@ -25,6 +25,16 @@ Mobile is an untrusted public client. The backend owns identity, OTP, sessions, 
 - Refresh tokens are cryptographically random opaque values. Persist only a strong hash, token family ID, token-node ID, session ID, device metadata, expiry, consumed/revoked timestamps, and audit state.
 - Rotation is atomic. A consumed token presented again is token reuse, not a normal expiry; revoke the family/session and require OTP login.
 - Logout revokes the server session and clears mobile storage/cache. Security revocation records actor, reason, correlation ID, and timestamp without token material.
+- Revocation takes effect immediately on both APIs (implemented 2026-12-14). Every protected request
+  re-reads the account and session from MySQL. This applies after:
+  - deactivation;
+  - logout;
+  - session revocation or expiry;
+  - refresh-token reuse detection.
+
+  The old access token answers 401 on the next request, not after its remaining lifetime (previously
+  up to 15 minutes on the customer API). If the check cannot run, the request fails closed with a
+  generic 500. Details: `14-authentication-architecture.md` §4 and `22-admin-api-host.md`.
 - Device IDs are opaque application identifiers, not trusted identity. Avoid using hardware identifiers that create unnecessary tracking.
 - Enforce a configurable session/device limit with an explicit product policy; do not silently revoke an unrelated device.
 

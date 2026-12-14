@@ -67,9 +67,16 @@ admin host.
 - Each host sets `AuthPolicyOptions.Client` in code (`PostConfigure`), not from configuration.
   `AuthService` refuses the wrong login flow on each host (`InvalidOperationException`), so the
   customer host can never issue admin tokens and the admin host never creates customers.
-- **Access tokens:** each host validates only its own audience. The admin host refuses to start if
-  its configured audience equals `dharma-customer`. Both hosts share issuer and signing key, so the
-  audience is the separating control (see risks).
+- **Access tokens:** separated three ways.
+  - **Signing key:** each host has its own key from its own secret.
+  - **Issuer:** `dharma-api` for the customer host, `dharma-admin-api` for the admin host.
+  - **Audience:** `dharma-customer` for the customer host, `dharma-admin-api` for the admin host.
+
+  Each host validates only its own keys, issuer and audience, and tests show a token fails when any
+  one of the three differs. Startup refuses the other host's issuer or audience, keys shorter than
+  32 bytes, and (in Production) a missing key id. Rotation uses a `kid` and validation-only
+  `PreviousSigningKeys`; see [23 Deployment](23-api-hosts-deployment.md) §10. Customer token contracts
+  are unchanged: same issuer, audience and claims, and tokens without a `kid` still validate.
 - **Refresh tokens:** admin refresh tokens carry the prefix `adm.`. The stored hash covers the
   **whole** token, prefix included, so stripping or adding the prefix gives an unknown token. Base64url
   output never contains `.`, so no existing customer token can start with `adm.`, and all existing
@@ -85,8 +92,12 @@ admin host.
   user takes effect on the next request.
 - **Refresh (both hosts):** an inactive user, or an admin-host session whose user no longer holds a
   portal role, gets the session revoked, audit `SessionRevoked`/`Denied`, and `401 session_revoked`.
-- **Customer API:** `/auth/me` returns 401 for an inactive user. Other customer endpoints still trust
-  the access token until it expires (at most 10 minutes); see risks.
+- **Customer API, every request (2026-12-14):** the same handler, from
+  `Dharma.Api.Hosting/Authorization/CurrentAccess.cs`, checks on every protected endpoint that the
+  user is active and the session is active and belongs to the user. Failures answer 401. The customer
+  host does not load roles: two primary-key queries. Previously a token stayed usable for up to
+  15 minutes (10-minute lifetime plus 5-minute clock skew). Details are in
+  `14-authentication-architecture.md` §4.
 
 ### Login
 
@@ -109,16 +120,38 @@ admin host.
 - **Migrations:** only the customer host applies migrations (Development only, through
   `DevelopmentDatabase`). The admin host never migrates.
 
-## OTP delivery (open item)
+## Admin OTP request: minimum response time (approved option b, 2026-12-14)
 
-The approval asked for reliable background dispatch of admin OTPs without fire-and-forget. The
-current infrastructure cannot do this safely:
+Durable background dispatch would need a schema change: the outbox has no dispatcher, lease or
+attempt columns, and an OTP in its payload would be plain text. Sending therefore stays synchronous.
+Timing is equalised instead:
 
-- The outbox has no dispatcher, hosted service, lease or attempt columns.
-- Putting the OTP in the outbox payload would store the code in plain text.
+- **Config:** `Authentication:AdminOtpMinimumResponseTime` (TimeSpan; admin host default `00:00:02`).
+  It is validated at startup: it must be greater than 0 and at most 30 s. The customer API ignores it.
+- **Where it applies:** `AuthService.RequestAdminOtpAsync` reads a high-resolution timestamp first,
+  before validation, rate limiting, any database work or SMS. Every non-cancelled outcome waits
+  until the minimum has passed: code sent, decoy challenge, provider failure, validation error, and
+  rate limit or cooldown.
+- **How it waits:** `Task.Delay(remaining, TimeProvider, cancellationToken)`. The wait re-checks the
+  elapsed time, so a coarse timer cannot finish early. Cancellation stops the wait and propagates;
+  no response is produced.
+- **Provider failure (admin only):** a rejected or throwing SMS provider returns the same 202 and body
+  as every other phone. The challenge is left like a decoy (current, with a code nobody knows), so
+  verification also fails identically (`otp_invalid` until lockout). The failure is:
+  - logged as warning `AdminOtpDeliveryFailed` (challenge id and failure type only);
+  - audited as `AdminOtpDeliveryFailed`/`Failed` with Reason `ProviderRejected` or
+    `ProviderException:<type>`.
 
-Admin OTP sending therefore stays **synchronous, as before**, pending approval of one of the options in
-`docs/AI_PROJECT_STATUS.md` §12.
+  The OTP, the phone number and provider messages are never recorded. Only the masked phone goes into
+  the audit metadata, as for the other OTP events.
+- **Overrun:** if handling takes longer than the minimum (for example a slow provider), a warning
+  `AdminOtpMinimumResponseTimeExceeded` is logged without account details. That request's timing may
+  reveal eligibility, so set the minimum above the provider's worst-case latency.
+- **Unchanged:**
+  - Customer OTP behaviour, including 503 `otp_provider_unavailable` and no padding.
+  - OTP expiry, resend cooldown, rate limits, lockout and persistence of failed attempts.
+  - No OTP is ever sent to unknown, inactive or ineligible phones, and admin login never creates
+    accounts.
 
 ## Testing
 
@@ -143,10 +176,13 @@ Admin OTP sending therefore stays **synchronous, as before**, pending approval o
 
 ## Consequences and risks
 
-- **Shared signing key and issuer:** the audience check is the only boundary between the two token
-  types. Separate signing keys per host would be defence in depth (configuration only, no code change).
-- **Customer API role lag:** a deactivated customer keeps API access until the access token expires
-  (≤ 10 min), but cannot refresh.
+- **Separate signing keys** depend on operations: the two secrets must hold different keys. Each host
+  logs its key fingerprint at startup so a deployment check can compare them.
+- **Customer API access is checked per request (resolved 2026-12-14):** a deactivated customer, or
+  a revoked or expired session, is refused on the next request. The cost is two primary-key queries
+  per protected request, and a MySQL outage now also fails authenticated customer requests (fail
+  closed). Customer *roles* are still read from the token (`CustomerOnly` uses `RequireRole`); a
+  removed CUSTOMER role takes effect at the next refresh.
 - **No role-management API yet:** roles change only through bootstrap or SQL.
 - **Role-less legacy users:** these must be reviewed with `scripts/db/role-backfill-review.sql`, a
   review-only script that is not run automatically.

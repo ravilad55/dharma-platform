@@ -21,6 +21,7 @@ namespace Dharma.Admin.Api.Tests;
 public sealed class AdminApiFactory : WebApplicationFactory<Program>
 {
     public const string SigningKey = "admin-api-tests-signing-key-0123456789";
+    public static readonly TimeSpan MinimumResponseTime = TimeSpan.FromMilliseconds(200);
 
     public CapturingOtpProvider Otp { get; } = new();
     public InMemoryShopStore Shops { get; } = new();
@@ -31,6 +32,7 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Default", string.Empty);
         builder.UseSetting("Redis:ConnectionString", string.Empty);
         builder.UseSetting("Authentication:SigningKey", SigningKey);
+        builder.UseSetting("Authentication:AdminOtpMinimumResponseTime", MinimumResponseTime.ToString());
         builder.ConfigureTestServices(services =>
         {
             if (services.Any(descriptor => descriptor.ServiceType == typeof(DharmaDbContext)))
@@ -63,9 +65,13 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
         return session;
     }
 
-    /// <summary>An access token signed with the host's key, for any audience and any claimed roles.</summary>
+    /// <summary>An access token signed with this host's key and issuer, for any audience and any claimed roles.</summary>
     public static string MintAccessToken(User user, Session session, string audience, params string[] roles) =>
-        new JwtTokenService(Options.Create(new AuthPolicyOptions { SigningKey = SigningKey, Audience = audience }))
+        Mint(user, session, audience, AuthPolicyOptions.AdminIssuer, SigningKey, null, roles);
+
+    /// <summary>An access token with every setting chosen by the test.</summary>
+    public static string Mint(User user, Session session, string audience, string issuer, string signingKey, string? keyId, params string[] roles) =>
+        new JwtTokenService(Options.Create(new AuthPolicyOptions { SigningKey = signingKey, SigningKeyId = keyId, Audience = audience, Issuer = issuer }))
             .CreateAccessToken(user, session, roles).Token;
 
     private static Role RoleFor(string code) => code switch
@@ -81,8 +87,13 @@ public sealed class CapturingOtpProvider : IOtpProvider
 {
     private readonly ConcurrentDictionary<string, string> otps = new();
 
+    /// <summary>Simulates an SMS provider outage: rejects (false) or throws (true); null delivers.</summary>
+    public bool? FailWithException { get; set; }
+
     public Task<OtpDeliveryResult> SendAsync(string normalizedPhone, string otp, CancellationToken cancellationToken = default)
     {
+        if (FailWithException == true) throw new HttpRequestException($"provider outage for {normalizedPhone}");
+        if (FailWithException == false) return Task.FromResult(new OtpDeliveryResult(false));
         otps[normalizedPhone] = otp;
         return Task.FromResult(new OtpDeliveryResult(true, "test-provider"));
     }

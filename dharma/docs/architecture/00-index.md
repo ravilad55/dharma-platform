@@ -24,5 +24,7 @@ This directory is the implementation-ready architecture set for the Dharma Custo
 - [20 Pandit Service Selection (DHARMA-BOOKING-02)](20-pandit-service-selection.md)
 - [21 Pandit Availability (DHARMA-BOOKING-03)](21-pandit-availability.md)
 - [22 Admin API Host](22-admin-api-host.md)
+- [23 Production Deployment: Customer and Admin API](23-api-hosts-deployment.md)
+- [24 E-commerce Admin: Scope and Gap Analysis](24-ecommerce-admin-gap-analysis.md)
 
 The index is an aid to review; it does not introduce additional product scope.
