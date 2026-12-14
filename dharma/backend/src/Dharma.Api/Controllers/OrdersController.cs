@@ -1,3 +1,4 @@
+using Dharma.Api.Authorization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Dharma.Order.Application;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Dharma.Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = "CUSTOMER")]
+[Authorize(Policy = AuthorizationPolicies.CustomerOnly)]
 [Route("api/v1/orders")]
 public sealed class OrdersController(IOrderCheckoutService checkoutService, IOrderHistoryService orderHistoryService) : ControllerBase
 {

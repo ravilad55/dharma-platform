@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Admin and shop-owner API host. It shares Identity, the business modules, Dharma.Infrastructure
+    (one DharmaDbContext, one MySQL database) and Dharma.Api.Hosting with Dharma.Api, and must not
+    reference Dharma.Api or define its own persistence or business services.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Identity\Application\Dharma.Identity.Application.csproj" />
+    <ProjectReference Include="..\PoojaSamagri\Application\Dharma.PoojaSamagri.Application.csproj" />
+    <ProjectReference Include="..\Dharma.Infrastructure\Dharma.Infrastructure.csproj" />
+    <ProjectReference Include="..\Dharma.Api.Hosting\Dharma.Api.Hosting.csproj" />
+  </ItemGroup>
+
+</Project>

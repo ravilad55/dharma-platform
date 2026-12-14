@@ -60,16 +60,22 @@ public sealed class JwtTokenService : ITokenService
             : Encoding.UTF8.GetBytes(policy.SigningKey);
     }
 
-    public (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(User user, Session session)
+    /// <summary>
+    /// Issues one role claim per database role. A user with no roles gets no role claim and so passes
+    /// only policies that require nothing beyond authentication.
+    /// </summary>
+    public (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(User user, Session session, IReadOnlyCollection<string> roles)
     {
         var expires = DateTimeOffset.UtcNow.Add(policy.AccessTokenLifetime);
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new("sid", session.Id.ToString())
+        };
+        claims.AddRange(roles.Distinct(StringComparer.Ordinal).Select(role => new Claim(ClaimTypes.Role, role)));
         var descriptor = new SecurityTokenDescriptor
         {
-            Subject = new ClaimsIdentity([
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim("sid", session.Id.ToString()),
-                new Claim(ClaimTypes.Role, "CUSTOMER")
-            ]),
+            Subject = new ClaimsIdentity(claims),
             Issuer = policy.Issuer,
             Audience = policy.Audience,
             Expires = expires.UtcDateTime,
@@ -100,6 +106,7 @@ public static class IdentityDependencyInjection
         services.AddSingleton<ITransactionBoundary, NoOpTransactionBoundary>();
         services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<AdminBootstrapService>();
         return services;
     }
 }

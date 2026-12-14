@@ -54,7 +54,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         catch (AuthException exception) { return Problem(exception); }
     }
 
-    [Authorize(Roles = "CUSTOMER")]
+    // Any authenticated user, whatever their roles, may read and end their own session.
+    [Authorize]
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -70,7 +71,7 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         catch (AuthException exception) { return Problem(exception); }
     }
 
-    [Authorize(Roles = "CUSTOMER")]
+    [Authorize]
     [HttpGet("me")]
     [ProducesResponseType(typeof(CurrentUser), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

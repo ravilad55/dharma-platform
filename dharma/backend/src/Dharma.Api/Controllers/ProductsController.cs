@@ -25,8 +25,8 @@ public sealed class ProductsController(ICatalogQueryService catalogQueryService)
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        if (page < 1 || pageSize is < 1 or > 100 || search?.Length > 100)
-            return BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]> { ["query"] = ["Use page >= 1, pageSize between 1 and 100, and a search term no longer than 100 characters."] })
+        if (ProductQuery.Validate(search, page, pageSize) is { } error)
+            return BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]> { ["query"] = [error] })
             {
                 Instance = HttpContext.Request.Path
             });

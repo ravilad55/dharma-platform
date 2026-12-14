@@ -1,4 +1,4 @@
-namespace Dharma.Api.Middleware;
+namespace Dharma.Api.Hosting.Middleware;
 
 public sealed class CorrelationIdMiddleware(RequestDelegate next)
 {

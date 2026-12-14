@@ -33,11 +33,39 @@ dotnet restore backend/Dharma.sln
 dotnet build backend/Dharma.sln --no-restore
 ```
 
-Run all tests:
+Run the tests that need no database (unit, architecture and the in-memory API tests):
 
 ```bash
-dotnet test backend/Dharma.sln
+dotnet test backend/tests/Dharma.Unit.Tests
+dotnet test backend/tests/Dharma.Architecture.Tests
 ```
+
+### Database-backed tests (isolated stack)
+
+MySQL/Redis integration tests never use the development services above. They run only against a
+separate Compose project, `dharma-test` (`docker-compose.test.yml`): MySQL on `127.0.0.1:3307` and
+Redis on `127.0.0.1:6380`, with their own containers and volumes.
+
+```bash
+docker compose -f docker-compose.test.yml up -d --wait
+
+export DHARMA_TEST_MYSQL='Server=localhost;Port=3307;User=root;Password=dharma_test_root;'
+export DHARMA_TEST_REDIS='localhost:6380'
+dotnet test backend/Dharma.sln
+
+docker compose -f docker-compose.test.yml down      # add -v to delete the test volumes
+```
+
+Guard rails (`backend/tests/Shared/IsolatedTestInfrastructure.cs`):
+
+- A test fails if either variable is missing, if MySQL is not on port 3307, or if Redis is not on port 6380.
+- Every test database is named `dharma_it_<suite>_<guid>`. It is created and migrated at fixture
+  start and dropped at fixture end.
+- The `dharma_test_root` password belongs only to this throwaway local stack. Never use it anywhere else.
+
+Without the variables, the MySQL suites (`Dharma.Integration.Tests` Address/Cart/Order/Pandit/
+ConcurrentRefresh and `Dharma.Admin.Api.Tests` `AdminAuthorizationMySqlTests`) fail fast instead of
+connecting anywhere.
 
 Create or apply EF migrations from the repository root:
 
@@ -48,10 +76,21 @@ dotnet ef migrations add MigrationName \
   --output-dir Persistence/Migrations
 ```
 
-Run the API:
+Run the APIs. There are two hosts over the same modules, infrastructure and MySQL database:
 
 ```bash
+# Customer API (mobile app), http://localhost:5000. In Development it applies migrations and seeds data.
 dotnet run --project backend/src/Dharma.Api/Dharma.Api.csproj
+
+# Admin API (admin portal: ADMIN and POOJA_SHOP), http://localhost:5100. It never runs migrations,
+# so start the customer API (or apply migrations) first.
+dotnet run --project backend/src/Dharma.Admin.Api/Dharma.Admin.Api.csproj
+```
+
+Create the first administrator (only while no ADMIN exists; never promotes an existing account):
+
+```bash
+dotnet run --project backend/src/Dharma.Admin.Api/Dharma.Admin.Api.csproj -- bootstrap-admin --phone +91XXXXXXXXXX --name "Ops Admin"
 ```
 
 Foundation endpoints:

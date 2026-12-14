@@ -1,0 +1,42 @@
+# Isolated MySQL and Redis for database-backed backend tests ONLY.
+#
+#   docker compose -f docker-compose.test.yml up -d --wait
+#   $env:DHARMA_TEST_MYSQL = "Server=localhost;Port=3307;User=root;Password=dharma_test_root;"
+#   $env:DHARMA_TEST_REDIS = "localhost:6380"
+#   dotnet test backend/tests/...
+#   docker compose -f docker-compose.test.yml down -v     # removes the test containers and volumes
+#
+# A dedicated Compose project ("dharma-test"), its own containers and volumes, and ports 3307/6380,
+# so it never touches the development stack in docker-compose.yml (3306/6379). The test fixtures
+# refuse any other ports. The credentials are local, throwaway test values.
+name: dharma-test
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: dharma_test_root
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - test_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pdharma_test_root"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - test_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  test_mysql_data:
+  test_redis_data:

@@ -7,7 +7,13 @@
 
 - Git root: `dharma-platform/` (the app lives in `dharma-platform/dharma/`)
 - Branch: `developer` — HEAD `3e5a51a` (Merge PR #1, `feature/booking-03-availability`)
-- Working tree: **uncommitted P0 fixes in progress** (see §3.2)
+- Branch update: P0 fixes from §3.2 were committed as `0805c2a` on `feature/admin-panel-project`.
+- Admin portal Phase 1 (frontend only) is in progress on this branch; see §10.
+- Backend authorization phase (2026-12-14, uncommitted): database roles, admin OTP login, policies,
+  first-admin bootstrap, CORS. See §11.
+- Admin API host split (2026-12-14, uncommitted): new `Dharma.Admin.Api` (audience `dharma-admin-api`)
+  next to the customer `Dharma.Api`, same modules/infrastructure/database. See §12 and
+  `docs/architecture/22-admin-api-host.md`.
 
 ---
 
@@ -17,16 +23,22 @@
 |---|---|---|
 | Backend API | `backend/` | ASP.NET Core 8, C#, modular monolith, EF Core 8 + Pomelo MySQL, StackExchange.Redis |
 | Customer mobile app | `mobile/` | Expo 57, React Native 0.86, React 19.2, Expo Router, TanStack Query 5, Zustand 5, Axios |
-| Admin web portal | — | **Does not exist** (no project in repo) |
+| Admin API | `backend/src/Dharma.Admin.Api/` | Second host over the same monolith (port 5100, audience `dharma-admin-api`); see §12 |
+| Admin web portal | `admin/` | React 19 + Vite 8 + MUI 9 foundation (Phase 1). Talks to the Admin API (Vite proxy → 5100); needs a bootstrapped ADMIN or a POOJA_SHOP account (see §11, §12). |
 | Partner app | — | **Does not exist** |
 | Local infra | `docker-compose.yml` | MySQL 8.4, Redis 7, OpenSearch 2.17 (OpenSearch is not used by any code) |
+| Test infra | `docker-compose.test.yml` | Isolated Compose project `dharma-test`: MySQL 127.0.0.1:3307, Redis 127.0.0.1:6380, own volumes. Only target allowed for database-backed tests. |
 | CI | `dharma/.github/workflows/ci.yml` | **Never runs**: GitHub only reads workflows from the git root (`dharma-platform/.github/`, which is empty) |
 
 ### 1.1 Backend structure
 
 ```
 backend/src/
-  Dharma.Api/              Controllers, middleware (CorrelationId, ProblemDetails handler), Program.cs
+  Dharma.Api/              Customer host: Program.cs, CustomerOnly policy, customer controllers
+  Dharma.Admin.Api/        Admin host: Program.cs, per-request admin authorization, admin/partner/catalog
+                           controllers, bootstrap-admin CLI (see §12)
+  Dharma.Api.Hosting/      Shared host plumbing: JWT bearer, ProblemDetails, CORS, correlation id,
+                           Swagger, health, /api/v1 info
   Dharma.Infrastructure/   ALL persistence: one DharmaDbContext, EF records, stores, query services,
                            migrations, dev seeders, Redis cache/lock, EF outbox store
   Dharma.Shared/           Abstractions (namespace Dharma.SharedKernel.Abstractions): ICache,
@@ -45,9 +57,11 @@ backend/src/
 - Build settings (`Directory.Build.targets`): `TreatWarningsAsErrors=true`, `AnalysisLevel=latest-recommended`.
 - Dependency-injection fallbacks (`Dharma.Infrastructure/DependencyInjection.cs`):
   - no DB connection string → in-memory identity store and no-op transaction boundary
+    (works only in the `Test` environment: in `Development`, DI validation fails at startup because
+    the catalog/order services require `DharmaDbContext`)
   - no Redis → `NoOpDistributedLock` and `NoOpAuthRateLimiter`
   - **Uncommitted change:** these fallbacks are now refused outside Development/Test (§3.2).
-- Dev startup (Development only, when a connection string is set) runs `MigrateAsync()` plus the catalog and pandit seeders.
+- Dev startup (customer host, Development only, when a connection string is set) runs `MigrateAsync()` plus the catalog and pandit seeders (`DevelopmentDatabase.MigrateAndSeedDevelopmentDatabaseAsync`). The admin host never migrates.
 
 ### 1.2 Mobile structure
 
@@ -98,7 +112,7 @@ mobile/src/
 
 | Module | Status | Notes |
 |---|---|---|
-| Identity | Mostly done | RBAC is hard-coded: JWT role and `/me` scope are always `CUSTOMER`; `user_roles` is never read. `User.IsActive` is not checked. `MaxSessionsPerUser` and `RefreshTokenIdleLifetime` are unused. `RefreshRequest.DeviceId` is ignored. No production OTP/SMS provider (`DevelopmentOtpProvider` refuses outside Dev/Test). |
+| Identity | Mostly done | Roles come from `user_roles` (JWT role claims, `/me` `roles`); admin OTP login; first-admin bootstrap command (§11). `User.IsActive` is checked only by the admin login, not by customer login or refresh. `MaxSessionsPerUser` and `RefreshTokenIdleLifetime` are unused. `RefreshRequest.DeviceId` is ignored. No production OTP/SMS provider (`DevelopmentOtpProvider` refuses outside Dev/Test). |
 | Customer | Partial | Addresses only. No profile, settings, favorites or support. |
 | PoojaSamagri (shop/product) | Read-only | `pooja_shops` has no API. No admin CRUD. `LIKE` search does not escape `%`/`_`. |
 | Inventory | **Missing** | Only `products.IsAvailable`. No stock reservation, so concurrent checkouts can oversell. |
@@ -108,7 +122,8 @@ mobile/src/
 | Payment | **Missing** | No Stripe, payments tables or webhooks. |
 | Restaurant / Delivery / Notification | **Missing** | Empty projects. |
 | Outbox / events | Tables only | `JsonEventPublisher` can enqueue, but nothing calls it. No dispatcher or SNS/SQS. |
-| Admin / Partner apps | **Missing** | |
+| Admin app | Foundation only | Frontend in `admin/`. Backend: admin login, policies, `GET /admin/shops`, `GET /partner/shops/{id}` (§11). |
+| Partner app | **Missing** | |
 
 ### 3.2 Uncommitted work in progress (working tree, not on any branch)
 
@@ -142,7 +157,9 @@ Ordered by severity. `[fixed-uncommitted]` marks items addressed in the working 
 - No production OTP provider, so login cannot work outside Dev/Test.
 - If `Authentication:SigningKey` is missing in a non-Production environment, `Program.cs` generates a
   random key per process. Tokens then break across instances and restarts (e.g. Staging).
-- RBAC is hard-coded to `CUSTOMER`. No partner organizations/memberships or admin roles.
+- [fixed-uncommitted] RBAC was hard-coded to `CUSTOMER`. Shop ownership uses `pooja_shops.OwnerUserId` (approved); no partner organizations/memberships.
+- No way to grant POOJA_SHOP (or further ADMINs) except direct SQL; role management needs its own approved slice.
+- Users created before `user_roles` existed, and the dev-seeded shop owner, have no roles and now get 403 on customer APIs (local DBs only).
 - `User.IsActive` is not enforced at login or refresh.
 - Constant mobile `deviceId` defeats per-device limits and session binding.
 - Mobile logout does not clear the TanStack Query cache, so the previous user's data can show briefly.
@@ -233,13 +250,18 @@ No schema changes are pending in the working tree.
 ## 6. API endpoints implemented
 
 All routes are under `/api/v1`. Errors use ProblemDetails with `code` and `traceId`.
+As of §12, the admin rows below are served by **`Dharma.Admin.Api`** and the rest by `Dharma.Api`;
+see the route table in `docs/architecture/22-admin-api-host.md`.
 
 | Method & route | Auth |
 |---|---|
 | `GET /api/v1` | anonymous |
 | `POST /auth/request-otp`, `POST /auth/verify-otp`, `POST /auth/refresh` | anonymous |
-| `POST /auth/logout`, `GET /auth/me` | CUSTOMER |
-| `GET /product-categories`, `GET /products?categoryId&search&page&pageSize`, `GET /products/{id}` | anonymous |
+| Admin API: `POST /auth/request-otp`, `/auth/verify-otp`, `/auth/refresh` (replaces `/auth/admin/*`) | anonymous (admin login mode) |
+| `POST /auth/logout`, `GET /auth/me` | any authenticated user |
+| `GET /admin/shops?page&pageSize` | ADMIN (`AdminOnly`) |
+| `GET /partner/shops/{shopId}` | POOJA_SHOP (`PoojaShopOnly`) + ownership via `pooja_shops.OwnerUserId` (404 if not owned) |
+| `GET /product-categories`, `GET /products?categoryId&search&page&pageSize`, `GET /products/{id}` | anonymous (customer API); ADMIN (admin API) |
 | `GET /cart`, `POST /cart/items`, `PUT /cart/items/{itemId}`, `DELETE /cart/items/{itemId}`, `DELETE /cart` | CUSTOMER |
 | `POST /orders` (header `Idempotency-Key`), `GET /orders?page&pageSize`, `GET /orders/{orderId}` | CUSTOMER |
 | `GET /addresses`, `POST /addresses`, `PUT /addresses/{id}`, `DELETE /addresses/{id}` | CUSTOMER |
@@ -258,7 +280,7 @@ Run on **2026-12-13** against the working tree, including the uncommitted change
 |---|---|---|
 | Backend unit | `dotnet test backend/tests/Dharma.Unit.Tests` | **89 passed, 0 failed** (includes theory cases; build has an MSB3277 warning) |
 | Backend architecture | `dotnet test backend/tests/Dharma.Architecture.Tests` | **5 passed, 0 failed** |
-| Mobile (Jest) | `npx jest --runInBand` in `mobile/` | JEST_RESULT_PLACEHOLDER |
+| Mobile (Jest) | `npx jest --runInBand` in `mobile/` | **No result recorded.** The run was still going when that session ended and was not repeated. |
 | Backend integration | — | **Not run.** It needs MySQL and Redis on localhost, and its fixture creates and drops a per-run database and runs migrations. |
 | Mobile typecheck / lint | — | Not run |
 | E2E | — | None exist |
@@ -327,3 +349,166 @@ From `17-approved-v1-decisions.md` unless noted:
    - Production SMS OTP provider
 8. **Later:** Restaurant/menu → Delivery → Notifications (FCM) → reviews/favorites/profile/settings
    → OpenSearch search → E2E tests → Admin web portal and Partner app.
+
+---
+
+## 10. Admin portal — Phase 1 (2026-12-13)
+
+Details, the API mapping and the proposed endpoints are in
+[`development/admin-panel-phase-1.md`](development/admin-panel-phase-1.md).
+
+- **Location:** `admin/`. Separate from `mobile/`; no backend, schema or migration changes.
+- **Stack:** React 19.3, TypeScript 6.0 strict, Vite 8, MUI 9, React Router 8, TanStack Query 5,
+  Axios, React Hook Form + Zod 4, Vitest 5, ESLint 9 (+ jsx-a11y), Prettier.
+- **Zod 4 instead of mobile's Zod 3:** Zod 3 has a high-severity `npm audit` advisory (memory
+  exhaustion on oversized collections), fixed only in v4. `mobile/` still uses Zod 3.
+- **Built:**
+  - OTP login on the existing auth endpoints
+  - server-confirmed role gate (`ADMIN`/`POOJA_SHOP` from `/auth/me`; others are signed out and
+    their session revoked)
+  - in-memory tokens; single-flight refresh
+  - responsive layout, role-filtered navigation, route guards
+  - dashboard: 7 metrics shown as *Not available* with reasons, and no invented numbers
+  - read-only Product categories and Products pages on the public catalog APIs
+  - *Planned* pages for the other modules
+- **Blocker (needs approval):** the backend issues only `CUSTOMER`, so no one can enter the portal.
+  Required decisions:
+  - role claims and `/auth/me` roles
+  - an admin sign-in that does not self-register customers
+  - first-admin bootstrap
+  - shop ownership: `pooja_shops.OwnerUserId` vs partner memberships
+- **Results on 2026-12-13:**
+  - `npm run typecheck` ✅
+  - `npm run lint` ✅ (0 warnings)
+  - `npm run format:check` ✅
+  - `npm test` ✅ 40/40 tests in 10 files
+  - `npm run build` ✅ (JS bundle 890 kB, 278 kB gzip; chunk-size warning)
+  - `npm audit` ✅ 0 vulnerabilities
+  - live contract smoke test of request-otp → verify-otp → /me through the Vite proxy ✅ (API in
+    `Test` environment, in-memory identity; no database touched)
+
+---
+
+## 11. Backend authorization phase (2026-12-14, uncommitted)
+
+> **Superseded in part by §12 (same day):** the admin login endpoints, admin/partner routes, policies
+> `AdminOnly`/`PoojaShopOnly` and the bootstrap command moved to `Dharma.Admin.Api`; the admin host
+> has its own audience; the customer host's Development CORS no longer allows `:5173`.
+
+Approved decisions: `OwnerUserId` ownership, admin OTP mode on the existing OTP services, same token
+audience, database roles in tokens and `/me`, ADMIN/POOJA_SHOP/CUSTOMER policies, CLI bootstrap,
+environment CORS. **No schema change or migration.**
+
+- **Roles:** `AuthService` reads `user_roles` on every token issue (verify, refresh) and in `/auth/me`.
+  `CurrentUser` adds `roles: string[]`; `scope` is kept (most privileged role). Role changes apply at
+  the next refresh (≤ 10 min access-token lifetime).
+- **Admin login:** `POST /auth/admin/request-otp|verify-otp`. Same OTP challenges, expiry, cooldown,
+  rate limits, lockout and audit as customer login. An ineligible phone (unknown, inactive, or no
+  ADMIN/POOJA_SHOP) gets an identical 202 backed by a challenge whose code is never sent; verifying it
+  fails as a wrong code until lockout. Verify re-checks eligibility and never creates users.
+  Audit events: `AdminOtpRequested` (Accepted/Suppressed + reason), `AdminLoginDenied`, `AdminAuthenticated`.
+- **Policies** (`Dharma.Api/Authorization/AuthorizationPolicies.cs`): `AdminOnly`, `PoojaShopOnly`,
+  `CustomerOnly` (existing customer controllers now use it; same rule as before). Ownership is decided in
+  `ShopAccessService` from the token subject and `pooja_shops.OwnerUserId`.
+- **Bootstrap:** `dotnet Dharma.Api.dll bootstrap-admin --phone <E.164> [--name <name>]` (or
+  `DHARMA_BOOTSTRAP_ADMIN_PHONE`). Works only while no ADMIN exists; always creates a new account (never
+  promotes an existing one); repeat with the same phone is a no-op; refuses without a database; audited
+  as `AdminBootstrap`. Exit codes 0/1/2. No HTTP endpoint.
+- **CORS:** `Cors:AllowedOrigins` per environment, validated at startup (no wildcards, no paths, https
+  only outside Development/Test). Credentials are no longer allowed (bearer tokens only). Development
+  allows `http://localhost:5173` and `http://localhost:8081`. The previous Development rule allowed any
+  origin with credentials.
+- **Admin frontend:** uses the admin login endpoints and `roles`.
+- **Tests (2026-12-14):** unit 124/124, architecture 5/5, DB-free integration 35/35 (filtered to
+  `AuthApiTests`, `ApiFoundationTests`, `AuthorizationApiTests`, `Cors*Tests`, `AdminBootstrapCommandTests`),
+  admin `vitest` 41/41, typecheck/lint/format clean. `AdminAuthorizationMySqlTests` and other MySQL
+  suites were **not run** (need provisioned MySQL/Redis). Run admin `npm test` from PowerShell/cmd: under
+  Git Bash, vitest fails every suite with "failed to find the current suite".
+- **Pending approval:** admin audit-log table (design proposed, not created).
+
+---
+
+## 12. Admin API host split (2026-12-14, uncommitted)
+
+Design and route table: `docs/architecture/22-admin-api-host.md`. **No schema change, no migration,
+no new tables, no data changed.**
+
+- **Projects:**
+  - `Dharma.Admin.Api` (new host, port 5100).
+  - `Dharma.Api.Hosting` (new shared host plumbing, moved from `Dharma.Api`).
+  - `Dharma.Admin.Api.Tests` (new test project).
+  - `Dharma.Api` keeps only the customer endpoints. Its contracts are unchanged; `/me` and verify keep
+    the `roles` added in §11.
+  - Development migrate/seed moved to `Dharma.Infrastructure/Persistence/DevelopmentDatabase.cs`.
+    Behaviour is unchanged, and only the customer host calls it.
+- **Token separation:**
+  - Audiences: `dharma-customer` for the customer host, `dharma-admin-api` for the admin host.
+  - Admin refresh tokens are `adm.`-prefixed, and the hash covers the full token. Cross-host refresh
+    is refused in both directions without consuming the token, and audited as `RefreshRejected`/`WrongHost`.
+  - Existing customer refresh tokens are unaffected.
+- **Revalidation:**
+  - The admin API re-reads account status, session status and roles from MySQL on every request:
+    inactive or revoked → 401, missing role → 403. JWT role claims are not trusted.
+  - Refresh on both hosts revokes the session of an inactive user, or (admin host) of a user who has
+    lost every portal role.
+  - On the customer host, `/me` returns 401 for an inactive user, and verify returns
+    `403 account_inactive` only after a correct OTP.
+- **Admin frontend:** `/auth/request-otp|verify-otp`, Vite proxy default `http://localhost:5100`.
+- **Test infrastructure:**
+  - `docker-compose.test.yml` (project `dharma-test`, MySQL 3307, Redis 6380, own volumes) together with
+    `DHARMA_TEST_MYSQL` / `DHARMA_TEST_REDIS`.
+  - `IsolatedTestInfrastructure` rejects any other port, and every database is `dharma_it_*`, created
+    and dropped per fixture.
+  - The development containers (`dharma-mysql-1`, `dharma-redis-1`) were never used.
+- **Role backfill:** `scripts/db/role-backfill-review.sql`.
+  - Review only and **not executed** on any real database: dry-run SELECTs, CUSTOMER grant for role-less
+    users with a customer profile, ending in `ROLLBACK`, plus a manual-review list.
+  - Syntax and behaviour were checked once on a throwaway migrated schema in the isolated container,
+    which was then dropped.
+
+### 12.1 Tests (2026-12-14, against the isolated stack)
+
+| Suite | Result |
+|---|---|
+| `Dharma.Architecture.Tests` | 17/17 |
+| `Dharma.Unit.Tests` | 136/136 |
+| `Dharma.Admin.Api.Tests` (incl. `AdminAuthorizationMySqlTests` on MySQL 3307 / Redis 6380) | 23/23 |
+| `Dharma.Integration.Tests` (all MySQL/Redis suites incl. ConcurrentRefresh, Address, Cart, Order*, Pandit*) | 70/70 in 11 of 14 full runs, including the last 6 in a row. 3 runs each had 1 intermittent `ConcurrentRefresh*` failure (see 12.2 item 10) |
+| Admin frontend: typecheck, lint, format:check, vitest | clean; 41/41 |
+| Admin API smoke (Test env, no DB) | starts alone on its own port; `/api/v1` → "Dharma Admin API"; anonymous admin route → 401; `bootstrap-admin` without DB → exit 1 |
+
+Build: 0 errors; MSB3277 warning (EF Core Relational 8.0.13 vs 8.0.20), which was there before this work.
+
+### 12.2 Open items
+
+1. **Admin OTP dispatch (approval needed).** Reliable background dispatch was requested. It is not
+   possible without a schema change: the outbox has no dispatcher, lease or attempt columns, and an
+   OTP in its payload would be plain text. Sending stays synchronous. Options:
+   - (a) Durable outbox dispatch. Needs approval for a migration (lease and attempt columns), plus code
+     encryption or reference-only payloads.
+   - (b) Recommended first step: a fixed minimum response time for admin `request-otp` on both the
+     eligible and the ineligible path. This needs no infrastructure change and closes the timing gap.
+   - (c) An in-memory queue. Not durable, so it is rejected.
+2. **Timing side channel.** Admin `request-otp` for an eligible phone waits for the SMS provider, but an
+   ineligible phone does not. Option 1(b) addresses this.
+3. **Customer API role lag.** A deactivated customer keeps access to customer endpoints until the access
+   token expires (≤ 10 min), but cannot refresh or call `/me`.
+4. **Shared signing key and issuer** across hosts. Audience is the boundary; per-host keys would be
+   defence in depth.
+5. **No role-management API.** Roles change only through bootstrap or reviewed SQL.
+6. **Role-less legacy users.** Run the review script with an owner; the dev shop owner `+910000000000`
+   has no role.
+7. **Dev DB password** in `Dharma.Admin.Api/appsettings.Development.json`. It is the same local-only
+   value that the customer host already has; use user-secrets or the environment outside local dev.
+8. **Deployment.** Two ECS services and CloudFront routing to the admin host are not yet designed in
+   `10-deployment.md`.
+9. **Admin audit table:** still unapproved; not created.
+10. **Intermittent `ConcurrentRefreshTests` failure (cause not confirmed).**
+    - In 3 of 14 full-suite runs, neither of two simultaneous refreshes of the same token returned 200
+      (`ConcurrentRefresh_WithSameToken_*` twice, `ConcurrentRefresh_Repeated_RunsSafely` once).
+      Two of those runs overlapped with other test processes on the same isolated Redis.
+    - It never reproduced in 12 isolated runs or in 6 consecutive clean full runs.
+    - Failing safe means no duplicate rotation was observed. The refresh logic differs from the
+      committed version only in a read-only user lookup before consumption.
+    - These tests had no earlier baseline: they had never been run before.
+    - The assertion now reports both status codes and bodies, so the next occurrence can be diagnosed.

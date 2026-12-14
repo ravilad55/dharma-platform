@@ -25,6 +25,8 @@ public static class DependencyInjection
         EnsureRequiredConfiguration(configuration, environment);
         services.AddIdentityInfrastructure(configuration, environment);
         services.AddScoped<ICatalogQueryService, PoojaSamagriCatalogQueryService>();
+        services.AddScoped<IShopStore, EfShopStore>();
+        services.AddScoped<IShopAccessService, ShopAccessService>();
         services.AddScoped<IPanditQueryService, EfPanditQueryService>();
         services.AddScoped<IAvailabilityQueryService, EfAvailabilityQueryService>();
         services.AddScoped<ICartService, CartService>();

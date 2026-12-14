@@ -18,12 +18,11 @@
     <ProjectReference Include="..\Payment\Application\Dharma.Payment.Application.csproj" />
     <ProjectReference Include="..\Notification\Application\Dharma.Notification.Application.csproj" />
     <ProjectReference Include="..\Dharma.Infrastructure\Dharma.Infrastructure.csproj" />
+    <ProjectReference Include="..\Dharma.Api.Hosting\Dharma.Api.Hosting.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.20" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.20" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.20">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

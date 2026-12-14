@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
-namespace Dharma.Api.Middleware;
+namespace Dharma.Api.Hosting.Middleware;
 
 public sealed partial class ProblemDetailsExceptionHandler : IExceptionHandler
 {

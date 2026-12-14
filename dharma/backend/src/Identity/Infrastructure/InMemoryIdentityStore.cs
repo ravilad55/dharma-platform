@@ -33,5 +33,7 @@ public sealed class InMemoryIdentityStore : IIdentityStore
     public Task<Role?> GetRoleByCodeAsync(string code, CancellationToken cancellationToken) => Task.FromResult(roles.GetValueOrDefault(code));
     public Task SaveUserRoleAsync(UserRole userRole, CancellationToken cancellationToken) { userRoles[(userRole.UserId, userRole.RoleId)] = userRole; return Task.CompletedTask; }
     public Task<IReadOnlyList<Role>> GetUserRolesAsync(Guid userId, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<Role>>(userRoles.Values.Where(x => x.UserId == userId).Select(x => roles.Values.First(r => r.Id == x.RoleId)).ToArray());
+    public Task<bool> AnyUserHasRoleAsync(string roleCode, CancellationToken cancellationToken) =>
+        Task.FromResult(roles.TryGetValue(roleCode, out var role) && userRoles.Values.Any(x => x.RoleId == role.Id));
     public Task SaveAuthAuditEventAsync(AuthAuditEvent auditEvent, CancellationToken cancellationToken) { auditEvents[auditEvent.Id] = auditEvent; return Task.CompletedTask; }
 }

@@ -59,7 +59,7 @@ Use request timeouts, cancellation tokens, bounded retries with jitter for trans
 
 ## Future clients
 
-Partner App and Admin Portal use the same versioned API but separate route policies, DTOs, and use cases where workflows differ. A future extraction may move Booking, Payment, Search, Order, or Delivery, but no current design requires network calls between them.
+The Admin Portal (ADMIN and POOJA_SHOP users) is served by a separate host, `Dharma.Admin.Api`, with its own JWT audience (`dharma-admin-api`). It shares the same modules, infrastructure, `DharmaDbContext` and MySQL database as the customer host `Dharma.Api`; see [22 Admin API Host](22-admin-api-host.md). The Partner App will use the versioned API with separate route policies, DTOs and use cases where workflows differ; which host serves it is not yet decided. A future extraction may move Booking, Payment, Search, Order, or Delivery, but no current design requires network calls between them.
 
 ## Approved booking state machine
 

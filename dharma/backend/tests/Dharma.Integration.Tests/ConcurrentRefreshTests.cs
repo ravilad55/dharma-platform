@@ -31,13 +31,15 @@ public sealed class CapturingOtpProvider : IOtpProvider
 public sealed class RedisMySqlWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly CapturingOtpProvider _otpProvider = new();
-    private readonly string _databaseName = $"dharma_refresh_it_{Guid.NewGuid():N}";
+    private readonly string _databaseName = $"dharma_it_customer_{Guid.NewGuid():N}";
 
+    // Only the isolated test stack (docker-compose.test.yml) is accepted; see IsolatedTestInfrastructure.
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        var (mySql, redis) = Dharma.Tests.Isolation.IsolatedTestInfrastructure.Resolve(_databaseName);
         builder.UseEnvironment("Test");
-        builder.UseSetting("ConnectionStrings:Default", $"Server=localhost;Port=3306;Database={_databaseName};User=dharma;Password=dharma_local;");
-        builder.UseSetting("Redis:ConnectionString", "localhost:6379");
+        builder.UseSetting("ConnectionStrings:Default", mySql);
+        builder.UseSetting("Redis:ConnectionString", redis);
     }
 
     protected override IHost CreateHost(IHostBuilder builder)
@@ -63,7 +65,14 @@ public sealed class RedisMySqlWebApplicationFactory : WebApplicationFactory<Prog
         await dbContext.Database.MigrateAsync();
     }
 
-    Task IAsyncLifetime.DisposeAsync() => Task.CompletedTask;
+    // Each fixture names its own database, so drop it afterwards to keep the isolated server clean.
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
+        if (dbContext.Database.GetDbConnection().Database == _databaseName)
+            await dbContext.Database.EnsureDeletedAsync();
+    }
 }
 
 public sealed class ConcurrentRefreshTests(RedisMySqlWebApplicationFactory factory) : IClassFixture<RedisMySqlWebApplicationFactory>
@@ -148,7 +157,9 @@ public sealed class ConcurrentRefreshTests(RedisMySqlWebApplicationFactory facto
         var succeeded = new[] { response1, response2 }.Count(r => r.StatusCode == HttpStatusCode.OK);
         var failed = new[] { response1, response2 }.Count(r => r.StatusCode == HttpStatusCode.Conflict);
 
-        Assert.Equal(1, succeeded);
+        Assert.True(succeeded == 1,
+            $"Expected exactly one successful refresh; got {(int)response1.StatusCode} {await response1.Content.ReadAsStringAsync()} | " +
+            $"{(int)response2.StatusCode} {await response2.Content.ReadAsStringAsync()}");
         Assert.Equal(1, failed);
 
         var failingResponse = succeeded == 1 ? (response1.StatusCode == HttpStatusCode.Conflict ? response1 : response2) : null;

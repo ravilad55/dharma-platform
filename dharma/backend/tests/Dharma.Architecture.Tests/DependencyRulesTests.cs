@@ -56,25 +56,28 @@ public sealed class DependencyRulesTests
         }
     }
 
-    [Fact]
-    public void ApiIsLimitedToApplicationAndCompositionInfrastructureReferences()
+    [Theory]
+    [InlineData("Dharma.Api")]
+    [InlineData("Dharma.Admin.Api")]
+    public void ApiHostsAreLimitedToApplicationCompositionInfrastructureAndHostingReferences(string host)
     {
-        var references = References(Path.Combine(BackendRoot(), "src", "Dharma.Api", "Dharma.Api.csproj"));
+        var references = References(Path.Combine(BackendRoot(), "src", host, $"{host}.csproj"));
         references.Should().OnlyContain(reference =>
             reference.Contains("\\Application\\", StringComparison.OrdinalIgnoreCase) ||
-            reference.EndsWith("Dharma.Infrastructure.csproj", StringComparison.OrdinalIgnoreCase));
+            reference.EndsWith("Dharma.Infrastructure.csproj", StringComparison.OrdinalIgnoreCase) ||
+            reference.EndsWith("Dharma.Api.Hosting.csproj", StringComparison.OrdinalIgnoreCase));
     }
 
-    private static string ProjectPath(string module, string layer) =>
+    internal static string ProjectPath(string module, string layer) =>
         Path.Combine(BackendRoot(), "src", module, layer, $"Dharma.{module}.{layer}.csproj");
 
-    private static string[] References(string projectPath) =>
+    internal static string[] References(string projectPath) =>
         XDocument.Load(projectPath)
             .Descendants("ProjectReference")
             .Select(element => (string?)element.Attribute("Include") ?? string.Empty)
             .ToArray();
 
-    private static string BackendRoot()
+    internal static string BackendRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Dharma.sln")))

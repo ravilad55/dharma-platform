@@ -15,7 +15,34 @@ public sealed class AuthService(
     IAuthRateLimiter rateLimiter,
     ITransactionBoundary transactionBoundary) : IAuthService
 {
-    public async Task<OtpRequestResult> RequestOtpAsync(OtpRequest request, string? ipAddress, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Customer mode registers unknown phones as customers. Admin mode never registers anyone and
+    /// admits only existing, active ADMIN or POOJA_SHOP accounts. Both share one OTP implementation:
+    /// the same challenges, expiry, cooldown, rate limits, lockout and audit trail.
+    /// </summary>
+    private enum LoginMode
+    {
+        Customer,
+        Admin
+    }
+
+    // Each host serves exactly one login flow. Calling the other flow is a wiring error, not a client error.
+    public Task<OtpRequestResult> RequestOtpAsync(OtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) =>
+        RequestOtpCoreAsync(request, ipAddress, RequireClient(AuthClient.Customer, LoginMode.Customer), cancellationToken);
+
+    public Task<OtpRequestResult> RequestAdminOtpAsync(OtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) =>
+        RequestOtpCoreAsync(request, ipAddress, RequireClient(AuthClient.Admin, LoginMode.Admin), cancellationToken);
+
+    public Task<AuthSession> VerifyOtpAsync(VerifyOtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) =>
+        VerifyOtpCoreAsync(request, ipAddress, RequireClient(AuthClient.Customer, LoginMode.Customer), cancellationToken);
+
+    public Task<AuthSession> VerifyAdminOtpAsync(VerifyOtpRequest request, string? ipAddress, CancellationToken cancellationToken = default) =>
+        VerifyOtpCoreAsync(request, ipAddress, RequireClient(AuthClient.Admin, LoginMode.Admin), cancellationToken);
+
+    private LoginMode RequireClient(AuthClient required, LoginMode mode) =>
+        policy.Client == required ? mode : throw new InvalidOperationException($"The {mode} login flow is not available on the {policy.Client} API.");
+
+    private async Task<OtpRequestResult> RequestOtpCoreAsync(OtpRequest request, string? ipAddress, LoginMode mode, CancellationToken cancellationToken)
     {
         if (!PhoneNumber.TryCreate(request.PhoneNumber, out var phone) || string.IsNullOrWhiteSpace(request.DeviceId))
             throw new AuthException("validation_error", 422, "The request is invalid.");
@@ -32,6 +59,12 @@ public sealed class AuthService(
         var latest = await store.GetLatestChallengeAsync(phone.Normalized, cancellationToken);
         if (latest is not null && latest.IsCurrent(now) && latest.ResendAvailableAt > now)
             throw new AuthException("rate_limited", 429, "Please wait before requesting another code.") { RetryAfter = latest.ResendAvailableAt - now };
+
+        // In admin mode an ineligible phone still gets a normal challenge, so the response, cooldown
+        // and later verification behave exactly as for an eligible one. Its code is never sent, so
+        // nobody knows it, and every verification attempt fails as a wrong code until lockout.
+        var denial = mode == LoginMode.Admin ? await GetAdminDenialReasonAsync(phone.Normalized, cancellationToken) : null;
+        var deliver = denial is null;
 
         if (latest is not null && latest.IsCurrent(now)) latest.Supersede();
 
@@ -50,26 +83,30 @@ public sealed class AuthService(
             await store.SaveChallengeAsync(challenge, ct);
             await auditPublisher.PublishAsync(new AuthAuditEvent
             {
-                EventType = "OtpRequested",
+                EventType = mode == LoginMode.Admin ? "AdminOtpRequested" : "OtpRequested",
                 ChallengeId = challenge.Id,
-                Outcome = "Accepted",
+                Outcome = deliver ? "Accepted" : "Suppressed",
+                Reason = denial,
                 CorrelationId = Guid.NewGuid().ToString(),
                 SafeMetadata = Mask(phone.Normalized)
             }, ct);
         }, cancellationToken);
 
-        var delivery = await otpProvider.SendAsync(phone.Normalized, otp, cancellationToken);
-        if (!delivery.Accepted)
+        if (deliver)
         {
-            challenge.Expire();
-            await store.SaveChallengeAsync(challenge, cancellationToken);
-            throw new AuthException("otp_provider_unavailable", 503, "The verification service is temporarily unavailable.");
+            var delivery = await otpProvider.SendAsync(phone.Normalized, otp, cancellationToken);
+            if (!delivery.Accepted)
+            {
+                challenge.Expire();
+                await store.SaveChallengeAsync(challenge, cancellationToken);
+                throw new AuthException("otp_provider_unavailable", 503, "The verification service is temporarily unavailable.");
+            }
         }
 
         return new OtpRequestResult(challenge.Id, Mask(phone.Normalized), challenge.ExpiresAt, challenge.ResendAvailableAt);
     }
 
-    public async Task<AuthSession> VerifyOtpAsync(VerifyOtpRequest request, string? ipAddress, CancellationToken cancellationToken = default)
+    private async Task<AuthSession> VerifyOtpCoreAsync(VerifyOtpRequest request, string? ipAddress, LoginMode mode, CancellationToken cancellationToken)
     {
         if (!PhoneNumber.TryCreate(request.PhoneNumber, out var phone) || request.Otp.Length != 6 || request.Otp.Any(c => !char.IsDigit(c)))
             throw new AuthException("validation_error", 422, "The request is invalid.");
@@ -141,6 +178,48 @@ public sealed class AuthService(
             await store.SaveChallengeAsync(challenge, ct);
 
             var user = await store.GetUserByPhoneAsync(phone.Normalized, ct);
+
+            if (mode == LoginMode.Customer && user is { IsActive: false })
+            {
+                // Reported only after a correct code, so the account status cannot be probed without
+                // access to the phone. The challenge stays consumed.
+                await auditPublisher.PublishAsync(new AuthAuditEvent
+                {
+                    EventType = "LoginDenied",
+                    UserId = user.Id,
+                    ChallengeId = challenge.Id,
+                    Outcome = "Denied",
+                    Reason = "InactiveUser",
+                    CorrelationId = Guid.NewGuid().ToString(),
+                    SafeMetadata = Mask(phone.Normalized)
+                }, ct);
+                failure = new AuthException("account_inactive", 403, "This account is inactive.");
+                return;
+            }
+
+            if (mode == LoginMode.Admin)
+            {
+                // Eligibility is checked again here: roles may have changed since the code was
+                // requested, or the challenge may come from the customer login. The challenge stays
+                // consumed and the response matches a wrong code, so nothing about the account leaks.
+                var denial = await GetAdminDenialReasonAsync(user, ct);
+                if (denial is not null)
+                {
+                    await auditPublisher.PublishAsync(new AuthAuditEvent
+                    {
+                        EventType = "AdminLoginDenied",
+                        UserId = user?.Id,
+                        ChallengeId = challenge.Id,
+                        Outcome = "Denied",
+                        Reason = denial,
+                        CorrelationId = Guid.NewGuid().ToString(),
+                        SafeMetadata = Mask(phone.Normalized)
+                    }, ct);
+                    failure = new AuthException("otp_invalid", 401, "The verification code is invalid.");
+                    return;
+                }
+            }
+
             var created = user is null;
             user ??= new User { Phone = phone, DisplayName = request.DisplayName };
             if (created) await store.SaveUserAsync(user, ct);
@@ -158,7 +237,7 @@ public sealed class AuthService(
 
             await auditPublisher.PublishAsync(new AuthAuditEvent
             {
-                EventType = created ? "UserRegistered" : "UserAuthenticated",
+                EventType = mode == LoginMode.Admin ? "AdminAuthenticated" : created ? "UserRegistered" : "UserAuthenticated",
                 UserId = user.Id,
                 SessionId = session.Id,
                 ChallengeId = challenge.Id,
@@ -177,12 +256,27 @@ public sealed class AuthService(
         if (string.IsNullOrWhiteSpace(request.RefreshToken))
             throw new AuthException("validation_error", 422, "The request is invalid.");
 
+        // A refresh token works only on the host that issued it. A token from the other host is
+        // refused before any lookup, so it is neither consumed nor treated as reuse.
+        var isAdminToken = request.RefreshToken.StartsWith(AuthPolicyOptions.AdminRefreshTokenPrefix, StringComparison.Ordinal);
+        if (isAdminToken != (policy.Client == AuthClient.Admin))
+        {
+            await transactionBoundary.ExecuteAsync(ct => auditPublisher.PublishAsync(new AuthAuditEvent
+            {
+                EventType = "RefreshRejected",
+                Outcome = "WrongHost",
+                Reason = isAdminToken ? "AdminTokenOnCustomerApi" : "CustomerTokenOnAdminApi",
+                CorrelationId = Guid.NewGuid().ToString()
+            }, ct), cancellationToken);
+            throw new AuthException("refresh_invalid", 401, "The session is no longer valid.");
+        }
+
         var hash = tokenService.HashRefreshToken(request.RefreshToken);
         await using var refreshLock = await distributedLock.TryAcquireAsync($"auth:refresh:{hash}", TimeSpan.FromSeconds(10), cancellationToken)
             ?? throw new AuthException("refresh_concurrent", 409, "The session refresh is already being processed.");
 
         AuthSession? result = null;
-        AuthException? reuseException = null;
+        AuthException? failure = null;
         await transactionBoundary.ExecuteAsync(async ct =>
         {
             var node = await store.GetRefreshTokenAsync(hash, ct);
@@ -209,7 +303,31 @@ public sealed class AuthService(
                     Outcome = "SecurityRevoked",
                     CorrelationId = Guid.NewGuid().ToString()
                 }, ct);
-                reuseException = new AuthException("refresh_reuse_detected", 401, "The session is no longer valid.");
+                failure = new AuthException("refresh_reuse_detected", 401, "The session is no longer valid.");
+                return;
+            }
+
+            var user = await store.GetUserAsync(session.UserId, ct) ?? throw new AuthException("refresh_invalid", 401, "The session is no longer valid.");
+
+            // Deactivated accounts, and on the admin API accounts that lost their portal role, cannot
+            // renew: the session is revoked and the revocation is committed before the error.
+            var denial = !user.IsActive ? "InactiveUser"
+                : policy.Client == AuthClient.Admin ? await GetAdminDenialReasonAsync(user, ct)
+                : null;
+            if (denial is not null)
+            {
+                session.Revoke();
+                await store.SaveSessionAsync(session, ct);
+                await auditPublisher.PublishAsync(new AuthAuditEvent
+                {
+                    EventType = "SessionRevoked",
+                    UserId = user.Id,
+                    SessionId = session.Id,
+                    Outcome = "Denied",
+                    Reason = denial,
+                    CorrelationId = Guid.NewGuid().ToString()
+                }, ct);
+                failure = new AuthException("session_revoked", 401, "The session is no longer valid.");
                 return;
             }
 
@@ -217,8 +335,7 @@ public sealed class AuthService(
             session.Touch(clock.GetUtcNow());
             await store.SaveRefreshTokenAsync(node, ct);
             await store.SaveSessionAsync(session, ct);
-
-            var user = await store.GetUserAsync(session.UserId, ct) ?? throw new AuthException("refresh_invalid", 401, "The session is no longer valid.");
+            // Roles are re-read from the database, so a role change applies at the next refresh.
             result = await CreateSessionAsync(user, session, clock.GetUtcNow(), ct);
 
             await auditPublisher.PublishAsync(new AuthAuditEvent
@@ -231,7 +348,7 @@ public sealed class AuthService(
             }, ct);
         }, cancellationToken);
 
-        if (reuseException is not null) throw reuseException;
+        if (failure is not null) throw failure;
         return result!;
     }
 
@@ -261,22 +378,58 @@ public sealed class AuthService(
     {
         var user = await store.GetUserAsync(userId, cancellationToken);
         var session = await store.GetSessionAsync(sessionId, cancellationToken);
-        if (user is null || session is null || session.UserId != userId || !session.IsActive(clock.GetUtcNow()))
+        if (user is null || !user.IsActive || session is null || session.UserId != userId || !session.IsActive(clock.GetUtcNow()))
             throw new AuthException("unauthenticated", 401, "Authentication is required.");
-        return new CurrentUser(user.Id, user.DisplayName, "CUSTOMER", session.Id);
+        var roles = await GetRoleCodesAsync(user.Id, cancellationToken);
+        return ToCurrentUser(user, session, roles);
+    }
+
+    public async Task<AccountAccess?> GetAccountAccessAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        var user = await store.GetUserAsync(userId, cancellationToken);
+        if (user is null) return null;
+        var session = await store.GetSessionAsync(sessionId, cancellationToken);
+        var sessionActive = session is not null && session.UserId == userId && session.IsActive(clock.GetUtcNow());
+        return new AccountAccess(user.IsActive, sessionActive, await GetRoleCodesAsync(userId, cancellationToken));
     }
 
     private Session NewSession(Guid userId, DateTimeOffset now) => new() { UserId = userId, ExpiresAt = now.Add(policy.RefreshTokenLifetime) };
 
     private async Task<AuthSession> CreateSessionAsync(User user, Session session, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var refresh = tokenService.CreateRefreshToken();
+        var roles = await GetRoleCodesAsync(user.Id, cancellationToken);
+        var refresh = policy.Client == AuthClient.Admin
+            ? AuthPolicyOptions.AdminRefreshTokenPrefix + tokenService.CreateRefreshToken()
+            : tokenService.CreateRefreshToken();
         await store.SaveRefreshTokenAsync(new RefreshTokenNode { SessionId = session.Id, FamilyId = session.FamilyId, TokenHash = tokenService.HashRefreshToken(refresh), ExpiresAt = session.ExpiresAt }, cancellationToken);
-        var access = tokenService.CreateAccessToken(user, session);
-        return new AuthSession(new CurrentUser(user.Id, user.DisplayName, "CUSTOMER", session.Id), access.Token, access.ExpiresAt, refresh, session.ExpiresAt, session.Id);
+        var access = tokenService.CreateAccessToken(user, session, roles);
+        return new AuthSession(ToCurrentUser(user, session, roles), access.Token, access.ExpiresAt, refresh, session.ExpiresAt, session.Id);
     }
 
-    private static string Mask(string phone) => phone.Length < 7 ? "***" : $"{phone[..3]}****{phone[^2..]}";
+    /// <summary>The user's role codes from <c>user_roles</c>, de-duplicated and sorted.</summary>
+    private async Task<IReadOnlyList<string>> GetRoleCodesAsync(Guid userId, CancellationToken cancellationToken) =>
+        (await store.GetUserRolesAsync(userId, cancellationToken))
+            .Select(role => role.Code)
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+    private async Task<string?> GetAdminDenialReasonAsync(string normalizedPhone, CancellationToken cancellationToken) =>
+        await GetAdminDenialReasonAsync(await store.GetUserByPhoneAsync(normalizedPhone, cancellationToken), cancellationToken);
+
+    /// <summary>Why the account may not use the admin login, or null when it may. For audit only.</summary>
+    private async Task<string?> GetAdminDenialReasonAsync(User? user, CancellationToken cancellationToken)
+    {
+        if (user is null) return "UnknownUser";
+        if (!user.IsActive) return "InactiveUser";
+        var roles = await GetRoleCodesAsync(user.Id, cancellationToken);
+        return roles.Any(RoleCodes.Portal.Contains) ? null : "NoPortalRole";
+    }
+
+    private static CurrentUser ToCurrentUser(User user, Session session, IReadOnlyList<string> roles) =>
+        new(user.Id, user.DisplayName, RoleCodes.PrimaryScope(roles), session.Id, roles);
+
+    private static string Mask(string phone) => PhoneMasking.Mask(phone);
 }
 
 public static class PasswordHash

@@ -1,3 +1,4 @@
+using Dharma.Api.Authorization;
 using Dharma.Pandit.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +12,7 @@ namespace Dharma.Api.Controllers;
 /// authentication, and audit data are never returned.
 /// </summary>
 [ApiController]
-[Authorize(Roles = "CUSTOMER")]
+[Authorize(Policy = AuthorizationPolicies.CustomerOnly)]
 [Route("api/v1/pandits")]
 public sealed class PanditsController(IPanditQueryService panditQueryService, IAvailabilityQueryService availabilityQueryService) : ControllerBase
 {

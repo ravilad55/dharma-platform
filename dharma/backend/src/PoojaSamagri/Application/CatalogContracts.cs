@@ -22,7 +22,14 @@ public sealed record ProductDetailsDto(
     bool IsAvailable,
     string ShopName);
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount);
-public sealed record ProductQuery(Guid? CategoryId, string? Search, int Page = 1, int PageSize = 20);
+public sealed record ProductQuery(Guid? CategoryId, string? Search, int Page = 1, int PageSize = 20)
+{
+    public const string InvalidMessage = "Use page >= 1, pageSize between 1 and 100, and a search term no longer than 100 characters.";
+
+    /// <summary>The validation message when the paging or search input is invalid; otherwise null.</summary>
+    public static string? Validate(string? search, int page, int pageSize) =>
+        page < 1 || pageSize is < 1 or > 100 || search?.Length > 100 ? InvalidMessage : null;
+}
 
 public interface ICatalogQueryService
 {

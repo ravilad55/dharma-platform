@@ -140,6 +140,11 @@ public sealed class EfIdentityStore(DharmaDbContext dbContext) : IIdentityStore
         (await dbContext.IdentityUserRoles.AsNoTracking().Where(x => x.UserId == userId).Join(dbContext.IdentityRoles.AsNoTracking(), ur => ur.RoleId, r => r.Id, (ur, r) => r).ToListAsync(cancellationToken))
             .Select(r => new Role(r.Id, r.Code, r.Description)).ToArray();
 
+    public Task<bool> AnyUserHasRoleAsync(string roleCode, CancellationToken cancellationToken) =>
+        dbContext.IdentityUserRoles.AsNoTracking()
+            .Join(dbContext.IdentityRoles.AsNoTracking(), ur => ur.RoleId, r => r.Id, (ur, r) => r.Code)
+            .AnyAsync(code => code == roleCode, cancellationToken);
+
     public async Task SaveAuthAuditEventAsync(AuthAuditEvent auditEvent, CancellationToken cancellationToken)
     {
         dbContext.AuthAuditEvents.Add(new AuthAuditEventRecord

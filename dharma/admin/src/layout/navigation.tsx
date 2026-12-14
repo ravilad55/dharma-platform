@@ -1,0 +1,144 @@
+import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
+import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import SelfImprovementOutlinedIcon from "@mui/icons-material/SelfImprovementOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import type { ReactNode } from "react";
+
+import { hasAnyRole, PortalRole } from "@/features/auth/roles";
+
+export interface NavItem {
+  label: string;
+  path: string;
+  icon: ReactNode;
+  roles: readonly PortalRole[];
+  /** "planned" items open a page that explains which backend support is still missing. */
+  availability: "available" | "planned";
+}
+
+export interface NavSection {
+  title?: string;
+  items: NavItem[];
+}
+
+const admin = [PortalRole.Admin] as const;
+const shopOwner = [PortalRole.PoojaShop] as const;
+const everyone = [PortalRole.Admin, PortalRole.PoojaShop] as const;
+
+export const navSections: NavSection[] = [
+  {
+    items: [
+      {
+        label: "Dashboard",
+        path: "/",
+        icon: <DashboardOutlinedIcon />,
+        roles: everyone,
+        availability: "available",
+      },
+    ],
+  },
+  {
+    title: "People",
+    items: [
+      {
+        label: "Customers",
+        path: "/customers",
+        icon: <PeopleAltOutlinedIcon />,
+        roles: admin,
+        availability: "planned",
+      },
+      {
+        label: "Pandits",
+        path: "/pandits",
+        icon: <SelfImprovementOutlinedIcon />,
+        roles: admin,
+        availability: "planned",
+      },
+    ],
+  },
+  {
+    title: "Catalog",
+    items: [
+      {
+        label: "Shops",
+        path: "/shops",
+        icon: <StorefrontOutlinedIcon />,
+        roles: admin,
+        availability: "planned",
+      },
+      {
+        label: "Product categories",
+        path: "/catalog/categories",
+        icon: <CategoryOutlinedIcon />,
+        roles: admin,
+        availability: "available",
+      },
+      {
+        label: "Products",
+        path: "/catalog/products",
+        icon: <Inventory2OutlinedIcon />,
+        roles: admin,
+        availability: "available",
+      },
+      {
+        label: "My shop products",
+        path: "/my-shop/products",
+        icon: <Inventory2OutlinedIcon />,
+        roles: shopOwner,
+        availability: "planned",
+      },
+    ],
+  },
+  {
+    title: "Operations",
+    items: [
+      {
+        label: "Orders",
+        path: "/orders",
+        icon: <ReceiptLongOutlinedIcon />,
+        roles: admin,
+        availability: "planned",
+      },
+      {
+        label: "My shop orders",
+        path: "/my-shop/orders",
+        icon: <ReceiptLongOutlinedIcon />,
+        roles: shopOwner,
+        availability: "planned",
+      },
+      {
+        label: "Bookings",
+        path: "/bookings",
+        icon: <EventAvailableOutlinedIcon />,
+        roles: admin,
+        availability: "planned",
+      },
+    ],
+  },
+  {
+    title: "Administration",
+    items: [
+      {
+        label: "Roles & permissions",
+        path: "/access-control",
+        icon: <AdminPanelSettingsOutlinedIcon />,
+        roles: admin,
+        availability: "planned",
+      },
+    ],
+  },
+];
+
+/** Navigation filtered to what the signed-in roles may open; empty sections are dropped. */
+export function navigationFor(roles: readonly PortalRole[]): NavSection[] {
+  return navSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => hasAnyRole(roles, item.roles)),
+    }))
+    .filter((section) => section.items.length > 0);
+}
