@@ -1,5 +1,6 @@
 import type { RouteObject } from "react-router";
 
+import { AccessControlPage } from "@/features/access-control/AccessControlPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RequireAuth, RequireRole } from "@/features/auth/guards";
 import { PortalRole } from "@/features/auth/roles";
@@ -82,7 +83,7 @@ export const routes: RouteObject[] = [
             path: "access-control",
             element: (
               <RequireRole allowed={admin}>
-                <PlannedModulePage moduleKey="accessControl" />
+                <AccessControlPage />
               </RequireRole>
             ),
           },

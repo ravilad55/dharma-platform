@@ -16,6 +16,18 @@ describe("getErrorMessage", () => {
     expect(getErrorMessage(httpError(401, { code: "otp_expired" }))).toMatch(/expired/);
   });
 
+  it("maps role-management and concurrency problems without echoing server detail", () => {
+    expect(getErrorMessage(httpError(409, { code: "last_admin", detail: "internal detail" }))).toBe(
+      "At least one active administrator must remain.",
+    );
+    expect(getErrorMessage(httpError(403, { code: "self_grant_forbidden" }))).toMatch(/yourself/);
+    expect(getErrorMessage(httpError(412, { code: "version_mismatch" }))).toMatch(
+      /changed by someone else/,
+    );
+    expect(getErrorMessage(httpError(412))).toMatch(/changed by someone else/);
+    expect(getErrorMessage(httpError(428))).toMatch(/Refresh and try again/);
+  });
+
   it("never shows server details for 5xx responses", () => {
     const error = httpError(500, {
       title: "NullReferenceException at Foo.Bar",

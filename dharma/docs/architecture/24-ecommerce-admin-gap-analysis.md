@@ -359,9 +359,9 @@ defers rider management.
 |---|---|---|
 | Roles ADMIN and POOJA_SHOP, enforced per request from the database | ✅ | — |
 | First admin | ✅ | Bootstrap command. |
-| List, grant and revoke roles; add or disable admins | ⛔ | Role-management API not approved (B5). |
+| List, grant and revoke roles | ✅ | Phase 0 role API (doc 25). Disabling accounts is not part of it. |
 | Fine-grained permissions (e.g. support agent, finance, catalog manager) | ❓ | Today, admin is all-or-nothing. Rule 5 ("explicitly authorized cross-shop access") is met by ADMIN, but any finer split needs a permission model. |
-| Frontend | ❌ | `/access-control` is a placeholder. |
+| Frontend | ✅ | `/access-control` role-management page. |
 
 **Complexity:** M (role grants on the existing tables) → L (permission sets).
 
@@ -371,7 +371,7 @@ defers rider management.
 |---|---|---|
 | Authentication events | ✅ | `auth_audit_events`. |
 | Order status history | ✅ | `order_status_history` (written at creation only today). |
-| Administrative action audit (who changed what, before and after, correlation id) | ⛔ | Admin audit table awaiting approval (B5). Required by `AGENTS.md` §6 before any admin write ships. |
+| Administrative action audit (who changed what, before and after, correlation id) | ✅ | `admin_audit_events` + `IAdminAuditTrail` (Phase 0, doc 25). Later admin writes must use it. |
 | Audit viewer UI | ❌ | — |
 
 **Complexity:** M.
@@ -590,13 +590,16 @@ Restaurant Management needs separate approval.
 
 ### Phase 0: foundations (prerequisite for all writes)
 
-| Item | Complexity | Depends on |
-|---|---|---|
-| Admin audit table and writer (S10) | M | D15 |
-| Role-management API and access-control page | M | D15 |
-| Admin endpoint-policy enumeration test | S | — |
-| Reusable portal components (data table, confirm dialog, status chip, upload) | M | — |
-| Row versions on `products` and `orders` (part of S3 and S6) | S | migration approval |
+Status 2026-12-14: implemented (uncommitted) except the row versions. See
+[25](25-admin-audit-and-role-management.md).
+
+| Item | Complexity | Depends on | Status |
+|---|---|---|---|
+| Admin audit table and writer (S10) | M | D15 | ✅ `admin_audit_events` |
+| Role-management API and access-control page | M | D15 | ✅ |
+| Admin endpoint-policy enumeration test | S | — | ✅ |
+| Reusable portal components (data table, confirm dialog, status chip, upload) | M | — | ✅ table, filter bar, confirm dialog, form error, permission controls. Upload deferred to Phase 1 (images). |
+| Row versions on `products` and `orders` (part of S3 and S6) | S | migration approval | ⏸ Deferred to Phases 1/2. Role changes use a derived version + `If-Match` (no column). |
 
 ### Phase 1: catalog administration
 

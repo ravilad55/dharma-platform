@@ -57,15 +57,6 @@ export const plannedModules = {
       "List and view bookings across pandits",
     ],
   },
-  accessControl: {
-    title: "Roles & permissions",
-    summary: "Grant and revoke admin and shop-owner access.",
-    requiredCapabilities: [
-      "ADMIN and POOJA_SHOP roles issued in access tokens",
-      "List users with their roles",
-      "Assign and revoke roles (audited)",
-    ],
-  },
   myShopProducts: {
     title: "My shop products",
     summary: "Manage the products of the shop you own.",

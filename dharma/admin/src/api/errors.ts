@@ -28,6 +28,16 @@ const codeMessages: Record<string, string> = {
   otp_attempts_exceeded: "Too many incorrect attempts. Request a new code.",
   otp_provider_unavailable:
     "We could not send a verification code right now. Please try again later.",
+  // Concurrency and role management (Dharma.Admin.Api AdminUsersController).
+  version_mismatch: "This item was changed by someone else. Refresh and try again.",
+  precondition_required: "This item could not be updated safely. Refresh and try again.",
+  last_admin: "At least one active administrator must remain.",
+  self_grant_forbidden: "You cannot grant roles to yourself. Ask another administrator.",
+  actor_not_admin: "You no longer have administrator access.",
+  user_inactive: "Roles cannot be granted to an inactive account.",
+  user_not_found: "The user was not found.",
+  role_not_manageable: "This role cannot be managed from the portal.",
+  users_query_invalid: "Please check the search and filters and try again.",
 };
 
 const statusMessages: Record<number, string> = {
@@ -36,7 +46,9 @@ const statusMessages: Record<number, string> = {
   403: "You do not have permission to perform this action.",
   404: "The requested item was not found.",
   409: "This item was changed by someone else. Refresh and try again.",
+  412: "This item was changed by someone else. Refresh and try again.",
   422: "Please check the details you entered and try again.",
+  428: "This item could not be updated safely. Refresh and try again.",
 };
 
 export function normalizeApiError(error: unknown): NormalizedApiError {

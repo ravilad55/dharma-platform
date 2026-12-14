@@ -58,7 +58,12 @@ public sealed class RequiredConfigurationTests
 
         Assert.Equal(typeof(NoOpDistributedLock), Implementation<IDistributedLock>(services));
         Assert.Equal(typeof(NoOpAuthRateLimiter), Implementation<IAuthRateLimiter>(services));
-        Assert.Equal(typeof(InMemoryIdentityStore), Implementation<IIdentityStore>(services));
+        // The in-memory store is one singleton behind both identity interfaces (factory
+        // registrations), so resolve it rather than reading the descriptor's implementation type.
+        using var provider = services.BuildServiceProvider();
+        var identityStore = provider.GetRequiredService<IIdentityStore>();
+        Assert.IsType<InMemoryIdentityStore>(identityStore);
+        Assert.Same(identityStore, provider.GetRequiredService<IRoleAdministrationStore>());
     }
 
     // The last registration of a service is the one dependency injection resolves.

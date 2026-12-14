@@ -26,5 +26,6 @@ This directory is the implementation-ready architecture set for the Dharma Custo
 - [22 Admin API Host](22-admin-api-host.md)
 - [23 Production Deployment: Customer and Admin API](23-api-hosts-deployment.md)
 - [24 E-commerce Admin: Scope and Gap Analysis](24-ecommerce-admin-gap-analysis.md)
+- [25 Admin Audit and Role Management (Phase 0)](25-admin-audit-and-role-management.md)
 
 The index is an aid to review; it does not introduce additional product scope.

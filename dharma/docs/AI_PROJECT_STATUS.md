@@ -736,3 +736,37 @@ Detailed gap analysis and the E-commerce roadmap are in
 
 **Decisions:** D1–D15 in the gap analysis §9. D15 (admin audit table and role-management API) blocks
 Phase 0.
+
+## 15. E-commerce Admin Phase 0: admin foundation (2026-12-14, uncommitted)
+
+Details: [`architecture/25-admin-audit-and-role-management.md`](architecture/25-admin-audit-and-role-management.md).
+
+- **Audit:** new append-only table `admin_audit_events` (migration `20261214085603_AddAdminAuditEvents`,
+  additive only, applied to the isolated test DB only). `IAdminAuditTrail` stages success records in
+  the operation's transaction; denied/failed attempts are written independently. Sensitive values
+  are redacted.
+- **Role API (ADMIN only):** list users with roles (masked phones); assign/remove ADMIN and
+  POOJA_SHOP with `If-Match`. No self-grant, the last active admin is protected under a row lock,
+  and changes apply on the next request. Every change is audited.
+- **Endpoint-policy tests:** runtime enumeration of all Admin API endpoints (explicit policy,
+  anonymous allowlist, admin/partner policies, forged-claim and ownership sweeps).
+- **Portal:** shared `DataTable`, `SearchFilterBar`, `ConfirmDialog`, `FormErrorAlert`,
+  `PermissionGate`/`PermissionAction`; `/access-control` is now the role-management page. Pandits
+  and Bookings placeholders unchanged.
+- **Not done:** product/order row versions (deferred to Phases 1/2), audit viewer (Phase 5).
+
+### 15.1 Tests (2026-12-14, isolated MySQL 3307 / Redis 6380, run sequentially)
+
+| Suite | Result |
+|---|---|
+| Backend `Dharma.Architecture.Tests` | 20/20 passed |
+| Backend `Dharma.Integration.Tests` | 85/85 passed |
+| Backend `Dharma.Unit.Tests` | 186/186 passed (after updating `RequiredConfigurationTests` for the shared in-memory store registration) |
+| Backend `Dharma.Admin.Api.Tests` (includes 6 MySQL audit tests) | 59/59 passed |
+| Admin portal Vitest | 64/64 passed (16 files) |
+| Admin portal typecheck, lint, format check, build | clean (build shows the existing chunk-size warning) |
+
+### 15.2 Decisions needing approval
+
+See doc 25 §8: DB-level `REVOKE UPDATE, DELETE` on the audit table, audit retention, phone search,
+removing POOJA_SHOP from current shop owners, bootstrap audit, product/order row versions.

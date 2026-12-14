@@ -17,6 +17,7 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     public DbSet<IdentityRoleRecord> IdentityRoles => Set<IdentityRoleRecord>();
     public DbSet<IdentityUserRoleRecord> IdentityUserRoles => Set<IdentityUserRoleRecord>();
     public DbSet<AuthAuditEventRecord> AuthAuditEvents => Set<AuthAuditEventRecord>();
+    public DbSet<AdminAuditEventRecord> AdminAuditEvents => Set<AdminAuditEventRecord>();
     public DbSet<PoojaShopRecord> PoojaShops => Set<PoojaShopRecord>();
     public DbSet<ProductCategoryRecord> ProductCategories => Set<ProductCategoryRecord>();
     public DbSet<ProductRecord> Products => Set<ProductRecord>();
@@ -32,8 +33,44 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         public DbSet<PanditServiceRecord> PanditServices => Set<PanditServiceRecord>();
         public DbSet<BookingSlotRecord> BookingSlots => Set<BookingSlotRecord>();
 
+    /// <summary>Saves changes; refuses to modify or delete administrative audit records.</summary>
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        GuardAppendOnlyAudit();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    /// <summary>Saves changes; refuses to modify or delete administrative audit records.</summary>
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        GuardAppendOnlyAudit();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void GuardAppendOnlyAudit()
+    {
+        if (ChangeTracker.Entries<AdminAuditEventRecord>().Any(entry => entry.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Administrative audit records are append-only and cannot be modified or deleted.");
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<AdminAuditEventRecord>(entity =>
+        {
+            entity.ToTable("admin_audit_events");
+            entity.HasKey(audit => audit.Id);
+            entity.Property(audit => audit.Action).HasMaxLength(100).IsRequired();
+            entity.Property(audit => audit.TargetType).HasMaxLength(100).IsRequired();
+            entity.Property(audit => audit.TargetId).HasMaxLength(100).IsRequired();
+            entity.Property(audit => audit.Outcome).HasConversion<string>().HasMaxLength(20).IsRequired();
+            entity.Property(audit => audit.Reason).HasMaxLength(100);
+            entity.Property(audit => audit.CorrelationId).HasMaxLength(128).IsRequired();
+            entity.Property(audit => audit.Changes).HasColumnType("json");
+            entity.HasIndex(audit => audit.OccurredAtUtc);
+            entity.HasIndex(audit => new { audit.ActorUserId, audit.OccurredAtUtc });
+            entity.HasIndex(audit => new { audit.TargetType, audit.TargetId, audit.OccurredAtUtc });
+            entity.HasIndex(audit => audit.CorrelationId);
+        });
         modelBuilder.Entity<OutboxRecord>(entity =>
         {
             entity.ToTable("outbox_messages");

@@ -1,0 +1,192 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.RegularExpressions;
+using Dharma.Admin.Api.Authorization;
+using Dharma.Identity.Application;
+using Dharma.Identity.Domain;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Dharma.Admin.Api.Tests;
+
+/// <summary>
+/// Endpoint-policy enforcement for the admin API, read from the running host's routing metadata so
+/// that every controller action and minimal endpoint is covered, including ones added later.
+/// <list type="bullet">
+/// <item>Anonymous access only for the listed sign-in, root and health endpoints.</item>
+/// <item>Every other endpoint names an explicit policy; nothing relies on the fallback policy or a
+/// bare <c>[Authorize]</c>.</item>
+/// <item><c>/admin</c> and catalog endpoints require ADMIN; <c>/partner</c> endpoints require
+/// POOJA_SHOP and are scoped to a shop the caller owns.</item>
+/// </list>
+/// </summary>
+public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : IClassFixture<AdminApiFactory>
+{
+    private static readonly HashSet<string> AnonymousAllowed = new(StringComparer.Ordinal)
+    {
+        "POST api/v1/auth/request-otp",
+        "POST api/v1/auth/verify-otp",
+        "POST api/v1/auth/refresh",
+        "GET api/v1",
+        "* health/live",
+        "* health/ready"
+    };
+
+    // Policies weaker than AdminOnly/PoojaShopOnly, and the only endpoints allowed to use them.
+    private static readonly Dictionary<string, HashSet<string>> RestrictedPolicyUse = new(StringComparer.Ordinal)
+    {
+        [AdminAuthorization.PortalUser] = new(StringComparer.Ordinal) { "GET api/v1/auth/me" },
+        [AdminAuthorization.ActiveSession] = new(StringComparer.Ordinal) { "POST api/v1/auth/logout" }
+    };
+
+    /// <summary>
+    /// Every shop-owner endpoint, each with an ownership test below. A new /partner endpoint fails
+    /// this test until it is added here and its ownership check is tested.
+    /// </summary>
+    private static readonly HashSet<string> KnownPartnerEndpoints = new(StringComparer.Ordinal)
+    {
+        "GET api/v1/partner/shops/{shopId:guid}"
+    };
+
+    private static readonly HashSet<string> KnownPolicies = new(StringComparer.Ordinal)
+    {
+        AdminAuthorization.AdminOnly, AdminAuthorization.PoojaShopOnly, AdminAuthorization.PortalUser, AdminAuthorization.ActiveSession
+    };
+
+    [Fact]
+    public void EveryEndpoint_IsAnonymousByIntent_OrNamesAnExplicitPolicy()
+    {
+        var endpoints = Endpoints();
+        Assert.NotEmpty(endpoints);
+        var problems = new List<string>();
+
+        foreach (var endpoint in endpoints)
+        {
+            if (endpoint.Anonymous)
+            {
+                if (!AnonymousAllowed.Contains(endpoint.Key)) problems.Add($"{endpoint.Key}: anonymous but not in the allowlist");
+                continue;
+            }
+            if (endpoint.AuthorizeData.Count == 0)
+            {
+                problems.Add($"{endpoint.Key}: no [Authorize]; it would fall back to {AdminAuthorization.PortalUser}");
+                continue;
+            }
+            foreach (var data in endpoint.AuthorizeData)
+            {
+                if (string.IsNullOrEmpty(data.Policy)) problems.Add($"{endpoint.Key}: bare [Authorize] (default policy) instead of a named policy");
+                else if (!KnownPolicies.Contains(data.Policy)) problems.Add($"{endpoint.Key}: unknown policy {data.Policy}");
+                if (!string.IsNullOrEmpty(data.Roles)) problems.Add($"{endpoint.Key}: [Authorize(Roles)] trusts token claims; use a policy");
+            }
+            foreach (var policy in endpoint.Policies)
+                if (RestrictedPolicyUse.TryGetValue(policy, out var allowed) && !allowed.Contains(endpoint.Key))
+                    problems.Add($"{endpoint.Key}: {policy} is reserved for {string.Join(", ", allowed)}");
+        }
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    [Fact]
+    public void AdminAndCatalogEndpoints_RequireAdmin_PartnerEndpoints_RequireShopOwner()
+    {
+        var problems = new List<string>();
+        foreach (var endpoint in Endpoints().Where(endpoint => !endpoint.Anonymous && !endpoint.Pattern.StartsWith("api/v1/auth/", StringComparison.Ordinal)))
+        {
+            var required = endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal) ? AdminAuthorization.PoojaShopOnly : AdminAuthorization.AdminOnly;
+            if (!endpoint.Policies.Contains(required)) problems.Add($"{endpoint.Key}: requires {required}");
+        }
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+
+        // The fallback policy itself still requires an active portal account; it is never anonymous.
+        var options = factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<AuthorizationOptions>>().Value;
+        Assert.NotNull(options.FallbackPolicy);
+    }
+
+    [Fact]
+    public async Task EveryAdminOnlyEndpoint_RefusesShopOwners_EvenWithForgedAdminClaims()
+    {
+        var owner = await factory.SeedUserAsync("+919420000001", RoleCodes.PoojaShop);
+        var session = await factory.SeedSessionAsync(owner);
+        var forged = AdminApiFactory.MintAccessToken(owner, session, AuthPolicyOptions.AdminAudience, RoleCodes.Admin, RoleCodes.PoojaShop);
+        using var client = factory.CreateClient();
+
+        var adminOnly = Endpoints().Where(endpoint => endpoint.Policies.Contains(AdminAuthorization.AdminOnly)).ToArray();
+        Assert.Contains(adminOnly, endpoint => endpoint.Pattern.StartsWith("api/v1/admin/users", StringComparison.Ordinal));
+        foreach (var endpoint in adminOnly)
+        {
+            using var request = new HttpRequestMessage(new HttpMethod(endpoint.Method), "/" + FillRoute(endpoint.Pattern, Guid.NewGuid()));
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", forged);
+            request.Headers.TryAddWithoutValidation("If-Match", "\"r1-any\"");
+            using var response = await client.SendAsync(request);
+            Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{endpoint.Key} answered {(int)response.StatusCode} to a shop owner");
+        }
+    }
+
+    [Fact]
+    public async Task EveryPartnerEndpoint_IsKnown_ShopScoped_AndRefusesAnotherOwnersShop()
+    {
+        var partner = Endpoints().Where(endpoint => endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(KnownPartnerEndpoints.Order(StringComparer.Ordinal), partner.Select(endpoint => endpoint.Key).Order(StringComparer.Ordinal));
+        Assert.All(partner, endpoint => Assert.Contains("{shopId:guid}", endpoint.Pattern, StringComparison.Ordinal));
+
+        var ownerA = await factory.SeedUserAsync("+919420000011", RoleCodes.PoojaShop);
+        var ownerB = await factory.SeedUserAsync("+919420000012", RoleCodes.PoojaShop);
+        var admin = await factory.SeedUserAsync("+919420000013", RoleCodes.Admin);
+        var shopA = Guid.NewGuid();
+        factory.Shops.Add(shopA, ownerA.Id, "Shop A");
+        var tokenA = AdminApiFactory.MintAccessToken(ownerA, await factory.SeedSessionAsync(ownerA), AuthPolicyOptions.AdminAudience, RoleCodes.PoojaShop);
+        var tokenB = AdminApiFactory.MintAccessToken(ownerB, await factory.SeedSessionAsync(ownerB), AuthPolicyOptions.AdminAudience, RoleCodes.PoojaShop);
+        var adminToken = AdminApiFactory.MintAccessToken(admin, await factory.SeedSessionAsync(admin), AuthPolicyOptions.AdminAudience, RoleCodes.Admin);
+        using var client = factory.CreateClient();
+
+        foreach (var endpoint in partner.Where(endpoint => endpoint.Method == "GET"))
+        {
+            var url = "/" + FillRoute(endpoint.Pattern, shopA);
+            Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, url, tokenA));
+            Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(client, url, tokenB));
+            Assert.Equal(HttpStatusCode.Forbidden, await StatusAsync(client, url, adminToken));
+        }
+    }
+
+    private static async Task<HttpStatusCode> StatusAsync(HttpClient client, string url, string token)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await client.SendAsync(request);
+        return response.StatusCode;
+    }
+
+    private sealed record EndpointInfo(string Method, string Pattern, bool Anonymous, IReadOnlyList<IAuthorizeData> AuthorizeData)
+    {
+        public string Key => $"{Method} {Pattern}";
+        public HashSet<string> Policies => AuthorizeData.Select(data => data.Policy).OfType<string>().ToHashSet(StringComparer.Ordinal);
+    }
+
+    private List<EndpointInfo> Endpoints()
+    {
+        _ = factory.CreateClient();
+        return factory.Services.GetServices<EndpointDataSource>()
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .SelectMany(endpoint =>
+            {
+                var methods = endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods;
+                var pattern = (endpoint.RoutePattern.RawText ?? string.Empty).Trim('/');
+                var anonymous = endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null;
+                var authorize = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>();
+                return (methods is { Count: > 0 } ? methods : ["*"]).Select(method => new EndpointInfo(method, pattern, anonymous, authorize));
+            })
+            .ToList();
+    }
+
+    private static string FillRoute(string pattern, Guid id) =>
+        RouteParameter().Replace(pattern, match => match.Groups["name"].Value switch
+        {
+            "roleCode" => RoleCodes.Admin,
+            _ => id.ToString()
+        });
+
+    [GeneratedRegex("\\{(?<name>[A-Za-z]+)(:[^}]*)?\\}")]
+    private static partial Regex RouteParameter();
+}

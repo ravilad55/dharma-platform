@@ -1,3 +1,4 @@
+using Dharma.Infrastructure.Auditing;
 using Dharma.Infrastructure.Messaging;
 using Dharma.Infrastructure.Persistence;
 using Dharma.Infrastructure.Redis;
@@ -24,6 +25,9 @@ public static class DependencyInjection
     {
         EnsureRequiredConfiguration(configuration, environment);
         services.AddIdentityInfrastructure(configuration, environment);
+        // Without MySQL, audit records stay in memory; with MySQL they go to admin_audit_events (below).
+        services.AddSingleton<InMemoryAdminAuditTrail>();
+        services.AddSingleton<IAdminAuditTrail>(sp => sp.GetRequiredService<InMemoryAdminAuditTrail>());
         services.AddScoped<ICatalogQueryService, PoojaSamagriCatalogQueryService>();
         services.AddScoped<IShopStore, EfShopStore>();
         services.AddScoped<IShopAccessService, ShopAccessService>();
@@ -51,6 +55,8 @@ public static class DependencyInjection
             services.AddScoped<IEventPublisher, JsonEventPublisher>();
             services.AddScoped<IIdentityStore, EfIdentityStore>();
             services.AddScoped<IAuditPublisher, EfAuditPublisher>();
+            services.AddScoped<IRoleAdministrationStore, EfRoleAdministrationStore>();
+            services.AddScoped<IAdminAuditTrail, EfAdminAuditTrail>();
         }
 
         var redisConnection = configuration["Redis:ConnectionString"];

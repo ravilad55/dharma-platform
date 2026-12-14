@@ -103,7 +103,10 @@ public static class IdentityDependencyInjection
                 "Authentication:AdminOtpMinimumResponseTime must be greater than zero and at most 30 seconds.")
             .ValidateOnStart();
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<AuthPolicyOptions>>().Value);
-        services.AddSingleton<IIdentityStore, InMemoryIdentityStore>();
+        // One in-memory store serves both interfaces; Dharma.Infrastructure replaces both with MySQL stores.
+        services.AddSingleton<InMemoryIdentityStore>();
+        services.AddSingleton<IIdentityStore>(sp => sp.GetRequiredService<InMemoryIdentityStore>());
+        services.AddSingleton<IRoleAdministrationStore>(sp => sp.GetRequiredService<InMemoryIdentityStore>());
         services.AddSingleton<IDistributedLock, NoOpDistributedLock>();
         services.AddSingleton<IAuthRateLimiter, NoOpAuthRateLimiter>();
         services.AddSingleton<IOtpProvider, DevelopmentOtpProvider>();
@@ -113,6 +116,7 @@ public static class IdentityDependencyInjection
         services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<AdminBootstrapService>();
+        services.AddScoped<IRoleManagementService, RoleManagementService>();
         return services;
     }
 }

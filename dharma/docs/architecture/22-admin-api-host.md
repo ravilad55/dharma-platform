@@ -171,6 +171,12 @@ Timing is equalised instead:
   - `AdminAuthorizationMySqlTests`: end to end against the isolated MySQL/Redis stack. It covers
     bootstrap, login, shop ownership, immediate role removal and deactivation, a planted customer
     refresh token, and lockout persistence.
+- **Admin foundation (Phase 0, see [25](25-admin-audit-and-role-management.md)):**
+  - `AdminEndpointPolicyTests`: every endpoint is anonymous by allowlist or names an explicit
+    policy; admin routes require `AdminOnly`, partner routes `PoojaShopOnly` with ownership.
+  - `AdminRoleManagementApiTests`: role API rules, immediate effect, audit content.
+  - `AdminAuditMySqlTests`: audit committed with the change, rollback consistency, append-only
+    guard, concurrent demotions never remove the last active admin.
 - Database-backed tests run only against `docker-compose.test.yml` (Compose project `dharma-test`,
   MySQL 3307, Redis 6380). See `docs/development/local-development.md`.
 
@@ -183,7 +189,9 @@ Timing is equalised instead:
   per protected request, and a MySQL outage now also fails authenticated customer requests (fail
   closed). Customer *roles* are still read from the token (`CustomerOnly` uses `RequireRole`); a
   removed CUSTOMER role takes effect at the next refresh.
-- **No role-management API yet:** roles change only through bootstrap or SQL.
+- **Role management (Phase 0, 2026-12-14):** ADMIN users grant and remove ADMIN/POOJA_SHOP via
+  `api/v1/admin/users/{id}/roles/{code}`, audited in `admin_audit_events`. See
+  [25](25-admin-audit-and-role-management.md).
 - **Role-less legacy users:** these must be reviewed with `scripts/db/role-backfill-review.sql`, a
   review-only script that is not run automatically.
 - **Two deployables:** they need two ECS services and target groups. The CloudFront path routing in

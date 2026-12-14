@@ -43,3 +43,10 @@ public static class ClaimsPrincipalExtensions
     public static Guid GetSessionId(this ClaimsPrincipal user) =>
         Guid.TryParse(user.FindFirstValue("sid"), out var id) ? id : Guid.Empty;
 }
+
+public static class AuditActorExtensions
+{
+    /// <summary>The authenticated caller and this request's correlation id, for audit records.</summary>
+    public static Dharma.SharedKernel.Abstractions.AuditActor GetAuditActor(this ControllerBase controller) =>
+        new(controller.User.GetUserId(), controller.User.GetSessionId(), controller.HttpContext.TraceIdentifier);
+}

@@ -4,8 +4,13 @@ using Dharma.Identity.Domain;
 
 namespace Dharma.Identity.Infrastructure;
 
-public sealed class InMemoryIdentityStore : IIdentityStore
+/// <summary>
+/// In-memory identity storage for development without MySQL and for tests. Role management stages
+/// changes immediately (there is no transaction to roll back) under a process-wide lock.
+/// </summary>
+public sealed class InMemoryIdentityStore : IIdentityStore, IRoleAdministrationStore, IDisposable
 {
+    private readonly SemaphoreSlim roleLock = new(1, 1);
     private readonly ConcurrentDictionary<Guid, User> users = new();
     private readonly ConcurrentDictionary<Guid, CustomerProfile> profiles = new();
     private readonly ConcurrentDictionary<Guid, OtpChallenge> challenges = new();
@@ -36,4 +41,65 @@ public sealed class InMemoryIdentityStore : IIdentityStore
     public Task<bool> AnyUserHasRoleAsync(string roleCode, CancellationToken cancellationToken) =>
         Task.FromResult(roles.TryGetValue(roleCode, out var role) && userRoles.Values.Any(x => x.RoleId == role.Id));
     public Task SaveAuthAuditEventAsync(AuthAuditEvent auditEvent, CancellationToken cancellationToken) { auditEvents[auditEvent.Id] = auditEvent; return Task.CompletedTask; }
+
+    public async Task<IAsyncDisposable> LockRoleAssignmentsAsync(CancellationToken cancellationToken)
+    {
+        await roleLock.WaitAsync(cancellationToken);
+        return new Release(roleLock);
+    }
+
+    public Task<UserAccessSnapshot?> GetUserAccessAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult(users.TryGetValue(userId, out var user) ? Snapshot(user) : null);
+
+    public Task<UserAccessPage> ListUsersAsync(AdminUserQuery query, CancellationToken cancellationToken)
+    {
+        var matches = users.Values.Select(Snapshot)
+            .Where(user => query.PhoneSearch is null || user.PhoneNormalized == query.PhoneSearch)
+            .Where(user => query.NameSearch is null || (user.DisplayName?.Contains(query.NameSearch, StringComparison.OrdinalIgnoreCase) ?? false))
+            .Where(user => query.RoleCode is null || user.RoleCodes.Contains(query.RoleCode));
+        matches = query.Sort switch
+        {
+            AdminUserSort.CreatedOldest => matches.OrderBy(user => user.CreatedAtUtc).ThenBy(user => user.Id),
+            AdminUserSort.NameAscending => matches.OrderBy(user => user.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(user => user.Id),
+            AdminUserSort.NameDescending => matches.OrderByDescending(user => user.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(user => user.Id),
+            _ => matches.OrderByDescending(user => user.CreatedAtUtc).ThenBy(user => user.Id)
+        };
+        var all = matches.ToArray();
+        return Task.FromResult(new UserAccessPage(all.Skip(query.Skip).Take(query.PageSize).ToArray(), all.Length));
+    }
+
+    public Task<int> CountActiveUsersWithRoleAsync(string roleCode, CancellationToken cancellationToken) =>
+        Task.FromResult(users.Values.Count(user => user.IsActive && RoleCodesOf(user.Id).Contains(roleCode)));
+
+    public Task StageRoleAssignmentAsync(Guid userId, Role role, DateTimeOffset assignedAt, CancellationToken cancellationToken)
+    {
+        roles.TryAdd(role.Code, role);
+        userRoles[(userId, role.Id)] = new UserRole { UserId = userId, RoleId = role.Id, AssignedAt = assignedAt };
+        return Task.CompletedTask;
+    }
+
+    public Task StageRoleRemovalAsync(Guid userId, Role role, CancellationToken cancellationToken)
+    {
+        userRoles.TryRemove((userId, role.Id), out _);
+        return Task.CompletedTask;
+    }
+
+    public void Dispose() => roleLock.Dispose();
+
+    private UserAccessSnapshot Snapshot(User user) =>
+        new(user.Id, user.DisplayName, user.Phone.Normalized, user.IsActive, user.CreatedAt, RoleCodesOf(user.Id));
+
+    private string[] RoleCodesOf(Guid userId) =>
+        userRoles.Values.Where(x => x.UserId == userId)
+            .Select(x => roles.Values.FirstOrDefault(r => r.Id == x.RoleId)?.Code)
+            .OfType<string>().ToArray();
+
+    private sealed class Release(SemaphoreSlim semaphore) : IAsyncDisposable
+    {
+        public ValueTask DisposeAsync()
+        {
+            semaphore.Release();
+            return ValueTask.CompletedTask;
+        }
+    }
 }

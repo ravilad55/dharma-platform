@@ -127,7 +127,7 @@ export const navSections: NavSection[] = [
         path: "/access-control",
         icon: <AdminPanelSettingsOutlinedIcon />,
         roles: admin,
-        availability: "planned",
+        availability: "available",
       },
     ],
   },
