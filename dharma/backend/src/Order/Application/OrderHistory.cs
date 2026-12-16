@@ -1,4 +1,5 @@
 using Dharma.Order.Domain;
+using Dharma.SharedKernel.Abstractions;
 
 namespace Dharma.Order.Application;
 
@@ -70,6 +71,8 @@ public sealed record OrderHistoryQuery
     {
         if (page < 1 || pageSize is < 1 or > MaxPageSize)
             throw new OrderHistoryException("orders_pagination_invalid", 400, "Use page >= 1 and pageSize between 1 and 100.");
+        if (!Paging.OffsetFits(page, pageSize))
+            throw new OrderHistoryException("orders_pagination_invalid", 400, Paging.PageTooLargeMessage);
 
         return new OrderHistoryQuery(page, pageSize);
     }

@@ -13,6 +13,8 @@ Use the requirements tokens as the visual baseline:
 | Text | `#292524` | Primary text |
 | Border | `#E7DED2` | Inputs, cards, separators |
 
+**Green as text (2026-12-15).** On white, `#3F8F4F` has a contrast of 3.99:1, and small text needs 4.5:1 (WCAG 2.2, criterion 1.4.3). The admin portal keeps the token for outlines and fills, but writes the text of status chips and outlined buttons in a darker shade of it, `#2C6437` (7.03:1). The token itself is unchanged. The customer app still uses the token for small text; that is an open item ([27 Shop Management](../architecture/27-shop-management.md), section 9.5).
+
 Typography is Inter per the requirements, with Poppins as the stated alternative. The project should confirm font licensing/assets before implementation. Use an 8-point spacing scale, 12-16px card radius, restrained shadows, and large thumb-friendly CTAs.
 
 ## Component inventory

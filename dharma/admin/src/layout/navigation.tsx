@@ -68,7 +68,7 @@ export const navSections: NavSection[] = [
         path: "/shops",
         icon: <StorefrontOutlinedIcon />,
         roles: admin,
-        availability: "planned",
+        availability: "available",
       },
       {
         label: "Product categories",

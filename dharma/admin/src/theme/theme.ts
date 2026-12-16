@@ -2,9 +2,21 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
-import { createTheme } from "@mui/material/styles";
+import { createTheme, darken, type Theme } from "@mui/material/styles";
 
 import { colors } from "./tokens";
+
+/**
+ * Green and orange are too light for small text: 4.0:1 (the design system's green) and 3.1:1 (MUI's
+ * orange) on white, where WCAG 2.2 AA asks for 4.5:1. The text of outlined chips and buttons is
+ * therefore darkened by 30%, MUI's own step from a colour's `main` to its `dark` shade. The outlines
+ * keep the colour itself, and no token or palette colour changes.
+ */
+const readableStatusText = (theme: Theme) =>
+  (["success", "warning"] as const).map((color) => ({
+    props: { variant: "outlined", color } as const,
+    style: { color: darken(theme.palette[color].main, 0.3) },
+  }));
 
 export const theme = createTheme({
   spacing: 8,
@@ -29,7 +41,17 @@ export const theme = createTheme({
   components: {
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { minHeight: 44, borderRadius: 12, paddingInline: 20 } },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          minHeight: 44,
+          borderRadius: 12,
+          paddingInline: 20,
+          variants: readableStatusText(theme),
+        }),
+      },
+    },
+    MuiChip: {
+      styleOverrides: { root: ({ theme }) => ({ variants: readableStatusText(theme) }) },
     },
     MuiCard: {
       defaultProps: { elevation: 0 },

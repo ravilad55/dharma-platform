@@ -5,8 +5,14 @@ namespace Dharma.Infrastructure.Persistence;
 
 public static class DevelopmentCatalogSeeder
 {
-    private static readonly Guid DevelopmentOwnerId = Guid.Parse("b6b72062-259f-4dd3-a50f-4d265f1c51e1");
-    private static readonly Guid DevelopmentShopId = Guid.Parse("0f2eff0a-93e9-42a9-ae8b-2e702e4c57bb");
+    /// <summary>
+    /// The development catalog's user account. It used to own the seed shop; since Phase 1.5 the seed
+    /// shop is Dharma-operated with no owner, and the account is kept (role-less) as before.
+    /// </summary>
+    public static readonly Guid DevelopmentUserId = Guid.Parse("b6b72062-259f-4dd3-a50f-4d265f1c51e1");
+
+    /// <summary>The seed shop, "Dharma Samagri Store": Dharma-operated, no owner.</summary>
+    public static readonly Guid DevelopmentShopId = Guid.Parse("0f2eff0a-93e9-42a9-ae8b-2e702e4c57bb");
     private static readonly Guid KitsCategoryId = Guid.Parse("ec97e93d-85a1-4c47-a093-431edcbeb98b");
     private static readonly Guid DiyasCategoryId = Guid.Parse("9f976b53-bd47-403f-8a38-4cc063ae2cfe");
     private static readonly Guid FlowersCategoryId = Guid.Parse("d9e9f824-b952-49d4-93fa-ad0d381095e0");
@@ -20,11 +26,11 @@ public static class DevelopmentCatalogSeeder
         if (await dbContext.Products.AnyAsync(cancellationToken)) return;
 
         var now = DateTimeOffset.UtcNow;
-        if (!await dbContext.IdentityUsers.AnyAsync(user => user.Id == DevelopmentOwnerId, cancellationToken))
+        if (!await dbContext.IdentityUsers.AnyAsync(user => user.Id == DevelopmentUserId, cancellationToken))
         {
             dbContext.IdentityUsers.Add(new IdentityUserRecord
             {
-                Id = DevelopmentOwnerId,
+                Id = DevelopmentUserId,
                 PhoneNormalized = "+910000000000",
                 PhoneLookupHash = "development-catalog-shop-owner",
                 DisplayName = "Development Samagri Shop",
@@ -36,7 +42,8 @@ public static class DevelopmentCatalogSeeder
         dbContext.PoojaShops.Add(new PoojaShopRecord
         {
             Id = DevelopmentShopId,
-            OwnerUserId = DevelopmentOwnerId,
+            OperatedBy = Dharma.PoojaSamagri.Application.ShopOperatedBy.Dharma,
+            OwnerUserId = null,
             Name = "Dharma Samagri Store",
             IsActive = true,
             CreatedAtUtc = now,

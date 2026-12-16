@@ -1,3 +1,5 @@
+using Dharma.SharedKernel.Abstractions;
+
 namespace Dharma.Pandit.Application;
 
 /// <summary>Summary projection returned by the Pandit list endpoint. Discovery-safe fields only.</summary>
@@ -75,6 +77,8 @@ public sealed record PanditQuery
     {
         if (page < 1 || pageSize is < 1 or > MaxPageSize || search?.Length > MaxSearchLength || city?.Length > MaxSearchLength || service?.Length > MaxSearchLength)
             throw new PanditQueryException("pandits_query_invalid", 400, "Use page >= 1, pageSize between 1 and 100, and filter terms no longer than 100 characters.");
+        if (!Paging.OffsetFits(page, pageSize))
+            throw new PanditQueryException("pandits_query_invalid", 400, Paging.PageTooLargeMessage);
 
         return new PanditQuery(search, city, service, page, pageSize);
     }

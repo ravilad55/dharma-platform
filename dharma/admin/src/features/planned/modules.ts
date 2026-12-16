@@ -31,15 +31,6 @@ export const plannedModules = {
       "Manage availability slots",
     ],
   },
-  shops: {
-    title: "Shops",
-    summary: "Register Pooja Samagri shops, assign owners and control whether a shop is live.",
-    requiredCapabilities: [
-      "List all shops, including inactive ones",
-      "Create and edit shops and assign their owner",
-      "Activate or deactivate a shop (audited)",
-    ],
-  },
   orders: {
     title: "Orders",
     summary: "Monitor every order and move orders through fulfilment.",

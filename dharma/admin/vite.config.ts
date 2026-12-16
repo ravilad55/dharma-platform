@@ -24,9 +24,10 @@ export default defineConfig(({ mode }) => {
       setupFiles: ["./src/test/setup.ts"],
       css: false,
       restoreMocks: true,
-      // Workflow tests drive MUI dialogs with user-event in jsdom; with files running in parallel
-      // a single test can exceed the 5 s default without anything being wrong.
-      testTimeout: 20_000,
+      // Workflow tests drive MUI dialogs with user-event in jsdom, with files running in parallel. On a
+      // busy machine the slowest took up to 29 s without anything being wrong. The measurements are in
+      // docs/architecture/27-shop-management.md §9.4.
+      testTimeout: 40_000,
     },
   };
 });

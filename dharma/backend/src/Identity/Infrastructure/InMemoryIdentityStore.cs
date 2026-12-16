@@ -48,8 +48,24 @@ public sealed class InMemoryIdentityStore : IIdentityStore, IRoleAdministrationS
         return new Release(roleLock);
     }
 
+    // The in-memory lock is a semaphore, not a row, so it always serializes.
+    public Task<bool> RoleAssignmentLockRowExistsAsync(CancellationToken cancellationToken) => Task.FromResult(true);
+
     public Task<UserAccessSnapshot?> GetUserAccessAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(users.TryGetValue(userId, out var user) ? Snapshot(user) : null);
+
+    public Task<LockedUserAccess?> GetUserAccessForShareAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult(users.TryGetValue(userId, out var user) ? new LockedUserAccess(user.IsActive, RoleCodesOf(user.Id)) : null);
+
+    public Task<IReadOnlyList<UserSummarySnapshot>> GetUserSummariesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(userIds);
+        return Task.FromResult<IReadOnlyList<UserSummarySnapshot>>(userIds.Distinct()
+            .Select(id => users.GetValueOrDefault(id))
+            .OfType<User>()
+            .Select(user => new UserSummarySnapshot(user.Id, user.DisplayName, user.Phone.Normalized, user.IsActive))
+            .ToArray());
+    }
 
     public Task<UserAccessPage> ListUsersAsync(AdminUserQuery query, CancellationToken cancellationToken)
     {

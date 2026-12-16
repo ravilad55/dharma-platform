@@ -38,7 +38,8 @@ export const dashboardMetrics: DashboardMetric[] = [
     label: "Total shops",
     icon: <StorefrontOutlinedIcon />,
     roles: admin,
-    unavailableReason: "Shops are stored, but no API exposes them.",
+    unavailableReason:
+      "Shops are listed on the Shops page, but the API has no summary for the dashboard yet.",
   },
   {
     key: "pandits",

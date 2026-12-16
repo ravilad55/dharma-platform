@@ -31,6 +31,7 @@ export function Header({ onOpenNavigation }: { onOpenNavigation: () => void }) {
   const navigate = useNavigate();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const displayName = user?.displayName?.trim() || "Admin user";
+  const avatarText = initials(user?.displayName);
   const roleLabel = roles.map((role) => roleLabels[role]).join(", ");
 
   return (
@@ -49,14 +50,14 @@ export function Header({ onOpenNavigation }: { onOpenNavigation: () => void }) {
         </IconButton>
         <Box sx={{ flex: 1 }} />
         <IconButton
-          aria-label="Account menu"
+          aria-label={`${avatarText}, account menu`}
           aria-haspopup="menu"
           aria-expanded={menuAnchor ? "true" : undefined}
           aria-controls={menuAnchor ? "account-menu" : undefined}
           onClick={(event) => setMenuAnchor(event.currentTarget)}
         >
           <Avatar sx={{ width: 36, height: 36, bgcolor: "primary.main", fontSize: 15 }}>
-            {initials(user?.displayName)}
+            {avatarText}
           </Avatar>
         </IconButton>
         <Menu

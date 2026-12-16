@@ -17,7 +17,9 @@ export function FormDialog({
   open,
   title,
   submitLabel,
+  tone = "default",
   pending = false,
+  submitDisabled = false,
   error,
   onSubmit,
   onClose,
@@ -26,7 +28,11 @@ export function FormDialog({
   open: boolean;
   title: string;
   submitLabel: string;
+  /** "danger" for a form whose submission takes something away, as in ConfirmDialog. */
+  tone?: "default" | "danger";
   pending?: boolean;
+  /** For content that cannot be submitted yet, e.g. still loading; the dialog can still be closed. */
+  submitDisabled?: boolean;
   error?: unknown;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onClose: () => void;
@@ -39,7 +45,8 @@ export function FormDialog({
 
   return (
     <Dialog open={open} onClose={close} aria-labelledby={titleId} fullWidth maxWidth="sm">
-      <form noValidate onSubmit={onSubmit}>
+      {/* Titles and texts name things that can be one very long word. */}
+      <form noValidate onSubmit={onSubmit} style={{ overflowWrap: "break-word" }}>
         <DialogTitle id={titleId}>{title}</DialogTitle>
         <DialogContent>
           <FormErrorAlert error={error} />
@@ -54,7 +61,8 @@ export function FormDialog({
           <Button
             type="submit"
             variant="contained"
-            disabled={pending}
+            color={tone === "danger" ? "error" : "primary"}
+            disabled={pending || submitDisabled}
             startIcon={pending ? <CircularProgress size={16} color="inherit" /> : undefined}
           >
             {submitLabel}

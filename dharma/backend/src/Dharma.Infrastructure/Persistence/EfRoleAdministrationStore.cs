@@ -20,6 +20,29 @@ public sealed class EfRoleAdministrationStore(DharmaDbContext dbContext) : IRole
         return NoRelease.Instance;
     }
 
+    // Rows are never deleted from roles, so once visible the ADMIN row was present when the lock was
+    // taken (a gap lock would have blocked its insertion), i.e. the lock above is a record lock.
+    public Task<bool> RoleAssignmentLockRowExistsAsync(CancellationToken cancellationToken) =>
+        dbContext.IdentityRoles.AsNoTracking().AnyAsync(role => role.Code == RoleCodes.Admin, cancellationToken);
+
+    public async Task<LockedUserAccess?> GetUserAccessForShareAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        if (dbContext.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("Locking reads of a user's access require a transaction.");
+        // Locking reads return the latest committed rows, not the transaction's snapshot, and keep
+        // them from changing until the transaction ends. Not composed with LINQ: EF would wrap the
+        // statement in a derived table, where MySQL does not allow a locking clause.
+        var id = userId.ToString();
+        var active = await dbContext.Database
+            .SqlQuery<bool>($"SELECT `IsActive` AS `Value` FROM `users` WHERE `Id` = {id} FOR SHARE")
+            .ToListAsync(cancellationToken);
+        if (active.Count == 0) return null;
+        var roleCodes = await dbContext.Database
+            .SqlQuery<string>($"SELECT r.`Code` AS `Value` FROM `user_roles` ur JOIN `roles` r ON r.`Id` = ur.`RoleId` WHERE ur.`UserId` = {id} FOR SHARE OF ur")
+            .ToListAsync(cancellationToken);
+        return new LockedUserAccess(active[0], roleCodes.Order(StringComparer.Ordinal).ToArray());
+    }
+
     public async Task<UserAccessSnapshot?> GetUserAccessAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await dbContext.IdentityUsers.AsNoTracking()
@@ -29,6 +52,17 @@ public sealed class EfRoleAdministrationStore(DharmaDbContext dbContext) : IRole
         if (user is null) return null;
         var roles = await RoleCodesAsync([userId], cancellationToken);
         return new UserAccessSnapshot(user.Id, user.DisplayName, user.PhoneNormalized, user.IsActive, user.CreatedAt, roles.GetValueOrDefault(userId, []));
+    }
+
+    public async Task<IReadOnlyList<UserSummarySnapshot>> GetUserSummariesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(userIds);
+        if (userIds.Count == 0) return [];
+        var ids = userIds.Distinct().ToArray();
+        return await dbContext.IdentityUsers.AsNoTracking()
+            .Where(user => ids.Contains(user.Id))
+            .Select(user => new UserSummarySnapshot(user.Id, user.DisplayName, user.PhoneNormalized, user.IsActive))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<UserAccessPage> ListUsersAsync(AdminUserQuery query, CancellationToken cancellationToken)

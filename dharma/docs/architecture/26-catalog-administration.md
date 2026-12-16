@@ -10,7 +10,7 @@ Builds on [24](24-ecommerce-admin-gap-analysis.md) (scope) and [25](25-admin-aud
 | Phase 0 decisions 1–6 | Verified and completed (§2) |
 | 1A Categories | List (search, status filter, sort, paging), details, create, edit, activate/deactivate. Inactive categories are visible and manageable by admins (API + portal) |
 | 1B Products | List (search by name/SKU, shop, category, status, review state, sort, paging), details, create, edit, activate/deactivate, approve/reject, one image per product. Admins: all shops. Pooja Shop Owners: only shops they own |
-| Not delivered (out of scope or blocked) | Category hierarchy (no parent column in the schema). Shop CRUD and a "Dharma-operated" shop flag (§9). S3/CloudFront image adapter (§6). Inventory, orders, payments, refunds, delivery, Pandit, Booking, Restaurant. |
+| Not delivered (out of scope or blocked) | Category hierarchy (no parent column in the schema). Shop CRUD and a "Dharma-operated" shop flag (delivered later, in Phase 1.5: [27](27-shop-management.md)). S3/CloudFront image adapter (§6). Inventory, orders, payments, refunds, delivery, Pandit, Booking, Restaurant. |
 
 Pandits and Bookings navigation, dashboard cards and placeholders are unchanged.
 
@@ -206,6 +206,13 @@ validation and conflicts, `errors` (`{ field: [message] }`).
 The customer API host also serves `GET api/v1/products/{id}/image` (anonymous, customer-visible
 products only; §6.1).
 
+Paging, on every list above and on the catalog list `GET api/v1/products` (both hosts): `page` ≥ 1,
+`pageSize` 1–100, and the offset `(page − 1) × pageSize` must fit in a 32-bit integer. A larger page
+is 400 with the list's own code (`categories_query_invalid`, `products_query_invalid`) and detail
+"Use a smaller page number." (customer API: a validation ProblemDetails with
+`errors.query: ["Use a smaller page number."]`). Before Step 4 of Phase 1.5 such a page overflowed:
+500 from MySQL, or a wrapped offset that returned rows from the wrong page.
+
 Validation: category name ≤ 100, description ≤ 500, display order 0–9999 (`category_invalid`).
 Product name ≤ 200, description ≤ 2000, SKU ≤ 100 (`^[A-Za-z0-9][A-Za-z0-9._-]*$`, unique per shop →
 409 `sku_taken`), price > 0 and ≤ 1,000,000 with ≤ 2 decimals, currency INR, category must exist and
@@ -233,11 +240,13 @@ Proposed; must be confirmed by the product owner before production:
 1. **S3 image provider** (§6.3): needs AWS SDK packages, bucket, IAM and (optionally) CloudFront.
    Until then images use local storage, which is development only. Production has no image
    storage (`Provider=None` → uploads answer 503).
-2. **Dharma-operated shop flag** (gap analysis D1): not added. Dharma-owned products currently live
-   in an ordinary shop owned by a Dharma account. Adding `pooja_shops.IsPlatformOperated` belongs
-   with shop CRUD.
-3. **Shop CRUD / onboarding:** not implemented; the portal's Shops page stays a placeholder. Admins
-   pick from `GET api/v1/admin/shops` (first 100 by name) when creating a product.
+2. **Dharma-operated shops** (gap analysis D1): done in Phase 1.5 as `pooja_shops.OperatedBy`
+   ([27](27-shop-management.md)).
+3. **Shop CRUD:** done in Phase 1.5, including the portal's Shops page ([27](27-shop-management.md)).
+   An onboarding workflow for shop owners is still open. Admins pick from
+   `GET api/v1/admin/shops` (first 100 by name) when creating a product, and the page's shop filter
+   has the same limit: a known limitation ([27](27-shop-management.md) §9.5). The Shops page opens
+   the Products page for one shop with `/catalog/products?shopId=<id>`.
 4. **Rejection reasons** are not stored (would need a column).
 5. **Category hierarchy:** not supported by the schema; not added.
 6. The older read-only `CatalogController` (`GET api/v1/product-categories|products` on the Admin

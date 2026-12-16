@@ -98,7 +98,8 @@ export interface ProductInput {
 export interface AdminShop {
   id: string;
   name: string;
-  ownerUserId: string;
+  /** Null for a Dharma-operated shop, which has no owner. */
+  ownerUserId: string | null;
   isActive: boolean;
 }
 

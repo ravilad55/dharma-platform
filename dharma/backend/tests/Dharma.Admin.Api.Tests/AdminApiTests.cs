@@ -88,8 +88,10 @@ public sealed class AdminApiTests : IClassFixture<AdminApiFactory>, IAsyncLifeti
         var adminToken = AdminApiFactory.MintAccessToken(user, session, AuthPolicyOptions.AdminAudience, RoleCodes.Admin);
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await Get("/api/v1/admin/shops", customerToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Get($"/api/v1/admin/shops/{OwnerAShopId}", customerToken)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Get("/api/v1/auth/me", customerToken)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Get("/api/v1/admin/shops", adminToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Get($"/api/v1/admin/shops/{OwnerAShopId}", adminToken)).StatusCode);
     }
 
     [Fact]
@@ -122,6 +124,7 @@ public sealed class AdminApiTests : IClassFixture<AdminApiFactory>, IAsyncLifeti
         var forged = AdminApiFactory.MintAccessToken(user, session, AuthPolicyOptions.AdminAudience, RoleCodes.Admin, RoleCodes.PoojaShop);
 
         Assert.Equal(HttpStatusCode.Forbidden, (await Get("/api/v1/admin/shops", forged)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Get($"/api/v1/admin/shops/{OwnerAShopId}", forged)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Get($"/api/v1/partner/shops/{OwnerAShopId}", forged)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Get("/api/v1/product-categories", forged)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Get("/api/v1/auth/me", forged)).StatusCode);
@@ -155,6 +158,15 @@ public sealed class AdminApiTests : IClassFixture<AdminApiFactory>, IAsyncLifeti
         Assert.Equal(HttpStatusCode.OK, shops.StatusCode);
         Assert.Equal(2, (await shops.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("totalCount").GetInt32());
         Assert.Equal(HttpStatusCode.BadRequest, (await Get("/api/v1/admin/shops?pageSize=500", admin.AccessToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Get("/api/v1/admin/shops?sortBy=owner", admin.AccessToken)).StatusCode);
+        var detail = await Get($"/api/v1/admin/shops/{OwnerAShopId}", admin.AccessToken);
+        Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
+        var detailBody = await detail.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(("Owner A Shop", "partner"), (detailBody.GetProperty("name").GetString(), detailBody.GetProperty("operatedBy").GetString()));
+        Assert.Equal($"\"{detailBody.GetProperty("version").GetString()}\"", detail.Headers.ETag?.ToString());
+        var missing = await Get($"/api/v1/admin/shops/{Guid.NewGuid()}", admin.AccessToken);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.Equal("shop_not_found", (await missing.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
         Assert.Equal(HttpStatusCode.OK, (await Get("/api/v1/product-categories", admin.AccessToken)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Get("/api/v1/products?page=1&pageSize=20", admin.AccessToken)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Get("/api/v1/products?page=0", admin.AccessToken)).StatusCode);
@@ -172,6 +184,8 @@ public sealed class AdminApiTests : IClassFixture<AdminApiFactory>, IAsyncLifeti
         Assert.Equal(HttpStatusCode.NotFound, (await Get($"/api/v1/partner/shops/{OwnerBShopId}", owner.AccessToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Get($"/api/v1/partner/shops/{Guid.NewGuid()}", owner.AccessToken)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Get("/api/v1/admin/shops", owner.AccessToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Get($"/api/v1/admin/shops/{OwnerAShopId}", owner.AccessToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Get($"/api/v1/admin/shops/{OwnerBShopId}", owner.AccessToken)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Get("/api/v1/product-categories", owner.AccessToken)).StatusCode);
     }
 

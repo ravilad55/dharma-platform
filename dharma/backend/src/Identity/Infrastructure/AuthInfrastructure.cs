@@ -117,6 +117,9 @@ public static class IdentityDependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<AdminBootstrapService>();
         services.AddScoped<IRoleManagementService, RoleManagementService>();
+        // Scoped: it must use the request's role store (and, with MySQL, its DbContext and transaction).
+        services.AddScoped<IShopOwnerEligibilityCheck, ShopOwnerEligibilityService>();
+        services.AddScoped<IUserSummaryQuery, UserSummaryQuery>();
         return services;
     }
 }

@@ -2,6 +2,13 @@
 
 Date: 2026-12-13 · Branch: `feature/admin-panel-project` · Frontend: `admin/`
 
+> **Update 2026-12-15:** this document records the state and the plan of 2026-12-13. Since then
+> Shops, Product categories, Products, My shop products and Roles & permissions have become working
+> pages with their own endpoints. Still planned: Customers, Pandits, Orders, Bookings, My shop orders
+> and the dashboard's figures. What exists now is described in `docs/architecture/`:
+> `22-admin-api-host.md` (all admin routes), `25-admin-audit-and-role-management.md`,
+> `26-catalog-administration.md` and `27-shop-management.md`.
+
 ## 1. Repository assessment
 
 | Question | Finding (verified in code) |
@@ -79,6 +86,10 @@ approved and implemented.
 | `GET /api/v1/products` | Products page |
 
 ### Missing (proposed; all require server-side authorization, pagination, validation and audit logging)
+
+> **Update 2026-12-15:** implemented since: Shops, Product categories, Products, Roles & permissions
+> and, for shop owners, their shops and products. Some routes differ from the proposal. Status
+> changes, for example, are `POST …/activate` and `POST …/deactivate`, not `PATCH …/status`.
 
 | Module | Proposed endpoints | Policy |
 |---|---|---|

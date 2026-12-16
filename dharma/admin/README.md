@@ -5,8 +5,18 @@ Web administration console for the Dharma platform. It is the client of the admi
 customer API (`Dharma.Api`) does not accept admin tokens, and the admin API does not accept customer
 tokens.
 
-Status and API mapping:
-[`docs/development/admin-panel-phase-1.md`](../docs/development/admin-panel-phase-1.md).
+Where to read more:
+
+- Endpoints of the admin API:
+  [`docs/architecture/22-admin-api-host.md`](../docs/architecture/22-admin-api-host.md).
+- Roles and permissions, categories and products, shops: documents
+  [25](../docs/architecture/25-admin-audit-and-role-management.md),
+  [26](../docs/architecture/26-catalog-administration.md) and
+  [27](../docs/architecture/27-shop-management.md) in `docs/architecture`.
+- What is finished and what is still open:
+  [`docs/AI_PROJECT_STATUS.md`](../docs/AI_PROJECT_STATUS.md).
+- The original plan of the portal, with dated updates:
+  [`docs/development/admin-panel-phase-1.md`](../docs/development/admin-panel-phase-1.md).
 
 ## Stack
 
@@ -49,19 +59,21 @@ No credentials or tokens are configured anywhere; sign-in uses the admin API's p
 
 ```
 src/
-  api/            Axios client (bearer token, single-flight refresh), error mapping, shared types
-  app/            Providers, query client, route table
-  components/     Reusable UI: FormTextField, PageHeader, StatCard, InfoNotice, state views
-  config/         Validated environment configuration
+  api/               Axios client (bearer token, single-flight refresh), error mapping, shared types
+  app/               Providers, query client, route table
+  components/        Reusable UI: data table, filter bar, dialogs, form fields, menu, state views
+  config/            Validated environment configuration
   features/
-    auth/         OTP login, session token store, AuthProvider, role checks, route guards
-    dashboard/    Dashboard and its metric registry
-    catalog/      Read-only product categories and products
-    planned/      Pages for modules that still need backend APIs
-    errors/       Not found / access denied
-  layout/         Responsive shell: sidebar, header, navigation config
-  theme/          MUI theme from the Dharma design tokens
-  test/           Test setup and render helpers
+    auth/            OTP login, session token store, AuthProvider, role checks, route guards
+    dashboard/       Dashboard and its metric registry
+    access-control/  Users: search, filter by role, grant and remove roles
+    catalog/         Product categories and products
+    shops/           Shop management: list, details, create, edit, ownership, activation
+    planned/         Pages for modules that still need backend APIs
+    errors/          Not found / access denied
+  layout/            Responsive shell: sidebar, header, navigation config
+  theme/             MUI theme from the Dharma design tokens
+  test/              Test setup and render helpers
 ```
 
 Each feature owns its repository (`api.ts`), query hooks (`hooks.ts`) and pages; pages do not call

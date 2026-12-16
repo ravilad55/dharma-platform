@@ -94,7 +94,7 @@ ignored.
 | Method and route | Purpose |
 |---|---|
 | `GET roles` | Roles that can be managed: `ADMIN`, `POOJA_SHOP`. |
-| `GET users?search&role&sort&page&pageSize` | Paged users with roles. `search` is a name, or a full phone starting with `+` (exact match). `role` filters by `ADMIN`, `POOJA_SHOP` or `CUSTOMER`. `sort` is `-createdAt` (default), `createdAt`, `name` or `-name`. `pageSize` is 1–100. Phones are masked (`+91******3210`). |
+| `GET users?search&role&sort&page&pageSize` | Paged users with roles. `search` is a name, or a full phone starting with `+` (exact match). `role` filters by `ADMIN`, `POOJA_SHOP` or `CUSTOMER`. `sort` is `-createdAt` (default), `createdAt`, `name` or `-name`. `pageSize` is 1–100; `(page − 1) × pageSize` must fit in a 32-bit integer, else 400 `users_query_invalid` "Use a smaller page number." Phones are masked (`+91******3210`). |
 | `GET users/{id}` | One user; `ETag` header carries the role-set version. |
 | `PUT users/{id}/roles/{code}` | Assign. `If-Match` required. |
 | `DELETE users/{id}/roles/{code}` | Remove. `If-Match` required. |

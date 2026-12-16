@@ -45,16 +45,18 @@ Customer API (contracts unchanged, except that the admin-only routes are removed
 `/api/v1/auth/{request-otp,verify-otp,refresh,logout,me}`, catalog (anonymous), cart, orders,
 addresses and pandits (`CustomerOnly`).
 
-Admin API:
+Admin API (updated 2026-12-15 with the shop commands and role management):
 
 | Route | Policy |
 |---|---|
 | `POST /api/v1/auth/request-otp`, `/verify-otp`, `/refresh` | anonymous (admin login mode only) |
 | `POST /api/v1/auth/logout` | `ActiveSession` |
 | `GET /api/v1/auth/me` | `PortalUser` (ADMIN or POOJA_SHOP) |
-| `GET /api/v1/admin/shops` | `AdminOnly` |
+| `GET /api/v1/admin/shops`, `GET /api/v1/admin/shops/{id}` | `AdminOnly` (shop management, see [27](27-shop-management.md)) |
+| `POST /api/v1/admin/shops`, `PUT /api/v1/admin/shops/{id}`, `POST /api/v1/admin/shops/{id}/activate`, `POST /api/v1/admin/shops/{id}/deactivate`, `PUT /api/v1/admin/shops/{id}/ownership` | `AdminOnly`; all but the first need `If-Match` ([27](27-shop-management.md) §6) |
+| `GET /api/v1/admin/roles`, `GET /api/v1/admin/users`, `GET /api/v1/admin/users/{id}`, `PUT` and `DELETE /api/v1/admin/users/{id}/roles/{code}` | `AdminOnly`; role changes need `If-Match` ([25](25-admin-audit-and-role-management.md) §4) |
 | `GET /api/v1/partner/shops/{shopId}` | `PoojaShopOnly` + ownership through `pooja_shops.OwnerUserId` (404 if not owned) |
-| `GET /api/v1/product-categories`, `/products`, `/products/{id}` | `AdminOnly` (shop-owner product access is deferred until ownership enforcement exists) |
+| `GET /api/v1/product-categories`, `/products`, `/products/{id}` | `AdminOnly` (the customer query; the portal no longer uses it, see [26](26-catalog-administration.md) §9) |
 | `GET /api/v1/partner/shops` | `PoojaShopOnly`; only the caller's shops |
 | `/api/v1/admin/product-categories/**`, `/api/v1/admin/products/**` | `AdminOnly` (catalog administration, see [26](26-catalog-administration.md)) |
 | `/api/v1/partner/shops/{shopId}/product-categories`, `/api/v1/partner/shops/{shopId}/products/**` | `PoojaShopOnly` + ownership checked in the service on every call (404 if not owned) |

@@ -16,7 +16,7 @@ import type {
 } from "./types";
 
 /** If-Match with the version the user saw, so a change made meanwhile is refused (412). */
-function ifMatch(version: string) {
+export function ifMatch(version: string) {
   return { headers: { "If-Match": `"${version}"` } };
 }
 

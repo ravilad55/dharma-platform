@@ -44,6 +44,22 @@ Each module owns its entities, commands, queries, validation, policies, persiste
 - Dependencies: Identity partner membership, Order checkout contract, OpenSearch, S3.
 - Events: ProductChanged, ProductAvailabilityChanged.
 
+### Identity ↔ PoojaSamagri contracts (implemented)
+
+Shop ownership needs facts from both modules. Each side reads the other only through an interface
+in the shared kernel (`Dharma.SharedKernel.Abstractions`), implemented by the module that owns the
+data; neither module reads the other's tables.
+
+| Contract | Published by | Used by | What it answers |
+|---|---|---|---|
+| `IShopOwnershipQuery.CountShopsOwnedByAsync(userId)` | PoojaSamagri | Identity role management | How many shops a user owns, so POOJA_SHOP is not removed from a current owner |
+| `IShopOwnerEligibilityCheck.LockAndCheckAsync(userId)` | Identity (`ShopOwnerEligibilityService`) | Shop administration | Whether a user may own a partner shop (exists, active, holds POOJA_SHOP), read under the role-assignment lock that is held until the change commits or rolls back. Used when a partner shop is created, when its ownership changes, and when it is activated (the current owner is checked again) |
+| `IUserSummaryQuery.GetUserSummariesAsync(userIds)` | Identity (`UserSummaryQuery`) | Admin shop list and detail | Display name, masked phone and active flag of each known user, in one batched read |
+
+`IUserSummaryQuery` never exposes a full phone number: Identity masks it (`+91******3210`) before it
+leaves the module. Details, including the batching and test coverage, are in
+[27 Shop Management §2](27-shop-management.md#2-identity-to-shop-user-summary-contract).
+
 ## Restaurant
 
 - Responsibility: restaurant profiles, pure-veg eligibility, menus, menu availability, restaurant discovery.

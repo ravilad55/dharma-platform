@@ -34,6 +34,28 @@ describe("getErrorMessage", () => {
     expect(getErrorMessage(httpError(428))).toMatch(/Refresh and try again/);
   });
 
+  it("tells a version that never arrived (428) apart from a change by someone else (412)", () => {
+    const detail = "Send the current version in the If-Match header.";
+    const notSent = "This item could not be updated safely. Refresh and try again.";
+    expect(getErrorMessage(httpError(428, { code: "precondition_required", detail }))).toBe(
+      notSent,
+    );
+    expect(getErrorMessage(httpError(428))).toBe(notSent);
+    const changed = "This item was changed by someone else. Refresh and try again.";
+    expect(getErrorMessage(httpError(412, { code: "version_mismatch" }))).toBe(changed);
+    expect(getErrorMessage(httpError(412))).toBe(changed);
+  });
+
+  it("maps shop administration problems without echoing server detail", () => {
+    const message = getErrorMessage(
+      httpError(409, { code: "owner_not_eligible", detail: "The chosen owner cannot own a shop." }),
+    );
+    expect(message).toMatch(/active account and the Pooja shop owner role/);
+    expect(message).not.toContain("chosen owner");
+    expect(getErrorMessage(httpError(400, { code: "shop_invalid" }))).toMatch(/highlighted fields/);
+    expect(getErrorMessage(httpError(409, { code: "shop_conflict" }))).toMatch(/conflict/);
+  });
+
   it("never shows server details for 5xx responses", () => {
     const error = httpError(500, {
       title: "NullReferenceException at Foo.Bar",

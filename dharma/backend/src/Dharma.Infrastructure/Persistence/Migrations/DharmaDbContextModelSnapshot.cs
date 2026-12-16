@@ -976,8 +976,24 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)");
+
+                    b.Property<string>("ContactPhone")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
@@ -987,10 +1003,16 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
-                    b.Property<Guid>("OwnerUserId")
+                    b.Property<string>("OperatedBy")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<Guid?>("OwnerUserId")
                         .HasColumnType("char(36)");
 
                     b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
@@ -999,7 +1021,12 @@ namespace Dharma.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OwnerUserId");
 
-                    b.ToTable("pooja_shops", (string)null);
+                    b.HasIndex("OperatedBy", "IsActive", "Name");
+
+                    b.ToTable("pooja_shops", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_shops_OperatedBy_Owner", "(`OperatedBy` = 'Dharma' AND `OwnerUserId` IS NULL) OR (`OperatedBy` = 'Partner' AND `OwnerUserId` IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.ProductCategoryRecord", b =>
@@ -1285,8 +1312,7 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
                         .WithMany()
                         .HasForeignKey("OwnerUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.ProductRecord", b =>

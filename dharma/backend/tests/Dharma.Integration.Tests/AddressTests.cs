@@ -72,7 +72,7 @@ public sealed class AddressTests(RedisMySqlWebApplicationFactory factory) : ICla
         var db = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
         var product = await db.Products.FirstAsync();
         var shop = await db.PoojaShops.SingleAsync(item => item.Id == product.PoojaShopId);
-        var order = new OrderRecord { Id = Guid.NewGuid(), OrderNumber = $"DRM-{Guid.NewGuid():N}"[..32], CustomerId = shop.OwnerUserId, ShopId = shop.Id, Status = OrderStatus.Pending, Currency = "INR", CreatedAtUtc = DateTimeOffset.UtcNow, UpdatedAtUtc = DateTimeOffset.UtcNow };
+        var order = new OrderRecord { Id = Guid.NewGuid(), OrderNumber = $"DRM-{Guid.NewGuid():N}"[..32], CustomerId = DevelopmentCatalogSeeder.DevelopmentUserId, ShopId = shop.Id, Status = OrderStatus.Pending, Currency = "INR", CreatedAtUtc = DateTimeOffset.UtcNow, UpdatedAtUtc = DateTimeOffset.UtcNow };
         db.Orders.Add(order);
         db.OrderAddresses.Add(new OrderAddressRecord { Id = Guid.NewGuid(), OrderId = order.Id, ContactName = "Snapshot", ContactPhone = "+919876543210", AddressLine1 = "Historical Road", City = "Thane", State = "Maharashtra", PostalCode = "400601", Country = "IN" });
         await db.SaveChangesAsync();

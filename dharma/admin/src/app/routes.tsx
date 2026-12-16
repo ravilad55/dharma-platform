@@ -10,6 +10,7 @@ import { ProductsPage } from "@/features/catalog/ProductsPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { NotFoundPage } from "@/features/errors/NotFoundPage";
 import { PlannedModulePage } from "@/features/planned/PlannedModulePage";
+import { ShopsPage } from "@/features/shops/ShopsPage";
 import { AdminLayout } from "@/layout/AdminLayout";
 
 const admin = [PortalRole.Admin] as const;
@@ -44,7 +45,7 @@ export const routes: RouteObject[] = [
             path: "shops",
             element: (
               <RequireRole allowed={admin}>
-                <PlannedModulePage moduleKey="shops" />
+                <ShopsPage />
               </RequireRole>
             ),
           },

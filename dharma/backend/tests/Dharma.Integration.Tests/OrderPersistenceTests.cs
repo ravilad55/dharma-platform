@@ -15,12 +15,11 @@ public sealed class OrderPersistenceTests(RedisMySqlWebApplicationFactory factor
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
         var product = await dbContext.Products.FirstAsync();
-        var shop = await dbContext.PoojaShops.SingleAsync(candidate => candidate.Id == product.PoojaShopId);
-        var order = CreateOrder(NewOrderNumber(), product, shop.OwnerUserId);
+        var order = CreateOrder(NewOrderNumber(), product, DevelopmentCatalogSeeder.DevelopmentUserId);
         var productSnapshot = OrderItemSnapshotFactory.Create(new OrderProductSnapshotData(product.Id, product.Name, product.Sku, product.Price, 0m, 0m, product.Currency), 1);
         var customerAddress = new CustomerAddressRecord
         {
-            Id = Guid.NewGuid(), CustomerId = shop.OwnerUserId, DefaultForCustomerId = shop.OwnerUserId, Label = "Home", ContactName = "Ravi Sharma", ContactPhone = "+919876543210", AddressLine1 = "Flat 101", AddressLine2 = "Temple Road", City = "Thane", State = "Maharashtra", PostalCode = "400601", Country = "IN", Latitude = 19.2183m, Longitude = 72.9781m, IsDefault = true, CreatedAtUtc = DateTimeOffset.UtcNow, UpdatedAtUtc = DateTimeOffset.UtcNow
+            Id = Guid.NewGuid(), CustomerId = DevelopmentCatalogSeeder.DevelopmentUserId, DefaultForCustomerId = DevelopmentCatalogSeeder.DevelopmentUserId, Label = "Home", ContactName = "Ravi Sharma", ContactPhone = "+919876543210", AddressLine1 = "Flat 101", AddressLine2 = "Temple Road", City = "Thane", State = "Maharashtra", PostalCode = "400601", Country = "IN", Latitude = 19.2183m, Longitude = 72.9781m, IsDefault = true, CreatedAtUtc = DateTimeOffset.UtcNow, UpdatedAtUtc = DateTimeOffset.UtcNow
         };
         var addressSnapshot = OrderAddressSnapshotFactory.Create(new OrderAddressSnapshotData(customerAddress.ContactName, customerAddress.ContactPhone, customerAddress.AddressLine1, customerAddress.AddressLine2, customerAddress.City, customerAddress.State, customerAddress.PostalCode, customerAddress.Country, customerAddress.Latitude, customerAddress.Longitude));
 
@@ -69,11 +68,10 @@ public sealed class OrderPersistenceTests(RedisMySqlWebApplicationFactory factor
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
         var product = await dbContext.Products.FirstAsync();
-        var shop = await dbContext.PoojaShops.SingleAsync(candidate => candidate.Id == product.PoojaShopId);
         var orderNumber = NewOrderNumber();
-        dbContext.Orders.Add(CreateOrder(orderNumber, product, shop.OwnerUserId));
+        dbContext.Orders.Add(CreateOrder(orderNumber, product, DevelopmentCatalogSeeder.DevelopmentUserId));
         await dbContext.SaveChangesAsync();
-        dbContext.Orders.Add(CreateOrder(orderNumber, product, shop.OwnerUserId));
+        dbContext.Orders.Add(CreateOrder(orderNumber, product, DevelopmentCatalogSeeder.DevelopmentUserId));
         await Assert.ThrowsAsync<DbUpdateException>(() => dbContext.SaveChangesAsync());
     }
 
@@ -84,8 +82,7 @@ public sealed class OrderPersistenceTests(RedisMySqlWebApplicationFactory factor
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
         var product = await dbContext.Products.FirstAsync();
-        var shop = await dbContext.PoojaShops.SingleAsync(candidate => candidate.Id == product.PoojaShopId);
-        var order = CreateOrder(NewOrderNumber(), product, shop.OwnerUserId);
+        var order = CreateOrder(NewOrderNumber(), product, DevelopmentCatalogSeeder.DevelopmentUserId);
         dbContext.Orders.Add(order);
         await dbContext.SaveChangesAsync();
         dbContext.OrderAddresses.Add(ToRecord(order.Id, OrderAddressSnapshotFactory.Create(new OrderAddressSnapshotData("Ravi Sharma", "+919876543210", "Flat 101", null, "Thane", "Maharashtra", "400601", "IN", null, null))));

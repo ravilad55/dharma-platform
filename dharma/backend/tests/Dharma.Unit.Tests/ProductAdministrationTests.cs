@@ -22,7 +22,7 @@ public sealed class ProductAdministrationTests : IDisposable
 
     private static ProductAccess Admin => ProductAccess.Administrator(new AuditActor(Guid.NewGuid(), Guid.NewGuid(), "corr-admin"));
     private static ProductAccess OwnerOf(ShopSnapshot shop, Guid? actingUser = null) =>
-        ProductAccess.ShopOwner(new AuditActor(actingUser ?? shop.OwnerUserId, Guid.NewGuid(), "corr-owner"), shop.Id);
+        ProductAccess.ShopOwner(new AuditActor(actingUser ?? shop.OwnerUserId!.Value, Guid.NewGuid(), "corr-owner"), shop.Id);
 
     public ProductAdministrationTests()
     {
@@ -410,9 +410,13 @@ public sealed class ProductAdministrationTests : IDisposable
     private sealed class Shops(params ShopSnapshot[] shops) : IShopStore
     {
         public Task<ShopSnapshot?> GetShopAsync(Guid shopId, CancellationToken cancellationToken = default) => Task.FromResult(shops.FirstOrDefault(s => s.Id == shopId));
-        public Task<PagedResult<ShopSnapshot>> ListShopsAsync(ShopListQuery query, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<PagedResult<ShopOverview>> ListShopsAsync(ShopListQuery query, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<ShopOverview?> GetShopOverviewAsync(Guid shopId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<ShopSnapshot>> ListShopsOwnedByAsync(Guid ownerUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ShopSnapshot>>(shops.Where(s => s.OwnerUserId == ownerUserId).ToArray());
+
+        public Task StageShopCreateAsync(ShopSnapshot shop, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task StageShopUpdateAsync(ShopSnapshot original, ShopSnapshot updated, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     /// <summary>Another request reprices the product after it was read and before the change is saved.</summary>

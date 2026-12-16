@@ -72,6 +72,8 @@ public static class CatalogPaging
     {
         if (page < 1 || pageSize is < 1 or > MaxPageSize || search?.Length > MaxSearchLength)
             throw new CatalogAdminException(code, 400, "Use page >= 1, pageSize between 1 and 100, and a search term of at most 100 characters.");
+        if (!Paging.OffsetFits(page, pageSize))
+            throw new CatalogAdminException(code, 400, Paging.PageTooLargeMessage);
     }
 
     /// <summary>A LIKE pattern matching the text anywhere, with the LIKE wildcards escaped (escape character '\').</summary>
@@ -107,14 +109,23 @@ public sealed partial class AuditedCatalogOperation(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(actor);
+        var held = new List<IAsyncDisposable>();
         try
         {
             T result = default!;
-            await transactionBoundary.ExecuteAsync(async ct =>
+            try
             {
-                var scope = new AuditScope(this, actor, action, targetType, targetId);
-                result = await body(scope, ct);
-            }, cancellationToken);
+                await transactionBoundary.ExecuteAsync(async ct =>
+                {
+                    var scope = new AuditScope(this, actor, action, targetType, targetId, held);
+                    result = await body(scope, ct);
+                }, cancellationToken);
+            }
+            finally
+            {
+                // Released only once the transaction has committed or rolled back.
+                for (var i = held.Count - 1; i >= 0; i--) await held[i].DisposeAsync();
+            }
             return result;
         }
         catch (CatalogAdminException exception) when (exception.Audited)
@@ -144,9 +155,9 @@ public sealed partial class AuditedCatalogOperation(
         WriteOutcomeAsync(actor, action, targetType, targetId, AdminAuditOutcome.Denied, reason);
 
     private void StageSucceeded(AuditActor actor, string action, string targetType, Guid targetId,
-        IReadOnlyDictionary<string, string?>? before, IReadOnlyDictionary<string, string?>? after) =>
+        IReadOnlyDictionary<string, string?>? before, IReadOnlyDictionary<string, string?>? after, string? reason) =>
         auditTrail.Stage(AdminAuditEntry.Create(actor, action, targetType, targetId.ToString(), AdminAuditOutcome.Succeeded, clock.GetUtcNow(),
-            before: before, after: after));
+            reason: reason, before: before, after: after));
 
     private async Task WriteOutcomeAsync(AuditActor actor, string action, string targetType, Guid targetId, AdminAuditOutcome outcome, string reason)
     {
@@ -173,19 +184,33 @@ public sealed partial class AuditedCatalogOperation(
         private readonly string action;
         private readonly string targetType;
         private readonly Guid targetId;
+        private readonly List<IAsyncDisposable> held;
 
-        internal AuditScope(AuditedCatalogOperation owner, AuditActor actor, string action, string targetType, Guid targetId)
+        internal AuditScope(AuditedCatalogOperation owner, AuditActor actor, string action, string targetType, Guid targetId, List<IAsyncDisposable> held)
         {
             this.owner = owner;
             this.actor = actor;
             this.action = action;
             this.targetType = targetType;
             this.targetId = targetId;
+            this.held = held;
         }
 
         public DateTimeOffset Now => owner.Clock.GetUtcNow();
 
-        public void Succeeded(IReadOnlyDictionary<string, string?>? before, IReadOnlyDictionary<string, string?>? after) =>
-            owner.StageSucceeded(actor, action, targetType, targetId, before, after);
+        /// <param name="reason">Optional reason code (lower-case, e.g. <c>policy_violation</c>), never free text.</param>
+        public void Succeeded(IReadOnlyDictionary<string, string?>? before, IReadOnlyDictionary<string, string?>? after, string? reason = null) =>
+            owner.StageSucceeded(actor, action, targetType, targetId, before, after, reason);
+
+        /// <summary>
+        /// Keeps <paramref name="resource"/> (for example a lock) until the operation's transaction has
+        /// committed or rolled back, then disposes it.
+        /// </summary>
+        public T HoldUntilCompleted<T>(T resource) where T : IAsyncDisposable
+        {
+            ArgumentNullException.ThrowIfNull(resource);
+            held.Add(resource);
+            return resource;
+        }
     }
 }

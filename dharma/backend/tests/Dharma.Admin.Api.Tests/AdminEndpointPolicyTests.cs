@@ -74,6 +74,63 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         AdminAuthorization.AdminOnly, AdminAuthorization.PoojaShopOnly, AdminAuthorization.PortalUser, AdminAuthorization.ActiveSession
     };
 
+    /// <summary>
+    /// The central shop administration endpoints. A new or renamed one fails the inventory test until it
+    /// is added here, so no shop endpoint appears without review.
+    /// </summary>
+    private static readonly string[] AdminShopEndpoints =
+    [
+        "GET api/v1/admin/shops",
+        "GET api/v1/admin/shops/{id:guid}",
+        "POST api/v1/admin/shops",
+        "PUT api/v1/admin/shops/{id:guid}",
+        "POST api/v1/admin/shops/{id:guid}/activate",
+        "POST api/v1/admin/shops/{id:guid}/deactivate",
+        "PUT api/v1/admin/shops/{id:guid}/ownership"
+    ];
+
+    [Fact]
+    public void TheAdminShopEndpoints_AreExactlyTheKnownSeven_EachRequiringOnlyAdminOnly()
+    {
+        var shops = Endpoints()
+            .Where(endpoint => endpoint.Pattern == "api/v1/admin/shops" || endpoint.Pattern.StartsWith("api/v1/admin/shops/", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.Equal(AdminShopEndpoints.Order(StringComparer.Ordinal), shops.Select(endpoint => endpoint.Key).Order(StringComparer.Ordinal));
+        Assert.All(shops, endpoint =>
+        {
+            Assert.False(endpoint.Anonymous, endpoint.Key);
+            Assert.Equal(AdminAuthorization.AdminOnly, Assert.Single(endpoint.Policies));
+        });
+    }
+
+    [Fact]
+    public async Task EveryProtectedEndpoint_Answers401_ToAnonymousCallers_AndToCustomerAudienceTokens()
+    {
+        // A real, active administrator with a live session: only the token's audience is wrong.
+        var admin = await factory.SeedUserAsync("+919420000031", RoleCodes.Admin);
+        var customerToken = AdminApiFactory.MintAccessToken(admin, await factory.SeedSessionAsync(admin), AuthPolicyOptions.CustomerAudience, RoleCodes.Admin);
+        using var client = factory.CreateClient();
+        var protectedEndpoints = Endpoints().Where(endpoint => !endpoint.Anonymous && endpoint.Method != "*").ToArray();
+        Assert.Contains(protectedEndpoints, endpoint => endpoint.Key == "POST api/v1/admin/shops/{id:guid}/activate");
+        var problems = new List<string>();
+
+        foreach (var endpoint in protectedEndpoints)
+        {
+            foreach (var token in new[] { null, customerToken })
+            {
+                using var request = new HttpRequestMessage(new HttpMethod(endpoint.Method), "/" + FillRoute(endpoint.Pattern, Guid.NewGuid()));
+                if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                request.Headers.TryAddWithoutValidation("If-Match", "\"v1-1\"");
+                using var response = await client.SendAsync(request);
+                if (response.StatusCode != HttpStatusCode.Unauthorized)
+                    problems.Add($"{endpoint.Key} answered {(int)response.StatusCode} to {(token is null ? "an anonymous caller" : "a customer-audience token")}");
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
     [Fact]
     public void EveryEndpoint_IsAnonymousByIntent_OrNamesAnExplicitPolicy()
     {

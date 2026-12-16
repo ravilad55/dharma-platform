@@ -112,15 +112,26 @@ type ConfirmableAction = Exclude<ProductAction, { kind: "removeImage" }>;
 /**
  * Product list with filters and management actions. With an admin scope it spans every shop and
  * offers approve/reject; with a shop scope it lists and changes only that shop's products (the
- * server checks the caller owns the shop on every request).
+ * server checks the caller owns the shop on every request). `initialShopId` starts an administrator
+ * on one shop's products (the Shops page links here with it); the filter can then be changed.
  */
-export function ProductCatalogView({ scope }: { scope: ProductScope }) {
+export function ProductCatalogView({
+  scope,
+  initialShopId,
+  initialShopName,
+}: {
+  scope: ProductScope;
+  initialShopId?: string;
+  initialShopName?: string;
+}) {
   const isAdmin = scope.kind === "admin";
+  const presetShopId = isAdmin ? (initialShopId ?? "") : "";
   const [query, setQuery] = useState<ProductQuery>({
     page: 1,
     pageSize: 20,
     status: "all",
     sort: "-updatedAt",
+    ...(presetShopId ? { shopId: presetShopId } : {}),
   });
   const [editing, setEditing] = useState<Editing>(null);
   const [imageFor, setImageFor] = useState<AdminProduct | null>(null);
@@ -133,8 +144,12 @@ export function ProductCatalogView({ scope }: { scope: ProductScope }) {
 
   const filterForm = useForm<FilterValues>({
     resolver: zodResolver(filterSchema),
-    defaultValues: emptyFilters,
+    defaultValues: { ...emptyFilters, shopId: presetShopId },
   });
+  // The filter lists the first 100 shops; a shop chosen through a link is offered even if it is not
+  // among them, so the applied filter is always visible.
+  const presetNotListed =
+    presetShopId !== "" && !(shops.data ?? []).some((shop) => shop.id === presetShopId);
   const applyFilters = filterForm.handleSubmit((values) =>
     setQuery((current) => ({ ...current, page: 1, ...values })),
   );
@@ -341,6 +356,9 @@ export function ProductCatalogView({ scope }: { scope: ProductScope }) {
               helperText={shops.isError ? "Shops could not be loaded." : undefined}
             >
               <MenuItem value="">All shops</MenuItem>
+              {presetNotListed ? (
+                <MenuItem value={presetShopId}>{initialShopName ?? "Selected shop"}</MenuItem>
+              ) : null}
               {(shops.data ?? []).map((shop) => (
                 <MenuItem key={shop.id} value={shop.id}>
                   {shop.name}

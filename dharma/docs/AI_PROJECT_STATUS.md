@@ -16,6 +16,10 @@
 - Admin API host split (2026-12-14, uncommitted): new `Dharma.Admin.Api` (audience `dharma-admin-api`)
   next to the customer `Dharma.Api`, same modules/infrastructure/database. See §12 and
   `docs/architecture/22-admin-api-host.md`.
+- E-commerce Admin Phase 1.5, Shop Management (2026-12-15, uncommitted): Steps 1–7 are accepted.
+  Step 8, the closure with documentation, regression and portal corrections (§20), awaits review.
+  The shop migration is not applied to the development database. Everything that is still open is
+  listed in `docs/architecture/27-shop-management.md` §9.5.
 
 ---
 
@@ -26,7 +30,7 @@
 | Backend API | `backend/` | ASP.NET Core 8, C#, modular monolith, EF Core 8 + Pomelo MySQL, StackExchange.Redis |
 | Customer mobile app | `mobile/` | Expo 57, React Native 0.86, React 19.2, Expo Router, TanStack Query 5, Zustand 5, Axios |
 | Admin API | `backend/src/Dharma.Admin.Api/` | Second host over the same monolith (port 5100, audience `dharma-admin-api`); see §12 |
-| Admin web portal | `admin/` | React 19 + Vite 8 + MUI 9 foundation (Phase 1). Talks to the Admin API (Vite proxy → 5100); needs a bootstrapped ADMIN or a POOJA_SHOP account (see §11, §12). |
+| Admin web portal | `admin/` | React 19 + Vite 8 + MUI 9. Working pages (2026-12-15): Shops, Product categories, Products, Roles & permissions, and My shop products for shop owners. The dashboard shows no figures yet; the other entries are placeholders. Talks to the Admin API (Vite proxy → 5100); needs a bootstrapped ADMIN or a POOJA_SHOP account (see §11, §12). |
 | Partner app | — | **Does not exist** |
 | Local infra | `docker-compose.yml` | MySQL 8.4, Redis 7, OpenSearch 2.17 (OpenSearch is not used by any code) |
 | Test infra | `docker-compose.test.yml` | Isolated Compose project `dharma-test`: MySQL 127.0.0.1:3307, Redis 127.0.0.1:6380, own volumes. Only target allowed for database-backed tests. |
@@ -116,7 +120,7 @@ mobile/src/
 |---|---|---|
 | Identity | Mostly done | Roles come from `user_roles` (JWT role claims, `/me` `roles`); admin OTP login; first-admin bootstrap command (§11). `User.IsActive` is checked only by the admin login, not by customer login or refresh. `MaxSessionsPerUser` and `RefreshTokenIdleLifetime` are unused. `RefreshRequest.DeviceId` is ignored. No production OTP/SMS provider (`DevelopmentOtpProvider` refuses outside Dev/Test). |
 | Customer | Partial | Addresses only. No profile, settings, favorites or support. |
-| PoojaSamagri (shop/product) | Read-only | `pooja_shops` has no API. No admin CRUD. `LIKE` search does not escape `%`/`_`. |
+| PoojaSamagri (shop/product) | Managed (2026-12-15) | Administrators manage shops (§18–§20), categories and products (§16, §17); shop owners manage the products of their own shops. For customers the catalog is read-only, and its `LIKE` search does not escape `%`/`_`. |
 | Inventory | **Missing** | Only `products.IsAvailable`. No stock reservation, so concurrent checkouts can oversell. |
 | Order | Partial | Orders stay `Pending` forever: no payment and no transitions. Delivery fee and tax are hard-coded to 0. |
 | Pandit | Read-only | Slots come from the dev seeder only. No availability rules or exceptions, no reviews. |
@@ -124,7 +128,7 @@ mobile/src/
 | Payment | **Missing** | No Stripe, payments tables or webhooks. |
 | Restaurant / Delivery / Notification | **Missing** | Empty projects. |
 | Outbox / events | Tables only | `JsonEventPublisher` can enqueue, but nothing calls it. No dispatcher or SNS/SQS. |
-| Admin app | Foundation only | Frontend in `admin/`. Backend: admin login, policies, `GET /admin/shops`, `GET /partner/shops/{id}` (§11). |
+| Admin app | Partial (2026-12-15) | Frontend in `admin/`, backend in `Dharma.Admin.Api`. Done: sign-in and policies (§11, §12), roles and audit trail (§15), categories, products and images (§16, §17), shops (§18–§20). Not started: customers, orders, inventory, payments, delivery, pandits, bookings, dashboard figures. |
 | Partner app | **Missing** | |
 
 ### 3.2 Uncommitted work in progress (working tree, not on any branch)
@@ -160,7 +164,7 @@ Ordered by severity. `[fixed-uncommitted]` marks items addressed in the working 
 - If `Authentication:SigningKey` is missing in a non-Production environment, `Program.cs` generates a
   random key per process. Tokens then break across instances and restarts (e.g. Staging).
 - [fixed-uncommitted] RBAC was hard-coded to `CUSTOMER`. Shop ownership uses `pooja_shops.OwnerUserId` (approved); no partner organizations/memberships.
-- No way to grant POOJA_SHOP (or further ADMINs) except direct SQL; role management needs its own approved slice.
+- [fixed, §15] POOJA_SHOP (and further ADMINs) could be granted only by direct SQL. An administrator now does it on the portal's Roles & permissions page.
 - Users created before `user_roles` existed, and the dev-seeded shop owner, have no roles and now get 403 on customer APIs (local DBs only).
 - `User.IsActive` is not enforced at login or refresh.
 - Constant mobile `deviceId` defeats per-device limits and session binding.
@@ -196,6 +200,38 @@ Ordered by severity. `[fixed-uncommitted]` marks items addressed in the working 
   - `Dharma.Api.csproj.user`
   - `Dharma.Infrastructure/Class1.cs`
 
+### Technical debt (for review)
+- **TD-1: the MySQL server version is detected for every `DbContext`.** Found 2026-12-15 during
+  E-commerce Admin Phase 1.5 Step 4. Open; deliberately not fixed in that step.
+  - Where: `backend/src/Dharma.Infrastructure/DependencyInjection.cs:61` calls
+    `ServerVersion.AutoDetect(connectionString)` inside the `AddDbContext` options callback. EF Core
+    runs that callback for every new scoped `DharmaDbContext`, so every request on both API hosts
+    (and every test scope) opens a separate MySQL connection just to read the server version.
+  - Measured on the isolated test stack:
+    - Resolving a `DharmaDbContext` took about 2,050 ms with `Server=localhost` and 50–80 ms with
+      `Server=127.0.0.1`. The test MySQL is published on `127.0.0.1:3307` only, so `localhost` first
+      tries IPv6 `::1`, is refused, and then falls back to IPv4.
+    - Switching the test connection strings to `127.0.0.1` cut the Admin API tests from 8 min 25 s
+      to 1 min 8 s, and the integration tests from 18 min 37 s to 1 min 55 s.
+  - Exposure:
+    - The development MySQL is published on IPv4 and IPv6 (`0.0.0.0` and `[::]:3306`), so local
+      hosts using `Server=localhost` pay the extra connection per request but not the 2 s fallback
+      (not measured).
+    - Any deployment pays one extra connection and round trip per request.
+    - The comment in `docker-compose.test.yml` (line 4) still suggests `Server=localhost;Port=3307`
+      for `DHARMA_TEST_MYSQL`.
+  - Options (none implemented):
+    1. Detect once per process and pass the same `ServerVersion` to every `UseMySql` call. A failed
+       detection (for example MySQL not up yet at startup) must not be cached; a plain `Lazy<T>`
+       caches the exception.
+    2. Configure the version (for example `MySqlServerVersion` 8.4) and detect only as a fallback.
+       The setting must then follow server upgrades.
+    3. `AddDbContextPool` builds options once, but changes context lifetime and state handling. It
+       is a larger change.
+  - Recommendation: option 1, then remeasure with the probe and suite timings above. The workaround
+    in use is `127.0.0.1` in `DHARMA_TEST_MYSQL` (as `docs/development/local-development.md` already
+    shows).
+
 ---
 
 ## 5. Database schema
@@ -218,8 +254,13 @@ MySQL 8.4 via Pomelo. One `DharmaDbContext` (`backend/src/Dharma.Infrastructure/
 | `20260915085227_AddCustomerOrderHistoryIndex` | order history index |
 | `20260924165458_AddPanditDiscovery` | `pandits`, `pandit_services` |
 | `20261016133614_AddBookingSlots` | `booking_slots` |
+| `20261214085603_AddAdminAuditEvents` | `admin_audit_events` (§15) |
+| `20261214094716_AddProductApprovalStatus` | `products.ApprovalStatus` (§16) |
+| `20261214144613_AddShopOperatingModel` (not committed) | `pooja_shops`: `OperatedBy` and the shop profile columns, an optional owner, a check constraint and an index (doc 27 §7.1) |
 
-No schema changes are pending in the working tree.
+The development database has the first 13 migrations. The last one, `AddShopOperatingModel`, is
+**not applied** there (checked on 2026-12-15 with read-only queries). Starting `Dharma.Api` in
+Development applies it.
 
 ### 5.2 Key constraints
 
@@ -235,7 +276,9 @@ No schema changes are pending in the working tree.
   - `order_idempotency_records (CustomerId, Key)`
   - `product_categories.Name`
   - `roles.Code`
-- **Check constraint:** `order_items.Quantity > 0`.
+- **Check constraints:** `order_items.Quantity > 0`. With the shop migration also
+  `CK_pooja_shops_OperatedBy_Owner`: a partner shop has an owner and a Dharma shop has none. It does
+  not enforce the exact spelling of `OperatedBy` (open risk R4, §18.2).
 - **Money:** `decimal(18,2)`, currency `varchar(3)` (INR). Pandit `Languages` is stored pipe-delimited.
 
 ### 5.3 Differences from `04-database-design.md`
@@ -253,7 +296,8 @@ No schema changes are pending in the working tree.
 
 All routes are under `/api/v1`. Errors use ProblemDetails with `code` and `traceId`.
 As of §12, the admin rows below are served by **`Dharma.Admin.Api`** and the rest by `Dharma.Api`;
-see the route table in `docs/architecture/22-admin-api-host.md`.
+see the route table in `docs/architecture/22-admin-api-host.md`. It lists every admin and partner
+route; this table lists the shop routes and the customer API.
 
 | Method & route | Auth |
 |---|---|
@@ -261,8 +305,9 @@ see the route table in `docs/architecture/22-admin-api-host.md`.
 | `POST /auth/request-otp`, `POST /auth/verify-otp`, `POST /auth/refresh` | anonymous |
 | Admin API: `POST /auth/request-otp`, `/auth/verify-otp`, `/auth/refresh` (replaces `/auth/admin/*`) | anonymous (admin login mode) |
 | `POST /auth/logout`, `GET /auth/me` | any authenticated user |
-| `GET /admin/shops?page&pageSize` | ADMIN (`AdminOnly`) |
-| `GET /partner/shops/{shopId}` | POOJA_SHOP (`PoojaShopOnly`) + ownership via `pooja_shops.OwnerUserId` (404 if not owned) |
+| `GET /admin/shops?page&pageSize&search&operatedBy&status&ownerUserId&sortBy&sortDirection`, `GET /admin/shops/{id}` | ADMIN (`AdminOnly`) |
+| `POST /admin/shops`, `PUT /admin/shops/{id}`, `POST /admin/shops/{id}/activate`, `POST /admin/shops/{id}/deactivate`, `PUT /admin/shops/{id}/ownership` | ADMIN (`AdminOnly`); `If-Match` is required on all but the first |
+| `GET /partner/shops`, `GET /partner/shops/{shopId}` | POOJA_SHOP (`PoojaShopOnly`) + ownership via `pooja_shops.OwnerUserId` (404 if not owned) |
 | `GET /product-categories`, `GET /products?categoryId&search&page&pageSize`, `GET /products/{id}` | anonymous (customer API); ADMIN (admin API) |
 | `GET /cart`, `POST /cart/items`, `PUT /cart/items/{itemId}`, `DELETE /cart/items/{itemId}`, `DELETE /cart` | CUSTOMER |
 | `POST /orders` (header `Idempotency-Key`), `GET /orders?page&pageSize`, `GET /orders/{orderId}` | CUSTOMER |
@@ -812,9 +857,10 @@ the full solution passed on rerun. Not reproduced, but watch for it. Vitest `tes
 
 ### 16.2 Open items
 
-S3 image provider (local storage in place, §17); Dharma-operated shop flag and shop CRUD; rejection reasons; audit
-retention policy sign-off; grants procedure in the deployment runbook; removal of the unused
-read-only `CatalogController`. See doc 26 §9.
+S3 image provider (local storage in place, §17); rejection reasons; audit retention policy sign-off;
+grants procedure in the deployment runbook; removal of the unused read-only `CatalogController`. See
+doc 26 §9. The Dharma-operated shop flag and the shop commands were on this list too; Phase 1.5 added
+them (§18–§20).
 
 ## 17. Local product image storage (2026-12-14, uncommitted)
 
@@ -863,3 +909,190 @@ Pre-existing mobile problems, checked against the committed versions and not cau
 fails (2 calls instead of 1, also with the change reverted); `npm run typecheck` fails with TS5101
 (`baseUrl` deprecated in `tsconfig.json`); `npm run lint` reports 3 `react-hooks/static-components`
 errors (cart, order-review, samagri) and 2 warnings.
+
+## 18. E-commerce Admin Phase 1.5 Step 6: Shop Management MySQL and security verification (2026-12-15, uncommitted)
+
+Details: [`architecture/27-shop-management.md`](architecture/27-shop-management.md) §7. Steps 4
+(shop queries) and 5 (shop commands) are described in §1–§6 of that document; Step 5 was approved.
+
+Step 6 verified the shop work; it did not add features. The isolated stack was used: MySQL
+`127.0.0.1:3307` and Redis `127.0.0.1:6380`. The development database was only read.
+
+- **One product change, a defect fix.** The rollback (`Down`) of migration
+  `20261214144613_AddShopOperatingModel` could change the seed shop even when MySQL then refused
+  the rollback, because MySQL commits DDL implicitly. That step now runs only when the rollback can
+  complete. Doc 27 §7.1 has the details.
+- **Migration.**
+  - It applies to an empty database, and the result matches the model.
+  - Up, Down, Up, Down on existing data changes only `pooja_shops`, and each Down restores every
+    table exactly.
+  - On a copy of the development data (26 tables, 944 rows) it is exact in both directions. The
+    copy was dropped afterwards.
+  - The check constraint and every shop foreign key are enforced, and no orphans were found.
+- **Lifecycle, audit and transactions, through the real API.**
+  - Create, owner eligibility, transfer and both conversions, activate, deactivate and reactivate,
+    invalid combinations, and requests that change nothing.
+  - A failed commit leaves no partial change and writes one `Failed` record.
+  - Audit records contain no phone numbers, email addresses or descriptions.
+- **Concurrency** (real concurrent requests, 12 rounds each, both orders observed):
+  - a transfer against a role removal: exactly one succeeds, and no shop is ever owned without
+    POOJA_SHOP;
+  - an activation against a role removal: always `200` and `409 owns_shops`;
+  - two commands with the same `ETag`: exactly one `200` and one `412`.
+  - Two deliberately broken versions of the owner check (no locking read; no role lock) made the
+    transfer race fail, and the originals were restored byte for byte.
+- **Security.**
+  - Missing `If-Match` gives `428`; a stale one, or `*`, gives `412`.
+  - Forged role claims get `403`; a borrowed, revoked, nonexistent or foreign-key session gets
+    `401`.
+  - Cross-shop and Dharma-shop access by a partner gets `404`, and the write attempts are recorded
+    as `Denied`.
+  - A deactivated owner is refused at once.
+  - 7 kinds of unauthorized caller on 12 admin endpoints change nothing.
+- **Customer side.**
+  - An inactive shop's products are hidden; adding them or changing their quantity gives `422`, and
+    checkout gives `409`, with the cart kept and no order created.
+  - Reactivation restores everything.
+  - Ownership changes leave every product, cart and order row, and all other tables, unchanged.
+  - There are no payment tables yet.
+- **Data integrity.**
+  - The development database's fingerprint is identical before and after: schemas, migration
+    history, and per-table rows, checksums and DDL. Its 13 migrations are unchanged, and the shop
+    migration is not applied there.
+  - No test databases are left on the test server.
+  - All 57 other files that were uncommitted before Step 6 are byte-identical; HEAD is unchanged.
+
+### 18.1 Tests (2026-12-15, isolated MySQL 3307 / Redis 6380)
+
+| Suite | Result |
+|---|---|
+| `dotnet build Dharma.sln --no-incremental -warnaserror` | 39 projects, 0 warnings, 0 errors |
+| Backend `Dharma.Unit.Tests` | 437/437 passed |
+| Backend `Dharma.Architecture.Tests` | 20/20 passed |
+| Backend `Dharma.Admin.Api.Tests` (serialized, incl. the opt-in test on a copy of the development data) | 155/155 passed (17 new) |
+| Backend `Dharma.Integration.Tests` (serialized) | 107/107 passed (3 new) |
+| Leftover `dharma_it_*` databases on the test server | none |
+
+### 18.2 Open risks from Step 6
+
+Details and proposed handling: doc 27 §7.9. Step 8 looked at them again: all eight are still open, and
+R1 and R4 need a decision (§20.2).
+
+- **R1.** `GET api/v1/cart` computes `available` from `products.IsAvailable` only. An inactive
+  shop's item shows as available in the cart and the order review, and checkout refuses it (`409`).
+  This is in the Order module, and a fix needs approval.
+- **R2.** MySQL DDL is not transactional. Back up before applying or rolling back the migration in
+  any shared environment.
+- **R3.** `500` answers have no `X-Correlation-ID` header; the id is in the body (`correlationId`).
+- **R4.** The ownership check constraint compares case-insensitively, so manual SQL can store
+  `dharma` or `PARTNER`. It must enforce the canonical spelling (more in §20.2).
+- **R5.** Deactivating an owner's account leaves their live shops online until an administrator
+  deactivates them.
+- **R6.** Disguised phone numbers in deactivation explanations are not detected.
+- **R7.** The test on a copy of the development data is opt-in (`DHARMA_TEST_DEV_COPY`). Re-run it
+  before the migration reaches any shared database.
+- **R8.** 102 `dharma_refresh_it_*` schemas existed on the development MySQL server before Step 6.
+  They were not touched; find their origin before removing anything.
+
+## 19. E-commerce Admin Phase 1.5 Step 7: the portal Shops page (2026-12-15, uncommitted)
+
+Details: [`architecture/27-shop-management.md`](architecture/27-shop-management.md) §8.
+
+`/shops` in the admin portal replaces the placeholder page (`admin/src/features/shops`, ADMIN only).
+Step 7 changed only the portal and these documents: no backend code, contract, migration or database.
+
+- **Screens.**
+  - A list with search, filters, sorting and paging on the server; a details drawer.
+  - Create (always inactive), edit the profile, change the ownership (all three kinds), activate,
+    and deactivate with a reason and an optional explanation.
+  - A link to the shop's products on the Products page, which now accepts `?shopId=`.
+- **Rules stay on the server.** The forms repeat the field checks for quick feedback. Owner
+  eligibility, ownership changes and the content of an explanation are decided by the API.
+- **Concurrent changes.** Every change except create sends `If-Match`. A `412` is explained and can
+  be reloaded in the dialog.
+- **Personal data.** Owners' phones appear only masked, as the API sends them.
+- **Needs the shop migration.** On a database without `20261214144613_AddShopOperatingModel` the
+  shop endpoints answer `500`. The development database did not have it when it was last checked, in
+  Step 6; Step 7 did not touch that database. Starting `Dharma.Api` in Development applies it.
+
+### 19.1 Tests (2026-12-15)
+
+| Check | Result |
+|---|---|
+| Admin portal Vitest | 154/154 passed (33 files; 59 new tests), also with the processor under load |
+| Admin portal typecheck, lint, format check, build | clean (known chunk-size warning, now 1,005 kB) |
+| Real browser (Chromium), the real admin API and a temporary MySQL database on the test server | 134 of 137 checks passed; the other three are accessibility findings in shared parts that existed before |
+| Backend tests | not run again: no backend file changed |
+| Leftover `dharma_it_*` databases on the test server | none |
+
+The shared test limits were raised (5 s to wait for an element, 60 s per test), because the suite ran
+into the old ones (1 s, 20 s) when the machine was busy. Step 8 measured them and lowered the second one
+to 40 s (§20.1).
+
+### 19.2 Gaps from Step 7
+
+Doc 27 §8.6 lists the eight gaps with their state. Three were resolved in Step 8 (§20): the green and
+orange status text with too little contrast, the two accessibility faults in the portal's shell, and the
+wrong text about shops on the dashboard. The other five are open (doc 27 §9.5). The most important:
+
+- The new-product form and the shop filter on the Products page list only the first 100 shops by
+  name, as before Step 7. With more shops, a product cannot be created for the later ones.
+
+## 20. E-commerce Admin Phase 1.5 Step 8: closure (2026-12-16, uncommitted, awaits review)
+
+Details: [`architecture/27-shop-management.md`](architecture/27-shop-management.md) §9.
+
+Step 8 changed only the portal and the documents: no backend code, API contract, migration or database.
+
+- **Corrections in the portal.**
+  - The account button's name contains the initials it shows, and the sidebar consists of valid lists.
+  - Green and orange status text is darker on every admin page: 7.03:1 and 5.82:1 instead of 3.99:1
+    and 3.12:1 (small text needs 4.5:1). The design tokens are unchanged.
+  - The owner picker no longer lets a scripted click choose a deactivated owner. The API always
+    refused such an owner.
+  - The dashboard no longer says that no API exposes shops. It still shows no shop figures.
+- **Owner search.** `GET admin/users?role=POOJA_SHOP` returns exactly the users who hold the role,
+  deactivated accounts included and marked, with masked phones. Every ineligible owner sent straight to
+  the API got `409 owner_not_eligible`. No backend defect was found here.
+- **Refused changes.** The portal's handling of `409`, `412` and `428` was checked with real answers of
+  the API, in every dialog that can receive them.
+- **Documents.** Architecture 00, 22, 24, 26 and 27, the design system, the Phase 1 plan, the portal's
+  README and this file. The shop section of doc 27 was compared with the real API.
+
+### 20.1 Tests (2026-12-16)
+
+| Check | Result |
+|---|---|
+| Admin portal Vitest | 177/177 passed (35 files; 23 new tests), also with the processor under load |
+| Admin portal typecheck, lint, format check, build | clean; known chunk-size warning (1,005 kB) |
+| Real browser (Chromium), the real admin API and a temporary MySQL database on the test server | 315/315 checks passed in 12 scripts, 50 of them accessibility scans without a finding |
+| Doc 27 (examples, error texts, check order, explanation rules) against the same API | 42/42 checks passed |
+| Backend `Dharma.Unit.Tests`, `Dharma.Architecture.Tests` (no database) | 437/437 and 20/20 passed |
+| Backend tests with MySQL | not run again: they apply migrations, which this step was not to do, and no backend file has changed since Step 6 (§18.1) |
+| Development database, read only | identical before and after Step 8; 13 migrations, the shop migration is not applied |
+| Leftover `dharma_it_*` databases on the test server | none |
+
+The two shared time limits of the tests were measured on a loaded processor. With the limits from before
+Step 7 (1 s to wait for an element, 20 s per test), correct tests failed; the slowest correct test needed
+28.7 s. The wait stays at the 5 s of Step 7, and the limit per test is now 40 s instead of 60 s. The
+measurements are in doc 27 §9.4.
+
+### 20.2 Open after Step 8
+
+The one full list is doc 27 §9.5. The items that matter most:
+
+- **Two decisions are needed.**
+  - **R1:** the cart shows items of an inactive shop as available; only checkout refuses them. A fix
+    changes the Order module.
+  - **R4:** the check constraint of the shop migration must enforce the canonical spelling of `Dharma`
+    and `Partner`. It ignores case and, as Step 8 found, accents: after manual SQL has stored `Dhârma`,
+    the application cannot read any list that contains this shop. The fix is cheapest before the
+    migration is applied to a shared database.
+- **Known limitations.**
+  - The shop picker of the new-product form offers only the first 100 shops by name.
+  - The shop filter of the Products page has the same limit.
+  - The browser tests are not in the repository.
+  - The portal's JavaScript is one file of 1,005 kB, and the build warns about it.
+- **Not done yet.** The shop migration is not applied to the development database, so the Shops page
+  cannot work there yet. Starting `Dharma.Api` in Development would apply it; doc 27 §9.5 says what
+  should come first. Nothing is committed.

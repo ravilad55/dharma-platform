@@ -7,6 +7,11 @@ Inspected:
 - the 11 EF Core migrations up to `20261016133614_AddBookingSlots`;
 - `DharmaDbContextModelSnapshot`.
 
+> **Update 2026-12-15:** §2–§8 describe the state on 2026-12-14. Since then the audit trail and role
+> management ([25](25-admin-audit-and-role-management.md)), categories, products and product images
+> ([26](26-catalog-administration.md)) and shop management ([27](27-shop-management.md)) were
+> delivered. The tables of Phases 0 and 1 in §10 show what is done.
+
 Legend:
 - ✅ Completed
 - 🟡 Partially completed
@@ -188,6 +193,12 @@ API to add: `GET /api/v1/admin/dashboard/summary` and `GET /api/v1/partner/shops
 **Complexity:** M.
 
 ### 3.3 Shop management and onboarding
+
+> **Update 2026-12-15:** delivered since: shop detail, create, edit, activation and deactivation,
+> owner changes, the Dharma-operated type and the `/shops` page ([27](27-shop-management.md)); granting
+> POOJA_SHOP ([25](25-admin-audit-and-role-management.md)); the owner's shop list and product page
+> ([26](26-catalog-administration.md)). Still open: the onboarding workflow, and a page where owners
+> see or edit their shop's profile.
 
 | Capability | Status | Detail |
 |---|---|---|
@@ -609,7 +620,7 @@ Status 2026-12-14: see [26](26-catalog-administration.md).
 |---|---|---|---|
 | Admin catalog query service (inactive items, shop filter) | S | — | ✅ |
 | Category CRUD (API and UI) | S | D11, Phase 0 audit | ✅ (no hierarchy: not in schema) |
-| Shop CRUD, activation, `IsPlatformOperated`, owner "my shops" | M | D1, D2, S1 | ⏸ owner "my shops" list only (`GET partner/shops`); shop CRUD and flag not started |
+| Shop CRUD, activation, `IsPlatformOperated`, owner "my shops" | M | D1, D2, S1 | ✅ owner "my shops" list (`GET partner/shops`, Phase 1); the rest in Phase 1.5, with `OperatedBy` as the flag ([27](27-shop-management.md)) |
 | Product create and edit for admin and owner, with an ownership test matrix | L | D10, S3, Phase 0 | ✅ incl. approval workflow (`products.ApprovalStatus`) |
 | Product image (single, S3 pre-signed) | M | S3/CloudFront | ◐ upload through the API with byte validation and a storage port; local adapter for dev/test; S3 adapter pending |
 | Shop onboarding workflow | L | D13, S1, role API | ⏸ |

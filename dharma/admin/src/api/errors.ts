@@ -53,6 +53,10 @@ const codeMessages: Record<string, string> = {
   categories_query_invalid: "Please check the search and filters and try again.",
   products_query_invalid: "Please check the search and filters and try again.",
   shops_query_invalid: "Please check the search and filters and try again.",
+  shop_invalid: "Please check the highlighted fields and try again.",
+  owner_not_eligible:
+    "The owner cannot own this shop: they need an active account and the Pooja shop owner role.",
+  shop_conflict: "The shop could not be saved because of a conflict. Please try again.",
   image_required: "Choose an image file.",
   image_too_large: "Images can be at most 5 MB.",
   image_type_unsupported: "Use a JPEG, PNG or WebP image.",

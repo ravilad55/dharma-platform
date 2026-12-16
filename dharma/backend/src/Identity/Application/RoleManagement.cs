@@ -22,6 +22,12 @@ public sealed record UserAccessSnapshot(Guid Id, string? DisplayName, string Pho
 
 public sealed record UserAccessPage(IReadOnlyList<UserAccessSnapshot> Items, int TotalCount);
 
+/// <summary>A user's active flag and current role codes, read under lock for an authorization decision.</summary>
+public sealed record LockedUserAccess(bool IsActive, IReadOnlyList<string> RoleCodes);
+
+/// <summary>A user's name, phone and active flag, read in batches for <see cref="UserSummaryQuery"/>, which masks the phone.</summary>
+public sealed record UserSummarySnapshot(Guid Id, string? DisplayName, string PhoneNormalized, bool IsActive);
+
 public enum AdminUserSort
 {
     CreatedNewest,
@@ -58,6 +64,8 @@ public sealed record AdminUserQuery
     {
         if (page < 1 || pageSize is < 1 or > MaxPageSize)
             throw new RoleManagementException("users_query_invalid", 400, "Use page >= 1 and pageSize between 1 and 100.");
+        if (!Paging.OffsetFits(page, pageSize))
+            throw new RoleManagementException("users_query_invalid", 400, Paging.PageTooLargeMessage);
         var term = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
         if (term?.Length > MaxSearchLength)
             throw new RoleManagementException("users_query_invalid", 400, "Use a search term of at most 100 characters.");
@@ -104,7 +112,25 @@ public interface IRoleAdministrationStore
     /// MySQL), so concurrent requests cannot both pass the last-administrator check.
     /// </summary>
     Task<IAsyncDisposable> LockRoleAssignmentsAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Whether the row that <see cref="LockRoleAssignmentsAsync"/> locks exists. Without it the MySQL
+    /// lock is only a gap lock, which does not serialize role changes, so callers that rely on the
+    /// lock must refuse to continue.
+    /// </summary>
+    Task<bool> RoleAssignmentLockRowExistsAsync(CancellationToken cancellationToken);
+
     Task<UserAccessSnapshot?> GetUserAccessAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The user's active flag and role codes, read with locking reads inside the current transaction
+    /// (MySQL <c>FOR SHARE</c>): always the latest committed values, whatever the transaction read
+    /// earlier, and protected from change until it ends. Null when the user does not exist.
+    /// </summary>
+    Task<LockedUserAccess?> GetUserAccessForShareAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Those of <paramref name="userIds"/> that exist (unknown ids are left out), in one read.</summary>
+    Task<IReadOnlyList<UserSummarySnapshot>> GetUserSummariesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
     Task<UserAccessPage> ListUsersAsync(AdminUserQuery query, CancellationToken cancellationToken);
     Task<int> CountActiveUsersWithRoleAsync(string roleCode, CancellationToken cancellationToken);
     /// <summary>Stages the role row if it is missing, then the assignment.</summary>

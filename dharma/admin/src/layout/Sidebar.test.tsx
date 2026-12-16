@@ -31,9 +31,36 @@ describe("Sidebar", () => {
     expect(links).not.toContain("My shop");
   });
 
+  it("offers shop management as available, not planned", () => {
+    renderAsSignedIn(<Sidebar />, [PortalRole.Admin]);
+    expect(navLinks()).toContain("Shops");
+    expect(navLinks()).not.toContain("ShopsPlanned");
+  });
+
   it("limits shop owners to their own shop", () => {
     renderAsSignedIn(<Sidebar />, [PortalRole.PoojaShop]);
     expect(navLinks()).toEqual(["Dashboard", "My shop products", "My shop ordersPlanned"]);
+  });
+
+  it("groups the links in lists that contain only list items, named after their section", () => {
+    renderAsSignedIn(<Sidebar />, [PortalRole.Admin]);
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    const [first, ...titled] = within(navigation).getAllByRole("list");
+
+    for (const list of [first!, ...titled]) {
+      expect(new Set([...list.children].map((child) => child.tagName))).toEqual(new Set(["LI"]));
+    }
+    expect(first).not.toHaveAttribute("aria-labelledby");
+    expect(titled).toHaveLength(4);
+    ["People", "Catalog", "Operations", "Administration"].forEach((title, index) => {
+      expect(titled[index]).toHaveAccessibleName(title);
+      expect(within(titled[index]!).queryByText(title)).not.toBeInTheDocument();
+    });
+    // Every link is one item, so screen readers announce "1 of 4" and not one long run of links.
+    for (const link of within(navigation).getAllByRole("link")) {
+      expect(link.parentElement?.tagName).toBe("LI");
+      expect(link.parentElement?.children).toHaveLength(1);
+    }
   });
 
   it("marks the current page", () => {

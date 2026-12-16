@@ -250,6 +250,9 @@ public sealed class AdminAuditMySqlTests(AdminMySqlFactory factory) : IClassFixt
     {
         public Task<IAsyncDisposable> LockRoleAssignmentsAsync(CancellationToken cancellationToken) => inner.LockRoleAssignmentsAsync(cancellationToken);
         public Task<UserAccessSnapshot?> GetUserAccessAsync(Guid userId, CancellationToken cancellationToken) => inner.GetUserAccessAsync(userId, cancellationToken);
+        public Task<bool> RoleAssignmentLockRowExistsAsync(CancellationToken cancellationToken) => inner.RoleAssignmentLockRowExistsAsync(cancellationToken);
+        public Task<LockedUserAccess?> GetUserAccessForShareAsync(Guid userId, CancellationToken cancellationToken) => inner.GetUserAccessForShareAsync(userId, cancellationToken);
+        public Task<IReadOnlyList<UserSummarySnapshot>> GetUserSummariesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) => inner.GetUserSummariesAsync(userIds, cancellationToken);
         public Task<UserAccessPage> ListUsersAsync(AdminUserQuery query, CancellationToken cancellationToken) => inner.ListUsersAsync(query, cancellationToken);
         public Task<int> CountActiveUsersWithRoleAsync(string roleCode, CancellationToken cancellationToken) => inner.CountActiveUsersWithRoleAsync(roleCode, cancellationToken);
         public Task StageRoleRemovalAsync(Guid userId, Role role, CancellationToken cancellationToken) => inner.StageRoleRemovalAsync(userId, role, cancellationToken);

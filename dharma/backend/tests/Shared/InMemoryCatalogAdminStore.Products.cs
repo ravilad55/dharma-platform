@@ -21,6 +21,9 @@ public sealed partial class InMemoryCatalogAdminStore : IProductAdminStore
 
     public ProductSnapshot? Product(Guid id) => products.TryGetValue(id, out var product) ? WithCategory(product) : null;
 
+    /// <summary>Every product of the shop, whatever its state: the count the admin shop list shows.</summary>
+    public int ProductCountOf(Guid shopId) => products.Values.Count(p => p.ShopId == shopId);
+
     public Task<PagedResult<ProductSnapshot>> ListProductsAsync(AdminProductQuery query, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);

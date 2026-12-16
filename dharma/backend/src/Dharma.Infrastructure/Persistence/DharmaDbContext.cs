@@ -1,3 +1,4 @@
+using Dharma.PoojaSamagri.Application;
 using Dharma.SharedKernel.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -289,12 +290,24 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
 
         modelBuilder.Entity<PoojaShopRecord>(entity =>
         {
-            entity.ToTable("pooja_shops");
+            // Dharma-operated shops have no owner; partner-operated shops always have one.
+            entity.ToTable("pooja_shops", table => table.HasCheckConstraint(
+                ShopRules.OwnershipCheckConstraint,
+                "(`OperatedBy` = 'Dharma' AND `OwnerUserId` IS NULL) OR (`OperatedBy` = 'Partner' AND `OwnerUserId` IS NOT NULL)"));
             entity.HasKey(shop => shop.Id);
-            entity.Property(shop => shop.Name).HasMaxLength(200).IsRequired();
+            entity.Property(shop => shop.Name).HasMaxLength(ShopRules.NameMaxLength).IsRequired();
+            entity.Property(shop => shop.OperatedBy).HasConversion<string>().HasMaxLength(ShopRules.OperatedByMaxLength).IsRequired();
+            entity.Property(shop => shop.Description).HasMaxLength(ShopRules.DescriptionMaxLength);
+            entity.Property(shop => shop.ContactPhone).HasMaxLength(ShopRules.ContactPhoneMaxLength);
+            entity.Property(shop => shop.ContactEmail).HasMaxLength(ShopRules.ContactEmailMaxLength);
+            entity.Property(shop => shop.City).HasMaxLength(ShopRules.CityMaxLength);
             entity.HasIndex(shop => shop.Name);
             entity.HasIndex(shop => shop.OwnerUserId);
-            entity.HasOne<IdentityUserRecord>().WithMany().HasForeignKey(shop => shop.OwnerUserId).OnDelete(DeleteBehavior.Restrict);
+            // Admin list filtered by operating model and status, ordered by name.
+            entity.HasIndex(shop => new { shop.OperatedBy, shop.IsActive, shop.Name });
+            entity.HasOne<IdentityUserRecord>().WithMany().HasForeignKey(shop => shop.OwnerUserId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+            // Optimistic concurrency reuses the existing UpdatedAtUtc column (no version column).
+            entity.Property(shop => shop.UpdatedAtUtc).IsConcurrencyToken();
         });
 
         modelBuilder.Entity<ProductCategoryRecord>(entity =>
@@ -403,8 +416,15 @@ public sealed class InboxRecord
 public sealed class PoojaShopRecord
 {
     public Guid Id { get; set; }
-    public Guid OwnerUserId { get; set; }
+    /// <summary>Who runs the shop. Existing rows were migrated as Partner, except the seed shop (Dharma).</summary>
+    public Dharma.PoojaSamagri.Application.ShopOperatedBy OperatedBy { get; set; } = Dharma.PoojaSamagri.Application.ShopOperatedBy.Partner;
+    /// <summary>The partner owner; null for a Dharma-operated shop.</summary>
+    public Guid? OwnerUserId { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public string? ContactPhone { get; set; }
+    public string? ContactEmail { get; set; }
+    public string? City { get; set; }
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }

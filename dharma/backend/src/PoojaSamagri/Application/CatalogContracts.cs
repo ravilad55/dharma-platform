@@ -1,3 +1,5 @@
+using Dharma.SharedKernel.Abstractions;
+
 namespace Dharma.PoojaSamagri.Application;
 
 public sealed record ProductCategoryDto(Guid Id, string Name, string? Description, int SortOrder);
@@ -28,7 +30,9 @@ public sealed record ProductQuery(Guid? CategoryId, string? Search, int Page = 1
 
     /// <summary>The validation message when the paging or search input is invalid; otherwise null.</summary>
     public static string? Validate(string? search, int page, int pageSize) =>
-        page < 1 || pageSize is < 1 or > 100 || search?.Length > 100 ? InvalidMessage : null;
+        page < 1 || pageSize is < 1 or > 100 || search?.Length > 100 ? InvalidMessage
+        : !Paging.OffsetFits(page, pageSize) ? Paging.PageTooLargeMessage
+        : null;
 }
 
 public interface ICatalogQueryService

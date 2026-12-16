@@ -24,8 +24,11 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
     public const string SigningKey = "admin-api-tests-signing-key-0123456789";
     public static readonly TimeSpan MinimumResponseTime = TimeSpan.FromMilliseconds(200);
 
+    /// <summary>Shops count their products in <see cref="Catalog"/>, as the shop list counts them in MySQL.</summary>
+    public AdminApiFactory() => Shops = new InMemoryShopStore(Catalog.ProductCountOf);
+
     public CapturingOtpProvider Otp { get; } = new();
-    public InMemoryShopStore Shops { get; } = new();
+    public InMemoryShopStore Shops { get; }
     public InMemoryCatalogAdminStore Catalog { get; } = new();
     public TempDirectoryImageStorage Images { get; } = new();
 
@@ -111,26 +114,6 @@ public sealed class CapturingOtpProvider : IOtpProvider
     }
 
     public bool TryGetOtp(string normalizedPhone, out string? otp) => otps.TryGetValue(normalizedPhone, out otp);
-}
-
-public sealed class InMemoryShopStore : IShopStore
-{
-    private readonly ConcurrentDictionary<Guid, ShopSnapshot> shops = new();
-
-    public void Add(Guid id, Guid ownerUserId, string name) =>
-        shops[id] = new ShopSnapshot(id, ownerUserId, name, true, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
-
-    public Task<ShopSnapshot?> GetShopAsync(Guid shopId, CancellationToken cancellationToken = default) =>
-        Task.FromResult(shops.GetValueOrDefault(shopId));
-
-    public Task<IReadOnlyList<ShopSnapshot>> ListShopsOwnedByAsync(Guid ownerUserId, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<ShopSnapshot>>(shops.Values.Where(s => s.OwnerUserId == ownerUserId).OrderBy(s => s.Name).ToArray());
-
-    public Task<PagedResult<ShopSnapshot>> ListShopsAsync(ShopListQuery query, CancellationToken cancellationToken = default)
-    {
-        var all = shops.Values.OrderBy(s => s.Name).ToArray();
-        return Task.FromResult(new PagedResult<ShopSnapshot>(all.Skip(query.Skip).Take(query.PageSize).ToArray(), query.Page, query.PageSize, all.Length));
-    }
 }
 
 public sealed class StubCatalog : ICatalogQueryService
