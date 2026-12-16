@@ -41,7 +41,7 @@ Indexes: pandit `(status, latitude, longitude)`, services `(pandit_id, active, s
 - `pooja_shops`: PK id; partner user/organization FK; status, name, address, location.
 - `product_categories`: PK id; optional parent FK; unique normalized name within scope.
 - `products`: PK id; shop/category FKs; SKU unique within shop, name, description, price, currency `INR`, stock/availability status, active.
-- `inventory_items`: PK id; explicit product or menu-item FK subtype, available quantity, reserved quantity, version; one row per finite-inventory item.
+- `inventory_items`: PK id; explicit product or menu-item FK subtype, on-hand quantity, reserved quantity; one row per finite-inventory item, changed only under a row lock (no version column for locking). The table as built for products, and its ledger `inventory_movements`: [28](28-inventory-management.md) §5.1 and §6.1.
 - `inventory_reservations`: PK id; explicit order FK and inventory item FK, quantity, status, expires_at; unique active reservation per order/item.
 - `product_images`: PK id; product FK; S3 key, ordering, active.
 - `restaurants`: PK id; partner FK; name, pure-veg verification, status, address/location, rating aggregate, hours.
@@ -86,7 +86,7 @@ Cart behavior across multiple merchants is not defined; the schema supports one 
 1. Booking reservation: acquire canonical Redis lock with owner token, then one MySQL transaction conditionally claims the fixed slot, creates reservation/booking/payment attempt, idempotency result, and outbox; release lock on failure.
 2. Payment webhook: unique provider event insert and payment state transition in one transaction; duplicate event is a no-op.
 3. Booking finalization: provider verification plus conditional booking transition in one transaction. If the slot cannot be committed, set `AWAITING_RECONCILIATION` and create an idempotent refund/void workflow.
-4. Order checkout: validate catalog snapshots, atomically reserve finite inventory with optimistic version/quantity checks, create cart/order/items/payment/idempotency/outbox records in one transaction.
+4. Order checkout: validate catalog snapshots, reserve finite inventory under database row locks (`SELECT … FOR UPDATE`, then check the quantities), create cart/order/items/payment/idempotency/outbox records in one transaction.
 5. Outbox: `outbox_messages` is written in the same transaction as every event-producing state change. SNS publishes to SQS subscriptions; consumers record `processed_events` and retry through DLQs.
 
-All status transitions require an allowed from/to matrix. Foreign keys, check constraints where supported, unique keys, and optimistic concurrency must complement application validation.
+All status transitions require an allowed from/to matrix. Foreign keys, check constraints where supported, unique keys, and concurrency control must complement application validation: row locks for inventory, optimistic versions where a person edits a record that they saw earlier.

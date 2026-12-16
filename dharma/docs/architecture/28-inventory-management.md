@@ -1,0 +1,1195 @@
+# 28 Inventory Management (E-commerce Admin Phase 2)
+
+Status (2026-12-16): **step 1 (§15) is implemented, tested and accepted; step 2 has not started, and nothing else in this
+document is implemented.** The migration of step 1 is not applied to the development database. The grants script was tested on an
+isolated MySQL 8.4.11 server and has not been executed against the development database (§18).
+The business decisions D1–D7 and B8 (§1), T4 (row locks) and step 1 are approved. The other technical recommendations
+(§17) still need approval before the step that uses them. The open questions in §16 block later steps, as listed there.
+
+Based on a read-only inspection of commit `48d1a3a`. Counts of development data come from one earlier
+read-only query session. Builds on [26](26-catalog-administration.md) and [27](27-shop-management.md).
+
+**Scope.** Stock of Pooja Samagri products, and the order actions that stock depends on.
+
+| Order | Business area | State |
+|---|---|---|
+| 1 | Pooja Samagri e-commerce | Current work. This document is Phase 2 of it |
+| 2 | Restaurant and Cloud Kitchen Management | After e-commerce. Not designed here |
+| – | Pandit, Pooja Booking and Spiritual Services | Deferred |
+
+The modular monolith stays as it is. No new service, message queue or module is introduced.
+
+**Labels**
+
+| Label | Meaning |
+|---|---|
+| **[Approved]** | A business decision that has been made (D1–D7, B8) |
+| **[Technical]** | A recommendation in this document. Approved only when this document is (T1–T17 in §17) |
+| **[Open]** | Nobody has decided yet (B1–B7, B9–B11 and L1–L7 in §16) |
+| **[Future]** | Deliberately not part of this phase |
+| **[Fact]** | True in the code or the development database today |
+
+## Summary
+
+- **Today there is no stock quantity.** Checkout looks only at an on/off flag, so any number of customers can
+  buy the last unit. No order can leave `Pending` either.
+- **Model:** one current balance per product, plus a ledger of movements that can only be added to. Both are
+  always written in one MySQL transaction.
+- **Lifecycle:** reserve at checkout, release on cancellation or expiry, deduct at dispatch. Confirming an
+  order removes its 24-hour deadline.
+- **Damage to reserved goods** opens a shortage case for the affected orders. Those orders cannot be
+  dispatched until the case is resolved, and the missing units can never be sold again.
+- **Every product is counted in whole pieces or packs.** There is no sale by weight and no fraction.
+- **Batches and expiry dates are optional per product.** Flowers, for example, need neither.
+- **First migration:** two new, empty tables. No existing table changes.
+- **Checkout starts reserving stock only in step 9,** after confirmation, cancellation and expiry work.
+
+---
+
+## 1. Approved business decisions
+
+| # | Decision [Approved] | Where it is designed |
+|---|---|---|
+| **D1** | Every purchasable product has a tracked quantity, per shop and product. A product cannot be bought until its inventory is initialized. Existing products start as `NotConfigured`; their stock is never assumed. Fresh goods are tracked too, with receipts, damaged, wilted and wasted quantities, and no invented expiry dates | §3, §4, §14 |
+| **D2** | The shop owner or a Dharma administrator confirms orders. An unconfirmed order holds its stock for at most 24 hours. A confirmed order does not lose its stock because that time has passed. Cash on Delivery (COD) is part of the first version. Online payment is separate | §7, §9 |
+| **D3** | Stock is deducted at dispatch. `Available = On hand − Reserved`. Quantities are never negative, and reserved never exceeds on hand. Cancellation or expiry before dispatch only releases the reservation | §3, §7, §13 |
+| **D4** | Sold-out products stay visible as "Out of Stock". The server refuses to add or order stock that is not there | §7.6 |
+| **D5** | Dharma administrators may change the stock of every shop, always with a reason, recorded and visible to the shop owner. Partners reach only their own shop | §6, §12 |
+| **D6** | Order confirmation, cancellation and dispatch are part of this phase | §7, §15 |
+| **D7** | Damage never silently takes stock below the reserved quantity. The shortage is detected, the affected orders are marked, and an authorized person decides | §8 |
+| **B8** | In V1 every product is sold in whole pieces or packs. Nothing is sold by weight or in fractions | §3.1, §5.1, §10.3 |
+
+## 2. Current-state findings
+
+### 2.1 What exists today [Fact]
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Is a quantity stored? | **No.** `products.IsAvailable` is a flag set by hand. None of the 26 tables holds stock | `ProductRecord` in [DharmaDbContext.cs](../../backend/src/Dharma.Infrastructure/Persistence/DharmaDbContext.cs) |
+| Is a SKU unique? | Per shop: unique `(PoojaShopId, Sku)`. A product belongs to one shop and never moves | Same file; [ProductAdministration.cs](../../backend/src/PoojaSamagri/Application/ProductAdministration.cs) |
+| Are there variants? | No. One product has one SKU and one price | `ProductRecord` |
+| Can a cart or order span shops? | No. A cart has one shop and at most one line per product | [CartContracts.cs](../../backend/src/Order/Application/CartContracts.cs) |
+| Does checkout check stock? | No. It checks that the product, category and shop are active, approved and available, and that the price is unchanged | [CartRevalidation.cs](../../backend/src/Order/Application/CartRevalidation.cs) |
+| Can orders be confirmed or cancelled? | No. The domain class has the transitions, but no code loads, changes and saves an order | [Order.cs](../../backend/src/Order/Domain/Order.cs) |
+| Is there payment or COD? | No. The Payment module is empty, and orders have no payment method | `backend/src/Payment`, [OrderRecords.cs](../../backend/src/Dharma.Infrastructure/Persistence/OrderRecords.cs) |
+| Can checkouts oversell? | **Yes, always.** The only lock is per customer | `OrderCheckoutService` in [OrderCheckout.cs](../../backend/src/Order/Application/OrderCheckout.cs) |
+| Do open orders exist? | 4 development orders, all `Pending`, 6 units in total | Development database |
+
+### 2.2 What can be reused
+
+| Existing part | Use |
+|---|---|
+| `ITransactionBoundary` | One MySQL transaction per operation |
+| `SELECT … FOR UPDATE` in `EfRoleAdministrationStore` | Pattern for locking rows |
+| `AuditedCatalogOperation` | Change and audit record in one transaction; refused attempts recorded as `Denied` |
+| `EntityVersion`, `ETag`, `If-Match` | Changes based on a value that somebody saw |
+| `order_idempotency_records` | Checkout retries |
+| `ProductAccess`, `RequireOwnedShopAsync` | Ownership: another owner's shop answers `404` |
+| Append-only guard in `DharmaDbContext`, `scripts/db/runtime-user-grants.sql` | Protection of the ledger |
+| Shared contracts in `Dharma.Shared` | The Order module asks the Pooja Samagri module to reserve stock without referencing it |
+
+### 2.3 Gaps that this phase must deal with
+
+| # | Gap [Fact] | Consequence | Step |
+|---|---|---|---|
+| G1 | No order transition is ever saved | Nothing can release or deduct stock | 6 |
+| G2 | `orders` has no concurrency token | Two opposite transitions could both succeed | 6 |
+| G3 | An emptied cart stays tied to its first shop | Separate defect, see §2.4 | 5 |
+| G4 | `EfTransactionBoundary` translates database errors only for its own last save. Earlier saves inside the operation are not covered | Two simultaneous checkouts with one key can answer `500` | 2 |
+| G5 | Deadlocks and lock timeouts are neither translated nor retried | Stock rows are shared by all customers, so these errors will occur | 2 |
+| G6 | There is no background worker | Expiry needs one | 8 |
+| G7 | Cart quantity has no upper limit | One customer can reserve all stock of a product | 9 (B3) |
+| G8 | The catalogue hides unavailable products, so the app's "Out of Stock" label can never appear | Contradicts D4 | 9 |
+| G9 | `ReadyForDelivery` cannot be cancelled, and `OutForDelivery` can only become `Delivered` | Refused COD deliveries cannot be recorded | 6 |
+| G10 | Checkout is protected against a second checkout of the same cart only by a Redis lock that expires after 10 seconds | Waiting for a stock row can take longer. Two orders could then come from one cart | 9 (§13.3) |
+| G11 | `AuditedCatalogOperation` belongs to the Pooja Samagri module, and the Order module may not reference it | Order actions need a shared version | 6 |
+| G12 | The unique order item id is created inside `EfOrderCheckoutStore.SaveAsync` and not returned | Reservations are linked to order items, so checkout needs the ids | 9 |
+
+### 2.4 Separate defect: an emptied cart blocks other shops
+
+This is not an inventory defect. It is described here because it was found during discovery. **It is not fixed
+by this task, and no cart data was changed.**
+
+**Confirmed.** A scratch program outside the repository ran the compiled `CartService`, `EfCartStore` and
+`EfOrderCheckoutStore` on EF Core's in-memory provider. No database was used.
+
+| How the cart was emptied | Items left | Adding a product of shop B |
+|---|---|---|
+| Clear cart | 0 | `409 cart_shop_conflict` |
+| Remove the last item | 0 | `409 cart_shop_conflict` |
+| Checkout | 0 | `409 cart_shop_conflict` |
+
+**Cause.** `CartService.AddItemAsync` compares the new product's shop with `carts.ShopId`. Removing items,
+clearing the cart and checking out all delete the items but leave that column unchanged.
+
+**Impact.** After the first product ever added, a customer can buy only from that one shop. The message "Clear
+your cart before adding this product" does not help. The defect is invisible while there is only one shop. All 3
+development carts are in this state.
+
+**Recommended correction [Technical]**
+- Change only the add operation: if the cart has **no items**, tie it to the new product's shop instead of
+  refusing. This runs in the existing transaction, under the customer's cart lock.
+- A cart that still has items keeps today's behaviour, even if those items are unavailable.
+- No schema change and no data repair: affected carts correct themselves at the next add.
+
+**Do not simply set `ShopId` to null when the cart is emptied.** The add operation treats a cart without a shop
+as a missing cart and tries to create a second one. In the experiment this produced two cart rows and an
+exception. On MySQL the unique index on `CustomerId` should refuse the second row, so the customer would
+probably get a `500`.
+
+**Tests needed:** the three cases above succeed; a cart with items still answers `409`; two simultaneous adds
+from different shops leave a cart with one shop.
+
+## 3. Inventory business rules
+
+### 3.1 Quantities
+
+| Term | Meaning |
+|---|---|
+| **On hand** | Usable units in the shop, including units that are packed but not dispatched |
+| **Reserved** | Units on hand that belong to open orders |
+| **Available** | On hand − reserved. Calculated, never stored |
+| **Shortage** | Reserved units that are reported damaged or missing and wait for a decision (§8). Normally 0 |
+
+**Inventory unit (B8) [Approved].** Each product is counted in exactly one unit:
+
+| Unit | API code | Meaning | Example |
+|---|---|---|---|
+| **Piece** | `piece` | One single item | One brass lamp |
+| **Pack** | `pack` | One closed sales pack, whatever it contains | "Kumkum 100 g", a set of two diyas, a kit, a bag of flowers |
+
+- **One sold unit is one inventory unit.** Quantity 2 in the cart, in the order and in the inventory always mean the same 2
+  pieces or packs. Nothing is converted.
+- The content of a pack (100 g, 12 sticks) is part of the product's name or description. The system does not calculate
+  with it. Two pack sizes are two products with two SKUs.
+- A supplier's carton is entered as the number of pieces or packs in it.
+- A partly damaged pack is written off as a whole pack.
+- The unit is chosen with the opening stock; nothing is preselected. It can be corrected only as long as the opening stock
+  is the product's only movement. After that it is fixed, because older quantities would change their meaning. A product
+  that is later sold in another unit becomes a new product.
+
+**Whole numbers everywhere (B8) [Approved]**
+
+| Place | How it is enforced |
+|---|---|
+| Opening stock, receipts, adjustments, write-offs, counts, returns, thresholds | Integer fields in the API and the domain. A value such as `2.5` is refused, never rounded |
+| Cart and order | `cart_items.Quantity` and `order_items.Quantity` are already integers [Fact] |
+| Reservation, release, dispatch, shortage, batches | Calculated only by adding and subtracting these integers |
+| Database | Every quantity column is `int`. This alone is not enough: MySQL rounds a decimal number when it writes it to an `int` column. The check must therefore happen before |
+| Portal | Number fields accept digits only |
+
+### 3.2 Rules
+
+| # | Rule | Source |
+|---|---|---|
+| R1 | One product has at most one inventory record. Its shop is the product's shop, which never changes. Inventory is therefore per shop and product | D1 |
+| R2 | No inventory record means `NotConfigured`. Such a product cannot be bought. Unknown stock is never shown as 0 | D1 |
+| R3 | Opening stock is entered once, by a person. 0 is allowed if entered deliberately | D1 |
+| R4 | `0 ≤ reserved ≤ on hand`, always. The database refuses anything else | D3 |
+| R5 | Every quantity change writes a movement in the same transaction. There is no other way to change stock | D5 |
+| R6 | Movements are never edited or deleted. A mistake is corrected by a new movement | D5 |
+| R7 | Damage, loss, wastage, expiry and counts never change a reservation. If they affect reserved units, a shortage case is opened | D7 |
+| R8 | While a shortage is open, nothing is available. Any unit that becomes free covers the shortage first | D7 |
+| R9 | `IsAvailable` stays the manual "stop selling" switch. Stock never changes it | Technical |
+| R10 | A stock change never changes the approval state or the version of the product | Technical |
+| R11 | An inactive shop sells nothing, but its inventory stays and can still be managed. The same applies to inactive, unapproved and paused products | Given requirement |
+| R12 | Restocking and refunding are separate. Neither triggers the other | Technical |
+
+### 3.3 When a product can be bought
+
+All of these must be true. The first line is today's rule, unchanged.
+
+1. Product active, approved and `IsAvailable`; category and shop active.
+2. Inventory configured.
+3. Available ≥ requested quantity, in whole units.
+
+### 3.4 Inventory status
+
+Calculated, never stored. The first matching row applies.
+
+| API code | Portal label | Condition |
+|---|---|---|
+| `not_configured` | Not configured | No inventory record |
+| `shortage` | Shortage | Shortage > 0 |
+| `out_of_stock` | Out of stock | Available = 0 |
+| `low_stock` | Low stock | A threshold is set and available ≤ threshold |
+| `in_stock` | In stock | Otherwise |
+
+The threshold is optional and set per product. Without one there is no warning, so nobody works with a guessed
+default.
+
+### 3.5 Fresh goods
+
+Flowers are ordinary tracked products without batch or expiry tracking.
+
+| Daily routine | Recorded as |
+|---|---|
+| Fresh flowers arrive | `Receipt` |
+| Flowers are crushed or broken | `Damage`, reason `damaged` |
+| Flowers wilt, or are thrown away in the evening | `Wastage`, reason `wilted` or `unsold_discarded` |
+| Evening count | `stock-count`; the difference becomes an `Adjustment` |
+
+The portal offers a quick-entry table for several products (§11). Each line is saved as its own request, so one
+refused line does not block the others.
+
+## 4. Batch and expiry tracking
+
+### 4.1 Optional, per product [Technical]
+
+| Tracking mode | Required at receipt | Example |
+|---|---|---|
+| `None` (default) | Quantity only | Brass diya, fresh flowers |
+| `Lot` | Batch number | Goods that may have to be recalled |
+| `LotWithExpiry` | Batch number and expiry date | Packaged food, some cosmetics |
+
+- The mode is stored with the product's inventory record. Changing it does not trigger a product review.
+- A category can set a **minimum** mode. A partner can choose a stricter mode than the category's, but not a
+  looser one.
+- **Only an administrator can set a category minimum or loosen a product's mode.**
+- Turning tracking on for a product that has stock requires all units on hand to be assigned to batches in the
+  same request.
+- The examples illustrate the modes. They are not legal classifications. Which products need which mode is
+  open (L1).
+
+### 4.2 Model
+
+One table, `inventory_lots`, only for products with a tracking mode other than `None`.
+
+| Column | Notes |
+|---|---|
+| `Id`, `ProductId` | |
+| `LotNumber` varchar(100) | As printed on the goods. Unique per product. The same number with a different expiry date is refused |
+| `ExpiryDate` date, null | Required for `LotWithExpiry` |
+| `ExpiryKind` varchar(20), null | `best_before`, `use_before` or `expiry`, as printed. They may have different legal meanings (L3) |
+| `ManufacturedOn` date, null | Optional |
+| `OnHandQuantity` | Usable units. The sum over all lots equals the product's on hand |
+| `QuarantinedQuantity` | Units in the shop that must not be sold: expired or blocked. Not part of on hand |
+
+**Why this stays simple:** reservations are made per product, not per batch. The batch is chosen at dispatch. All
+batch changes happen under the product's row lock, so there are no additional concurrency rules.
+
+### 4.3 Behaviour
+
+| Event | Behaviour |
+|---|---|
+| **Dispatch** | The system proposes the batch that expires first. Staff confirm or correct what was really packed. One movement per batch links the batch to the order |
+| **A batch expires** | Its units move from on hand to quarantined, with an `Expired` movement. If they were reserved, a shortage case opens (§8) |
+| **Recall** | Staff block a batch: the same move, with a `LotBlocked` movement. The ledger lists every order that received the batch. Unblocking reverses the move |
+| **Damage** | Recorded against the batch |
+| **Return** | Booked back to the batch it was dispatched from. If that batch has expired or is blocked, the units go to quarantine |
+| **Disposal** | Quarantined units are written off with a `Disposed` movement. On hand does not change |
+
+**Expired goods are never dispatched, even if the daily job is late.** Every operation that locks a product's
+stock first treats overdue batches as expired. Dispatch checks the date of each chosen batch again. If such an operation is refused,
+its changes are undone, including the expiry entry. The daily job then records it.
+
+**Batches during a shortage.** Missing units stay in the on hand quantity of their batch until the shortage is covered. The batch can
+therefore supply only its on hand minus its open cases. When the units are written off, damaged ones disappear, and expired or blocked
+ones move to quarantine. If a batch is unblocked, its units first close the cases that the block had caused.
+
+Dates are compared in India time (`Asia/Kolkata`). If a label shows only month and year, the earlier possible day
+is used until L3 is answered.
+
+**[Future]** A minimum remaining shelf life at delivery. It would be one more nullable column, if L2 shows that it
+is needed.
+
+## 5. Data model
+
+Conventions follow the existing schema: `char(36)` ids, `datetime(6)` in UTC, `RESTRICT` foreign keys. The
+migration that adds each part (M1–M4) is described in §14.
+
+```text
+pooja_shops 1─* products 1─0..1 inventory_items 1─* inventory_movements
+                                     │ 1
+                                     ├──* inventory_lots              (only tracked products)
+                                     └──* inventory_reservations *──1 orders
+                                                 │ 1     1 │
+                                                 │         └── order_items
+                                                 └──* inventory_shortage_cases
+```
+
+### 5.1 `inventory_items`: current balance (M1)
+
+| Column | Type | Notes |
+|---|---|---|
+| `ProductId` | PK, FK → `products` | No row = `NotConfigured` |
+| `OnHandQuantity`, `ReservedQuantity` | int | |
+| `Unit` | varchar(10) | `Piece` or `Pack` (B8). No default value |
+| `LowStockThreshold` | int, null | ≥ 0 |
+| `LastMovementNumber` | int | Number of the latest movement |
+| `CreatedAtUtc`, `UpdatedAtUtc` | datetime(6) | `UpdatedAtUtc` is the version (`ETag`) |
+| `TrackingMode` | varchar(20), default `None` | Added in M3 |
+| `ShortageQuantity` | int, default 0 | Added in M4 |
+
+| Constraint | Added in |
+|---|---|
+| `OnHandQuantity >= 0`, `ReservedQuantity >= 0`, `ReservedQuantity <= OnHandQuantity` | M1 |
+| `LowStockThreshold` null or ≥ 0 | M1 |
+| `Unit` is exactly `Piece` or `Pack`, compared byte by byte as for `pooja_shops.OperatedBy` | M1 |
+| `ShortageQuantity` between 0 and `ReservedQuantity` | M4 |
+| `ShortageQuantity = 0 OR OnHandQuantity = ReservedQuantity` (nothing is available during a shortage) | M4 |
+
+- **The version changes with on hand, shortage, threshold or tracking mode, but not with reservations.** Otherwise every
+  customer order would invalidate the form that a member of staff has open.
+- **No shop column.** The product already determines the shop, so a second copy could only become wrong.
+- **The unit is stored here, not on `products`.** M1 then changes no existing table, and a product without inventory needs
+  no guessed unit.
+- **Not columns on `products`,** because orders would then make product edits fail with `412`, and product edits
+  would compete with checkout for the same row.
+
+### 5.2 `inventory_reservations`: what each order holds (M4)
+
+| Column | Notes |
+|---|---|
+| `OrderItemId` | PK, FK → `order_items` |
+| `OrderId`, `ProductId` | FKs → `orders`, `inventory_items`. Unique together; `ProductId` also has its own index |
+| `Quantity` | > 0. Never changed after creation |
+| `DispatchedQuantity`, `ReleasedQuantity` | Their sum is at most `Quantity` |
+| `ReturnedQuantity` | At most `DispatchedQuantity` |
+| `CreatedAtUtc`, `UpdatedAtUtc` | |
+
+Still held = `Quantity − DispatchedQuantity − ReleasedQuantity`. There is no status column: the order's status says
+whether the hold is temporary (`Pending`) or firm (`Confirmed` and later).
+
+### 5.3 `inventory_shortage_cases`: decisions (M4)
+
+| Column | Notes |
+|---|---|
+| `Id`, `OrderItemId`, `ProductId` | FKs. Index on `(ProductId, Status)` |
+| `ShortQuantity` | > 0. Units of this order that were missing at the start |
+| `RemainingQuantity` | 0 to `ShortQuantity`. Units still missing. 0 when resolved |
+| `LotId`, `ReportedMovementId` | Where the shortage came from |
+| `Status` | `Open`, `AwaitingRestock` or `Resolved` |
+| `Decision`, `DecisionNote`, `DecidedByUserId`, `DecidedAtUtc` | Who decided what (§8.3). Empty if the case ended without a decision, for example because the order expired |
+| `OpenedAtUtc`, `ResolvedAtUtc` | |
+
+### 5.4 `orders`: new columns
+
+| Column | Migration | Notes |
+|---|---|---|
+| `PaymentMethod` varchar(20), null | M2 | `Cod`; later `Online`. Null for orders from before M2 |
+| `PaymentStatus` varchar(20), null | M2 | COD: `DueOnDelivery`, then `Collected`. Online values come with the payment phase |
+| `ReservationExpiresAtUtc` datetime(6), null | M4 | Deadline of an unconfirmed order. Null = no deadline |
+
+`UpdatedAtUtc` becomes the concurrency token, as for products and shops. That needs no schema change.
+
+New indexes: `(Status, CreatedAtUtc)` for the administrators' order list (M2) and
+`(Status, ReservationExpiresAtUtc)` for expiry (M4). The shop's order list can use the existing
+`(ShopId, Status, CreatedAtUtc)`.
+
+### 5.5 Rules that must always hold
+
+1. On hand = sum of all `OnHandDelta`.
+2. Reserved = sum of all `ReservedDelta` = everything still held in reservations.
+3. Shortage = sum of `RemainingQuantity` over all cases.
+4. For tracked products: on hand = sum of on hand over the lots.
+
+A read-only check reports differences. It never corrects them by itself.
+
+## 6. Inventory ledger
+
+### 6.1 `inventory_movements` (M1)
+
+| Column | Notes |
+|---|---|
+| `Id` | PK |
+| `ProductId`, `MovementNumber` | FK → `inventory_items`; 1, 2, 3 … per product. Unique together |
+| `ShopId` | FK. Copy for the history of a shop |
+| `Type`, `ReasonCode` | §6.2 |
+| `OnHandBefore`, `OnHandDelta`, `OnHandAfter` | Old quantity, change and new quantity (D5) |
+| `ReservedDelta`, `ReservedAfter` | |
+| `ReferenceNumber` varchar(100), null | Supplier bill or delivery note |
+| `Note` varchar(500), null | Checked for contact details, like the shop deactivation text |
+| `ActorType`, `ActorUserId` | `Admin`, `Partner`, `Customer` or `System`; the user id |
+| `RequestKey`, `RequestLine`, `RequestFingerprint` | Protection against duplicates (§13.2). Keys from clients get the prefix `client:`, so they can never equal a system key such as `order:{id}:dispatch` |
+| `CorrelationId`, `OccurredAtUtc` | As in the audit trail |
+| `LotId` null, `QuarantinedDelta` | Added in M3 |
+| `OrderId` null, `ShortageDelta`, `ShortageAfter` | Added in M4 |
+
+| Constraint or index | Purpose |
+|---|---|
+| Unique `(ProductId, MovementNumber)` | Order of the history. A missing number reveals a deleted row |
+| Unique `(ProductId, RequestKey, RequestLine)` | One request cannot be applied twice |
+| `OnHandBefore + OnHandDelta = OnHandAfter` | Old, change and new always fit together |
+| `OnHandBefore ≥ 0`, `OnHandAfter ≥ 0`, `ReservedAfter ≥ 0`, `ReservedAfter ≤ OnHandAfter` | The same limits as for the balance |
+| At least one change is not 0, except for movement number 1 | Only opening stock may be 0. M4 extends this rule to `ShortageDelta` |
+| `(ShopId, OccurredAtUtc)`; `(OrderId)` from M4 | Shop history; movements of one order |
+
+A separate `ReferenceNumber` is needed because the contact-details check refuses seven or more digits in a row, and
+many bill numbers contain that.
+
+### 6.2 Which operation changes what
+
+Every row updates the balance **and** writes the ledger, in one transaction.
+
+| Type | On hand | Reserved | Written by | Reason codes |
+|---|---|---|---|---|
+| `OpeningStock` | + or 0 | | Staff, once | |
+| `Receipt` | + | | Staff | |
+| `Adjustment` | + | | Staff | `found`, `stock_count`, `entry_error`, `other` |
+| `Adjustment` | − | | Staff | `lost`, `returned_to_supplier`, `stock_count`, `entry_error`, `other` |
+| `Damage` | − | | Staff | `damaged`, `broken`, `contaminated` |
+| `Wastage` | − | | Staff | `wilted`, `spoiled`, `unsold_discarded` |
+| `Expired`, `LotBlocked`, `LotUnblocked` | − / − / + | | System or staff | Tracked products only |
+| `Disposed` | 0 | | Staff | Changes only the quarantined quantity of a batch |
+| `Reserved` | | + | Checkout | |
+| `Released` | | − | Cancellation or expiry | `order_cancelled`, `reservation_expired` |
+| `Dispatched` | − | − | Dispatch | |
+| `ShortageSettled` | − | | Follows another movement | §8 |
+| `CustomerReturn` | + | | Staff | `customer_return`, `undelivered` |
+
+- The decreasing staff types may also raise the shortage quantity (§8).
+- `Disposed` changes neither on hand nor reserved. M3 therefore also adds a `QuarantinedDelta` column and includes
+  it in the "at least one change" rule.
+- A return that cannot be sold writes two movements: `CustomerReturn` + and `Damage` −. The history then shows both
+  facts. Such units never cover a shortage.
+
+These operations do **not** touch the balance or the ledger: changing the threshold (audit record only), confirming an
+order, marking it as processing, ready or delivered, and every payment event.
+
+### 6.3 Reason and note (D5)
+
+- A reason is required for every adjustment, damage and wastage entry.
+- A note is also required for `other`, `entry_error` and `stock_count` differences, and **for every change an
+  administrator makes in a partner's shop**.
+
+### 6.4 Protection of the ledger
+
+1. `DharmaDbContext` refuses to modify or delete movements, as it does for both audit tables (`admin_audit_events`, `auth_audit_events`).
+2. The runtime database user gets no `UPDATE` or `DELETE` on the table. This is needed as well, because bulk updates
+   and raw SQL bypass the first guard. `runtime-user-grants.sql` covers movements and both audit tables (`admin_audit_events`, `auth_audit_events`). The file itself must be
+   loaded again before its procedure is called: an older procedure would grant both privileges on the new table.
+3. `RESTRICT` foreign keys: deleting a product or order cannot remove history.
+
+**Why a balance and a ledger?** A balance alone cannot explain a wrong number. A ledger alone would have to be summed
+up for every catalogue page, and offers no single row to lock.
+
+## 7. Reservation and order lifecycle
+
+### 7.1 Overview
+
+```text
+checkout ─► Pending ──confirm──► Confirmed ─► Processing ─► ReadyForDelivery ──dispatch──► OutForDelivery ─► Delivered
+ RESERVE      │ 24 h deadline     no deadline                                   DEDUCT          │
+              │                      │             │              │                             │ refused or failed
+              ▼                      ▼             ▼              ▼                             ▼
+           Cancelled ◄───────────────┴─────────────┴──────────────┘                         Cancelled
+             RELEASE                    RELEASE                                  no stock change until the goods
+                                                                                 are back and inspected
+```
+
+The seven existing status codes are enough. **No new status is added,** so the existing mobile app keeps working.
+Two transitions are new: `ReadyForDelivery → Cancelled` and `OutForDelivery → Cancelled` (G9).
+
+### 7.2 Six things that are kept apart (D2)
+
+| Concept | How it is represented |
+|---|---|
+| Unconfirmed order | `Pending`, with `ReservationExpiresAtUtc` set (from step 9, when checkout starts to reserve) |
+| Confirmed order | `Confirmed` or later, `ReservationExpiresAtUtc` = null. No timer can release its stock |
+| Payment pending | `PaymentStatus`. Never an order status, and never a reason to change stock directly |
+| COD | `PaymentMethod = Cod` (§9) |
+| Cancellation | `Cancelled`, with a reason code in the status history |
+| Dispatch | `OutForDelivery`. The only moment when an order reduces on hand |
+
+### 7.3 Transitions
+
+| Action | From | Stock | Who |
+|---|---|---|---|
+| Place order | – | Reserve every line, or refuse the whole order | Customer |
+| Confirm | `Pending` | None. Clears the deadline | Shop owner, administrator |
+| Start processing, mark ready | `Confirmed`, `Processing` | None | Shop owner, administrator |
+| Dispatch | `ReadyForDelivery` | Deduct: on hand −, reserved − | Shop owner, administrator |
+| Deliver | `OutForDelivery` | None. COD: cash collected | Shop owner, administrator |
+| Cancel | `Pending` to `ReadyForDelivery` | Release | Shop owner, administrator; the customer while `Pending` (B4) |
+| Expire | `Pending`, deadline passed | Release | System |
+| Delivery failed | `OutForDelivery` | None. A return is recorded after inspection | Shop owner, administrator |
+
+- **Confirm and dispatch are refused while the order has an open shortage case.**
+- Processing, ready, deliver and delivery failed go slightly beyond D6. They are needed because the existing state
+  machine requires the first two before dispatch, and COD needs the last two (T9).
+- **Whole orders only.** Dispatching part of an order is [Future]. The reservation table already has the quantities
+  for it.
+
+### 7.4 Expiry
+
+- **The stored deadline decides, not the worker.** The deadline is the order's creation time plus 24 hours
+  (configurable).
+- A background worker looks every minute for `Pending` orders past their deadline. For each one it opens a transaction,
+  locks the order, **checks the status and deadline again**, cancels the order and releases its stock.
+- If somebody confirms after the deadline but before the worker has run, the confirmation is refused with
+  `409 order_expired`, and the order is cancelled and released at that moment. The result therefore does not depend on
+  how fast the worker is. The cancellation is saved **before** the error is returned; an exception inside the transaction would undo it.
+- Several instances may run. The second one finds the order already cancelled and does nothing.
+- If the worker is down, stock is released late. That can lose a sale, but it can never oversell.
+- Where: a hosted service in the customer API that can be turned off by a setting.
+
+A confirmed order never expires. If it is forgotten, it blocks stock. The portal therefore lists confirmed orders that have
+not been dispatched for a number of days (B5).
+
+### 7.5 Future online payment [Future]
+
+Only the connection points are fixed here:
+- Payment events change `PaymentStatus` and may confirm the order. They never touch stock.
+- The provider's event id is stored with a unique index, so a repeated callback has no effect. `inbox_messages` is not
+  suitable, because its key is a GUID and provider event ids are text.
+- Payment for an order that is already cancelled does not revive it. The payment is marked for refund.
+- No provider call is made inside a database transaction.
+
+### 7.6 What customers see (D4)
+
+| Place | Change |
+|---|---|
+| Product list and details | Products without available stock stay visible, with `isAvailable: false`. The app already shows "Out of Stock" for that value |
+| Products the shop has paused (`IsAvailable = false`) | Hidden, as today (B6) |
+| `NotConfigured` products | Shown like sold-out ones (B6) |
+| Add to cart, change quantity | `422 insufficient_stock` if the **resulting quantity of the line**, including what is already in the cart, is above the available quantity. **The cart reserves nothing** |
+| Open cart | A line above the available quantity is marked `available: false`. The customer can lower it |
+| Checkout | `409 insufficient_stock` with the affected products. The app already handles a `409` at this point |
+
+Lists never show exact quantities. The error may say "Only 3 left".
+
+## 8. Damage and shortage workflow (D7)
+
+### 8.1 The problem
+
+On hand must never fall below reserved. But if reserved goods are broken, they must not be treated as sellable either. Both
+are satisfied by recording the missing units explicitly as a **shortage**, instead of forcing one of the numbers.
+
+### 8.2 Reporting damage
+
+In one transaction, with the product's inventory row locked:
+
+1. Refuse if the quantity is more than on hand − shortage. The same units cannot be damaged twice.
+2. Take as many units as possible from **available**: on hand goes down.
+3. If units remain, they belong to orders. Raise the shortage by that number. **On hand and reserved stay
+   unchanged.**
+4. Choose the affected orders: unconfirmed before confirmed, and the newest first. Open one case per order item. The sum of the
+   cases equals the shortage.
+5. Write the movement and the audit record, and commit.
+
+The person sees which orders would be affected before saving and must confirm it. If the stock changed in the meantime, the
+request is refused and the preview is shown again (`acceptShortage`, §10.3).
+
+The same steps apply to loss, wastage, expiry, a blocked batch and a stock count below the reserved quantity. Automatic
+expiry has nobody to ask, so it opens the cases directly.
+
+**Example.** On hand 12, reserved 10 (orders A: 4, B: 3, C: 3, with C the newest). Five units are broken.
+
+| Step | On hand | Reserved | Shortage | Available | Really usable |
+|---|---|---|---|---|---|
+| Before | 12 | 10 | 0 | 2 | 12 |
+| 5 units reported damaged; case opened for C (3 units) | 10 | 10 | 3 | 0 | 7 |
+| *Either:* C is cancelled | 7 | 7 | 0 | 0 | 7 |
+| *Or:* 5 new units are received | 12 | 10 | 0 | 2 | 12 |
+
+A and B can be dispatched at any time, because the 7 usable units are enough for them. C cannot.
+
+**Counting during a shortage.** The shelf holds on hand − shortage units, because the missing ones are still part of on hand. A count
+is therefore compared with that number. In the example, counting 7 units means "no difference". A comparison with on hand (10) would
+report the same 3 units as missing a second time.
+
+### 8.3 Decisions
+
+| Decision | Effect |
+|---|---|
+| **Cancel the order** | The normal cancellation with the reason `out_of_stock`. Its reservation is released, and the missing units are written off |
+| **Wait for restock** | The case becomes `AwaitingRestock`, with a note. The order stays blocked. The next receipt covers it |
+| **Give the goods to this order instead** | The case moves to another undispatched order that holds enough units of the same product. The note is required |
+| **Substitute product, or fewer units** | [Future]. It changes the order's price and needs the customer's consent (B7) |
+
+- Who may decide: the shop's owner and administrators. An administrator's decision in a partner's shop needs a note.
+- Every decision is stored in the case and in the audit trail.
+
+### 8.4 How a shortage ends
+
+**Free units always cover an open shortage first, in the same transaction that frees them.** This applies to receipts, found
+units, returns, and the release of any order:
+
+1. The original movement is written, for example `Receipt` +5.
+2. `ShortageSettled` writes off the missing units: on hand −3, shortage −3.
+3. When an order is cancelled or expires, **its own cases are closed first**, because it no longer needs the goods. Otherwise the
+   oldest cases come first. A case can be covered partly; its order stays blocked until nothing is missing.
+
+The units are therefore never offered to other customers in between. Closing a case this way needs no separate decision,
+because no order is short any more. It remains visible in the history.
+
+### 8.5 Races
+
+| Race | Result |
+|---|---|
+| Damage and checkout | Both lock the inventory row. If checkout comes first, its order may become affected. If damage comes first, checkout sees the lower stock |
+| Damage and dispatch of the same order | If dispatch comes first, the goods have left and the damage applies to the remaining stock. If damage comes first, dispatch finds the open case and is refused |
+| Damage and confirmation | Confirmation also locks the inventory rows before it looks for open cases |
+| Two people decide on one case | The second one gets `409 shortage_resolved` |
+
+Cases are only created, moved or closed while the product's inventory row is locked.
+
+## 9. Cash on Delivery
+
+| Step | Order | Payment status | Stock |
+|---|---|---|---|
+| The customer orders with COD | `Pending`, 24 h | `DueOnDelivery` | Reserved |
+| The shop confirms | `Confirmed` | `DueOnDelivery` | Still reserved, no deadline |
+| The shop dispatches | `OutForDelivery` | `DueOnDelivery` | Deducted |
+| Delivered, and the cash is received | `Delivered` | `Collected` | – |
+| Refused, or nobody at home | `Cancelled`, reason `delivery_refused` or `delivery_failed` | `DueOnDelivery` (nothing collected) | Unchanged until the goods are back |
+| The goods come back | `Cancelled` | – | `CustomerReturn`, and `Damage` if unusable |
+
+- COD skips no step. In particular, **an unpaid COD order still needs the shop's confirmation** before it holds stock for longer
+  than 24 hours.
+- "Delivered" for a COD order requires the confirmation that the full amount was collected. Partial amounts are not
+  supported.
+- `POST /orders` gets an optional `paymentMethod`. `cod` is the only accepted value and also the default, so the current app
+  keeps working. The method becomes part of the idempotency comparison.
+- Orders from before M2 have no payment method. They can only be cancelled (B10).
+- The portal lists dispatched orders that were cancelled but whose goods have not been booked back.
+- COD was not part of the decisions in [17](17-approved-v1-decisions.md), which name Stripe only.
+
+**[Future]** Settling the collected cash between a partner and Dharma, COD fees, and refunds. COD limits are open (B3).
+
+## 10. API contracts
+
+### 10.1 Conventions
+
+- All staff endpoints are on the Admin API, under `/api/v1`. Below, `{scope}` is `admin` for administrators (`AdminOnly`) and
+  `partner/shops/{shopId}` for shop owners (`PoojaShopOnly`).
+- Errors are ProblemDetails with `code`, `traceId` and, for invalid fields, `errors`.
+- Lists use `page` (from 1) and `pageSize` (1–100, default 20), and return `items`, `page`, `pageSize`, `totalCount`. Every sort ends
+  with the id, so pages never overlap.
+
+| Kind of change | Required header | Why |
+|---|---|---|
+| Adds or removes units | `Idempotency-Key` | Two people may each record a delivery, and both are right. The danger is a double click or a retry |
+| Sets a value that depends on what the person saw (count, settings) | `If-Match`; the count also needs `Idempotency-Key` | The number may have changed in between |
+| Order action | `If-Match` | The order may have changed in between |
+
+### 10.2 Inventory endpoints
+
+| Method and path | Purpose | Audit action |
+|---|---|---|
+| `GET {scope}/inventory` | List and search, low-stock report | – |
+| `GET {scope}/inventory/summary` | Counts for the dashboard | – |
+| `GET {scope}/inventory/{productId}` | Details | – |
+| `POST {scope}/inventory/{productId}/opening-stock` | Initialize, once | `inventory.stock.initialize` |
+| `POST {scope}/inventory/{productId}/receipts` | Goods received | `inventory.stock.receive` |
+| `POST {scope}/inventory/{productId}/adjustments` | Found, lost, returned to supplier, corrections | `inventory.stock.adjust` |
+| `POST {scope}/inventory/{productId}/write-offs` | Damage and wastage | `inventory.stock.write_off` |
+| `POST {scope}/inventory/{productId}/stock-count` | Set the counted quantity | `inventory.stock.count` |
+| `PUT {scope}/inventory/{productId}/settings` | Threshold; tracking mode from step 7 | `inventory.settings.update` |
+| `GET {scope}/inventory/{productId}/movements` | History | – |
+| `GET {scope}/inventory/{productId}/reservations` | Orders that hold this product | – |
+| `GET {scope}/inventory-shortages` | Open shortage cases | – |
+| `POST {scope}/inventory-shortages/{caseId}/decision` | Wait, or move to another order | `inventory.shortage.decide` |
+| `POST {scope}/inventory/{productId}/returns` | Goods that came back | `inventory.stock.return` |
+| `GET {scope}/inventory/{productId}/lots`; `POST …/lots/{lotId}/block`, `/unblock`, `/dispose` | Batches | `inventory.lot.block` and so on |
+
+**List filters:** `search` (name or SKU, at most 100 characters), `shopId` (administrators only), `categoryId`, `stockStatus` (several
+allowed), `sort` (`name`, `sku`, `available`, `-updatedAt`). `NotConfigured` products are included. The low-stock report is this list
+with `stockStatus=shortage,out_of_stock,low_stock&sort=available`.
+
+**Movement filters:** `type` (several), `from`, `to`, and `includeReservations` (default `false`). Newest first.
+
+### 10.3 Requests and responses
+
+| Request | Fields and validation |
+|---|---|
+| `OpeningStockRequest` | `unit` `piece` or `pack`, required; `quantity` 0–1,000,000; `lowStockThreshold?` ≥ 0; `note?` |
+| `ReceiptRequest` | `quantity` 1–1,000,000; `referenceNumber?` ≤ 100; `note?` ≤ 500; `lot?` (`lotNumber`, `expiryDate?`, `expiryKind?`, `manufacturedOn?`), required for tracked products and refused for others |
+| `AdjustmentRequest` | `quantityChange` ≠ 0, between −1,000,000 and 1,000,000; `reason`, which must fit the direction; `note?` (§6.3); `lotId?`; `acceptShortage?` |
+| `WriteOffRequest` | `type` `damage` or `wastage`; `quantity` ≥ 1; `reason`; `note?`; `lotId?`; `acceptShortage?` |
+| `StockCountRequest` | `countedQuantity` ≥ 0, without quarantined units; `note?`; `lotId?`; `acceptShortage?` |
+| `SettingsRequest` | `lowStockThreshold?`; `unit?`, only before the second movement; from step 7 `trackingMode?` and `lots?` |
+| `ShortageDecisionRequest` | `decision` `await_restock` or `reassign`; `targetOrderId?` (required for `reassign`); `note` |
+| `ReturnRequest` | `orderId`; `quantity`, at most what was dispatched and not yet returned; `sellable` true or false; `reason`; `note?`; `lotId?` |
+
+**All quantities are JSON integers (B8).** `2.5` is refused with `400 inventory_invalid` and a message for the field: "Enter a
+whole number of pieces or packs." Today the APIs answer a number that does not fit the type with ASP.NET's general `400`, which has
+no `code` [Fact]. The new endpoints must translate this error. A result of more than 1,000,000 units on hand is refused as well.
+
+Fields, endpoints and portal parts for reservations, shortages and returns appear only with step 9; those for batches with step 7.
+
+`acceptShortage` is the number of reserved units the person has agreed to mark as missing, as shown in the preview (default 0).
+If the real number is higher, the answer is `409 shortage_confirmation_required` with the affected orders, and nothing is saved.
+
+Every stock change returns the same `InventoryItemDto`, plus the `movements` it wrote:
+
+```http
+POST /api/v1/partner/shops/{shopId}/inventory/{productId}/receipts
+Idempotency-Key: 5f0c…
+
+{ "quantity": 50, "referenceNumber": "INV-20261216-001", "note": "Diwali restock" }
+```
+
+```json
+{
+  "productId": "…", "productName": "Brass Diya Set", "sku": "DIY-BR-001",
+  "shopId": "…", "shopName": "Dharma Samagri Store",
+  "onHand": 62, "reserved": 5, "available": 57, "shortage": 0,
+  "unit": "pack", "stockStatus": "in_stock", "lowStockThreshold": 10, "trackingMode": "none",
+  "updatedAtUtc": "2026-12-16T10:15:00.123456+00:00", "version": "v1-…",
+  "movements": [
+    { "number": 14, "type": "receipt", "onHandBefore": 12, "onHandDelta": 50, "onHandAfter": 62,
+      "reservedDelta": 0, "reservedAfter": 5, "actor": "partner", "referenceNumber": "INV-20261216-001" }
+  ]
+}
+```
+
+For a `NotConfigured` product, `unit` and all quantities are `null`, not 0.
+
+| Other DTO | Content |
+|---|---|
+| `InventorySummaryDto` | Number of products per status, open shortage cases, confirmed orders waiting too long |
+| `MovementDto` | As above, plus reason, note, lot, order number, time. `actor` is `admin`, `partner`, `customer` or `system`. `actorName` is filled for administrators only |
+| `ReservationDto` | Order id and number, order status, quantity held, deadline, missing units. No customer data |
+| `ShortageCaseDto` | Product, order, missing units, status, decision, possible target orders |
+
+### 10.4 Order endpoints
+
+| Method and path | Request | Audit action |
+|---|---|---|
+| `GET {scope}/orders` | Filters: `status`, `paymentMethod`, `needsDecision`, `search` (order number), `from`, `to`; `shopId` for administrators | – |
+| `GET {scope}/orders/{orderId}` | – | – |
+| `POST {scope}/orders/{orderId}/confirm` | – | `order.confirm` |
+| `POST {scope}/orders/{orderId}/start-processing`, `/ready` | – | `order.process`, `order.ready` |
+| `POST {scope}/orders/{orderId}/dispatch` | `lots?`: list of `productId`, `lotId`, `quantity`. Default: first expiry first | `order.dispatch` |
+| `POST {scope}/orders/{orderId}/deliver` | `cashCollected`, must be `true` for COD | `order.deliver` |
+| `POST {scope}/orders/{orderId}/delivery-failed` | `reason`: `delivery_refused` or `delivery_failed`; `note?` | `order.delivery_failed` |
+| `POST {scope}/orders/{orderId}/cancel` | `reason`: `customer_request`, `out_of_stock`, `address_not_served`, `suspected_abuse` or `other`; `note?`, required for `other` | `order.cancel` |
+| `POST /api/v1/orders/{orderId}/cancel` (customer API) | – | None; the status history records it |
+
+Responses return the order with items, status, payment method and status, deadline, `needsDecision` and `version`.
+
+**A repeated action is harmless.** If the order is already in the requested state, the answer is `200` with the current order. This is
+checked **before** `If-Match`. Otherwise a retry after a timeout would fail with `412`, although the first attempt had succeeded.
+
+### 10.5 Error codes
+
+| Status and code | When |
+|---|---|
+| `400 inventory_invalid`, `400 inventory_query_invalid`, `400 order_invalid` | Invalid fields or filters |
+| `400 idempotency_key_invalid` | Missing or longer than 100 characters |
+| `404 shop_not_found`, `product_not_found`, `order_not_found`, `shortage_not_found` | Unknown, or belongs to another owner |
+| `409 inventory_not_configured`, `inventory_already_configured` | Wrong starting state |
+| `409 unit_fixed` | The unit can no longer be changed (§3.1) |
+| `409 quantity_exceeds_stock` | More units than on hand − shortage |
+| `409 shortage_confirmation_required` | Reserved units are affected and this was not confirmed |
+| `409 shortage_unresolved`, `shortage_resolved` | The order has an open case; the case is already closed |
+| `409 shortage_target_invalid` | The chosen order is dispatched, cancelled or holds too few units |
+| `409 shop_inactive` | Confirmation in an inactive shop (B9) |
+| `409 lot_mismatch`, `lot_not_usable` | Batch data contradict each other; the batch is expired, blocked or too small |
+| `409 order_state_conflict` | This action is not possible in the current status |
+| `409 order_expired` | Confirmed after the deadline. The order is now cancelled |
+| `409 reservation_missing` | Dispatch of an order that never reserved stock (§14.4) |
+| `409 idempotency_conflict` | Same key, different content |
+| `409 inventory_busy` | Still locked after three attempts. Trying again is safe |
+| `412 version_mismatch`, `428 precondition_required` | As for products and shops |
+| `422 insufficient_stock`, `product_unavailable` (cart) | Not enough stock; not configured or not for sale |
+| `409 insufficient_stock` (checkout) | Not enough stock, with a list of products and available quantities |
+
+## 11. Admin Portal workflows
+
+| Screen | Who | Content |
+|---|---|---|
+| **Inventory** (`/inventory`) | Administrators | Cards per status that filter the list. Table: product and SKU, shop, unit, on hand, reserved, available, status, last change, actions |
+| **My shop inventory** (`/my-shop/inventory`) | Partners | The same view for the own shop, with the existing shop selector |
+| **Details drawer** | Both | Quantities, settings, reservations, history, batches if tracked |
+| **Shortages** (tab on the inventory page) | Both | Open cases with the possible decisions |
+| **Orders**, **My shop orders** | Both | Replace the two existing placeholder pages. Queue by status, with markers for "expires soon" and "decision needed" |
+| **Dashboard** | Both | Cards "Low stock" and "Orders to confirm", linking to the filtered lists |
+
+| Workflow | Steps |
+|---|---|
+| Set up inventory | Filter "Not configured" → **Set opening stock** → unit (piece or pack), quantity, optional threshold → confirm |
+| Receive goods | **Receive stock** → quantity, bill number, batch if tracked → the dialog shows "12 → 62" → save |
+| Daily update of fresh goods | **Quick entry** → filter by category → received, damaged and wasted per product → save. Each line shows its own result |
+| Damage or wastage | **Write off** → reason and quantity → if orders are affected, they are listed and must be confirmed → save |
+| Stock count | **Count stock** → counted number → the difference is shown → save. If stock changed in between, the existing conflict message offers a reload |
+| Change in a partner's shop | Like above, with a notice that the owner will see the change, and a required note |
+| Resolve a shortage | Open the case → cancel the order, wait, or choose another order |
+| Handle an order | Confirm → start processing → mark ready → **Dispatch** (summary and batches) → **Delivered** (COD: "Cash collected") |
+
+Consistency:
+- Reuse `DataTable`, `SearchFilterBar`, `ActionMenu`, `FormDialog`, `ConfirmDialog`, `StatCard` and `StateViews`, and one shared view for
+  both roles, as `ProductCatalogView` does.
+- The portal must keep the same `Idempotency-Key` when a failed request is repeated, and create a new one after success or after an
+  edit. The mobile app already does this for orders.
+- The shop filter must search on the server. Today's filter lists only the first 100 shops (G4b in [27](27-shop-management.md) §9.5).
+
+## 12. Authorization
+
+| Action | Administrator | Partner, own shop | Partner, other shop | Customer |
+|---|---|---|---|---|
+| View stock, history, reservations | All shops | Yes | `404` | No |
+| Opening stock, receipt, adjustment, write-off, count, threshold | All shops, reason and note as in §6.3 | Yes | `404`, recorded as `Denied` | No |
+| Loosen batch tracking, set the category minimum | Yes | No | No | No |
+| Decide on a shortage | All shops | Yes | `404`, `Denied` | No |
+| Confirm, process, dispatch, deliver, cancel | All shops | Yes | `404`, `Denied` | Cancel their own order only (B4) |
+| Reserve, release, deduct | Only through orders, never directly | Same | – | Only by ordering or cancelling |
+
+- The existing policies apply: account, session and role are read again on every request.
+- **The shop comes from the route and is compared with the signed-in owner.** The product or order must belong to that shop. Ids in a
+  request body are never trusted.
+- **Ownership is checked inside the transaction, with a shared lock on the shop row.** Today's product check runs before the
+  transaction. With the lock, a former owner cannot change stock after a transfer has been saved.
+- Dharma-operated shops have no owner, so only administrators manage them.
+- In an inactive shop, the owner can manage stock and can finish or cancel confirmed orders. New confirmations are refused (B9).
+- **Visible to the owner (D5):** every movement, with "Dharma administrator" as the actor, the reason and the note. The administrator's
+  identity is recorded in the ledger and the audit trail and shown only to administrators.
+- After an ownership transfer, inventory and history stay with the shop.
+
+**[Future]** An inventory-manager role. A role for all shops would be too broad, and a role per shop needs shop memberships, which do not
+exist.
+
+## 13. Idempotency and concurrency
+
+### 13.1 Principles
+
+1. **MySQL decides.** Redis may reduce collisions, but no rule depends on it. No timer or memory of a process is needed for correctness.
+2. **One transaction** contains the balance, ledger, reservation, order and audit changes. Either all are saved or none.
+3. **Lock first, then read and decide, with the isolation level `READ COMMITTED`** for all transactions in this section. With MySQL's
+   default, `REPEATABLE READ`, ordinary reads after the lock could still return old reservations, cases or batches, and range locks would
+   also block neighbouring products. `ITransactionBoundary` cannot set the level today and needs an option for it. Existing callers stay
+   unchanged. The inventory row must not be loaded earlier in the same `DbContext`, because EF Core keeps values it has already loaded.
+4. **Always lock in the same order:** cart, shop (shared), order, then inventory rows by `ProductId`. Lock inventory rows one at a time
+   by primary key. This prevents most deadlocks. **It applies to every operation, including expiry and customer cancellation.**
+   - Reason: inserting a row also locks the rows that its foreign keys refer to. A movement locks its shop and, if it has one, its order.
+     These must already be locked.
+   - `ShortageSettled` therefore has no `OrderId`. A receipt may close cases of orders that it has not locked; the case provides the link.
+   - Reservations, cases and batches are changed only while the product's inventory row is locked. They need no locks of their own.
+5. **Write the balance once per operation,** with its final values. Otherwise intermediate values could violate a constraint.
+6. **Retry** deadlocks and lock timeouts up to three times, with a fresh context, then answer `409 inventory_busy`. After a lock
+   timeout MySQL undoes only the last statement, so the transaction must be rolled back explicitly.
+7. **Wait briefly.** A lock timeout of about 5 seconds for these operations, instead of MySQL's default of 50.
+
+**Why a row lock?** The alternatives would also be safe:
+
+| Option | Assessment |
+|---|---|
+| Conditional update: `UPDATE … SET Reserved = Reserved + n WHERE OnHand − Reserved >= n` | Correct and fast for the balance alone. The ledger also needs the numbers before and after, and the shortage rules need several values. The row would have to be read again anyway |
+| Version check | Two customers who buy different units of a popular product would collide, and one would be refused for no reason |
+| **Row lock, then check** | **Recommended.** Same guarantee, one simple pattern for every operation. The `CHECK` constraints stop a faulty program as a second line of defence |
+
+**Approved on 2026-12-16 (T4).** [17](17-approved-v1-decisions.md) and the documents that repeated its earlier, version-based
+wording were corrected. `ETag` and `If-Match` (§10.1) stay: they protect a person's form, not the stock, and are compared
+while the row is locked.
+
+### 13.2 Duplicate requests
+
+| Case | Protection |
+|---|---|
+| Duplicate receipt, adjustment or other staff change | `Idempotency-Key` is stored as `RequestKey` and checked after the row is locked. Same key and content: the first result is returned. Different content: `409`. The unique index is the final guard |
+| API timeout, then retry | The same mechanism. The client repeats the request with the same key. **The key is checked before `If-Match`,** otherwise a repeated stock count would fail with `412` |
+| Second opening stock | Primary key: one inventory record per product. A retry with the same key returns the first result; any other attempt gets `409 inventory_already_configured` |
+| Duplicate checkout | Existing record per customer and key, **checked again after the cart row is locked** |
+| Duplicate confirm, cancel or dispatch | Order status under the order's lock. Already done: `200`, no change. Stock movements also use fixed keys such as `order:{id}:dispatch` |
+| Repeated payment callback [Future] | Unique provider event id, then the order status under lock |
+
+### 13.3 Transactions
+
+**Checkout**
+```text
+BEGIN
+  lock the customer's cart row                     -- replaces reliance on the Redis lock (G10)
+  look up the idempotency key again                -- a waiting duplicate returns the first order
+  lock the shop row (shared)
+  existing checks: cart, shop, prices, address
+  insert order (Pending, COD, deadline), items, address, history, idempotency record
+  for each product, sorted by ProductId: lock its inventory row
+  any line not configured or too little available → ROLLBACK, report all short lines
+  update balances; insert reservations and Reserved movements
+  empty the cart
+COMMIT
+```
+
+Two customers want the last unit: the second waits for the lock, then reads the new balance and is refused.
+
+From step 9, adding, changing and removing cart items also lock the cart row first. A cart can then not change during its checkout.
+
+**Confirm, cancel, dispatch, expire**
+```text
+BEGIN
+  lock the shop row (shared), then the order row
+  already in the target state → return the order, no change
+  wrong state, or wrong version → refuse
+  lock the inventory rows, sorted by ProductId
+  confirm:  deadline passed → cancel and release instead, COMMIT, then answer 409 order_expired
+            open shortage case → refuse; otherwise clear the deadline
+  cancel, expire:  release what is still held; settle open shortages (§8.4)
+  dispatch: open case, missing reservation or unusable batch → refuse; otherwise on hand − n, reserved − n
+  save status, history, movements, audit record
+COMMIT
+```
+
+### 13.4 Races
+
+| Race | Result |
+|---|---|
+| Many customers, one unit | Exactly one order |
+| Expiry and confirmation | Both lock the order first. The deadline decides (§7.4) |
+| Cancellation and dispatch | The first one wins. The other finds a status that does not allow it: `409` or `412` |
+| Two dispatches | One deducts. The other answers `200` without a change |
+| Damage and reservation, dispatch or confirmation | §8.5 |
+| Receipt and checkout | One waits for the other. Both are applied |
+| Ownership transfer and stock change | The shop row decides. After the transfer, the former owner gets `404` |
+
+### 13.5 Where the code belongs
+
+| Part | Location |
+|---|---|
+| Quantity and shortage rules, without database access | `PoojaSamagri/Domain` |
+| Staff commands and queries | `PoojaSamagri/Application` |
+| `IOrderInventory` with `ReserveAsync`, `ReleaseAsync`, `DispatchAsync` and a check before confirmation | Contract in `Dharma.Shared`, implemented by Pooja Samagri, used by Order. It refuses to run without an open transaction |
+| Order actions | `Order/Application` |
+| Tables and locking | `Dharma.Infrastructure/Persistence` |
+
+### 13.6 Required tests on MySQL
+
+Only on the isolated test database, never on the development database:
+- every race in §8.5 and §13.4, and every duplicate in §13.2, including simultaneous duplicates;
+- two carts with the same products in opposite order: no deadlock reaches the customer;
+- a failure after the reservation: nothing is saved;
+- after a random mix of operations, the rules in §5.5 still hold;
+- each `CHECK` constraint refuses a wrong row written with plain SQL;
+- fractional quantities are refused at every endpoint, and nothing is saved;
+- another partner's shop: `404`, nothing changed, `Denied` recorded;
+- the runtime database user cannot change or delete a movement.
+
+## 14. Migration strategy
+
+### 14.1 Overview
+
+| Migration | Step | Content | Effect on existing rows |
+|---|---|---|---|
+| **M1** | 1 | `inventory_items`, `inventory_movements` | None |
+| **M2** | 6 | `orders.PaymentMethod`, `PaymentStatus`; index `(Status, CreatedAtUtc)` | Both columns are null for existing orders |
+| **M3** | 7 | `inventory_lots`; `TrackingMode`, `LotId`, `QuarantinedDelta`; `product_categories.MinimumTrackingMode` | Default `None` |
+| **M4** | 8 | `inventory_reservations`, `inventory_shortage_cases`; shortage columns and rules; `OrderId` in the ledger; `orders.ReservationExpiresAtUtc` and its index | Null or 0. Existing orders have no deadline, so the worker ignores them |
+
+All four only add. None of them inserts stock or changes an existing value.
+
+The numbers assume the order in §15. If step 7 is postponed, M3 runs after M4. The `LotId` column of the shortage cases then belongs to M3,
+because `inventory_lots` does not exist before.
+
+### 14.2 The first migration (M1)
+
+| Aspect | M1 |
+|---|---|
+| **New tables** | `inventory_items` (§5.1) and `inventory_movements` (§6.1), without the parts marked M3 and M4 |
+| **Relationships** | `inventory_items.ProductId` → `products`; `inventory_movements.ProductId` → `inventory_items`; `inventory_movements.ShopId` → `pooja_shops`. All `RESTRICT` |
+| **Quantities** | Every quantity column is `int`. No decimal columns. `Unit` is required and has no default, so it must be chosen for each product (B8) |
+| **Constraints** | `0 ≤ reserved ≤ on hand` in both tables; `Unit` only `Piece` or `Pack`; before + change = after; threshold ≥ 0; no empty movements |
+| **Indexes** | Unique `(ProductId, MovementNumber)`; unique `(ProductId, RequestKey, RequestLine)`; `(ShopId, OccurredAtUtc)` |
+| **Existing tables** | **Not changed** |
+| **Locks** | Creating the foreign keys needs a brief lock on `products` and `pooja_shops`, and waits for transactions that are using them. Run it at a quiet time |
+| **Existing products** | No rows are created, so every product is `NotConfigured`. Nothing has to be guessed or filled in |
+| **Why it is safe** | No existing code reads or writes these tables. Customers, checkout and portal behave exactly as before |
+| **Why not smaller** | A balance without its ledger would allow changes that nobody can explain |
+
+`ReservedQuantity` is already included, so that the approved formula and its constraint hold from the first row. It stays 0 until step 9.
+
+### 14.3 Backup, rollback and procedure
+
+1. Take a backup and **test restoring it**. MySQL commits each schema change immediately, so a migration that fails halfway is not undone.
+2. Run the migration on a copy of the data first: forwards, backwards and forwards again.
+3. Apply it only after separate approval, as for the shop migration. Then run the updated `runtime-user-grants.sql`.
+
+**Limits of a rollback**
+
+| Migration | Can be rolled back without loss | Afterwards |
+|---|---|---|
+| M1 | Until the first opening stock is entered | Dropping the tables deletes the stock history. Correct forwards instead |
+| M2 | Until the first COD order | The payment method would be lost |
+| M3 | Until the first batch is recorded | Traceability would be lost |
+| M4 | Until checkout reserves stock (step 9) | Open orders would lose their reservations |
+
+**Warning:** `Dharma.Api` applies pending migrations when it starts in Development. Do not start it from a branch with a new migration
+before that migration is approved.
+
+### 14.4 Going live with stock checks (step 9)
+
+Until step 9, products can be ordered exactly as today, without a stock check. D1 and D4 are therefore fulfilled only from step 9. **The
+shop should not be opened to real customers before that.**
+
+1. Every product that is to be sold has opening stock. The remaining "Not configured" list has been reviewed.
+2. No open order without a reservation is left. They are cancelled or completed (B10). No reservation is invented for them. If one is
+   overlooked, its dispatch is refused with `reservation_missing`.
+3. Shops make a final count **while selling is paused** (see below), because orders completed before this point did not reduce the stock.
+4. Products that need batch or expiry tracking according to the legal review have it (L1).
+
+**Deployment.** An old API version that is still running would sell without reserving. Selling is therefore paused by deactivating the shops,
+both APIs are updated, and the shops are activated again. After step 9, going back to an older version needs the same pause. The check in
+§5.5 must show no differences before selling starts.
+
+The development seeder must create opening stock when it creates a **new** catalogue. Otherwise the existing checkout tests would fail from
+step 9 on. It must not change an existing catalogue.
+
+## 15. Implementation phases
+
+Each step is approved, tested and reviewed separately.
+
+| Step | Content | Migration | Visible effect |
+|---|---|---|---|
+| **1** | Quantity rules, M1, ledger protection, database grants | M1 | None |
+| **2** | Opening stock, receipt, adjustment, write-off, count; audit; ownership; duplicate protection. Error translation and retry (G4, G5) | – | None |
+| **3** | Inventory endpoints for administrators and partners | – | API |
+| **4** | Portal: inventory pages, quick entry, history, low stock. **Shops can start entering stock** | – | Portal |
+| **5** | Cart defect (§2.4). Independent, may be done at any time | – | Customers can change shops |
+| **6** | Order actions with COD, saved and audited, **still without stock effect**. Order pages in the portal (G1, G2, G9, G11) | M2 | Orders can be processed |
+| **7** | Batch and expiry tracking | M3 | Portal |
+| **8** | Reservation, release, deduction, expiry worker, daily batch job, shortage workflow, returns, and the check of balance against ledger. Complete and tested, **but not yet connected** to checkout or to the order actions | M4 | None |
+| **9** | **Go-live:** checkout, order actions, cart and catalogue are connected to the stock **in one release**; limits (G7, G8, G10, G12) | – | Overselling ends |
+| **10** | Full regression, security check, documentation | – | – |
+
+**Why this order**
+- Steps 1–4 are useful alone and carry no risk for customers. They also give the shops time to count.
+- Step 8 comes before step 9, so that no reservation can exist that nothing is able to release.
+- Steps 8 and 9 are separated by connection, not only by checkout. If dispatch already required a reservation in step 8, no order could
+  be dispatched until step 9.
+- Returns are part of step 8, because refused COD parcels can come back from the first day.
+- Step 7 may move behind step 9 **only if** the legal review shows that no product sold at launch needs it. Products that do need it stay
+  `NotConfigured` until then, so they cannot be bought.
+
+**[Future], outside this phase:** online payment and refunds, partial dispatch, substitutions, purchase prices and stock value, suppliers and
+purchase orders, several storage locations per shop, barcodes, kits that consume the stock of their components, file import, notifications.
+
+## 16. Risks and open questions
+
+### 16.1 Risks
+
+| Risk | Handling |
+|---|---|
+| Stock is blocked forever | Expiry before reservation (step order); list of old confirmed orders |
+| Unpaid COD orders are used to block stock | 24-hour limit, confirmation by the shop, limits per customer (B3) |
+| Customers do not learn that their order has expired or is short | There are no notifications yet. Until then, the order history shows it, and staff must call. Important for COD |
+| Products disappear from sale at go-live because nobody configured them | Review of the "Not configured" list (§14.4) |
+| Shops do not keep their stock current | Quick entry and counts. Accuracy remains the shop's responsibility |
+| The shortage workflow is the most complex part | Rules without database access, constraints, and random-order tests (§13.6) |
+| A very popular product slows down checkout, because orders for it wait for each other | The lock is held only during the last part of checkout. Measure before changing anything |
+| Every request opens an additional connection to detect the MySQL version (TD-1) | Already known. Fix before load tests |
+| The ledger grows by about three rows per order line | Acceptable. Plan archiving together with the audit trail |
+
+### 16.2 Open business questions
+
+B8 (whole pieces or packs) was approved on 2026-12-16 and is now in §1. The other numbers are unchanged. **None of these questions
+blocks steps 1–5.**
+
+| # | Question | Recommendation | Needed before step |
+|---|---|---|---|
+| **B1** | Who may cancel an order after confirmation: only staff, or also the customer? | Only staff | 6 |
+| **B2** | How should customers learn about confirmation, expiry and shortages? | Phone call at first, then a notification phase | 9 |
+| **B3** | Limits per product in a cart, for unconfirmed orders per customer, and for the COD amount? | Start with 20 units and 2 unconfirmed orders. The amount needs a business decision | 9 |
+| **B4** | May a customer cancel an unconfirmed order in the app? | Yes | 6 |
+| **B5** | After how many days is an undispatched confirmed order reported? | 3 days | 6 |
+| **B6** | Are paused products (`IsAvailable = false`) and products without configured inventory shown as "Out of Stock" or hidden? D4 covers only sold-out products | Hide paused products as today. Show unconfigured ones as "Out of Stock" | 9 |
+| **B7** | May a shop replace a missing product or deliver fewer units with the customer's consent? | Not in the first version | 8 |
+| **B9** | What happens to unconfirmed orders when a shop is deactivated? | Confirmation is refused. They are cancelled or expire | 6 |
+| **B10** | What happens to the 4 old `Pending` development orders? | Cancel them with the new order action | 9 |
+| **B11** | May returned food, flowers or personal-care products be sold again? | No, until L5 is answered | 9 |
+
+### 16.3 Legal questions to be verified
+
+**This section is not legal advice and makes no statement that the design complies with any law.** The sources were found by a web search on
+2026-12-16. Only search summaries were read, not the full legal texts. A qualified person must check the current texts against the actual
+catalogue before production.
+
+| # | Question | Starting point for the check |
+|---|---|---|
+| **L1** | Which products in the actual catalogue count as food, cosmetics or another regulated category, and which of them need batch or expiry records? Examples to check: ghee, honey, prasad, kumkum, sandalwood paste, camphor, incense. Kits may combine several categories | Needs the real product list. The 5 development products are not a basis |
+| **L2** | Does a minimum remaining shelf life at delivery apply to food? Summaries mention 30 % or 45 days, and describe it partly as a recommendation | [FSSAI advisory, December 2024](https://fssai.gov.in/upload/advisories/2024/12/674efa161d756Adobe%20Scan%203%20Dec%202024.pdf) |
+| **L3** | How are "best before", "use before" and "expiry" to be interpreted, especially if only month and year are printed? A change for cosmetics in 2025 is reported but was not verified | [Cosmetics Rules, 2020 (CDSCO)](https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/cos_rules/Cosmetics%20Rules%202020.pdf) |
+| **L4** | Which details must the app show for packaged goods, and do they include dates that depend on the batch? | [Packaged Commodities Rules, 2011, consolidated 2026](https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf), [report on date display](https://www.business-standard.com/industry/news/fssai-says-expiry-date-display-on-e-commerce-platforms-under-dca-rules-126062300948_1.html) |
+| **L5** | Which duties apply to cancellation, returns and refunds, and do they differ between Dharma's own shops and partner shops? | [Consumer Protection (E-Commerce) Rules, 2020](https://taxguru.in/wp-content/uploads/2020/07/Consumer-Protection-E-Commerce-Rules-2020.pdf) |
+| **L6** | Do Dharma or the partner shops need licences or registrations for certain products, and must these be displayed? | Same FSSAI advisory |
+| **L7** | How long must stock, batch and recall records be kept? This affects later archiving | Depends on L1 |
+
+**L1 is needed before step 7, L2 and L3 before batch tracking is used, and all of them before production.**
+
+### 16.4 Other documents that need correction
+
+Still to be changed:
+
+| Document | Correction |
+|---|---|
+| [17](17-approved-v1-decisions.md) | Add COD. (The concurrency wording was corrected on 2026-12-16, T4) |
+| [04](04-database-design.md) | `inventory_items` covers products only, not menu items. The expiry time is on the order, not on each reservation |
+| [24](24-ecommerce-admin-gap-analysis.md) | §1.1, §10 and §11 still name Pandit and Booking as the next areas. D3, and the COD part of D4, are now answered |
+| [05](05-api-contract.md) | Add the endpoints once they are approved |
+| [AI_PROJECT_STATUS.md](../AI_PROJECT_STATUS.md) | The admin scope entry names the old order of the areas |
+
+## 17. Final decision table
+
+| # | Subject | Decision | Status |
+|---|---|---|---|
+| D1 | Inventory quantity | Tracked for every purchasable product; existing products `NotConfigured` | **Approved** |
+| D2 | Confirmation and duration | Shop owner or administrator; 24 hours unconfirmed; COD included | **Approved** |
+| D3 | Deduction | At dispatch; available = on hand − reserved | **Approved** |
+| D4 | Sold-out products | Visible as "Out of Stock"; the server refuses to sell them | **Approved** |
+| D5 | Administrator adjustments | All shops; reason, record, audit, visible to the owner | **Approved** |
+| D6 | Order operations | Confirmation, cancellation and dispatch in this phase | **Approved** |
+| D7 | Damage to reserved stock | Shortage case and an authorized decision | **Approved** |
+| B8 | Inventory unit | Whole pieces or packs, no fractions | **Approved** |
+| T1 | Storage | Balance plus ledger that can only be added to, in one transaction | Technical, to approve |
+| T2 | `NotConfigured` | No inventory row, instead of a row with a status | Technical, to approve |
+| T3 | Shop of the inventory | Taken from the product, no second column | Technical, to approve |
+| T4 | Concurrency | Row locks with `READ COMMITTED`, one lock order, and `CHECK` constraints | **Approved** (2026-12-16) |
+| T5 | Shortage | Own quantity and cases; free units cover it first, automatically | Technical, to approve |
+| T6 | Affected orders | Unconfirmed first, then the newest; staff can choose differently | Technical, to approve |
+| T7 | Batches | Optional mode per product, minimum per category, batch chosen at dispatch | Technical, to approve |
+| T8 | Confirmation after the deadline | Refused, even if the worker has not run yet | Technical, to approve |
+| T9 | Additional order actions | Processing, ready, deliver, delivery failed | Technical, to approve |
+| T10 | Order status | No new status codes; payment method and status in separate columns | Technical, to approve |
+| T11 | Whole orders only | Partial dispatch later | Technical, to approve |
+| T12 | Duplicate protection | `Idempotency-Key` for stock changes, order status for order actions | Technical, to approve |
+| T13 | Checkout lock | Cart row in MySQL, in addition to Redis | Technical, to approve |
+| T14 | Expiry worker | Hosted service in the customer API | Technical, to approve |
+| T15 | First migration | M1: two new tables, nothing else | **Approved** with step 1 (2026-12-16) |
+| T16 | Cart defect | Separate step: an empty cart takes the new product's shop | Technical, to approve |
+| T17 | Storage of the unit | On the inventory record, fixed from the second movement on | Technical, to approve |
+| B1–B7, B9–B11 | Business questions | §16.2. Needed before step 6, 8 or 9 | **Open** |
+| L1–L7 | Legal questions | §16.3. L1 is needed before step 7, all before production | **Open** |
+
+The tables of step 1 also follow T1 (balance plus ledger), T2 (no row = `NotConfigured`), T3 (no shop column on the balance) and
+T17 (unit on the inventory record).
+
+**Stop point: step 1 was accepted on 2026-12-16. Step 2 has not started and does not start before it has been explicitly approved.**
+
+## 18. Step 1 as implemented (2026-12-16)
+
+| Part | Where |
+|---|---|
+| Units, whole-number check, quantity ranges, field limits | `InventoryUnit`, `InventoryRules`, `InventoryMovement.cs` in `PoojaSamagri/Domain` |
+| Tables | `InventoryRecords.cs`, `DharmaDbContext`, migration `20261216070847_AddInventoryItemsAndMovements` |
+| Ledger protection | Append-only guard in `DharmaDbContext`; `RESTRICT` foreign keys; `scripts/db/runtime-user-grants.sql` |
+| Tests | `InventoryRulesTests`, `LedgerProtectionTests`, `InventoryMigrationMySqlTests` |
+
+Details that the design had left open:
+
+- `RequestKey` is `varchar(120)` with the collation `utf8mb4_0900_bin`. With the default collation, two keys that differ only in case
+  would count as the same request.
+- `OnHandBefore >= 0` is checked too, because quantities are never negative (D3).
+- `inventory_items` has no EF concurrency token (T4).
+- `InventoryMovementType` has only the five staff types of step 2. Types are stored as text, so later ones need no migration.
+
+**Limits of the ledger protection**
+
+- The guard in `DharmaDbContext` does not see bulk updates (`ExecuteUpdate`, `ExecuteDelete`) or raw SQL. Only the database
+  privileges stop those, and only for a runtime user to whom the grants procedure was applied.
+- Accounts with more privileges (root, the migration account) can still change or drop the ledger. The local development user `dharma`
+  has global privileges, so the ledger is not protected by the database there, and the procedure refuses that user.
+- The procedure checks one account at the moment it is called. It does not see later grants, or views and routines in other
+  databases that write to this one. The header of the script lists what it removes, refuses and retains.
+- The database does not compare the balance with the ledger, the shop of a movement with the shop of its product, or the numbers
+  of consecutive movements. That is the task of the operations in step 2 and the check in §5.5.
+
+**Grants script (2026-12-16):** executed only on the isolated test server, by `RuntimeGrantsMySqlTests` and the two
+`RuntimeDatabaseUser_…` tests; all pass. It was never run on the development database or in production.
+
+- **Tested version:** MySQL 8.4.11 on Linux (image `mysql:8.4`), `lower_case_table_names = 0`, `partial_revokes` OFF and ON.
+  Other versions, MariaDB and managed services are untested. Run `RuntimeGrantsMySqlTests` on the same version first.
+- **One account per call:** the procedure handles only the `'user'@'host'` it is given. Call it for every host.
+- **Run it again** after every migration (until then the application can read a new table but not write to it), after
+  any change to the privileges or roles of the runtime user, and after changing `partial_revokes`. Reload the file first if it changed.
+- **Partial application:** MySQL commits every `GRANT` and `REVOKE` at once. "Refused" and "Nothing changed" errors come before
+  the first change; after any other error some changes may be missing. Treat the tables as unprotected until a call succeeds.
+  Repeating it is safe.

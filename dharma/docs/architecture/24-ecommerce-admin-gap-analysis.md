@@ -270,12 +270,13 @@ API to add: `GET /api/v1/admin/dashboard/summary` and `GET /api/v1/partner/shops
   for unpaid orders.
 - **Who adjusts stock:** owner, admin, or both. Rules 4 and 5 suggest both.
 
-**Recommended design** (follows `04-database-design.md` §Constraints 4):
-- `inventory_items` (product FK, on-hand, reserved, row version);
+**Recommended design** (superseded by [28](28-inventory-management.md); inventory operations lock the row,
+decision T4):
+- `inventory_items` (product FK, on-hand, reserved);
 - `inventory_reservations` (order FK, status, expiry);
-- an append-only `inventory_adjustments` ledger;
-- the reservation is a conditional `UPDATE … WHERE on_hand - reserved >= qty` inside the existing
-  checkout transaction, which still runs under the cart lock.
+- an append-only ledger (built as `inventory_movements`);
+- the reservation locks the inventory row (`SELECT … FOR UPDATE`) and then checks the quantity, inside the
+  existing checkout transaction, which still runs under the cart lock.
 
 **Complexity:** L.
 

@@ -26,7 +26,7 @@ The score reflects explicit V1 scope, fixed-slot booking integrity, authoritativ
 ## Remaining medium issues
 
 1. Numeric SLO/RPO/RTO values, traffic profiles, retention periods, and alert thresholds remain implementation/operations configuration.
-2. MySQL indexes, fixed-slot constraints, inventory versioning, and status-transition constraints require query-plan, migration, and concurrency validation.
+2. MySQL indexes, fixed-slot constraints, inventory row locking, and status-transition constraints require query-plan, migration, and concurrency validation.
 3. Provider-specific configuration for Stripe, OTP, Maps, FCM, OpenSearch, SNS/SQS, and their failure responses requires integration tests.
 4. Migration execution, rollback/forward-fix, environment networking, WAF, and operational runbooks must be completed before production.
 5. Notification templates, support content, localization, and final redaction examples require content review.

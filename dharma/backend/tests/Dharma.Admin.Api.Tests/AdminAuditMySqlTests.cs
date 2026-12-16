@@ -147,12 +147,10 @@ public sealed class AdminAuditMySqlTests(AdminMySqlFactory factory) : IClassFixt
         // Test-only credential for a throwaway user on the isolated server; it is never logged.
         var password = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
 
-        await using var root = new MySqlConnection(rootConnection);
-        await root.OpenAsync();
+        await using var root = await GrantsScript.OpenRootAsync(rootConnection);
         try
         {
-            foreach (var statement in SqlScript.Statements(await File.ReadAllTextAsync(SqlScript.Locate("scripts/db/runtime-user-grants.sql"))))
-                await ExecuteSqlAsync(root, statement);
+            await GrantsScript.InstallAsync(root);
             await ExecuteSqlAsync(root, $"CREATE USER '{user}'@'%' IDENTIFIED BY '{password}'");
             // An over-broad grant that the procedure must narrow.
             await ExecuteSqlAsync(root, $"GRANT SELECT, INSERT, UPDATE, DELETE ON `{database}`.* TO '{user}'@'%'");

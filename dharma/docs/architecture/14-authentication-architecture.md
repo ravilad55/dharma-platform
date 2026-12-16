@@ -171,6 +171,9 @@ MySQL is authoritative. All IDs are application-generated opaque UUIDs, timestam
 - Fields: event type, opaque actor/user/session/challenge IDs, outcome, reason category, correlation ID, occurred-at UTC, safe metadata, retention classification.
 - Indexes: `(user_id, occurred_at)`, `(event_type, occurred_at)`, `(correlation_id)`.
 - Security: no OTP, token, authorization header, full phone, provider body, or secret.
+- Append-only at two levels: `DharmaDbContext` refuses to save a changed or deleted record, and the runtime database user gets
+  only `SELECT` and `INSERT` through `scripts/db/runtime-user-grants.sql` ([26](26-catalog-administration.md) §2 #1).
+  Bulk updates and raw SQL bypass the first level; only the database privileges stop those.
 
 Database transaction requirements:
 

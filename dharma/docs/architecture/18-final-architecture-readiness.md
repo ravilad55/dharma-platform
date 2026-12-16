@@ -63,7 +63,7 @@ The ten required failure scenarios are covered by the explicit state machine and
 
 ## Database ownership and constraints
 
-The database design now includes partner membership ownership, explicit merchant/booking/order/payment relationships, fixed slot uniqueness, active reservation conditions, immutable commercial/address snapshots, inventory reservations with optimistic concurrency, one-review-per-completed-source constraints, durable idempotency/outbox/inbox/webhook receipt tables, and transaction boundaries for booking, payment, checkout, and events.
+The database design now includes partner membership ownership, explicit merchant/booking/order/payment relationships, fixed slot uniqueness, active reservation conditions, immutable commercial/address snapshots, inventory reservations under database row locks, one-review-per-completed-source constraints, durable idempotency/outbox/inbox/webhook receipt tables, and transaction boundaries for booking, payment, checkout, and events.
 
 ## Final recommendation
 

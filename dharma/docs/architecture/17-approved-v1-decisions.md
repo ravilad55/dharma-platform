@@ -67,7 +67,7 @@ Expiry wins unless a conditional MySQL transaction commits confirmation first. W
 - Avoid arbitrary polymorphic foreign keys. Use explicit owner/merchant/partner/review relationships and database/application invariants.
 - Bookings/orders store immutable address, price, tax, fee, discount, and INR currency snapshots.
 - One merchant per cart/order.
-- Finite inventory uses atomic optimistic version/quantity reservation and release semantics; concurrent checkout cannot oversell.
+- Finite inventory is reserved and released in one MySQL transaction under a database row lock (`SELECT … FOR UPDATE`) on the product's inventory row. Quantities are checked only after the lock is held, and `CHECK` constraints are the second line of defence; concurrent checkout cannot oversell. (Amended 2026-12-16, decision T4 in [28](28-inventory-management.md); it replaces the earlier version-based wording.)
 - One review is allowed per completed eligible booking/order, with moderation, editing/deletion policy, and aggregate recalculation/rebuild behavior.
 
 ## Events and notifications

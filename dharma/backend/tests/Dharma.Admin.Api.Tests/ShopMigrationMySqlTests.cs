@@ -43,7 +43,8 @@ public sealed class ShopMigrationMySqlTests(ITestOutputHelper output)
         }
 
         await using var connection = await database.OpenAsync();
-        await ShopMigrationKit.AssertShopSchemaAsync(connection);
+        // The inventory migration adds one more reference to the shops; nothing else about the shop table differs.
+        await ShopMigrationKit.AssertShopSchemaAsync(connection, ["inventory_movements", "ShopId", "pooja_shops", "Id", "RESTRICT"]);
         Assert.Empty(await ShopMigrationKit.OrphansAsync(connection));
     }
 
@@ -546,8 +547,11 @@ internal static class ShopMigrationKit
     private const string ShopCoreColumns =
         "SELECT `Id`, `OwnerUserId`, `Name`, `IsActive`, `CreatedAtUtc`, `UpdatedAtUtc` FROM `pooja_shops` ORDER BY `Id`";
 
-    /// <summary>The shop table after the migration: columns, the ownership check, indexes and foreign keys (all RESTRICT).</summary>
-    public static async Task AssertShopSchemaAsync(MySqlConnection connection)
+    /// <summary>
+    /// The shop table after the migration: columns, the ownership check, indexes and foreign keys (all RESTRICT).
+    /// <paramref name="laterForeignKeys"/> are the references that later migrations add.
+    /// </summary>
+    public static async Task AssertShopSchemaAsync(MySqlConnection connection, params string[][] laterForeignKeys)
     {
         Assert.Equal(ExpectedShopColumns, await RowsAsync(connection,
             "SELECT `COLUMN_NAME`, `COLUMN_TYPE`, `IS_NULLABLE`, `COLUMN_DEFAULT` FROM information_schema.COLUMNS " +
@@ -568,7 +572,7 @@ internal static class ShopMigrationKit
             "SELECT `INDEX_NAME`, GROUP_CONCAT(`COLUMN_NAME` ORDER BY `SEQ_IN_INDEX`), MAX(`NON_UNIQUE`) FROM information_schema.STATISTICS " +
             "WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = 'pooja_shops' GROUP BY `INDEX_NAME` ORDER BY `INDEX_NAME`"));
 
-        Assert.Equal(ExpectedShopForeignKeys, await RowsAsync(connection,
+        Assert.Equal(ExpectedShopForeignKeys.Concat(laterForeignKeys).OrderBy(key => key[0], StringComparer.Ordinal), await RowsAsync(connection,
             "SELECT rc.`TABLE_NAME`, k.`COLUMN_NAME`, rc.`REFERENCED_TABLE_NAME`, k.`REFERENCED_COLUMN_NAME`, rc.`DELETE_RULE` " +
             "FROM information_schema.REFERENTIAL_CONSTRAINTS rc JOIN information_schema.KEY_COLUMN_USAGE k " +
             "ON k.`CONSTRAINT_SCHEMA` = rc.`CONSTRAINT_SCHEMA` AND k.`CONSTRAINT_NAME` = rc.`CONSTRAINT_NAME` AND k.`TABLE_NAME` = rc.`TABLE_NAME` " +

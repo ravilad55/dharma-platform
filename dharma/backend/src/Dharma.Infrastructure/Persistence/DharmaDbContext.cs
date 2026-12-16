@@ -1,4 +1,5 @@
 using Dharma.PoojaSamagri.Application;
+using Dharma.PoojaSamagri.Domain;
 using Dharma.SharedKernel.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -22,6 +23,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     public DbSet<PoojaShopRecord> PoojaShops => Set<PoojaShopRecord>();
     public DbSet<ProductCategoryRecord> ProductCategories => Set<ProductCategoryRecord>();
     public DbSet<ProductRecord> Products => Set<ProductRecord>();
+    public DbSet<InventoryItemRecord> InventoryItems => Set<InventoryItemRecord>();
+    public DbSet<InventoryMovementRecord> InventoryMovements => Set<InventoryMovementRecord>();
         public DbSet<CartRecord> Carts => Set<CartRecord>();
         public DbSet<CartItemRecord> CartItems => Set<CartItemRecord>();
         public DbSet<OrderRecord> Orders => Set<OrderRecord>();
@@ -34,25 +37,32 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         public DbSet<PanditServiceRecord> PanditServices => Set<PanditServiceRecord>();
         public DbSet<BookingSlotRecord> BookingSlots => Set<BookingSlotRecord>();
 
-    /// <summary>Saves changes; refuses to modify or delete administrative audit records.</summary>
+    /// <summary>Saves changes; refuses to modify or delete administrative and authentication audit records and inventory movements.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        GuardAppendOnlyAudit();
+        GuardAppendOnlyRecords();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    /// <summary>Saves changes; refuses to modify or delete administrative audit records.</summary>
+    /// <summary>Saves changes; refuses to modify or delete administrative and authentication audit records and inventory movements.</summary>
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        GuardAppendOnlyAudit();
+        GuardAppendOnlyRecords();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
-    private void GuardAppendOnlyAudit()
+    private void GuardAppendOnlyRecords()
     {
-        if (ChangeTracker.Entries<AdminAuditEventRecord>().Any(entry => entry.State is EntityState.Modified or EntityState.Deleted))
+        if (HasModifiedOrDeleted<AdminAuditEventRecord>())
             throw new InvalidOperationException("Administrative audit records are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<AuthAuditEventRecord>())
+            throw new InvalidOperationException("Authentication audit records are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<InventoryMovementRecord>())
+            throw new InvalidOperationException("Inventory movements are append-only and cannot be modified or deleted. Correct a mistake with a new movement.");
     }
+
+    private bool HasModifiedOrDeleted<TRecord>() where TRecord : class =>
+        ChangeTracker.Entries<TRecord>().Any(entry => entry.State is EntityState.Modified or EntityState.Deleted);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -340,6 +350,49 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.HasOne(product => product.Category).WithMany().HasForeignKey(product => product.CategoryId).OnDelete(DeleteBehavior.Restrict);
             // Optimistic concurrency reuses the existing UpdatedAtUtc column (no version column).
             entity.Property(product => product.UpdatedAtUtc).IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<InventoryItemRecord>(entity =>
+        {
+            entity.ToTable("inventory_items", table =>
+            {
+                table.HasCheckConstraint(InventoryRules.ItemQuantitiesConstraint,
+                    "`OnHandQuantity` >= 0 AND `ReservedQuantity` >= 0 AND `ReservedQuantity` <= `OnHandQuantity`");
+                table.HasCheckConstraint(InventoryRules.ItemThresholdConstraint, "`LowStockThreshold` IS NULL OR `LowStockThreshold` >= 0");
+                // The binary comparison accepts only the exact spellings, as for pooja_shops.OperatedBy.
+                table.HasCheckConstraint(InventoryRules.ItemUnitConstraint, "CAST(`Unit` AS BINARY) = 'Piece' OR CAST(`Unit` AS BINARY) = 'Pack'");
+            });
+            entity.HasKey(item => item.ProductId);
+            entity.Property(item => item.Unit).HasConversion<string>().HasMaxLength(InventoryRules.UnitMaxLength).IsRequired();
+            entity.HasOne<ProductRecord>().WithOne().HasForeignKey<InventoryItemRecord>(item => item.ProductId).OnDelete(DeleteBehavior.Restrict);
+            // No concurrency token, unlike products and shops: inventory operations lock this row first (decision T4).
+        });
+
+        modelBuilder.Entity<InventoryMovementRecord>(entity =>
+        {
+            entity.ToTable("inventory_movements", table =>
+            {
+                table.HasCheckConstraint(InventoryRules.MovementArithmeticConstraint, "`OnHandBefore` + `OnHandDelta` = `OnHandAfter`");
+                table.HasCheckConstraint(InventoryRules.MovementQuantitiesConstraint,
+                    "`OnHandBefore` >= 0 AND `OnHandAfter` >= 0 AND `ReservedAfter` >= 0 AND `ReservedAfter` <= `OnHandAfter`");
+                // Only the opening stock (movement number 1) may change nothing.
+                table.HasCheckConstraint(InventoryRules.MovementNotEmptyConstraint, "`OnHandDelta` <> 0 OR `ReservedDelta` <> 0 OR `MovementNumber` = 1");
+            });
+            entity.HasKey(movement => movement.Id);
+            entity.Property(movement => movement.Type).HasConversion<string>().HasMaxLength(InventoryRules.MovementTypeMaxLength).IsRequired();
+            entity.Property(movement => movement.ReasonCode).HasMaxLength(InventoryRules.ReasonCodeMaxLength);
+            entity.Property(movement => movement.ReferenceNumber).HasMaxLength(InventoryRules.ReferenceNumberMaxLength);
+            entity.Property(movement => movement.Note).HasMaxLength(InventoryRules.NoteMaxLength);
+            entity.Property(movement => movement.ActorType).HasConversion<string>().HasMaxLength(InventoryRules.ActorTypeMaxLength).IsRequired();
+            // Keys are compared exactly: the default collation would treat "a1" and "A1" as the same request.
+            entity.Property(movement => movement.RequestKey).HasMaxLength(InventoryRules.RequestKeyMaxLength).UseCollation("utf8mb4_0900_bin").IsRequired();
+            entity.Property(movement => movement.RequestFingerprint).HasMaxLength(InventoryRules.RequestFingerprintMaxLength).IsRequired();
+            entity.Property(movement => movement.CorrelationId).HasMaxLength(InventoryRules.CorrelationIdMaxLength).IsRequired();
+            entity.HasIndex(movement => new { movement.ProductId, movement.MovementNumber }).IsUnique();
+            entity.HasIndex(movement => new { movement.ProductId, movement.RequestKey, movement.RequestLine }).IsUnique();
+            entity.HasIndex(movement => new { movement.ShopId, movement.OccurredAtUtc });
+            entity.HasOne<InventoryItemRecord>().WithMany().HasForeignKey(movement => movement.ProductId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<PoojaShopRecord>().WithMany().HasForeignKey(movement => movement.ShopId).OnDelete(DeleteBehavior.Restrict);
         });
 
         // Store the language list as a single delimited column. Keeps the discovery slice simple while

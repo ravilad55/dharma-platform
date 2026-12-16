@@ -29,5 +29,6 @@ This directory is the implementation-ready architecture set for the Dharma Custo
 - [25 Admin Audit and Role Management (Phase 0)](25-admin-audit-and-role-management.md)
 - [26 Catalog Administration (Phase 1)](26-catalog-administration.md)
 - [27 Shop Management (Phase 1.5)](27-shop-management.md)
+- [28 Inventory Management (Phase 2)](28-inventory-management.md)
 
 The index is an aid to review; it does not introduce additional product scope.
