@@ -708,6 +708,85 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.InventoryStockCountRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ActorType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int>("CountedQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExpectedQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("MovementId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTimeOffset>("OccurredAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("RequestKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<int>("ReservedQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ResultVersionUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovementId")
+                        .IsUnique();
+
+                    b.HasIndex("ProductId", "RequestKey")
+                        .IsUnique();
+
+                    b.HasIndex("ShopId", "OccurredAtUtc");
+
+                    b.HasIndex("MovementId", "ProductId", "ShopId")
+                        .IsUnique();
+
+                    b.ToTable("inventory_stock_counts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_inventory_stock_counts_MovementOnlyForDifference", "(`MovementId` IS NULL) = (`CountedQuantity` = `ExpectedQuantity`)");
+
+                            t.HasCheckConstraint("CK_inventory_stock_counts_Quantities", "`ExpectedQuantity` >= 0 AND `CountedQuantity` >= 0 AND `ReservedQuantity` >= 0 AND `ReservedQuantity` <= `ExpectedQuantity` AND `ReservedQuantity` <= `CountedQuantity`");
+                        });
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.OrderAddressRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1392,6 +1471,28 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ShopId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.InventoryStockCountRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.InventoryItemRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaShopRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.InventoryMovementRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Dharma.Infrastructure.Persistence.InventoryStockCountRecord", "MovementId", "ProductId", "ShopId")
+                        .HasPrincipalKey("Dharma.Infrastructure.Persistence.InventoryMovementRecord", "Id", "ProductId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_inventory_stock_counts_inventory_movements_Movement");
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.OrderAddressRecord", b =>

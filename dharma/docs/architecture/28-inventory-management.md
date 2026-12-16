@@ -1,10 +1,11 @@
 # 28 Inventory Management (E-commerce Admin Phase 2)
 
-Status (2026-12-16): **step 1 (§15) is implemented, tested and accepted; step 2 has not started, and nothing else in this
-document is implemented.** The migration of step 1 is not applied to the development database. The grants script was tested on an
-isolated MySQL 8.4.11 server and has not been executed against the development database (§18).
-The business decisions D1–D7 and B8 (§1), T4 (row locks) and step 1 are approved. The other technical recommendations
-(§17) still need approval before the step that uses them. The open questions in §16 block later steps, as listed there.
+Status (2026-12-16): **step 1 (§15) is implemented, tested and accepted. The design of step 2 is approved; only its parts 1 and 2
+(domain rules, stock-count table) are implemented, and part 2 is in review (§19). No operation, endpoint or page for inventory exists yet,
+and nothing else in this document is implemented.** Neither inventory migration is applied to the development database. The grants script
+was tested on an isolated MySQL 8.4.11 server and has not been executed against the development database (§18).
+The business decisions D1–D7 and B8 (§1), the technical decisions T1–T4, T12, T15 and T17 and step 1 are approved. The other technical
+recommendations (§17) still need approval before the step that uses them. The open questions in §16 block later steps, as listed there.
 
 Based on a read-only inspection of commit `48d1a3a`. Counts of development data come from one earlier
 read-only query session. Builds on [26](26-catalog-administration.md) and [27](27-shop-management.md).
@@ -42,6 +43,7 @@ The modular monolith stays as it is. No new service, message queue or module is 
 - **Every product is counted in whole pieces or packs.** There is no sale by weight and no fraction.
 - **Batches and expiry dates are optional per product.** Flowers, for example, need neither.
 - **First migration:** two new, empty tables. No existing table changes.
+- **Every successful stock count is recorded,** also when it finds no difference, so that a repeated request is recognised (§6.5).
 - **Checkout starts reserving stock only in step 9,** after confirmation, cancellation and expiry work.
 
 ---
@@ -165,7 +167,8 @@ from different shops leave a cart with one shop.
 - A supplier's carton is entered as the number of pieces or packs in it.
 - A partly damaged pack is written off as a whole pack.
 - The unit is chosen with the opening stock; nothing is preselected. It can be corrected only as long as the opening stock
-  is the product's only movement. After that it is fixed, because older quantities would change their meaning. A product
+  is the product's only movement **and the product has never been counted** (T17). After that it is fixed, because older quantities
+  would change their meaning. The count matters separately, because a count without a difference writes no movement. A product
   that is later sold in another unit becomes a new product.
 
 **Whole numbers everywhere (B8) [Approved]**
@@ -296,11 +299,12 @@ is needed.
 ## 5. Data model
 
 Conventions follow the existing schema: `char(36)` ids, `datetime(6)` in UTC, `RESTRICT` foreign keys. The
-migration that adds each part (M1–M4) is described in §14.
+migration that adds each part (M1, M1b, M2–M4) is described in §14.
 
 ```text
 pooja_shops 1─* products 1─0..1 inventory_items 1─* inventory_movements
-                                     │ 1
+                                     │ 1                        1 │ 0..1
+                                     ├──* inventory_stock_counts ────┘   (§6.5)
                                      ├──* inventory_lots              (only tracked products)
                                      └──* inventory_reservations *──1 orders
                                                  │ 1     1 │
@@ -414,6 +418,7 @@ A read-only check reports differences. It never corrects them by itself.
 | `OnHandBefore ≥ 0`, `OnHandAfter ≥ 0`, `ReservedAfter ≥ 0`, `ReservedAfter ≤ OnHandAfter` | The same limits as for the balance |
 | At least one change is not 0, except for movement number 1 | Only opening stock may be 0. M4 extends this rule to `ShortageDelta` |
 | `(ShopId, OccurredAtUtc)`; `(OrderId)` from M4 | Shop history; movements of one order |
+| Unique `(Id, ProductId, ShopId)`, added in M1b | Target of the foreign key of a stock count (§6.5). `Id` alone is unique already, so the key restricts nothing in the ledger |
 
 A separate `ReferenceNumber` is needed because the contact-details check refuses seven or more digits in a row, and
 many bill numbers contain that.
@@ -455,14 +460,55 @@ order, marking it as processing, ready or delivered, and every payment event.
 
 ### 6.4 Protection of the ledger
 
-1. `DharmaDbContext` refuses to modify or delete movements, as it does for both audit tables (`admin_audit_events`, `auth_audit_events`).
-2. The runtime database user gets no `UPDATE` or `DELETE` on the table. This is needed as well, because bulk updates
-   and raw SQL bypass the first guard. `runtime-user-grants.sql` covers movements and both audit tables (`admin_audit_events`, `auth_audit_events`). The file itself must be
-   loaded again before its procedure is called: an older procedure would grant both privileges on the new table.
+The same protection applies to movements, stock counts (§6.5) and both audit tables (`admin_audit_events`, `auth_audit_events`).
+
+1. `DharmaDbContext` refuses to modify or delete these records.
+2. The runtime database user gets only `SELECT` and `INSERT` on these tables, no `UPDATE` or `DELETE`. This is needed as well, because bulk
+   updates and raw SQL bypass the first guard. `runtime-user-grants.sql` lists all four tables. The file itself must be
+   loaded again before its procedure is called: an older procedure would grant both privileges on a new table.
 3. `RESTRICT` foreign keys: deleting a product or order cannot remove history.
+4. An architecture test fails if source code changes one of these tables with a bulk update or raw SQL, which the first guard cannot see.
 
 **Why a balance and a ledger?** A balance alone cannot explain a wrong number. A ledger alone would have to be summed
 up for every catalogue page, and offers no single row to lock.
+
+### 6.5 `inventory_stock_counts`: every successful count (M1b)
+
+A count that finds no difference changes nothing, so it writes no movement (T1). Its request key would then be stored nowhere, and a repeated
+request could not be recognised. Therefore **every** successful count writes one row here. A difference is also written to the ledger, as one
+`Adjustment` with the reason `stock_count`, and the row refers to it.
+
+| Column | Notes |
+|---|---|
+| `Id` | PK |
+| `ProductId` | FK → `inventory_items` |
+| `ShopId` | FK → `pooja_shops`. Copy of the product's shop, as in the ledger |
+| `MovementId`, null | The adjustment of this count. Null exactly when there was no difference |
+| `ExpectedQuantity`, `CountedQuantity` | On hand according to the system, and the counted number |
+| `ReservedQuantity` | Reserved units at that moment. A count does not change them |
+| `ResultVersionUtc` | Version of the inventory record after the count. A repeated request gets the same version again |
+| `Note` varchar(500), null | §6.3 |
+| `ActorType`, `ActorUserId` | Who counted. `ActorUserId` is required, unlike in the ledger: only signed-in people count, never the system |
+| `RequestKey`, `RequestFingerprint` | §13.2. Same formats and collation as in the ledger |
+| `CorrelationId`, `OccurredAtUtc` | As in the ledger |
+
+| Constraint or index | Purpose |
+|---|---|
+| Unique `(ProductId, RequestKey)` | One request is recorded once per product |
+| `(MovementId IS NULL) = (CountedQuantity = ExpectedQuantity)` | No movement without a difference, and no difference without its movement |
+| FK `(MovementId, ProductId, ShopId)` → `inventory_movements (Id, ProductId, ShopId)`, `RESTRICT` | The movement belongs to the same product **and** the same shop as the count |
+| Unique `(MovementId)` | A movement belongs to at most one count |
+| `ExpectedQuantity`, `CountedQuantity`, `ReservedQuantity` ≥ 0; `ReservedQuantity` at most `ExpectedQuantity` and `CountedQuantity` | The limits of the balance, before and after the count |
+| `(ShopId, OccurredAtUtc)` | Counts of a shop |
+
+**What the database does not check.** The operation has to ensure it (§19.3):
+- MySQL skips the composite key while `MovementId` is null. The shop of a count **without** a difference can therefore be wrong for the database.
+- That the linked movement is an `Adjustment` with the reason `stock_count`, and that its quantities are those of the count.
+- That `ActorType` is `Admin` or `Partner`, and that `ActorUserId` is not the empty id (all zeros).
+
+**To change in M4 (step 8).** In step 2, a count below the reserved quantity is refused. From step 8 it opens a shortage instead, and during a
+shortage the shelf holds fewer units than are reserved (§8.2). The two limits on `ReservedQuantity` above are then too strict, so M4 has to
+replace that constraint together with the shortage columns.
 
 ## 7. Reservation and order lifecycle
 
@@ -699,7 +745,7 @@ with `stockStatus=shortage,out_of_stock,low_stock&sort=available`.
 | `AdjustmentRequest` | `quantityChange` ≠ 0, between −1,000,000 and 1,000,000; `reason`, which must fit the direction; `note?` (§6.3); `lotId?`; `acceptShortage?` |
 | `WriteOffRequest` | `type` `damage` or `wastage`; `quantity` ≥ 1; `reason`; `note?`; `lotId?`; `acceptShortage?` |
 | `StockCountRequest` | `countedQuantity` ≥ 0, without quarantined units; `note?`; `lotId?`; `acceptShortage?` |
-| `SettingsRequest` | `lowStockThreshold?`; `unit?`, only before the second movement; from step 7 `trackingMode?` and `lots?` |
+| `SettingsRequest` | `lowStockThreshold?`; `unit?`, only before the second movement and the first count (T17); from step 7 `trackingMode?` and `lots?` |
 | `ShortageDecisionRequest` | `decision` `await_restock` or `reassign`; `targetOrderId?` (required for `reassign`); `note` |
 | `ReturnRequest` | `orderId`; `quantity`, at most what was dispatched and not yet returned; `sellable` true or false; `reason`; `note?`; `lotId?` |
 
@@ -768,7 +814,7 @@ checked **before** `If-Match`. Otherwise a retry after a timeout would fail with
 | Status and code | When |
 |---|---|
 | `400 inventory_invalid`, `400 inventory_query_invalid`, `400 order_invalid` | Invalid fields or filters |
-| `400 idempotency_key_invalid` | Missing or longer than 100 characters |
+| `400 idempotency_key_invalid` | Missing, or not 1–100 visible ASCII characters without spaces and commas (§13.2) |
 | `404 shop_not_found`, `product_not_found`, `order_not_found`, `shortage_not_found` | Unknown, or belongs to another owner |
 | `409 inventory_not_configured`, `inventory_already_configured` | Wrong starting state |
 | `409 unit_fixed` | The unit can no longer be changed (§3.1) |
@@ -783,6 +829,7 @@ checked **before** `If-Match`. Otherwise a retry after a timeout would fail with
 | `409 reservation_missing` | Dispatch of an order that never reserved stock (§14.4) |
 | `409 idempotency_conflict` | Same key, different content |
 | `409 inventory_busy` | Still locked after three attempts. Trying again is safe |
+| `503 inventory_outcome_unknown` | The database did not confirm whether the change was saved (§19.2). The client repeats the request with the same key |
 | `412 version_mismatch`, `428 precondition_required` | As for products and shops |
 | `422 insufficient_stock`, `product_unavailable` (cart) | Not enough stock; not configured or not for sale |
 | `409 insufficient_stock` (checkout) | Not enough stock, with a list of products and available quantities |
@@ -880,10 +927,27 @@ while the row is locked.
 |---|---|
 | Duplicate receipt, adjustment or other staff change | `Idempotency-Key` is stored as `RequestKey` and checked after the row is locked. Same key and content: the first result is returned. Different content: `409`. The unique index is the final guard |
 | API timeout, then retry | The same mechanism. The client repeats the request with the same key. **The key is checked before `If-Match`,** otherwise a repeated stock count would fail with `412` |
+| Repeated stock count, with or without a difference | The key is looked up in `inventory_stock_counts`, never in the ledger. The first result is returned, also after later movements. Nothing is written again |
 | Second opening stock | Primary key: one inventory record per product. A retry with the same key returns the first result; any other attempt gets `409 inventory_already_configured` |
 | Duplicate checkout | Existing record per customer and key, **checked again after the cart row is locked** |
 | Duplicate confirm, cancel or dispatch | Order status under the order's lock. Already done: `200`, no change. Stock movements also use fixed keys such as `order:{id}:dispatch` |
 | Repeated payment callback [Future] | Unique provider event id, then the order status under lock |
+
+**Request key (T12).** Stored is `client:` followed by the SHA-256 of the user id, the operation and the client's `Idempotency-Key`, as 64
+lower-case hexadecimal digits.
+- The client's key has 1–100 visible ASCII characters, without spaces and commas, and is compared exactly.
+- **The user's role is not part of it.** A retry through the other route (administrator or shop owner) is still the same request.
+- The product is not part of it either; the unique index adds it. The same key used for two products is two independent requests.
+- Another user, or another operation, with the same key is an independent request. Nobody can receive another person's result this way.
+- Access is checked before the key is looked up. A former owner gets `404`, not an old result.
+
+**Request fingerprint (T12).** SHA-256 of the operation, the shop, the product and the fields the person submitted. It tells whether a repeated
+key came with the same request; if not, the answer is `409 idempotency_conflict` and nothing changes.
+- Text is trimmed, and blank text counts as absent. Absent fields are left out, so a field added later does not change older fingerprints.
+- `If-Match` is not part of it: a retry may carry a newer version.
+
+**Both calculations are permanent contracts.** The stored values live as long as the ledger. A change in the calculation, or a renamed field or
+operation code, would make old requests look new.
 
 ### 13.3 Transactions
 
@@ -953,7 +1017,9 @@ Only on the isolated test database, never on the development database:
 - each `CHECK` constraint refuses a wrong row written with plain SQL;
 - fractional quantities are refused at every endpoint, and nothing is saved;
 - another partner's shop: `404`, nothing changed, `Denied` recorded;
-- the runtime database user cannot change or delete a movement.
+- the runtime database user cannot change or delete a movement or a stock count;
+- a count cannot be linked to a movement of another product or shop; and the operation refuses a wrong shop when there is **no** difference,
+  which the database accepts (§6.5).
 
 ## 14. Migration strategy
 
@@ -962,11 +1028,21 @@ Only on the isolated test database, never on the development database:
 | Migration | Step | Content | Effect on existing rows |
 |---|---|---|---|
 | **M1** | 1 | `inventory_items`, `inventory_movements` | None |
+| **M1b** | 2 | `inventory_stock_counts`; unique key `(Id, ProductId, ShopId)` on `inventory_movements` | None |
 | **M2** | 6 | `orders.PaymentMethod`, `PaymentStatus`; index `(Status, CreatedAtUtc)` | Both columns are null for existing orders |
 | **M3** | 7 | `inventory_lots`; `TrackingMode`, `LotId`, `QuarantinedDelta`; `product_categories.MinimumTrackingMode` | Default `None` |
-| **M4** | 8 | `inventory_reservations`, `inventory_shortage_cases`; shortage columns and rules; `OrderId` in the ledger; `orders.ReservationExpiresAtUtc` and its index | Null or 0. Existing orders have no deadline, so the worker ignores them |
+| **M4** | 8 | `inventory_reservations`, `inventory_shortage_cases`; shortage columns and rules; `OrderId` in the ledger; `orders.ReservationExpiresAtUtc` and its index; replaces the reserved-quantity limits of `inventory_stock_counts` (§6.5) | Null or 0. Existing orders have no deadline, so the worker ignores them |
 
-All four only add. None of them inserts stock or changes an existing value.
+M1 to M3 only add. M4 also replaces one check constraint. None of them inserts stock or changes an existing value.
+
+M1b is called that because M2 to M4 were already planned under their numbers. It is a separate migration, since M1 had been committed and rehearsed
+before step 2 was designed.
+
+| Migration | Name in the code | State (2026-12-16) |
+|---|---|---|
+| M1 | `20261216070847_AddInventoryItemsAndMovements` | Committed. Not applied to the development database |
+| M1b | `20261216144726_AddInventoryStockCounts` | Written, tested, and rehearsed together with M1 on a restored development backup; not committed. Not applied to the development database |
+| M2–M4 | – | Not written |
 
 The numbers assume the order in §15. If step 7 is postponed, M3 runs after M4. The `LotId` column of the shortage cases then belongs to M3,
 because `inventory_lots` does not exist before.
@@ -988,6 +1064,10 @@ because `inventory_lots` does not exist before.
 
 `ReservedQuantity` is already included, so that the approved formula and its constraint hold from the first row. It stays 0 until step 9.
 
+**The second migration (M1b)** creates one empty table and adds one unique key to the ledger. No row, column or existing key changes, and no
+existing row can violate the new key, because it starts with the primary key. Down drops the table and the key. Both inventory migrations are
+pending on the development database and would be applied together.
+
 ### 14.3 Backup, rollback and procedure
 
 1. Take a backup and **test restoring it**. MySQL commits each schema change immediately, so a migration that fails halfway is not undone.
@@ -999,6 +1079,7 @@ because `inventory_lots` does not exist before.
 | Migration | Can be rolled back without loss | Afterwards |
 |---|---|---|
 | M1 | Until the first opening stock is entered | Dropping the tables deletes the stock history. Correct forwards instead |
+| M1b | Until the first stock count is saved | The counts and their request keys would be lost, and a repeated request would be applied again |
 | M2 | Until the first COD order | The payment method would be lost |
 | M3 | Until the first batch is recorded | Traceability would be lost |
 | M4 | Until checkout reserves stock (step 9) | Open orders would lose their reservations |
@@ -1031,8 +1112,8 @@ Each step is approved, tested and reviewed separately.
 | Step | Content | Migration | Visible effect |
 |---|---|---|---|
 | **1** | Quantity rules, M1, ledger protection, database grants | M1 | None |
-| **2** | Opening stock, receipt, adjustment, write-off, count; audit; ownership; duplicate protection. Error translation and retry (G4, G5) | – | None |
-| **3** | Inventory endpoints for administrators and partners | – | API |
+| **2** | Opening stock, receipt, adjustment, write-off, count; audit; ownership; duplicate protection. Error translation and retry (G4, G5). The five `POST` endpoints, product details and movement history (§19.1) | M1b | API |
+| **3** | The other inventory endpoints: list, low stock, summary, settings (threshold, unit correction), count history | – | API |
 | **4** | Portal: inventory pages, quick entry, history, low stock. **Shops can start entering stock** | – | Portal |
 | **5** | Cart defect (§2.4). Independent, may be done at any time | – | Customers can change shops |
 | **6** | Order actions with COD, saved and audited, **still without stock effect**. Order pages in the portal (G1, G2, G9, G11) | M2 | Orders can be processed |
@@ -1129,9 +1210,9 @@ Still to be changed:
 | D6 | Order operations | Confirmation, cancellation and dispatch in this phase | **Approved** |
 | D7 | Damage to reserved stock | Shortage case and an authorized decision | **Approved** |
 | B8 | Inventory unit | Whole pieces or packs, no fractions | **Approved** |
-| T1 | Storage | Balance plus ledger that can only be added to, in one transaction | Technical, to approve |
-| T2 | `NotConfigured` | No inventory row, instead of a row with a status | Technical, to approve |
-| T3 | Shop of the inventory | Taken from the product, no second column | Technical, to approve |
+| T1 | Storage | Balance plus ledger that can only be added to, in one transaction. Counts are a separate append-only record; the ledger holds only real changes | **Approved** with step 2 (2026-12-16) |
+| T2 | `NotConfigured` | No inventory row, instead of a row with a status | **Approved** with step 2 (2026-12-16) |
+| T3 | Shop of the inventory | Taken from the product, no second column on the balance. Movements and counts keep a copy for their history | **Approved** with step 2 (2026-12-16) |
 | T4 | Concurrency | Row locks with `READ COMMITTED`, one lock order, and `CHECK` constraints | **Approved** (2026-12-16) |
 | T5 | Shortage | Own quantity and cases; free units cover it first, automatically | Technical, to approve |
 | T6 | Affected orders | Unconfirmed first, then the newest; staff can choose differently | Technical, to approve |
@@ -1140,19 +1221,21 @@ Still to be changed:
 | T9 | Additional order actions | Processing, ready, deliver, delivery failed | Technical, to approve |
 | T10 | Order status | No new status codes; payment method and status in separate columns | Technical, to approve |
 | T11 | Whole orders only | Partial dispatch later | Technical, to approve |
-| T12 | Duplicate protection | `Idempotency-Key` for stock changes, order status for order actions | Technical, to approve |
+| T12 | Duplicate protection | `Idempotency-Key` for stock changes, stored as a hash of user, operation and key, with a fingerprint of the request (§13.2) | **Approved** with step 2 (2026-12-16) |
+| | | Order status for order actions | Technical, to approve with step 6 |
 | T13 | Checkout lock | Cart row in MySQL, in addition to Redis | Technical, to approve |
 | T14 | Expiry worker | Hosted service in the customer API | Technical, to approve |
 | T15 | First migration | M1: two new tables, nothing else | **Approved** with step 1 (2026-12-16) |
 | T16 | Cart defect | Separate step: an empty cart takes the new product's shop | Technical, to approve |
-| T17 | Storage of the unit | On the inventory record, fixed from the second movement on | Technical, to approve |
+| T17 | Storage of the unit | On the inventory record, fixed from the second movement **or the first count** on | **Approved** with step 2 (2026-12-16) |
 | B1–B7, B9–B11 | Business questions | §16.2. Needed before step 6, 8 or 9 | **Open** |
 | L1–L7 | Legal questions | §16.3. L1 is needed before step 7, all before production | **Open** |
 
 The tables of step 1 also follow T1 (balance plus ledger), T2 (no row = `NotConfigured`), T3 (no shop column on the balance) and
 T17 (unit on the inventory record).
 
-**Stop point: step 1 was accepted on 2026-12-16. Step 2 has not started and does not start before it has been explicitly approved.**
+**Stop point: step 1 and part 1 of step 2 were accepted on 2026-12-16. Part 2 is in review. Part 3 does not start before it has been
+explicitly approved.**
 
 ## 18. Step 1 as implemented (2026-12-16)
 
@@ -1179,7 +1262,7 @@ Details that the design had left open:
   has global privileges, so the ledger is not protected by the database there, and the procedure refuses that user.
 - The procedure checks one account at the moment it is called. It does not see later grants, or views and routines in other
   databases that write to this one. The header of the script lists what it removes, refuses and retains.
-- The database does not compare the balance with the ledger, the shop of a movement with the shop of its product, or the numbers
+- The database does not compare the balance with the ledger, the shop of a movement or count with the shop of its product, or the numbers
   of consecutive movements. That is the task of the operations in step 2 and the check in §5.5.
 
 **Grants script (2026-12-16):** executed only on the isolated test server, by `RuntimeGrantsMySqlTests` and the two
@@ -1193,3 +1276,55 @@ Details that the design had left open:
 - **Partial application:** MySQL commits every `GRANT` and `REVOKE` at once. "Refused" and "Nothing changed" errors come before
   the first change; after any other error some changes may be missing. Treat the tables as unprotected until a call succeeds.
   Repeating it is safe.
+
+## 19. Step 2: approved design and state (2026-12-16)
+
+### 19.1 Scope and state
+
+| Part | Content | State |
+|---|---|---|
+| 1 | Domain rules: calculation of the five operations, reasons, request key, fingerprint, unit rule (T17) | **Implemented**, accepted |
+| 2 | `inventory_stock_counts` with its constraints, migration M1b, append-only guard, grants script | **Implemented**, in review |
+| 3 and later | Everything in §19.2 and §19.3, and the endpoints below | **Not implemented.** Each part needs its own approval |
+
+Approved endpoints of step 2, for administrators and partners: the five `POST` operations (opening stock, receipt, adjustment, write-off, stock
+count), `GET …/inventory/{productId}`, which supplies the version that a count sends in `If-Match`, and `GET …/inventory/{productId}/movements`.
+
+| Implemented | Where |
+|---|---|
+| Calculation and refusals | `InventoryStock`, `InventoryReasons`, `InventoryRules` in `PoojaSamagri/Domain` |
+| Request key and fingerprint | `InventoryRequestKey`, `InventoryRequestFingerprint` in `InventoryRequest.cs` |
+| Table | `InventoryStockCountRecord`, `DharmaDbContext`, migration `20261216144726_AddInventoryStockCounts` |
+| Protection | Guard in `DharmaDbContext`, `scripts/db/runtime-user-grants.sql` |
+| Tests | `InventoryStockTests`, `InventoryRequestTests`, `InventoryStockCountMySqlTests`, `RuntimeGrantsMySqlTests`, `AppendOnlyGuardTests`, `LedgerProtectionTests` |
+
+### 19.2 Transaction, retry and unknown outcome [approved, not implemented]
+
+- Balance, movement, count record and success audit are saved together or not at all. If the success audit fails, everything is rolled back
+  and the key stays free. Refusals are audited as `Denied` after the rollback.
+- **A failed commit is not a rollback.** The outcome is unknown. The operation runs again with the same key, in a new transaction and a new
+  `DbContext`, and takes the row lock. If the key is found, the first result is returned; if not, the operation is applied once. If the outcome
+  cannot be established, the answer is `503 inventory_outcome_unknown`.
+- Only deadlocks, lock timeouts, duplicate keys and unknown commits are repeated, with three attempts in total. Each attempt has its own
+  dependency-injection scope.
+- The commit is not cancelled when the client disconnects.
+- The response of an operation does not contain the unit. The ledger does not store it and it may still be corrected, so a repeated request could
+  otherwise get a different answer than the first. The product details contain it.
+
+### 19.3 What the operations of part 3 must ensure [required, not implemented]
+
+The database cannot check these points (§6.5). In one `READ COMMITTED` transaction, in this order:
+
+1. Lock the shop row (shared), then check access.
+2. Read the product and refuse it if it does not belong to that shop. **The shop of the movement and of the count is this shop**, also when the count
+   finds no difference.
+3. Lock the inventory row. It must not have been loaded before in the same `DbContext`.
+4. Look up the request key and compare the fingerprint, then compare `If-Match`.
+5. **Calculate once** (`InventoryStock.Count`), and create the movement and the count record from that one result: the same product, shop,
+   quantities, person and time. The movement is an `Adjustment` with the reason `stock_count`. An id of a movement is never accepted from outside.
+6. Save everything with one save and one commit.
+
+Before anything is written:
+- `ActorType` is `Admin` or `Partner`. `Customer` and `System` are refused for a staff operation.
+- `ActorUserId` is not empty. The calculation of the request key already refuses an empty id; the record needs the same check.
+- Notes are checked for contact details (§6.1). This belongs to the application layer, not to the domain rules of part 1.

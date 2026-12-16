@@ -7,12 +7,12 @@ namespace Dharma.Unit.Tests;
 
 /// <summary>
 /// The application level of the append-only protection: DharmaDbContext refuses to save a changed or deleted audit record or
-/// stock movement. The database level (the privileges of the runtime user) is tested in RuntimeGrantsMySqlTests.
+/// stock movement or count. The database level (the privileges of the runtime user) is tested in RuntimeGrantsMySqlTests.
 /// No database is used: a save that passes the guard stops in an interceptor, before any connection is opened.
 /// </summary>
 public sealed class AppendOnlyGuardTests
 {
-    public static TheoryData<string> Tables => new() { "auth_audit_events", "admin_audit_events", "inventory_movements" };
+    public static TheoryData<string> Tables => new() { "auth_audit_events", "admin_audit_events", "inventory_movements", "inventory_stock_counts" };
 
     [Fact]
     public async Task AuthenticationAuditEvent_IsStillWrittenByThePublisher()
@@ -79,6 +79,7 @@ public sealed class AppendOnlyGuardTests
             "auth_audit_events" => new AuthAuditEventRecord { Id = Guid.NewGuid(), CorrelationId = "c" },
             "admin_audit_events" => new AdminAuditEventRecord { Id = Guid.NewGuid(), CorrelationId = "c" },
             "inventory_movements" => new InventoryMovementRecord { Id = Guid.NewGuid(), ProductId = Guid.NewGuid(), ShopId = Guid.NewGuid(), MovementNumber = 1, CorrelationId = "c" },
+            "inventory_stock_counts" => new InventoryStockCountRecord { Id = Guid.NewGuid(), ProductId = Guid.NewGuid(), ShopId = Guid.NewGuid(), ActorUserId = Guid.NewGuid(), CorrelationId = "c" },
             _ => throw new ArgumentOutOfRangeException(nameof(table), table, null)
         };
         using var db = CreateContext(new StopBeforeTheDatabase());

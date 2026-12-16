@@ -10,7 +10,7 @@ namespace Dharma.Architecture.Tests;
 /// </summary>
 public sealed class LedgerProtectionTests
 {
-    private static readonly string[] AppendOnlyTables = ["admin_audit_events", "auth_audit_events", "inventory_movements"];
+    private static readonly string[] AppendOnlyTables = ["admin_audit_events", "auth_audit_events", "inventory_movements", "inventory_stock_counts"];
 
     [Fact]
     public void TheGrantsScriptProtectsEveryAppendOnlyTableAndTheMigrationHistory()
@@ -35,6 +35,28 @@ public sealed class LedgerProtectionTests
             .Select(record => Regex.Match(code, $@"Entity<{record}>\(entity =>\s*\{{[^}}]*?ToTable\(""(\w+)""").Groups[1].Value);
 
         guarded.Should().BeEquivalentTo(AppendOnlyTables);
+    }
+
+    /// <summary>The guard sees only tracked records. Bulk updates and raw SQL go past it, so no source file may use them on these tables.</summary>
+    [Fact]
+    public void NoSourceFileChangesAnAppendOnlyTablePastTheGuard()
+    {
+        var source = Path.Combine(DependencyRulesTests.BackendRoot(), "src");
+        var context = File.ReadAllText(Path.Combine(source, "Dharma.Infrastructure", "Persistence", "DharmaDbContext.cs"));
+        var names = AppendOnlyTables.Select(table => Regex.Match(context, $@"Entity<(\w+)>\(entity =>\s*\{{[^}}]*?ToTable\(""{table}""").Groups[1].Value)
+            .SelectMany(record => new[] { record, Regex.Match(context, $@"DbSet<{record}> (\w+)").Groups[1].Value }).ToArray();
+        names.Should().HaveCount(2 * AppendOnlyTables.Length).And.NotContain(string.Empty);
+
+        var bulk = new Regex($@"\b(?:{string.Join('|', names)})\b[^;]*\.Execute(?:Update|Delete)(?:Async)?\(");
+        var sql = new Regex($@"\b(?:UPDATE|DELETE\s+FROM|REPLACE\s+INTO|TRUNCATE(?:\s+TABLE)?)\s+`?(?:{string.Join('|', AppendOnlyTables)})\b", RegexOptions.IgnoreCase);
+        // The patterns find what they are meant to find.
+        bulk.IsMatch("db.InventoryStockCounts.Where(count => count.Id == id)\n    .ExecuteDeleteAsync(token);").Should().BeTrue();
+        sql.IsMatch("UPDATE `inventory_stock_counts` SET").Should().BeTrue();
+
+        Directory.EnumerateFiles(source, "*.cs", SearchOption.AllDirectories)
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Where(file => File.ReadAllText(file) is var code && (bulk.IsMatch(code) || sql.IsMatch(code)))
+            .Should().BeEmpty();
     }
 
     private static string[] ListedIn(string code, string variable) =>

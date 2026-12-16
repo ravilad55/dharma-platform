@@ -14,7 +14,7 @@ public static class InventoryRules
     public const int ReferenceNumberMaxLength = 100;
     public const int NoteMaxLength = 500;
     public const int ActorTypeMaxLength = 20;
-    /// <summary>A client's Idempotency-Key has at most 100 characters; this leaves room for the <c>client:</c> prefix.</summary>
+    /// <summary>The column size. A client's key is stored as a hash of 71 characters, see <see cref="InventoryRequestKey"/>.</summary>
     public const int RequestKeyMaxLength = 120;
     public const int RequestFingerprintMaxLength = 64;
     public const int CorrelationIdMaxLength = 128;
@@ -25,6 +25,8 @@ public static class InventoryRules
     public const string MovementArithmeticConstraint = "CK_inventory_movements_OnHandArithmetic";
     public const string MovementQuantitiesConstraint = "CK_inventory_movements_Quantities";
     public const string MovementNotEmptyConstraint = "CK_inventory_movements_NotEmpty";
+    public const string StockCountQuantitiesConstraint = "CK_inventory_stock_counts_Quantities";
+    public const string StockCountMovementConstraint = "CK_inventory_stock_counts_MovementOnlyForDifference";
 
     /// <summary>
     /// Converts a number to whole units. A fraction or a number beyond ±<see cref="MaxQuantity"/> is refused and never
@@ -45,6 +47,9 @@ public static class InventoryRules
     /// <summary>Units received or written off: at least one.</summary>
     public static bool IsValidUnitCount(int quantity) => quantity is >= 1 and <= MaxQuantity;
 
+    /// <summary>A stock count: 0 is allowed, because the shelf may be empty.</summary>
+    public static bool IsValidCountedQuantity(int quantity) => quantity is >= 0 and <= MaxQuantity;
+
     /// <summary>The signed change of an adjustment: up or down, but not 0.</summary>
     public static bool IsValidAdjustment(int change) => change != 0 && change is >= -MaxQuantity and <= MaxQuantity;
 
@@ -52,8 +57,9 @@ public static class InventoryRules
     public static bool IsValidLowStockThreshold(int? threshold) => threshold is null or >= 0;
 
     /// <summary>
-    /// The unit can be corrected only while the opening stock is the product's only movement. Later it is fixed,
-    /// because the older quantities would change their meaning.
+    /// The unit can be corrected only while the opening stock is the product's only movement and nobody has counted the
+    /// product. Later it is fixed, because the older quantities would change their meaning. A count without a difference
+    /// writes no movement, so it has to be asked for separately (decision T17).
     /// </summary>
-    public static bool CanChangeUnit(int lastMovementNumber) => lastMovementNumber <= 1;
+    public static bool CanChangeUnit(int lastMovementNumber, bool hasStockCount) => lastMovementNumber <= 1 && !hasStockCount;
 }

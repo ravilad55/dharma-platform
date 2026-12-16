@@ -107,15 +107,14 @@ public sealed class InventoryMigrationMySqlTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task TheModel_HasNoPendingChanges_AndTheBalanceReliesOnLocksNotOnAConcurrencyToken()
+    public async Task TheBalance_ReliesOnLocks_NotOnAConcurrencyToken()
     {
         await using var database = MigrationDatabase.CreateNew();
         await database.MigrateToAsync(null);
         await using var db = database.CreateContext();
 
-        Assert.Equal(InventoryMigration, (await db.Database.GetAppliedMigrationsAsync()).Last());
-        Assert.Empty(await db.Database.GetPendingMigrationsAsync());
-        Assert.False(db.Database.HasPendingModelChanges());
+        // That the model matches the latest migration is tested with that migration (InventoryStockCountMySqlTests).
+        Assert.Contains(InventoryMigration, await db.Database.GetAppliedMigrationsAsync());
         // Decision T4: inventory operations lock the row; they do not compare a version when saving.
         Assert.DoesNotContain(db.Model.FindEntityType(typeof(InventoryItemRecord))!.GetProperties(), property => property.IsConcurrencyToken);
     }

@@ -50,6 +50,8 @@ public sealed class InventoryRulesTests
         Assert.Equal(opening, InventoryRules.IsValidOpeningQuantity(quantity));
         Assert.Equal(unitCount, InventoryRules.IsValidUnitCount(quantity));
         Assert.Equal(adjustment, InventoryRules.IsValidAdjustment(quantity));
+        // A count has the same range as opening stock: an empty shelf is a valid result.
+        Assert.Equal(opening, InventoryRules.IsValidCountedQuantity(quantity));
     }
 
     [Theory]
@@ -87,11 +89,12 @@ public sealed class InventoryRulesTests
         Assert.Throws<ArgumentOutOfRangeException>(() => InventoryUnitCodes.Of(default));
 
     [Theory]
-    [InlineData(1, true)]
-    [InlineData(2, false)]
-    [InlineData(3, false)]
-    public void Unit_IsFixedFromTheSecondMovementOn(int lastMovementNumber, bool canChange) =>
-        Assert.Equal(canChange, InventoryRules.CanChangeUnit(lastMovementNumber));
+    [InlineData(1, false, true)]
+    [InlineData(1, true, false)]
+    [InlineData(2, false, false)]
+    [InlineData(3, true, false)]
+    public void Unit_IsFixedFromTheSecondMovementOrTheFirstCountOn(int lastMovementNumber, bool hasStockCount, bool canChange) =>
+        Assert.Equal(canChange, InventoryRules.CanChangeUnit(lastMovementNumber, hasStockCount));
 
     /// <summary>The application half of the ledger protection. No database is used.</summary>
     [Theory]

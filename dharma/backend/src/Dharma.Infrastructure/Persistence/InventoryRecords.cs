@@ -51,3 +51,33 @@ public sealed class InventoryMovementRecord
     public string CorrelationId { get; set; } = string.Empty;
     public DateTimeOffset OccurredAtUtc { get; set; }
 }
+
+/// <summary>
+/// A row of <c>inventory_stock_counts</c>: one successful stock count, also when it found no difference. Keeps the request
+/// key of every count, because a count without a difference writes no movement that could keep it. Append-only, like the
+/// ledger: a wrong count is corrected by counting again.
+/// </summary>
+public sealed class InventoryStockCountRecord
+{
+    public Guid Id { get; set; }
+    public Guid ProductId { get; set; }
+    /// <summary>Copy of the product's shop, for the history of a shop.</summary>
+    public Guid ShopId { get; set; }
+    /// <summary>The adjustment that corrected the stock. Null exactly when the count found no difference.</summary>
+    public Guid? MovementId { get; set; }
+    /// <summary>Units on hand according to the system when the count was recorded.</summary>
+    public int ExpectedQuantity { get; set; }
+    public int CountedQuantity { get; set; }
+    /// <summary>Units reserved for orders at that moment. A count never changes them.</summary>
+    public int ReservedQuantity { get; set; }
+    /// <summary>Version of the inventory record after the count, so that a repeated request gets the first answer again.</summary>
+    public DateTimeOffset ResultVersionUtc { get; set; }
+    public string? Note { get; set; }
+    public InventoryActorType ActorType { get; set; }
+    /// <summary>Required, unlike in the ledger: only people count. No foreign key, as in the audit trail.</summary>
+    public Guid ActorUserId { get; set; }
+    public string RequestKey { get; set; } = string.Empty;
+    public string RequestFingerprint { get; set; } = string.Empty;
+    public string CorrelationId { get; set; } = string.Empty;
+    public DateTimeOffset OccurredAtUtc { get; set; }
+}

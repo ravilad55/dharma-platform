@@ -43,8 +43,9 @@ public sealed class ShopMigrationMySqlTests(ITestOutputHelper output)
         }
 
         await using var connection = await database.OpenAsync();
-        // The inventory migration adds one more reference to the shops; nothing else about the shop table differs.
-        await ShopMigrationKit.AssertShopSchemaAsync(connection, ["inventory_movements", "ShopId", "pooja_shops", "Id", "RESTRICT"]);
+        // The inventory migrations add two more references to the shops; nothing else about the shop table differs.
+        await ShopMigrationKit.AssertShopSchemaAsync(connection,
+            ["inventory_movements", "ShopId", "pooja_shops", "Id", "RESTRICT"], ["inventory_stock_counts", "ShopId", "pooja_shops", "Id", "RESTRICT"]);
         Assert.Empty(await ShopMigrationKit.OrphansAsync(connection));
     }
 
@@ -372,7 +373,8 @@ internal sealed class MigrationDatabase : IAsyncDisposable
 
     public string ConnectionString { get; }
 
-    public static MigrationDatabase CreateNew() => new($"dharma_it_mig_{Guid.NewGuid():N}", owned: true);
+    /// <summary>A new database. <paramref name="purpose"/> is part of its name and shows which tests created it.</summary>
+    public static MigrationDatabase CreateNew(string purpose = "mig") => new($"dharma_it_{purpose}_{Guid.NewGuid():N}", owned: true);
 
     public static MigrationDatabase Existing(string name) => new(name, owned: false);
 

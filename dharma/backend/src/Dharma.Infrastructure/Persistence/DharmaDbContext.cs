@@ -25,6 +25,7 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     public DbSet<ProductRecord> Products => Set<ProductRecord>();
     public DbSet<InventoryItemRecord> InventoryItems => Set<InventoryItemRecord>();
     public DbSet<InventoryMovementRecord> InventoryMovements => Set<InventoryMovementRecord>();
+    public DbSet<InventoryStockCountRecord> InventoryStockCounts => Set<InventoryStockCountRecord>();
         public DbSet<CartRecord> Carts => Set<CartRecord>();
         public DbSet<CartItemRecord> CartItems => Set<CartItemRecord>();
         public DbSet<OrderRecord> Orders => Set<OrderRecord>();
@@ -37,14 +38,14 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         public DbSet<PanditServiceRecord> PanditServices => Set<PanditServiceRecord>();
         public DbSet<BookingSlotRecord> BookingSlots => Set<BookingSlotRecord>();
 
-    /// <summary>Saves changes; refuses to modify or delete administrative and authentication audit records and inventory movements.</summary>
+    /// <summary>Saves changes; refuses to modify or delete administrative and authentication audit records, inventory movements and stock counts.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         GuardAppendOnlyRecords();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    /// <summary>Saves changes; refuses to modify or delete administrative and authentication audit records and inventory movements.</summary>
+    /// <summary>Saves changes; refuses to modify or delete administrative and authentication audit records, inventory movements and stock counts.</summary>
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         GuardAppendOnlyRecords();
@@ -59,6 +60,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             throw new InvalidOperationException("Authentication audit records are append-only and cannot be modified or deleted.");
         if (HasModifiedOrDeleted<InventoryMovementRecord>())
             throw new InvalidOperationException("Inventory movements are append-only and cannot be modified or deleted. Correct a mistake with a new movement.");
+        if (HasModifiedOrDeleted<InventoryStockCountRecord>())
+            throw new InvalidOperationException("Stock counts are append-only and cannot be modified or deleted. Correct a mistake with a new count.");
     }
 
     private bool HasModifiedOrDeleted<TRecord>() where TRecord : class =>
@@ -393,6 +396,37 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.HasIndex(movement => new { movement.ShopId, movement.OccurredAtUtc });
             entity.HasOne<InventoryItemRecord>().WithMany().HasForeignKey(movement => movement.ProductId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<PoojaShopRecord>().WithMany().HasForeignKey(movement => movement.ShopId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<InventoryStockCountRecord>(entity =>
+        {
+            entity.ToTable("inventory_stock_counts", table =>
+            {
+                // A count sets the units on hand and leaves the reserved ones alone, so they have to fit both numbers.
+                table.HasCheckConstraint(InventoryRules.StockCountQuantitiesConstraint,
+                    "`ExpectedQuantity` >= 0 AND `CountedQuantity` >= 0 AND `ReservedQuantity` >= 0 AND `ReservedQuantity` <= `ExpectedQuantity` AND `ReservedQuantity` <= `CountedQuantity`");
+                // Both directions: no movement without a difference, and no difference without its movement.
+                table.HasCheckConstraint(InventoryRules.StockCountMovementConstraint, "(`MovementId` IS NULL) = (`CountedQuantity` = `ExpectedQuantity`)");
+            });
+            entity.HasKey(count => count.Id);
+            entity.Property(count => count.Note).HasMaxLength(InventoryRules.NoteMaxLength);
+            entity.Property(count => count.ActorType).HasConversion<string>().HasMaxLength(InventoryRules.ActorTypeMaxLength).IsRequired();
+            // Compared exactly, as in the ledger.
+            entity.Property(count => count.RequestKey).HasMaxLength(InventoryRules.RequestKeyMaxLength).UseCollation("utf8mb4_0900_bin").IsRequired();
+            entity.Property(count => count.RequestFingerprint).HasMaxLength(InventoryRules.RequestFingerprintMaxLength).IsRequired();
+            entity.Property(count => count.CorrelationId).HasMaxLength(InventoryRules.CorrelationIdMaxLength).IsRequired();
+            entity.HasIndex(count => new { count.ProductId, count.RequestKey }).IsUnique();
+            entity.HasIndex(count => new { count.ShopId, count.OccurredAtUtc });
+            entity.HasOne<InventoryItemRecord>().WithMany().HasForeignKey(count => count.ProductId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<PoojaShopRecord>().WithMany().HasForeignKey(count => count.ShopId).OnDelete(DeleteBehavior.Restrict);
+            // A movement belongs to at most one count.
+            entity.HasIndex(count => count.MovementId).IsUnique();
+            // With the product and the shop, so a count cannot refer to a movement of another product or shop. MySQL does not
+            // check this key while MovementId is null: the shop of a count without a difference is checked by the application.
+            entity.HasOne<InventoryMovementRecord>().WithOne()
+                .HasForeignKey<InventoryStockCountRecord>(count => new { count.MovementId, count.ProductId, count.ShopId })
+                .HasPrincipalKey<InventoryMovementRecord>(movement => new { movement.Id, movement.ProductId, movement.ShopId })
+                .HasConstraintName("FK_inventory_stock_counts_inventory_movements_Movement").OnDelete(DeleteBehavior.Restrict);
         });
 
         // Store the language list as a single delimited column. Keeps the discovery slice simple while
