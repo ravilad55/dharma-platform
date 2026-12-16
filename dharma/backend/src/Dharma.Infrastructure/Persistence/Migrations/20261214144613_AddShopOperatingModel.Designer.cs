@@ -1028,7 +1028,7 @@ namespace Dharma.Infrastructure.Persistence.Migrations
 
                     b.ToTable("pooja_shops", null, t =>
                         {
-                            t.HasCheckConstraint("CK_pooja_shops_OperatedBy_Owner", "(`OperatedBy` = 'Dharma' AND `OwnerUserId` IS NULL) OR (`OperatedBy` = 'Partner' AND `OwnerUserId` IS NOT NULL)");
+                            t.HasCheckConstraint("CK_pooja_shops_OperatedBy_Owner", "(CAST(`OperatedBy` AS BINARY) = 'Dharma' AND `OwnerUserId` IS NULL) OR (CAST(`OperatedBy` AS BINARY) = 'Partner' AND `OwnerUserId` IS NOT NULL)");
                         });
                 });
 

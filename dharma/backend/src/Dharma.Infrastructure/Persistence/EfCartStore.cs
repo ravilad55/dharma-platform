@@ -11,11 +11,17 @@ public sealed class EfCartStore(DharmaDbContext dbContext) : ICartStore, IOrderC
     {
         var cart = await dbContext.Carts.AsNoTracking().SingleOrDefaultAsync(x => x.CustomerId == customerId, cancellationToken);
         if (cart is null) return new CartDto(Guid.Empty, null, null, "INR", [], 0m, 0m, 0m, 0m, 0);
+        // Available means what add, update (GetProductAsync) and checkout (GetAsync) accept; keep the three rules the same.
         var rows = await (from item in dbContext.CartItems.AsNoTracking()
                           join product in dbContext.Products.AsNoTracking() on item.ProductId equals product.Id
+                          join category in dbContext.ProductCategories.AsNoTracking() on product.CategoryId equals category.Id
                           join shop in dbContext.PoojaShops.AsNoTracking() on product.PoojaShopId equals shop.Id
                           where item.CartId == cart.Id
-                          select new { item.Id, item.ProductId, ProductName = product.Name, product.ImageUrl, item.Quantity, item.UnitPrice, product.IsAvailable, ShopName = shop.Name })
+                          select new
+                          {
+                              item.Id, item.ProductId, ProductName = product.Name, product.ImageUrl, item.Quantity, item.UnitPrice, ShopName = shop.Name,
+                              IsAvailable = product.IsActive && product.IsAvailable && product.ApprovalStatus == ProductApprovalStatus.Approved && category.IsActive && shop.IsActive
+                          })
             .ToListAsync(cancellationToken);
         var items = rows.Select(row => new CartItemDto(row.Id, row.ProductId, row.ProductName, ProductImageKeys.CustomerUrl(row.ProductId, row.ImageUrl), row.Quantity, row.UnitPrice, row.UnitPrice * row.Quantity, row.IsAvailable)).ToArray();
         var subtotal = items.Sum(item => item.Subtotal);

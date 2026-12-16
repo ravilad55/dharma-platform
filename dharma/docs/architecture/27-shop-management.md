@@ -1,8 +1,11 @@
 # 27 Shop Management (E-commerce Admin Phase 1.5)
 
-Status (2026-12-16): Steps 1–7 of Phase 1.5 are accepted, and Step 8, the closure, awaits review.
-Everything is on `feature/admin-panel-project`, not committed. The migration is applied only on test
-databases, not on the development database.
+Status (2026-12-16): Steps 1–8 of Phase 1.5 and the corrections R1 and R4 are accepted. The migration
+is applied to the local development database and was verified there (§9.6). This is a verification of the
+development environment, **not a statement that the feature is ready for production** (§9.6 says what is
+missing). Steps 1–8 are in commit `7b3c6a3` on `feature/admin-panel-project`, with the original R4
+constraint. R1, R4 and the associated documentation are included in the Shop Management changeset that
+follows it.
 
 **Everything that is still open is in one list, §9.5:** known limitations, unresolved risks, what has
 not been done yet, and planned work.
@@ -26,7 +29,8 @@ This document covers:
 - **Step 7, the portal Shops page** (§8): the administrators' screens for everything above. The gaps
   found then are listed in §8.6.
 - **Step 8, closure** (§9): corrections in the portal, the check of who can be chosen as an owner and
-  of refused changes, and the regression run. No backend code was changed.
+  of refused changes, and the regression run. No backend code was changed. §9.6 records how the
+  migration was applied to the development database afterwards.
 
 Builds on [26](26-catalog-administration.md).
 
@@ -685,7 +689,8 @@ schema or other behaviour changed.
 This is the only change to product code in Step 6.
 
 MySQL DDL is not transactional, so a migration interrupted between statements is not undone (R2 in
-§7.9). The development database still has 13 migrations; this one has not been applied there.
+§7.9). In Step 6 the migration was not applied to the development database. That was done on
+2026-12-16 (§9.6).
 
 ### 7.2 The lifecycle through the API
 
@@ -811,21 +816,28 @@ API calls. The test covers both a partner shop and a Dharma-operated shop.
   - The schema has no payment tables, because there is no payment module yet.
 - **Images.** Images of an inactive shop's products are not served. `CustomerProductImageTests`
   already covers this with a stored image.
-- **Finding (R1 in §7.9).** `GET api/v1/cart` still shows the inactive shop's item with
-  `available: true`.
-  - The cart read computes `available` from `products.IsAvailable` only.
-  - Add, update and checkout also require the product to be active and approved, its category
-    active and its shop active.
-  - The mobile app uses the flag (`cart.tsx`, `order-review.tsx`), so the customer learns that the
-    item is unavailable only at checkout.
-  - Not changed in this step, because it is in the Order module.
+- **Finding (R1 in §7.9), resolved on 2026-12-16.** Step 6 found that `GET api/v1/cart` showed the
+  inactive shop's item with `available: true`, because the cart read looked at `products.IsAvailable`
+  only. The rule is now:
+  - **A cart item is `available` only while its product is active, marked available and approved, its
+    category is active, and its shop is active.** This is the rule that the catalog, add, update and
+    checkout already used. Every answer that returns the cart follows it.
+  - An unavailable item stays in the cart with its quantity, price and share of the totals. The
+    customer can view it and remove it. The API never removes it by itself.
+  - Reactivating the shop makes an item available again only if nothing else makes it unavailable.
+  - Checkout is unchanged. It checks the cart again in its own transaction and refuses the whole cart
+    with `409 product_unavailable` if one item is unavailable. No order is created and the cart is kept.
+  - The flag describes the moment of reading and reserves nothing. Checkout alone decides.
+  - The mobile app needed no change: `cart.tsx` and `order-review.tsx` already use the flag.
+  - The rule is written three times in `EfCartStore` (`ReadAsync`, `GetProductAsync`, `GetAsync`).
+    `ShopVisibilityIntegrationTests` checks each condition against both the cart and checkout.
 
 ### 7.7 Data integrity
 
 - **Development database.** A read-only fingerprint was taken before and after Step 6: the schemas
   on the server, the migration history, and per table the row count, `CHECKSUM TABLE … EXTENDED`
-  and the `SHOW CREATE TABLE` hash. The two are identical. The database has 13 migrations; the shop
-  migration is not applied.
+  and the `SHOW CREATE TABLE` hash. The two are identical. The database had 13 migrations then,
+  without the shop migration (applied since: §9.6).
 - **Whole-database comparisons.** The tests compare entire databases before and after: every
   table's definition, row count and a SHA-256 of all its rows. "Nothing else changed" therefore
   covers users, roles, addresses, products, carts and orders, and also tables the tests never
@@ -860,14 +872,14 @@ Without `DHARMA_TEST_DEV_COPY`, the copy test is reported as skipped. To run it:
 
 ### 7.9 Remaining risks
 
-As found in Step 6. None of them has been resolved since: §9.5 lists them with their current state.
+As found in Step 6. R1 and R4 have been resolved since: §9.5 lists them with their current state.
 
 | # | Risk | Impact | Proposed handling |
 |---|---|---|---|
-| R1 | `GET api/v1/cart` computes `available` from `products.IsAvailable` only | After a shop, product, category or approval is taken offline, the cart and the order review still show the item as available. Checkout then refuses it with `409 product_unavailable`, so no wrong order can be placed | Compute `available` in `EfCartStore.ReadAsync` with the same rule as add, update and checkout (one shared predicate). This is in the Order module and needs approval |
+| R1 | **Resolved on 2026-12-16** (§7.6). `GET api/v1/cart` computed `available` from `products.IsAvailable` only | After a shop, product, category or approval was taken offline, the cart and the order review still showed the item as available. Checkout refused it with `409 product_unavailable`, so no wrong order could be placed | Nothing: the cart read now uses the same rule as add, update and checkout |
 | R2 | MySQL DDL is not transactional | A migration interrupted in either direction can leave a partly applied schema. A rollback that MySQL refuses is now safe (§7.1) | Back up before applying or rolling back, and do it in a maintenance window. Never roll back while any shop has no owner |
 | R3 | `500` answers have no `X-Correlation-ID` header | Support must read `correlationId` from the body to find the `Failed` audit record | Restore the header in the exception handler. This is host-wide, not specific to Shop Management |
-| R4 | The check constraint compares `OperatedBy` case-insensitively (column collation `utf8mb4_0900_ai_ci`) | A manual SQL write of `dharma` or `PARTNER` is accepted (verified on the test server). The application writes only `Dharma` and `Partner`. Step 8 found that accents are ignored too, which is worse (§9.5) | The constraint must enforce the canonical spelling, with an exact (binary) comparison. This is a schema change and needs approval; §9.5 says when it is cheapest. Until then, tell operators |
+| R4 | **Resolved on 2026-12-16** (§9.5). The check constraint compared `OperatedBy` with the column collation `utf8mb4_0900_ai_ci`, which ignores case and accents | A manual SQL write of `dharma` or `PARTNER` was accepted. The application writes only `Dharma` and `Partner` | Nothing: the constraint now compares byte for byte |
 | R5 | Deactivating an owner's account does not take their shops offline | The shop stays live under an owner who cannot sign in, until an administrator deactivates it | Decided in Step 5. There is no account deactivation endpoint yet; settle this when one is built |
 | R6 | Deactivation explanations are free text | Phone numbers and email addresses in common formats are refused (§6.3), but a disguised number, such as one spelled out or split by words, is not detected | Accepted for now: only administrators write explanations |
 | R7 | The test on a copy of the development data is opt-in | It does not run in normal runs | Re-run it if the migration or the development data change, and before applying the migration to any shared database |
@@ -883,8 +895,8 @@ The page, its navigation entry and its actions are for ADMIN only. That only sha
 The API refuses everyone else (§7.5).
 
 The page needs the migration `20261214144613_AddShopOperatingModel`. Until a database has it, the
-shop endpoints answer `500` there. The development database does not have it (§9.4). Starting
-`Dharma.Api` in Development applies it.
+shop endpoints answer `500` there. The local development database has it since 2026-12-16 (§9.6).
+Starting `Dharma.Api` in Development applies it to a database that does not.
 
 ### 8.1 Screens
 
@@ -1084,7 +1096,7 @@ whose role had been removed, and an id that belongs to nobody. All ten requests 
 | The examples, error texts, check order and explanation rules of §1 and §6, against the same API | 42 of 42 checks pass |
 | Backend tests without a database | `Dharma.Unit.Tests` 437 of 437, `Dharma.Architecture.Tests` 20 of 20 |
 | Backend tests with MySQL | not run again: they apply migrations to their test databases, which this step was not to do, and no backend file has changed since they passed in Step 6 (§7.8) |
-| Development database, read only | unchanged: the same 13 migrations and the same fingerprint of all 26 tables before and after Step 8, and as in Step 6. The shop migration is not applied |
+| Development database, read only | unchanged: the same 13 migrations and the same fingerprint of all 26 tables before and after Step 8, and as in Step 6. The shop migration was not applied at that time (applied since: §9.6) |
 
 **What was checked in the browser.** All 137 checks of Step 7 were repeated, and the three that failed
 then (G1 and G2) pass now. New are the checks of §9.2 and §9.3, the shop limits of the Products page, the
@@ -1110,7 +1122,7 @@ permissions, a complete conversion from Dharma to a partner, and the accessibili
 
 - A proxy that really removes `If-Match` (simulated, see §9.3).
 - Network failures and `5xx` answers: only in Vitest.
-- The development database. It has no shop migration, so a temporary database was used. Its schema came
+- The development database. It had no shop migration at that time, so a temporary database was used. Its schema came
   from the EF model instead of the migrations; §7.1 shows that the two match.
 - Screen readers, browsers other than Chromium, real phones and touch, enlarged text and high contrast.
 
@@ -1159,30 +1171,32 @@ wrong, what has yet to be done for Phase 1.5, and what belongs to later phases.
 | G11 | At 1440 px the table of the Products page is wider than its card. Found in Step 8; not new | Part of the row buttons appears only after scrolling the table sideways | The row menu of the Shops page |
 | G12 | The dashboard's Customers card says "No admin endpoint reports customer counts", but `GET admin/users?role=CUSTOMER` returns a total. Found in Step 8 | Only the text is wrong, like G5 before | Correct it together with the dashboard summary |
 | G13 | The customer app writes small status text in the design system's green on light green (`DharmaStatusBadge`, `HomeComponents`): 3.58:1. Found in Step 8 | The problem of G1, in the mobile app | The darker green of §9.1 would give 6.31:1 there |
+| G14 | The portal has no favicon. Browsers ask for `/favicon.ico` by themselves and get `404`. Checked on 2026-12-16 with the development server and the production build | Cosmetic: a generic tab icon and one `404` in the browser console. The repository has no icon file to refer to: the portal has no `public` folder, and the Dharma logo exists only as a React Native component (`DharmaLogo.tsx`) | A small separate change: an approved icon in `admin/public/` and a `<link rel="icon">` in `admin/index.html`. No dependency is needed |
 
 **Unresolved risks** (details in §7.9)
 
 | # | Risk | State after Step 8 | What is needed |
 |---|---|---|---|
-| R1 | **The cart ignores that a shop is inactive.** `GET api/v1/cart` reports `available: true` as long as the product itself is available. Checkout refuses the item (`409`), so no wrong order is placed, but the customer learns it only there | Unchanged; checked in the code (`EfCartStore.ReadAsync`) | **Approval** for a change in the Order module: one rule for reading the cart, changing it and checkout |
-| R4 | **The check constraint of the migration accepts other spellings of the operating model**, because its comparison ignores case and accents. It must enforce the canonical `Dharma` and `Partner` | Unchanged, and wider than noted in Step 6. Manual SQL on a temporary database showed: `dharma` and `PARTNER` are accepted and still read correctly. `Dhârma` is accepted too, but the application cannot read it, and then every list that contains this shop fails. `Other` is refused. The application itself writes only the canonical spellings | **Approval** for a schema change: an exact (binary) comparison. It is cheapest before the migration reaches a shared database, because the migration itself can then be corrected. Later it needs a second migration |
+| R1 | **Resolved: the cart ignored that a shop is inactive** and reported `available: true` as long as the product itself was marked available | Corrected on 2026-12-16 in `EfCartStore.ReadAsync`, with the rule of add, update and checkout (§7.6). No change to the API contract, checkout or the schema. 12 new MySQL tests in `ShopVisibilityIntegrationTests` | Nothing |
+| R4 | **Resolved: the check constraint accepted other spellings of the operating model**, because its comparison ignored case and accents | Corrected on 2026-12-16 in the migration itself, which had not been applied to the development database: `CAST(OperatedBy AS BINARY)` compares byte for byte. `COLLATE utf8mb4_bin` was not used because it ignores trailing spaces. `ShopMigrationMySqlTests` checks 30 other spellings with inserts and updates | Migrate other databases only from a revision that contains the correction: commit `7b3c6a3` has the earlier version of the migration (§9.6). A database that already has that version must be recreated, or its constraint replaced by hand |
 | R2 | MySQL cannot undo a migration that is interrupted | Unchanged | Back up first, and use a maintenance window |
 | R3 | `500` answers have no `X-Correlation-ID` header; the id is only in the body | Unchanged | A fix in the shared exception handler |
 | R5 | Deactivating an owner's account leaves their shops online | Unchanged. There is still no endpoint that deactivates accounts | Decide when that endpoint is built |
 | R6 | Disguised phone numbers in a deactivation's explanation are not detected | Accepted in Step 6 | Nothing for now |
-| R7 | The migration test on a copy of the development data runs only on request | Unchanged | Run it before the migration is applied to any shared database |
+| R7 | The migration test on a copy of the development data runs only on request | Unchanged | Run it on a copy of the data of any other database before the migration is applied there |
 | R8 | 102 `dharma_refresh_it_*` schemas are on the development MySQL server | Still there, not touched | Find out where they come from before removing anything |
 
 TD-1, the detection of the MySQL version on every request (§5), is also still open and unchanged.
 
 **Not done yet**
 
-- **The migration `20261214144613_AddShopOperatingModel` is not applied to the development database**
-  or any other shared database. Until then the Shops page cannot work there. The order should be:
-  decide R4, correct the migration if that is approved, run the test on a copy of the data (R7), back up
-  (R2), apply. Starting the customer API (`Dharma.Api`) in Development applies every pending migration by
-  itself, so it must not be started against that database before then. The admin API never migrates.
-- Nothing is committed. All of Phase 1.5 is in the working tree only.
+- **The migration `20261214144613_AddShopOperatingModel` is applied only to the local development
+  database** (§9.6). For any other database the order is: run the test on a copy of its data (R7), back
+  up (R2), apply, verify. Starting the customer API (`Dharma.Api`) in Development applies every pending
+  migration by itself, so it must not be started against such a database before then. The admin API
+  never migrates.
+- No other database may be migrated from commit `7b3c6a3`: its migration differs from the one that the
+  development database has (§9.6).
 
 **Planned work, not part of Phase 1.5** (roadmap: [24](24-ecommerce-admin-gap-analysis.md) §10). None of
 it has been started:
@@ -1194,3 +1208,67 @@ it has been started:
   refunds (Phase 3);
 - an end-to-end test suite (Phase 5);
 - after E-commerce Admin: Pandit Management, then Booking Management.
+
+### 9.6 The migration on the development database (2026-12-16)
+
+The migration `20261214144613_AddShopOperatingModel` was applied to the local development database
+(`dharma`, MySQL 8.4.11, port 3306) with explicit approval, after a backup. `pooja_shops` was last
+rebuilt at 05:20:25 UTC (10:50:25 IST).
+
+**State of the database.** Checked afterwards in read-only sessions, and by comparing every table
+definition and every row with the backup:
+
+| Check | Result |
+|---|---|
+| Migrations | 14, the same as in the code. The last one is `20261214144613_AddShopOperatingModel` |
+| Schema changes | Only `pooja_shops` differs from the backup: the five new columns, the optional `OwnerUserId`, the check constraint and the index `IX_pooja_shops_OperatedBy_IsActive_Name`. The other 25 tables have the same definition as before |
+| R4, the check constraint | `CK_pooja_shops_OperatedBy_Owner` is enforced and contains the exact binary comparison. That it refuses other spellings was tested on the test server (`ShopMigrationMySqlTests`) |
+| Seed shop | `Dharma Samagri Store` (`0f2eff0a-…`) is Dharma-operated with a null owner. It kept its id, name, status and both dates; the new profile columns are empty. Its former owner's account still exists, unchanged |
+| Products, carts, orders | 5 products, 3 carts and 4 orders, all still linked to this shop. Their rows are identical to the backup, and so are the order items, addresses and status history |
+| Foreign keys | All 24 checked: no orphaned rows |
+| All rows | 944 before, 953 now. The nine new rows are one in the migration history and the eight below. No row was removed, and the seed shop is the only one that changed |
+
+**Applications.** After the migration, the customer API and the admin API were verified against this
+database, and the Shops page of the admin portal is operational. R1 (§7.6) is implemented; its rules
+were verified by the integration tests on the test server.
+
+**Rows from the sign-in check.** Signing in as an administrator to verify the portal added eight rows.
+They are ordinary sign-in records and were kept on purpose:
+
+| Table | Rows |
+|---|---|
+| `otp_challenges` | 2: the first was superseded by the second, which was used |
+| `sessions` | 1, signed out (revoked) |
+| `refresh_token_nodes` | 1, of that session |
+| `auth_audit_events` | 4: two `AdminOtpRequested`, one `AdminAuthenticated`, one `SessionRevoked` |
+
+**Backup.**
+
+| | |
+|---|---|
+| File | `C:\Data\TestProjects\dharma-backups\dharma_dev_pre_shop_operating_model_20261216_103312.sql` (253,809 bytes), outside the repository |
+| Taken | 2026-12-16 10:33:12 IST (05:03:12 UTC) |
+| SHA-256 | `4892dadbe6fb4750d9d6685da175210c18e1a38853f3da4e30fc376e648a5640`, also in the `.sha256` file next to it; checked again after the migration |
+| Content | 26 tables, 944 rows, 13 migrations |
+
+**The backup is the state before the migration, not the current one.** It has no shop operating model,
+and the seed shop still has its former owner. Restoring it would undo the migration and lose everything
+written since. It contains personal data, so it must not be committed or shared.
+
+**The migration in commit `7b3c6a3` is older than the applied one.** That commit, which is pushed,
+contains the migration from before R4. The corrected version is included in the Shop Management
+changeset that follows it. A database migrated from `7b3c6a3` gets the constraint that ignores case and
+accents, and EF will not correct it later, because the migration has the same name. Do not migrate
+another database from that revision; use only one that contains the R4 correction. The corrected
+migration, its designer, the model snapshot, the `DharmaDbContext` configuration and the tests belong in
+one commit.
+
+**What this does not show.** The development database is small and has one shop, which is
+Dharma-operated; it has no partner shop. Before Shop Management can go to production, at least this is
+still needed:
+
+- the migration test, a backup and a maintenance window for the target database (R2, R7);
+- a decision on the open risks and limitations of §9.5;
+- a production OTP provider, without which nobody can sign in outside Development and Test, and a CI
+  that runs ([AI_PROJECT_STATUS.md §4](../AI_PROJECT_STATUS.md#4-pending-tasks-and-known-issues));
+- a check of the deployed system: no production or staging environment was part of this work.

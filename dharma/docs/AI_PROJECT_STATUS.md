@@ -11,15 +11,17 @@
 - Admin portal Phase 1 (frontend only) is in progress on this branch; see §10.
 - Admin scope (2026-12-14): E-commerce Admin first, then Pandit Management, then Booking Management;
   Restaurant needs separate approval. See §14.
-- Backend authorization phase (2026-12-14, uncommitted): database roles, admin OTP login, policies,
+- Backend authorization phase (2026-12-14): database roles, admin OTP login, policies,
   first-admin bootstrap, CORS. See §11.
-- Admin API host split (2026-12-14, uncommitted): new `Dharma.Admin.Api` (audience `dharma-admin-api`)
+- Admin API host split (2026-12-14): new `Dharma.Admin.Api` (audience `dharma-admin-api`)
   next to the customer `Dharma.Api`, same modules/infrastructure/database. See §12 and
   `docs/architecture/22-admin-api-host.md`.
-- E-commerce Admin Phase 1.5, Shop Management (2026-12-15, uncommitted): Steps 1–7 are accepted.
-  Step 8, the closure with documentation, regression and portal corrections (§20), awaits review.
-  The shop migration is not applied to the development database. Everything that is still open is
-  listed in `docs/architecture/27-shop-management.md` §9.5.
+- E-commerce Admin Phase 1.5, Shop Management (2026-12-16): Steps 1–8 and the corrections R1 and R4 are
+  accepted. Steps 1–8 are in commit `7b3c6a3`, with the original R4 constraint. R1, R4 and the associated
+  documentation are included in the Shop Management changeset that follows it. The corrected shop
+  migration is applied to the local development database and verified there (§20.4). That is not
+  production readiness. Everything that is still open is listed in
+  `docs/architecture/27-shop-management.md` §9.5.
 
 ---
 
@@ -256,11 +258,11 @@ MySQL 8.4 via Pomelo. One `DharmaDbContext` (`backend/src/Dharma.Infrastructure/
 | `20261016133614_AddBookingSlots` | `booking_slots` |
 | `20261214085603_AddAdminAuditEvents` | `admin_audit_events` (§15) |
 | `20261214094716_AddProductApprovalStatus` | `products.ApprovalStatus` (§16) |
-| `20261214144613_AddShopOperatingModel` (not committed) | `pooja_shops`: `OperatedBy` and the shop profile columns, an optional owner, a check constraint and an index (doc 27 §7.1) |
+| `20261214144613_AddShopOperatingModel` (corrected by R4 after `7b3c6a3`, §20.4) | `pooja_shops`: `OperatedBy` and the shop profile columns, an optional owner, a check constraint and an index (doc 27 §7.1) |
 
-The development database has the first 13 migrations. The last one, `AddShopOperatingModel`, is
-**not applied** there (checked on 2026-12-15 with read-only queries). Starting `Dharma.Api` in
-Development applies it.
+The local development database has **all 14 migrations** (checked on 2026-12-16 with read-only
+queries). The last one, `AddShopOperatingModel`, was applied on 2026-12-16 after a backup (§20.4).
+Starting `Dharma.Api` in Development applies every pending migration to the database it is configured for.
 
 ### 5.2 Key constraints
 
@@ -276,9 +278,9 @@ Development applies it.
   - `order_idempotency_records (CustomerId, Key)`
   - `product_categories.Name`
   - `roles.Code`
-- **Check constraints:** `order_items.Quantity > 0`. With the shop migration also
-  `CK_pooja_shops_OperatedBy_Owner`: a partner shop has an owner and a Dharma shop has none. It does
-  not enforce the exact spelling of `OperatedBy` (open risk R4, §18.2).
+- **Check constraints:** `order_items.Quantity > 0`, and since the shop migration
+  `CK_pooja_shops_OperatedBy_Owner`: a partner shop has an owner and a Dharma shop has none. It
+  compares `OperatedBy` byte for byte, so only `Dharma` and `Partner` are accepted (R4, resolved).
 - **Money:** `decimal(18,2)`, currency `varchar(3)` (INR). Pandit `Languages` is stored pipe-delimited.
 
 ### 5.3 Differences from `04-database-design.md`
@@ -439,7 +441,7 @@ Details, the API mapping and the proposed endpoints are in
 
 ---
 
-## 11. Backend authorization phase (2026-12-14, uncommitted)
+## 11. Backend authorization phase (2026-12-14)
 
 > **Superseded in part by §12 (same day):** the admin login endpoints, admin/partner routes, policies
 > `AdminOnly`/`PoojaShopOnly` and the bootstrap command moved to `Dharma.Admin.Api`; the admin host
@@ -478,7 +480,7 @@ environment CORS. **No schema change or migration.**
 
 ---
 
-## 12. Admin API host split (2026-12-14, uncommitted)
+## 12. Admin API host split (2026-12-14)
 
 Design and route table: `docs/architecture/22-admin-api-host.md`. **No schema change, no migration,
 no new tables, no data changed.**
@@ -581,7 +583,7 @@ Build: 0 errors; MSB3277 warning (EF Core Relational 8.0.13 vs 8.0.20), which wa
 
 ---
 
-## 13. P0 security and reliability pass (2026-12-14, uncommitted)
+## 13. P0 security and reliability pass (2026-12-14)
 
 No schema or migration changes. Customer authentication contracts are unchanged.
 
@@ -782,7 +784,7 @@ Detailed gap analysis and the E-commerce roadmap are in
 **Decisions:** D1–D15 in the gap analysis §9. D15 (admin audit table and role-management API) blocks
 Phase 0.
 
-## 15. E-commerce Admin Phase 0: admin foundation (2026-12-14, uncommitted)
+## 15. E-commerce Admin Phase 0: admin foundation (2026-12-14)
 
 Details: [`architecture/25-admin-audit-and-role-management.md`](architecture/25-admin-audit-and-role-management.md).
 
@@ -816,7 +818,7 @@ Details: [`architecture/25-admin-audit-and-role-management.md`](architecture/25-
 See doc 25 §8: DB-level `REVOKE UPDATE, DELETE` on the audit table, audit retention, phone search,
 removing POOJA_SHOP from current shop owners, bootstrap audit, product/order row versions.
 
-## 16. E-commerce Admin Phase 1: catalog administration (2026-12-14, uncommitted)
+## 16. E-commerce Admin Phase 1: catalog administration (2026-12-14)
 
 Details: [`architecture/26-catalog-administration.md`](architecture/26-catalog-administration.md).
 
@@ -862,7 +864,7 @@ grants procedure in the deployment runbook; removal of the unused read-only `Cat
 doc 26 §9. The Dharma-operated shop flag and the shop commands were on this list too; Phase 1.5 added
 them (§18–§20).
 
-## 17. Local product image storage (2026-12-14, uncommitted)
+## 17. Local product image storage (2026-12-14)
 
 Details: doc 26 §6 ([`architecture/26-catalog-administration.md`](architecture/26-catalog-administration.md));
 setup and backup: [`development/local-development.md`](development/local-development.md).
@@ -910,7 +912,7 @@ fails (2 calls instead of 1, also with the change reverted); `npm run typecheck`
 (`baseUrl` deprecated in `tsconfig.json`); `npm run lint` reports 3 `react-hooks/static-components`
 errors (cart, order-review, samagri) and 2 warnings.
 
-## 18. E-commerce Admin Phase 1.5 Step 6: Shop Management MySQL and security verification (2026-12-15, uncommitted)
+## 18. E-commerce Admin Phase 1.5 Step 6: Shop Management MySQL and security verification (2026-12-15)
 
 Details: [`architecture/27-shop-management.md`](architecture/27-shop-management.md) §7. Steps 4
 (shop queries) and 5 (shop commands) are described in §1–§6 of that document; Step 5 was approved.
@@ -957,8 +959,8 @@ Step 6 verified the shop work; it did not add features. The isolated stack was u
   - There are no payment tables yet.
 - **Data integrity.**
   - The development database's fingerprint is identical before and after: schemas, migration
-    history, and per-table rows, checksums and DDL. Its 13 migrations are unchanged, and the shop
-    migration is not applied there.
+    history, and per-table rows, checksums and DDL. It had 13 migrations at that time, without the
+    shop migration (applied since: §20.4).
   - No test databases are left on the test server.
   - All 57 other files that were uncommitted before Step 6 are byte-identical; HEAD is unchanged.
 
@@ -975,17 +977,16 @@ Step 6 verified the shop work; it did not add features. The isolated stack was u
 
 ### 18.2 Open risks from Step 6
 
-Details and proposed handling: doc 27 §7.9. Step 8 looked at them again: all eight are still open, and
-R1 and R4 need a decision (§20.2).
+Details and proposed handling: doc 27 §7.9. Step 8 looked at them again: all eight were still open.
+R1 and R4 have been resolved since (§20.2).
 
-- **R1.** `GET api/v1/cart` computes `available` from `products.IsAvailable` only. An inactive
-  shop's item shows as available in the cart and the order review, and checkout refuses it (`409`).
-  This is in the Order module, and a fix needs approval.
+- **R1.** Resolved on 2026-12-16: `GET api/v1/cart` computed `available` from `products.IsAvailable`
+  only, so an inactive shop's item showed as available until checkout refused it (§20.3).
 - **R2.** MySQL DDL is not transactional. Back up before applying or rolling back the migration in
   any shared environment.
 - **R3.** `500` answers have no `X-Correlation-ID` header; the id is in the body (`correlationId`).
-- **R4.** The ownership check constraint compares case-insensitively, so manual SQL can store
-  `dharma` or `PARTNER`. It must enforce the canonical spelling (more in §20.2).
+- **R4.** Resolved on 2026-12-16: the ownership check constraint ignored case and accents, so manual
+  SQL could store `dharma` or `PARTNER`. It now compares byte for byte (doc 27 §9.5).
 - **R5.** Deactivating an owner's account leaves their live shops online until an administrator
   deactivates them.
 - **R6.** Disguised phone numbers in deactivation explanations are not detected.
@@ -994,7 +995,7 @@ R1 and R4 need a decision (§20.2).
 - **R8.** 102 `dharma_refresh_it_*` schemas existed on the development MySQL server before Step 6.
   They were not touched; find their origin before removing anything.
 
-## 19. E-commerce Admin Phase 1.5 Step 7: the portal Shops page (2026-12-15, uncommitted)
+## 19. E-commerce Admin Phase 1.5 Step 7: the portal Shops page (2026-12-15)
 
 Details: [`architecture/27-shop-management.md`](architecture/27-shop-management.md) §8.
 
@@ -1012,8 +1013,8 @@ Step 7 changed only the portal and these documents: no backend code, contract, m
   be reloaded in the dialog.
 - **Personal data.** Owners' phones appear only masked, as the API sends them.
 - **Needs the shop migration.** On a database without `20261214144613_AddShopOperatingModel` the
-  shop endpoints answer `500`. The development database did not have it when it was last checked, in
-  Step 6; Step 7 did not touch that database. Starting `Dharma.Api` in Development applies it.
+  shop endpoints answer `500`. Step 7 did not touch the development database, which did not have the
+  migration then. It has it since 2026-12-16 (§20.4).
 
 ### 19.1 Tests (2026-12-15)
 
@@ -1038,7 +1039,7 @@ wrong text about shops on the dashboard. The other five are open (doc 27 §9.5).
 - The new-product form and the shop filter on the Products page list only the first 100 shops by
   name, as before Step 7. With more shops, a product cannot be created for the later ones.
 
-## 20. E-commerce Admin Phase 1.5 Step 8: closure (2026-12-16, uncommitted, awaits review)
+## 20. E-commerce Admin Phase 1.5 Step 8: closure (2026-12-16, accepted)
 
 Details: [`architecture/27-shop-management.md`](architecture/27-shop-management.md) §9.
 
@@ -1069,7 +1070,7 @@ Step 8 changed only the portal and the documents: no backend code, API contract,
 | Doc 27 (examples, error texts, check order, explanation rules) against the same API | 42/42 checks passed |
 | Backend `Dharma.Unit.Tests`, `Dharma.Architecture.Tests` (no database) | 437/437 and 20/20 passed |
 | Backend tests with MySQL | not run again: they apply migrations, which this step was not to do, and no backend file has changed since Step 6 (§18.1) |
-| Development database, read only | identical before and after Step 8; 13 migrations, the shop migration is not applied |
+| Development database, read only | identical before and after Step 8; 13 migrations at that time, without the shop migration (applied since: §20.4) |
 | Leftover `dharma_it_*` databases on the test server | none |
 
 The two shared time limits of the tests were measured on a loaded processor. With the limits from before
@@ -1081,18 +1082,65 @@ measurements are in doc 27 §9.4.
 
 The one full list is doc 27 §9.5. The items that matter most:
 
-- **Two decisions are needed.**
-  - **R1:** the cart shows items of an inactive shop as available; only checkout refuses them. A fix
-    changes the Order module.
-  - **R4:** the check constraint of the shop migration must enforce the canonical spelling of `Dharma`
-    and `Partner`. It ignores case and, as Step 8 found, accents: after manual SQL has stored `Dhârma`,
-    the application cannot read any list that contains this shop. The fix is cheapest before the
-    migration is applied to a shared database.
+- **R1 is resolved** (2026-12-16). The cart marks items of an inactive shop as unavailable (§20.3).
+- **R4 is resolved** (2026-12-16). The check constraint of the shop migration accepts only the exact
+  spellings `Dharma` and `Partner`. The migration itself was corrected, because it had not been applied
+  to the development database.
 - **Known limitations.**
   - The shop picker of the new-product form offers only the first 100 shops by name.
   - The shop filter of the Products page has the same limit.
   - The browser tests are not in the repository.
   - The portal's JavaScript is one file of 1,005 kB, and the build warns about it.
-- **Not done yet.** The shop migration is not applied to the development database, so the Shops page
-  cannot work there yet. Starting `Dharma.Api` in Development would apply it; doc 27 §9.5 says what
-  should come first. Nothing is committed.
+  - The portal has no favicon, so browsers get a `404` for `/favicon.ico` (cosmetic; doc 27 §9.5, G14).
+- **Not done yet.** The shop migration is applied only to the local development database (§20.4); doc 27
+  §9.5 says what comes first for any other one.
+
+### 20.3 R1: the cart respects inactive shops (2026-12-16, accepted)
+
+Details: doc 27 §7.6.
+
+- **Rule.** A cart item is `available` only while its product is active, marked available and approved,
+  its category is active, and its shop is active. Add, update and checkout already used this rule; the
+  cart read (`EfCartStore.ReadAsync`) now does too.
+- **Behaviour.** Unavailable items stay in the cart and can be viewed and removed. Checkout refuses the
+  cart as before (`409 product_unavailable`), creates no order and keeps the cart. Reactivating the shop
+  restores only items whose product is still active.
+- **Not changed.** The API contract, checkout, the mobile app and the schema. There is no stock
+  reservation in the code yet.
+- **Queries.** Reading a cart takes two statements, with 1 item or with 25. The item query has one more
+  join, to the category.
+
+| Suite (isolated MySQL 3307, Redis 6380, serialized) | Result |
+|---|---|
+| `dotnet build Dharma.sln --no-incremental -warnaserror` | 0 warnings, 0 errors |
+| `Dharma.Unit.Tests` | 437/437 passed |
+| `Dharma.Architecture.Tests` | 20/20 passed |
+| `Dharma.Admin.Api.Tests` | 155 passed, 1 skipped (the opt-in test on a copy of the development data) |
+| `Dharma.Integration.Tests` | 119/119 passed (12 new) |
+
+### 20.4 The shop migration on the development database (2026-12-16)
+
+Details, with the evidence for each check: doc 27 §9.6.
+
+- **Applied.** `20261214144613_AddShopOperatingModel` is applied to the local development database, which
+  now has all 14 migrations.
+- **Data.** The seed shop is Dharma-operated with a null owner. The 5 products, 3 carts and 4 orders are
+  unchanged and still linked to the same shop. No foreign key has orphaned rows, and no table other than
+  `pooja_shops` changed its definition.
+- **R4 and R1.** The exact binary check constraint is enforced in this database. The cart rule for
+  inactive shops is implemented. The tests of both ran on the test server.
+- **Applications.** The customer API and the admin API were verified after the migration, and the portal's
+  Shops page is operational.
+- **Sign-in check.** It left two OTP challenges, one signed-out session, one refresh token and four
+  authentication audit events. They are kept on purpose.
+- **Backup, from before the migration:**
+  `C:\Data\TestProjects\dharma-backups\dharma_dev_pre_shop_operating_model_20261216_103312.sql`, taken
+  2026-12-16 10:33:12 IST, SHA-256 `4892dadbe6fb4750d9d6685da175210c18e1a38853f3da4e30fc376e648a5640`.
+  **It is not the current state of the database:** restoring it would undo the migration and lose
+  everything written since.
+- **Do not migrate another database from `7b3c6a3`.** That pushed commit has the migration with the
+  original constraint, which ignores case and accents. Use only a revision that contains the R4
+  correction. Its migration, designer, snapshot, `DharmaDbContext` configuration and tests belong in one
+  commit.
+- **Development only.** This verifies one small local database with a single, Dharma-operated shop. It
+  does not make the feature ready for production; doc 27 §9.6 lists what is missing.

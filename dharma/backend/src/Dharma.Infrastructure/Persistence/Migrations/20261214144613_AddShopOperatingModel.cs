@@ -82,11 +82,13 @@ namespace Dharma.Infrastructure.Persistence.Migrations
             migrationBuilder.Sql(
                 $"UPDATE `pooja_shops` SET `OperatedBy` = 'Dharma', `OwnerUserId` = NULL WHERE `Id` = '{SeedShopId}';");
 
-            // 4. The ownership rule, added after the data is consistent with it.
+            // 4. The ownership rule, added after the data is consistent with it. CAST ... AS BINARY compares byte for
+            //    byte: the column's collation (utf8mb4_0900_ai_ci) would also accept 'dharma' or 'Dhârma', which the
+            //    application may not be able to read. utf8mb4_bin would still accept trailing spaces (PAD SPACE).
             migrationBuilder.AddCheckConstraint(
                 name: "CK_pooja_shops_OperatedBy_Owner",
                 table: "pooja_shops",
-                sql: "(`OperatedBy` = 'Dharma' AND `OwnerUserId` IS NULL) OR (`OperatedBy` = 'Partner' AND `OwnerUserId` IS NOT NULL)");
+                sql: "(CAST(`OperatedBy` AS BINARY) = 'Dharma' AND `OwnerUserId` IS NULL) OR (CAST(`OperatedBy` AS BINARY) = 'Partner' AND `OwnerUserId` IS NOT NULL)");
 
             // 5. Admin list: filter by operating model and status, ordered by name.
             migrationBuilder.CreateIndex(

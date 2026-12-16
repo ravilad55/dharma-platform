@@ -1,6 +1,6 @@
 # 26 Catalog Administration (E-commerce Admin Phase 1)
 
-Status: implemented on `feature/admin-panel-project`, not committed (2026-12-14).
+Status: implemented on `feature/admin-panel-project` (2026-12-14).
 Builds on [24](24-ecommerce-admin-gap-analysis.md) (scope) and [25](25-admin-audit-and-role-management.md) (audit, roles, Phase 0).
 
 ## 1. Scope

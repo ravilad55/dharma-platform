@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -8,6 +9,7 @@ using Dharma.Infrastructure.Persistence;
 using Dharma.PoojaSamagri.Application;
 using Dharma.SharedKernel.Abstractions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit.Abstractions;
 
@@ -18,7 +20,8 @@ namespace Dharma.Integration.Tests;
 /// shop. The customer API runs against its own database on the isolated MySQL server; the shop
 /// commands run through <see cref="IShopAdministrationService"/> on the same database, exactly the
 /// code the admin API calls. Product images of an inactive shop are covered with a stored image by
-/// <see cref="CustomerProductImageTests"/>.
+/// <see cref="CustomerProductImageTests"/>. The cart tests cover R1: the cart marks an item as
+/// available only while add, update and checkout would accept its product.
 /// </summary>
 public sealed class ShopVisibilityIntegrationTests(RedisMySqlWebApplicationFactory factory, ITestOutputHelper output) : IClassFixture<RedisMySqlWebApplicationFactory>
 {
@@ -67,8 +70,8 @@ public sealed class ShopVisibilityIntegrationTests(RedisMySqlWebApplicationFacto
         Assert.Equal(cartWhileClosed, await CartStateAsync(customer.Id));
         var shownCart = await SendAsync(customer.Client, HttpMethod.Get, "/api/v1/cart");
         Assert.Equal(HttpStatusCode.OK, shownCart.Status);
-        // Reported as a Step 6 risk, not asserted: GET /cart computes "available" from the product's own flag only.
-        output.WriteLine($"{operatedBy}: GET /api/v1/cart while the shop is inactive shows the item with available = {shownCart.Body.GetProperty("items")[0].GetProperty("available")}");
+        var shownItem = Assert.Single(shownCart.Body.GetProperty("items").EnumerateArray());
+        Assert.Equal((itemId, 2, false), (shownItem.GetProperty("id").GetGuid(), shownItem.GetProperty("quantity").GetInt32(), shownItem.GetProperty("available").GetBoolean()));
 
         // Reactivated: visible again, and the same cart can be changed and checked out.
         var reopened = await ShopCommandAsync(shops => shops.ActivateAsync(admin, shop.Id, Quote(suspended.Version)));
@@ -145,6 +148,236 @@ public sealed class ShopVisibilityIntegrationTests(RedisMySqlWebApplicationFacto
         var later = await CheckoutAsync(shopper.Client, shopperAddress, $"s6-{tag}-after");
         Assert.True(later.Status == HttpStatusCode.Created, $"checkout after the transfers: {(int)later.Status} {later.Body}");
         Assert.Equal(shop.Id, await QueryAsync(db => db.Orders.Where(row => row.CustomerId == shopper.Id).Select(row => row.ShopId).SingleAsync()));
+    }
+
+    // ---- cart availability (R1) ----
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, false)]
+    public async Task CartItem_IsAvailable_OnlyWhenBothTheProductAndItsShopAreActive(bool productActive, bool shopActive, bool expected)
+    {
+        var (customer, shop, product, _) = await CustomerWithCartItemAsync();
+
+        if (!productActive) await UpdateProductAsync(product, row => row.IsActive = false);
+        if (!shopActive) await DeactivateAsync(shop);
+
+        Assert.Equal(new Dictionary<Guid, bool> { [product] = expected }, await CartAvailabilityAsync(customer.Client));
+        await AssertCartAgreesWithCheckoutAsync(customer, expected);
+    }
+
+    [Theory]
+    [InlineData("unavailable")]
+    [InlineData("pending_review")]
+    [InlineData("rejected")]
+    [InlineData("inactive_category")]
+    public async Task CartItem_IsUnavailable_ForEveryOtherReasonCheckoutRefusesTheProduct(string reason)
+    {
+        var (customer, _, product, category) = await CustomerWithCartItemAsync();
+        Assert.True((await CartAvailabilityAsync(customer.Client))[product]);
+
+        if (reason == "inactive_category")
+            await ExecuteAsync(async db =>
+            {
+                (await db.ProductCategories.SingleAsync(row => row.Id == category)).IsActive = false;
+                await db.SaveChangesAsync();
+            });
+        else
+            await UpdateProductAsync(product, row =>
+            {
+                if (reason == "unavailable") row.IsAvailable = false;
+                else row.ApprovalStatus = reason == "rejected" ? ProductApprovalStatus.Rejected : ProductApprovalStatus.PendingReview;
+            });
+
+        Assert.False((await CartAvailabilityAsync(customer.Client))[product]);
+        await AssertCartAgreesWithCheckoutAsync(customer, expected: false);
+    }
+
+    [Fact]
+    public async Task ReactivatingAShop_RestoresOnlyItsActiveProducts_AndTheCartIsKeptThroughout()
+    {
+        var (customer, shop, kept, category) = await CustomerWithCartItemAsync();
+        var withdrawn = await SeedProductAsync(shop.Id, category, $"Withdrawn {Guid.NewGuid():N}");
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(customer.Client, HttpMethod.Post, "/api/v1/cart/items", new { productId = withdrawn, quantity = 3 })).Status);
+        var addressId = await CreateAddressAsync(customer.Client);
+        var stored = await CartStateAsync(customer.Id);
+        var shownOpen = await SendAsync(customer.Client, HttpMethod.Get, "/api/v1/cart");
+
+        var suspended = await DeactivateAsync(shop);
+        var shownClosed = await SendAsync(customer.Client, HttpMethod.Get, "/api/v1/cart");
+        Assert.Equal(HttpStatusCode.OK, shownClosed.Status);
+        Assert.Equal(new Dictionary<Guid, bool> { [kept] = false, [withdrawn] = false }, Availability(shownClosed));
+        // "available" is the only thing that changes in the response: same items, prices and totals.
+        Assert.Equal(shownOpen.Body.GetRawText().Replace("\"available\":true", "\"available\":false", StringComparison.Ordinal), shownClosed.Body.GetRawText());
+
+        var refused = await CheckoutAsync(customer.Client, addressId, $"r1-{shop.Id:N}-closed");
+        AssertProblem(refused, 409, "product_unavailable");
+        Assert.Equal(0, await QueryAsync(db => db.Orders.CountAsync(order => order.CustomerId == customer.Id)));
+        Assert.Equal(stored, await CartStateAsync(customer.Id));
+
+        // One product is withdrawn while the shop is closed; reopening the shop must not bring it back.
+        await UpdateProductAsync(withdrawn, row => row.IsActive = false);
+        await ShopCommandAsync(shops => shops.ActivateAsync(admin, shop.Id, Quote(suspended.Version)));
+        Assert.Equal(new Dictionary<Guid, bool> { [kept] = true, [withdrawn] = false }, await CartAvailabilityAsync(customer.Client));
+        AssertProblem(await CheckoutAsync(customer.Client, addressId, $"r1-{shop.Id:N}-withdrawn"), 409, "product_unavailable");
+        Assert.Equal(0, await QueryAsync(db => db.Orders.CountAsync(order => order.CustomerId == customer.Id)));
+        Assert.Equal(stored, await CartStateAsync(customer.Id));
+
+        // The customer removes it, and the rest can be ordered.
+        var withdrawnItem = shownClosed.Body.GetProperty("items").EnumerateArray().Single(item => item.GetProperty("productId").GetGuid() == withdrawn).GetProperty("id").GetGuid();
+        var afterRemoval = await SendAsync(customer.Client, HttpMethod.Delete, $"/api/v1/cart/items/{withdrawnItem}");
+        Assert.Equal(new Dictionary<Guid, bool> { [kept] = true }, Availability(afterRemoval));
+        Assert.Equal(HttpStatusCode.Created, (await CheckoutAsync(customer.Client, addressId, $"r1-{shop.Id:N}-open")).Status);
+    }
+
+    [Fact]
+    public async Task ItemsOfDifferentShops_AreJudgedByTheirOwnShop()
+    {
+        var (customer, firstShop, first, category) = await CustomerWithCartItemAsync();
+        var secondShop = await CreateLiveShopAsync(ShopOperatedByCodes.Dharma, $"Second {Guid.NewGuid():N}");
+        var second = await SeedProductAsync(secondShop.Id, category, $"Second {Guid.NewGuid():N}");
+
+        // The API keeps a cart to one shop, so the second shop's item is written to the database directly.
+        AssertProblem(await SendAsync(customer.Client, HttpMethod.Post, "/api/v1/cart/items", new { productId = second, quantity = 1 }), 409, "cart_shop_conflict");
+        await AddCartItemRowsAsync(customer.Id, second);
+        Assert.Equal(new Dictionary<Guid, bool> { [first] = true, [second] = true }, await CartAvailabilityAsync(customer.Client));
+
+        var firstClosed = await DeactivateAsync(firstShop);
+        Assert.Equal(new Dictionary<Guid, bool> { [first] = false, [second] = true }, await CartAvailabilityAsync(customer.Client));
+
+        await DeactivateAsync(secondShop);
+        Assert.Equal(new Dictionary<Guid, bool> { [first] = false, [second] = false }, await CartAvailabilityAsync(customer.Client));
+
+        await ShopCommandAsync(shops => shops.ActivateAsync(admin, firstShop.Id, Quote(firstClosed.Version)));
+        Assert.Equal(new Dictionary<Guid, bool> { [first] = true, [second] = false }, await CartAvailabilityAsync(customer.Client));
+    }
+
+    [Fact]
+    public async Task ACartWithUnavailableItems_IsStillOnlyItsOwnersCart()
+    {
+        var (owner, shop, product, _) = await CustomerWithCartItemAsync();
+        var (other, _, otherProduct, _) = await CustomerWithCartItemAsync();
+        await DeactivateAsync(shop);
+        var stored = await CartStateAsync(owner.Id);
+        var itemId = await QueryAsync(db => db.CartItems.Where(row => row.ProductId == product).Select(row => row.Id).SingleAsync());
+
+        Assert.Equal(new Dictionary<Guid, bool> { [product] = false }, await CartAvailabilityAsync(owner.Client));
+        Assert.Equal(new Dictionary<Guid, bool> { [otherProduct] = true }, await CartAvailabilityAsync(other.Client));
+        AssertProblem(await SendAsync(other.Client, HttpMethod.Put, $"/api/v1/cart/items/{itemId}", new { quantity = 9 }), 404, "cart_item_not_found");
+        AssertProblem(await SendAsync(other.Client, HttpMethod.Delete, $"/api/v1/cart/items/{itemId}"), 404, "cart_item_not_found");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(anonymous, HttpMethod.Get, "/api/v1/cart")).Status);
+        Assert.Equal(stored, await CartStateAsync(owner.Id));
+    }
+
+    [Fact]
+    public async Task ReadingACart_TakesTwoStatements_HoweverManyItemsItHas()
+    {
+        var (customer, shop, _, category) = await CustomerWithCartItemAsync();
+        var small = await CaptureCartReadAsync(customer.Id);
+
+        var more = new List<Guid>();
+        for (var i = 0; i < 24; i++) more.Add(await SeedProductAsync(shop.Id, category, $"Bulk {i} {Guid.NewGuid():N}"));
+        await AddCartItemRowsAsync(customer.Id, [.. more]);
+        var large = await CaptureCartReadAsync(customer.Id);
+
+        Assert.Equal((1, 25), (small.Items, large.Items));
+        Assert.Equal(2, small.Statements.Count);
+        Assert.Equal(small.Statements, large.Statements);
+        output.WriteLine(large.Statements[1]);
+        output.WriteLine(large.Plan);
+    }
+
+    /// <summary>A signed-in customer with one product of a new, live shop in the cart.</summary>
+    private async Task<(Customer Customer, AdminShopDetailDto Shop, Guid Product, Guid Category)> CustomerWithCartItemAsync()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..10];
+        var category = await SeedCategoryAsync(tag);
+        var shop = await CreateLiveShopAsync(ShopOperatedByCodes.Dharma, $"Cart {tag}");
+        var product = await SeedProductAsync(shop.Id, category, $"Cart item {tag}");
+        var customer = await SignInAsync();
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(customer.Client, HttpMethod.Post, "/api/v1/cart/items", new { productId = product, quantity = 2 })).Status);
+        return (customer, shop, product, category);
+    }
+
+    private Task<AdminShopDetailDto> DeactivateAsync(AdminShopDetailDto shop) =>
+        ShopCommandAsync(shops => shops.DeactivateAsync(admin, shop.Id, new ShopDeactivationInput("temporarily_closed"), Quote(shop.Version)));
+
+    private Task UpdateProductAsync(Guid productId, Action<ProductRecord> change) => ExecuteAsync(async db =>
+    {
+        change(await db.Products.SingleAsync(row => row.Id == productId));
+        await db.SaveChangesAsync();
+    });
+
+    private Task AddCartItemRowsAsync(Guid customerId, params Guid[] products) => ExecuteAsync(async db =>
+    {
+        var cartId = await db.Carts.Where(row => row.CustomerId == customerId).Select(row => row.Id).SingleAsync();
+        var now = DateTimeOffset.UtcNow;
+        db.CartItems.AddRange(products.Select(product => new CartItemRecord
+        {
+            Id = Guid.NewGuid(), CartId = cartId, ProductId = product, Quantity = 1, UnitPrice = 99.00m, Currency = "INR", CreatedAtUtc = now, UpdatedAtUtc = now
+        }));
+        await db.SaveChangesAsync();
+    });
+
+    private static async Task<Dictionary<Guid, bool>> CartAvailabilityAsync(HttpClient client) =>
+        Availability(await SendAsync(client, HttpMethod.Get, "/api/v1/cart"));
+
+    private static Dictionary<Guid, bool> Availability(Reply cart)
+    {
+        Assert.Equal(HttpStatusCode.OK, cart.Status);
+        return cart.Body.GetProperty("items").EnumerateArray().ToDictionary(item => item.GetProperty("productId").GetGuid(), item => item.GetProperty("available").GetBoolean());
+    }
+
+    /// <summary>An available cart can be ordered; any other is refused, kept as it was, and creates no order.</summary>
+    private async Task AssertCartAgreesWithCheckoutAsync(Customer customer, bool expected)
+    {
+        var addressId = await CreateAddressAsync(customer.Client);
+        var stored = await CartStateAsync(customer.Id);
+        var reply = await CheckoutAsync(customer.Client, addressId, $"r1-{Guid.NewGuid():N}");
+        if (expected) Assert.Equal(HttpStatusCode.Created, reply.Status);
+        else
+        {
+            AssertProblem(reply, 409, "product_unavailable");
+            Assert.Equal(stored, await CartStateAsync(customer.Id));
+        }
+        Assert.Equal(expected ? 1 : 0, await QueryAsync(db => db.Orders.CountAsync(order => order.CustomerId == customer.Id)));
+    }
+
+    /// <summary>Reads the cart through the real store and returns the SQL it sent, with the plan of the item query.</summary>
+    private async Task<(int Items, List<string> Statements, string Plan)> CaptureCartReadAsync(Guid customerId)
+    {
+        var capture = new CommandCapture();
+        var connectionString = await QueryAsync(db => Task.FromResult(db.Database.GetConnectionString()!));
+        await using var db = new DharmaDbContext(new DbContextOptionsBuilder<DharmaDbContext>()
+            .UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)).AddInterceptors(capture).Options);
+        var cart = await new EfCartStore(db).ReadAsync(customerId, CancellationToken.None);
+        var statements = capture.Statements.ToList();
+
+        await db.Database.OpenConnectionAsync();
+        await using var explain = db.Database.GetDbConnection().CreateCommand();
+        explain.CommandText = "EXPLAIN FORMAT=TREE " + statements[^1];
+        foreach (var (name, value) in capture.LastParameters)
+        {
+            var parameter = explain.CreateParameter();
+            (parameter.ParameterName, parameter.Value) = (name, value);
+            explain.Parameters.Add(parameter);
+        }
+        return (cart.Items.Count, statements, (string)(await explain.ExecuteScalarAsync())!);
+    }
+
+    private sealed class CommandCapture : DbCommandInterceptor
+    {
+        public List<string> Statements { get; } = [];
+        public List<(string Name, object? Value)> LastParameters { get; private set; } = [];
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            Statements.Add(command.CommandText);
+            LastParameters = command.Parameters.Cast<DbParameter>().Select(parameter => (parameter.ParameterName, parameter.Value)).ToList();
+            return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+        }
     }
 
     // ---- shops and catalog ----

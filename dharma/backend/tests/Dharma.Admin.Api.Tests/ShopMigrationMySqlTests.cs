@@ -218,6 +218,107 @@ public sealed class ShopMigrationMySqlTests(ITestOutputHelper output)
 
         DatabaseState.AssertSame(before, await DatabaseState.CaptureAsync(connection), "after the rolled-back rule checks");
     }
+
+    /// <summary>
+    /// Spellings that the column's collation (utf8mb4_0900_ai_ci) treats as equal to a canonical value, or nearly so.
+    /// Characters outside ASCII are escaped, because several of them look the same or are invisible.
+    /// </summary>
+    private static readonly string[] NonCanonicalOperatedBy =
+    [
+        // Case.
+        "dharma", "DHARMA", "dHARMA", "DharmA", "partner", "PARTNER", "pARTNER", "PartneR",
+        // Accents: precomposed, then as a combining mark.
+        "Dh\u00E2rma", "Dharm\u00E1", "\u1E0Charma", "P\u00E4rtner", "Partn\u00E9r", "Part\u00F1er",
+        "Dha\u0302rma", "Partne\u0301r",
+        // Full-width letters, invisible characters and spaces.
+        "\uFF24harma", "\uFF30artner", "Dha\u200Brma", "Partner\u200D", "Dharma\0", "Partner\0",
+        "Dharma ", " Dharma", "Partner ", " Partner", "Dharma\t", "Partner\n",
+        // Not an operating type at all.
+        "", "Other"
+    ];
+
+    [Fact]
+    public async Task TheDatabase_AcceptsOnlyTheExactOperatingTypeValues_AndARefusedWriteChangesNothing()
+    {
+        await using var database = MigrationDatabase.CreateNew();
+        await database.MigrateToAsync(ShopMigrationKit.PreviousMigration);
+        var seeded = await PreMigrationData.SeedAsync(database, withSeedShop: true);
+        await database.MigrateToAsync(ShopMigrationKit.ShopMigration);
+        await using var connection = await database.OpenAsync();
+
+        // No transaction: every statement commits on its own, so anything a refused write left behind would stay.
+        async Task<int> WriteAsync(string sql, string operatedBy, Guid? owner, Guid id)
+        {
+            await using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@operatedBy", operatedBy);
+            command.Parameters.AddWithValue("@owner", owner?.ToString());
+            command.Parameters.AddWithValue("@id", id.ToString());
+            command.Parameters.AddWithValue("@validId", Guid.NewGuid().ToString());
+            return await command.ExecuteNonQueryAsync();
+        }
+        const string columns = "INSERT INTO `pooja_shops` (`Id`, `OperatedBy`, `OwnerUserId`, `Name`, `IsActive`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ";
+        const string row = "(@id, @operatedBy, @owner, 'Spelling test', 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))";
+        const string insert = columns + row;
+        const string insertAfterAValidRow = columns + "(@validId, 'Dharma', NULL, 'Valid row', 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)), " + row;
+        const string updateType = "UPDATE `pooja_shops` SET `OperatedBy` = @operatedBy WHERE `Id` = @id";
+        const string updateTypeAndOwner = "UPDATE `pooja_shops` SET `OperatedBy` = @operatedBy, `OwnerUserId` = @owner, `Name` = 'Changed' WHERE `Id` = @id";
+
+        var before = await DatabaseState.CaptureAsync(connection);
+        var wronglyAccepted = new List<string>();
+        var refused = 0;
+        async Task RefusedAsync(string what, string sql, string operatedBy, Guid? owner, Guid id)
+        {
+            try
+            {
+                await WriteAsync(sql, operatedBy, owner, id);
+                wronglyAccepted.Add($"{what} {Uri.EscapeDataString(operatedBy)} owner={(owner is null ? "none" : "set")}");
+            }
+            catch (MySqlException error) when (error.Number == ShopMigrationKit.CheckConstraintViolated)
+            {
+                Assert.Contains(ShopRules.OwnershipCheckConstraint, error.Message, StringComparison.Ordinal);
+                refused++;
+            }
+        }
+
+        foreach (var value in NonCanonicalOperatedBy)
+        {
+            // With and without an owner, so the owner half of the rule can never be the reason for both refusals.
+            foreach (var owner in new Guid?[] { null, seeded.PartnerOwnerId })
+            {
+                await RefusedAsync("insert", insert, value, owner, Guid.NewGuid());
+                await RefusedAsync("multi-row insert", insertAfterAValidRow, value, owner, Guid.NewGuid());
+                await RefusedAsync("update", updateTypeAndOwner, value, owner, seeded.PartnerShopId);
+            }
+            // Changing only the type of a valid shop; its owner stays as it is.
+            await RefusedAsync("respell partner shop", updateType, value, null, seeded.PartnerShopId);
+            await RefusedAsync("respell Dharma shop", updateType, value, null, seeded.SeedShopId);
+        }
+
+        Assert.True(wronglyAccepted.Count == 0, $"{wronglyAccepted.Count} writes were accepted:\n{string.Join('\n', wronglyAccepted)}");
+        Assert.Equal(NonCanonicalOperatedBy.Length * 8, refused);
+        DatabaseState.AssertSame(before, await DatabaseState.CaptureAsync(connection), "after the refused writes");
+
+        // The canonical values are accepted by insert and by update, stored byte for byte, and readable by the application.
+        var (dharmaShop, partnerShop) = (Guid.NewGuid(), Guid.NewGuid());
+        Assert.Equal(1, await WriteAsync(insert, "Dharma", null, dharmaShop));
+        Assert.Equal(1, await WriteAsync(insert, "Partner", seeded.PartnerOwnerId, partnerShop));
+        Assert.Equal(1, await WriteAsync(updateTypeAndOwner, "Partner", seeded.PartnerOwnerId, seeded.SeedShopId));
+        Assert.Equal(1, await WriteAsync(updateTypeAndOwner, "Dharma", null, seeded.PartnerShopId));
+        var expected = new Dictionary<Guid, ShopOperatedBy>
+        {
+            [dharmaShop] = ShopOperatedBy.Dharma, [partnerShop] = ShopOperatedBy.Partner,
+            [seeded.SeedShopId] = ShopOperatedBy.Partner, [seeded.PartnerShopId] = ShopOperatedBy.Dharma
+        };
+        foreach (var (id, operatedBy) in expected)
+            Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes(operatedBy.ToString())),
+                await ShopMigrationKit.ScalarAsync(connection, $"SELECT HEX(`OperatedBy`) FROM `pooja_shops` WHERE `Id` = '{id}'"));
+        await using (var db = database.CreateContext())
+        {
+            var read = await db.PoojaShops.AsNoTracking().ToDictionaryAsync(shop => shop.Id, shop => shop.OperatedBy);
+            Assert.All(expected, pair => Assert.Equal(pair.Value, read[pair.Key]));
+        }
+        output.WriteLine($"{refused} writes of {NonCanonicalOperatedBy.Length} non-canonical values refused; 4 canonical writes accepted");
+    }
 }
 
 /// <summary>
@@ -458,7 +559,8 @@ internal static class ShopMigrationKit
             "WHERE tc.`TABLE_SCHEMA` = DATABASE() AND tc.`TABLE_NAME` = 'pooja_shops' AND tc.`CONSTRAINT_TYPE` = 'CHECK'");
         var check = Assert.Single(checks);
         Assert.Equal((ShopRules.OwnershipCheckConstraint, "YES"), (check[0], check[1]));
-        Assert.Contains("`OperatedBy`", check[2], StringComparison.Ordinal);
+        // Both values are compared byte for byte, not with the column's case- and accent-insensitive collation.
+        Assert.Equal(2, check[2].Split("cast(`OperatedBy` as char charset binary) = ").Length - 1);
         Assert.Contains("`OwnerUserId` is null", check[2], StringComparison.Ordinal);
         Assert.Contains("`OwnerUserId` is not null", check[2], StringComparison.Ordinal);
 

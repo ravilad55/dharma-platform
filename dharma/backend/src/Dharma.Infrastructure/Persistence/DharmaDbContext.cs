@@ -290,10 +290,11 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
 
         modelBuilder.Entity<PoojaShopRecord>(entity =>
         {
-            // Dharma-operated shops have no owner; partner-operated shops always have one.
+            // Dharma-operated shops have no owner; partner-operated shops always have one. The binary comparison
+            // accepts only the exact spellings, whatever the column's collation.
             entity.ToTable("pooja_shops", table => table.HasCheckConstraint(
                 ShopRules.OwnershipCheckConstraint,
-                "(`OperatedBy` = 'Dharma' AND `OwnerUserId` IS NULL) OR (`OperatedBy` = 'Partner' AND `OwnerUserId` IS NOT NULL)"));
+                "(CAST(`OperatedBy` AS BINARY) = 'Dharma' AND `OwnerUserId` IS NULL) OR (CAST(`OperatedBy` AS BINARY) = 'Partner' AND `OwnerUserId` IS NOT NULL)"));
             entity.HasKey(shop => shop.Id);
             entity.Property(shop => shop.Name).HasMaxLength(ShopRules.NameMaxLength).IsRequired();
             entity.Property(shop => shop.OperatedBy).HasConversion<string>().HasMaxLength(ShopRules.OperatedByMaxLength).IsRequired();
