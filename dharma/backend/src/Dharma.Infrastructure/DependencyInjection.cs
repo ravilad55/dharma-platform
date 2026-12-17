@@ -40,6 +40,9 @@ public static class DependencyInjection
         services.AddScoped<IProductAdminStore, EfProductAdminStore>();
         services.AddScoped<IProductAdministrationService, ProductAdministrationService>();
         services.AddScoped<IShopAdministrationService, ShopAdministrationService>();
+        services.AddScoped<IInventoryStore, EfInventoryStore>();
+        services.AddScoped<InventoryTransactionRunner>();
+        services.AddScoped<IInventoryAdministrationService, InventoryAdministrationService>();
         AddProductImageStorage(services, configuration, environment);
         services.AddScoped<IPanditQueryService, EfPanditQueryService>();
         services.AddScoped<IAvailabilityQueryService, EfAvailabilityQueryService>();

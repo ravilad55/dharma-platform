@@ -11,6 +11,15 @@ public sealed class ConcurrencyConflictException(string message, Exception? inne
 /// <summary>A unique index rejected the change (for example a duplicate name or SKU).</summary>
 public sealed class DuplicateKeyException(string message, Exception? innerException = null) : Exception(message, innerException);
 
+/// <summary>The transaction lost against another one, by a deadlock or a lock timeout, and was rolled back. Repeating it is safe.</summary>
+public sealed class LockConflictException(string message, Exception? innerException = null) : Exception(message, innerException);
+
+/// <summary>
+/// The commit was sent, but the database did not confirm it. The change may or may not have been saved, so this must never
+/// be treated as a rollback.
+/// </summary>
+public sealed class CommitOutcomeUnknownException(string message, Exception? innerException = null) : Exception(message, innerException);
+
 /// <summary>
 /// Optimistic concurrency based on a row's existing <c>UpdatedAtUtc</c> column, which is the EF Core
 /// concurrency token. Every write sets it to a value strictly later than the one it replaces, at

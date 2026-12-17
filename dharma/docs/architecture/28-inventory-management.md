@@ -1,8 +1,8 @@
 # 28 Inventory Management (E-commerce Admin Phase 2)
 
-Status (2026-12-16): **step 1 (§15) is implemented, tested and accepted. The design of step 2 is approved; only its parts 1 and 2
-(domain rules, stock-count table) are implemented, and part 2 is in review (§19). No operation, endpoint or page for inventory exists yet,
-and nothing else in this document is implemented.** Neither inventory migration is applied to the development database. The grants script
+Status (2026-12-16): **step 1 (§15) is implemented, tested and accepted. The design of step 2 is approved. Its parts 1 and 2
+(domain rules, stock-count table), 3A (transaction infrastructure) and 3B.1 (opening stock, §19.4) are accepted. Part 3B.2 (stock receipts, §19.5) is implemented
+and tested, but not accepted yet. Neither has an endpoint. Adjustments, write-offs, stock counts, all endpoints and all pages are missing, and nothing else in this document is implemented.** Neither inventory migration is applied to the development database. The grants script
 was tested on an isolated MySQL 8.4.11 server and has not been executed against the development database (§18).
 The business decisions D1–D7 and B8 (§1), the technical decisions T1–T4, T12, T15 and T17 and step 1 are approved. The other technical
 recommendations (§17) still need approval before the step that uses them. The open questions in §16 block later steps, as listed there.
@@ -758,7 +758,26 @@ Fields, endpoints and portal parts for reservations, shortages and returns appea
 `acceptShortage` is the number of reserved units the person has agreed to mark as missing, as shown in the preview (default 0).
 If the real number is higher, the answer is `409 shortage_confirmation_required` with the affected orders, and nothing is saved.
 
-Every stock change returns the same `InventoryItemDto`, plus the `movements` it wrote:
+**Answer of a stock change [approved on 2026-12-16 for part 3B; implemented for opening stock and receipts, §19.4 and §19.5].** The five operations return only facts that were recorded
+with the change. A repeated request therefore gets the same answer as the first, also after later changes:
+
+| Returned | From |
+|---|---|
+| `productId`, `shopId` | Movement or count |
+| `onHand`, `reserved`, `available` after the operation | Movement, or count if there was no difference |
+| `version`, `updatedAtUtc` after the operation | Time of the movement, or `ResultVersionUtc` of the count |
+| `movements`: id, number, type, reason, quantities before and after, change, reference number, note, actor | Movement |
+| `count` (stock count only): id, expected and counted quantity, note | Count |
+| `lowStockThreshold`, **opening stock only** | The request. Its fingerprint contains the threshold, so a repeated request has the same one |
+
+- **Not returned**, because it can change later: low-stock threshold (except above), stock status, product name, SKU, shop name and unit (§19.2).
+  The client reads them from `GET {scope}/inventory/{productId}`.
+- Whether an answer is a repetition does not change its body.
+- **The answer itself is not stored**, neither as JSON nor in extra columns. The movement or count, with its request key and fingerprint, is
+  the stored result (T12 stays as it is). A stored copy would keep names and the format of the API in a ledger that can never be changed.
+- `actorName` is not part of this answer. The movement history supplies it, for administrators only.
+
+`GET {scope}/inventory/{productId}` returns the full, current `InventoryItemDto`. Example of a change:
 
 ```http
 POST /api/v1/partner/shops/{shopId}/inventory/{productId}/receipts
@@ -769,15 +788,25 @@ Idempotency-Key: 5f0c…
 
 ```json
 {
+  "productId": "…", "shopId": "…",
+  "onHand": 62, "reserved": 5, "available": 57,
+  "updatedAtUtc": "2026-12-16T10:15:00.123456+00:00", "version": "v1-…",
+  "movements": [
+    { "id": "…", "number": 14, "type": "receipt", "onHandBefore": 12, "onHandDelta": 50, "onHandAfter": 62,
+      "reservedDelta": 0, "reservedAfter": 5, "actor": "partner", "referenceNumber": "INV-20261216-001" }
+  ]
+}
+```
+
+`InventoryItemDto`, the answer of the `GET`:
+
+```json
+{
   "productId": "…", "productName": "Brass Diya Set", "sku": "DIY-BR-001",
   "shopId": "…", "shopName": "Dharma Samagri Store",
   "onHand": 62, "reserved": 5, "available": 57, "shortage": 0,
   "unit": "pack", "stockStatus": "in_stock", "lowStockThreshold": 10, "trackingMode": "none",
-  "updatedAtUtc": "2026-12-16T10:15:00.123456+00:00", "version": "v1-…",
-  "movements": [
-    { "number": 14, "type": "receipt", "onHandBefore": 12, "onHandDelta": 50, "onHandAfter": 62,
-      "reservedDelta": 0, "reservedAfter": 5, "actor": "partner", "referenceNumber": "INV-20261216-001" }
-  ]
+  "updatedAtUtc": "2026-12-16T10:15:00.123456+00:00", "version": "v1-…"
 }
 ```
 
@@ -828,7 +857,7 @@ checked **before** `If-Match`. Otherwise a retry after a timeout would fail with
 | `409 order_expired` | Confirmed after the deadline. The order is now cancelled |
 | `409 reservation_missing` | Dispatch of an order that never reserved stock (§14.4) |
 | `409 idempotency_conflict` | Same key, different content |
-| `409 inventory_busy` | Still locked after three attempts. Trying again is safe |
+| `409 inventory_busy` | Still locked after three attempts. Temporary. The client repeats the request **with the same key**; a new key could apply the change twice (§19.2) |
 | `503 inventory_outcome_unknown` | The database did not confirm whether the change was saved (§19.2). The client repeats the request with the same key |
 | `412 version_mismatch`, `428 precondition_required` | As for products and shops |
 | `422 insufficient_stock`, `product_unavailable` (cart) | Not enough stock; not configured or not for sale |
@@ -860,7 +889,8 @@ Consistency:
 - Reuse `DataTable`, `SearchFilterBar`, `ActionMenu`, `FormDialog`, `ConfirmDialog`, `StatCard` and `StateViews`, and one shared view for
   both roles, as `ProductCatalogView` does.
 - The portal must keep the same `Idempotency-Key` when a failed request is repeated, and create a new one after success or after an
-  edit. The mobile app already does this for orders.
+  edit. The mobile app already does this for orders. This includes `409 inventory_busy`, `503 inventory_outcome_unknown`, `500` and no
+  answer at all: in each of these cases an earlier request with the key may have been saved.
 - The shop filter must search on the server. Today's filter lists only the first 100 shops (G4b in [27](27-shop-management.md) §9.5).
 
 ## 12. Authorization
@@ -896,8 +926,8 @@ exist.
 2. **One transaction** contains the balance, ledger, reservation, order and audit changes. Either all are saved or none.
 3. **Lock first, then read and decide, with the isolation level `READ COMMITTED`** for all transactions in this section. With MySQL's
    default, `REPEATABLE READ`, ordinary reads after the lock could still return old reservations, cases or batches, and range locks would
-   also block neighbouring products. `ITransactionBoundary` cannot set the level today and needs an option for it. Existing callers stay
-   unchanged. The inventory row must not be loaded earlier in the same `DbContext`, because EF Core keeps values it has already loaded.
+   also block neighbouring products. `ITransactionBoundary` has an overload with `TransactionSettings` for this (part 3A). Existing callers
+   are unchanged. The inventory row must not be loaded earlier in the same `DbContext`, because EF Core keeps values it has already loaded.
 4. **Always lock in the same order:** cart, shop (shared), order, then inventory rows by `ProductId`. Lock inventory rows one at a time
    by primary key. This prevents most deadlocks. **It applies to every operation, including expiry and customer cancellation.**
    - Reason: inserting a row also locks the rows that its foreign keys refer to. A movement locks its shop and, if it has one, its order.
@@ -906,7 +936,7 @@ exist.
    - Reservations, cases and batches are changed only while the product's inventory row is locked. They need no locks of their own.
 5. **Write the balance once per operation,** with its final values. Otherwise intermediate values could violate a constraint.
 6. **Retry** deadlocks and lock timeouts up to three times, with a fresh context, then answer `409 inventory_busy`. After a lock
-   timeout MySQL undoes only the last statement, so the transaction must be rolled back explicitly.
+   timeout MySQL undoes only the last statement, so the transaction must be rolled back explicitly. The answer asks for the same key.
 7. **Wait briefly.** A lock timeout of about 5 seconds for these operations, instead of MySQL's default of 50.
 
 **Why a row lock?** The alternatives would also be safe:
@@ -1109,6 +1139,9 @@ step 9 on. It must not change an existing catalogue.
 
 Each step is approved, tested and reviewed separately.
 
+**Status (2026-12-16):** step 1 is accepted. Step 2 is in progress: parts 1, 2, 3A and 3B.1 are accepted, part 3B.2 awaits its review, the rest of part 3B and
+the endpoints are not started (§19.1). Steps 3–10 are not started. Neither M1 nor M1b is applied to the development database.
+
 | Step | Content | Migration | Visible effect |
 |---|---|---|---|
 | **1** | Quantity rules, M1, ledger protection, database grants | M1 | None |
@@ -1234,8 +1267,8 @@ Still to be changed:
 The tables of step 1 also follow T1 (balance plus ledger), T2 (no row = `NotConfigured`), T3 (no shop column on the balance) and
 T17 (unit on the inventory record).
 
-**Stop point: step 1 and part 1 of step 2 were accepted on 2026-12-16. Part 2 is in review. Part 3 does not start before it has been
-explicitly approved.**
+**Stop point: step 1 and parts 1, 2, 3A and 3B.1 of step 2 were accepted on 2026-12-16. Part 3B.2 (stock receipts) awaits its review. Adjustments,
+write-offs and stock counts do not start before they have been explicitly approved.**
 
 ## 18. Step 1 as implemented (2026-12-16)
 
@@ -1284,8 +1317,12 @@ Details that the design had left open:
 | Part | Content | State |
 |---|---|---|
 | 1 | Domain rules: calculation of the five operations, reasons, request key, fingerprint, unit rule (T17) | **Implemented**, accepted |
-| 2 | `inventory_stock_counts` with its constraints, migration M1b, append-only guard, grants script | **Implemented**, in review |
-| 3 and later | Everything in §19.2 and §19.3, and the endpoints below | **Not implemented.** Each part needs its own approval |
+| 2 | `inventory_stock_counts` with its constraints, migration M1b, append-only guard, grants script | **Implemented**, accepted |
+| 3A | Transaction, locks, retry, duplicate protection, unknown outcome and audit, shared by all five operations (§19.2) | **Implemented**, accepted |
+| 3B.1 | Opening stock: application service and persistence, without an endpoint (§19.4) | **Implemented**, accepted |
+| 3B.2 | Stock receipts: application service and persistence, without an endpoint (§19.5) | **Implemented and tested.** Not accepted yet |
+| 3B, rest | Adjustment, write-off and stock count, with what §19.3 leaves to them | **Not implemented.** Each part needs its own approval |
+| Later | The endpoints below, for administrators and partners | **Not implemented.** Needs its own approval |
 
 Approved endpoints of step 2, for administrators and partners: the five `POST` operations (opening stock, receipt, adjustment, write-off, stock
 count), `GET …/inventory/{productId}`, which supplies the version that a count sends in `If-Match`, and `GET …/inventory/{productId}/movements`.
@@ -1296,9 +1333,10 @@ count), `GET …/inventory/{productId}`, which supplies the version that a count
 | Request key and fingerprint | `InventoryRequestKey`, `InventoryRequestFingerprint` in `InventoryRequest.cs` |
 | Table | `InventoryStockCountRecord`, `DharmaDbContext`, migration `20261216144726_AddInventoryStockCounts` |
 | Protection | Guard in `DharmaDbContext`, `scripts/db/runtime-user-grants.sql` |
-| Tests | `InventoryStockTests`, `InventoryRequestTests`, `InventoryStockCountMySqlTests`, `RuntimeGrantsMySqlTests`, `AppendOnlyGuardTests`, `LedgerProtectionTests` |
+| Transaction (3A) | `InventoryTransactionRunner`, `InventoryCommand`, `InventoryTransaction` in `PoojaSamagri/Application/InventoryTransactions.cs`; `IInventoryStore` and `EfInventoryStore`; `TransactionSettings` overload of `ITransactionBoundary` |
+| Tests | `InventoryStockTests`, `InventoryRequestTests`, `InventoryStockCountMySqlTests`, `RuntimeGrantsMySqlTests`, `AppendOnlyGuardTests`, `LedgerProtectionTests`; for 3A `InventoryTransactionRunnerTests`, `InventoryTransactionMySqlTests`, `InventoryStoreAccessTests` |
 
-### 19.2 Transaction, retry and unknown outcome [approved, not implemented]
+### 19.2 Transaction, retry and unknown outcome [approved, implemented in part 3A]
 
 - Balance, movement, count record and success audit are saved together or not at all. If the success audit fails, everything is rolled back
   and the key stays free. Refusals are audited as `Denied` after the rollback.
@@ -1311,7 +1349,48 @@ count), `GET …/inventory/{productId}`, which supplies the version that a count
 - The response of an operation does not contain the unit. The ledger does not store it and it may still be corrected, so a repeated request could
   otherwise get a different answer than the first. The product details contain it.
 
-### 19.3 What the operations of part 3 must ensure [required, not implemented]
+**Details that the design had left open, as implemented in part 3A:**
+
+| Situation | Behaviour |
+|---|---|
+| Any error of the commit itself | Unknown, whatever the error says. Only looking up the key under the row lock settles it |
+| Another error before that lookup, for example no connection or the shop has changed hands | Still unknown. A connection error uses up one of the three attempts; a refusal ends in `503` at once, because `404` would claim that nothing was saved |
+| Key looked up and not found | The first commit saved nothing. From here on the normal answers apply again |
+| Outcome stays unknown | No audit record, because both `Denied` and `Failed` say that nothing was changed. An error is logged with the stored request key |
+| Still locked after three attempts | `409 inventory_busy`, audited as `Failed`. This call saved nothing, but **an earlier call with the same key may have**, and its answer may have been lost. The message therefore says nothing about what was saved: "This stock is being changed by someone else right now. Send the same request again with the same Idempotency-Key." |
+| Duplicate key in all three attempts | A defect, not a race: the error is passed on and audited as `Failed` |
+| Connection lost before the commit | Not repeated, because it is not on the approved list. Nothing was saved |
+| Repeated request, same content | First result, no audit record. Other content: `409 idempotency_conflict`, audited as `Denied` |
+| Time of a movement | Equal to the version it gives the inventory record, so a repeated request can return the same version |
+
+### 19.3 What every operation must ensure [points 1–4 and 6 implemented in part 3A, except `If-Match`]
+
+Part 3A also takes shop, product, person, time and key from the request and not from the operation, and links a count to its own movement.
+
+**What an operation can record.** The runner calculates the change again with `InventoryStock`, from the locked balance, and refuses any
+difference before anything is written. A refusal here is a programming error (`500`), not an answer for a client.
+
+| Operation | Type | Direction | Reason |
+|---|---|---|---|
+| Opening stock | `OpeningStock` | + or 0 | None |
+| Receipt | `Receipt` | + | None |
+| Adjustment | `Adjustment` | + | `found`, `entry_error`, `other` |
+| Adjustment | `Adjustment` | − | `lost`, `returned_to_supplier`, `entry_error`, `other` |
+| Write-off | `Damage` | − | `damaged`, `broken`, `contaminated` |
+| Write-off | `Wastage` | − | `wilted`, `spoiled`, `unsold_discarded` |
+| Stock count | `Adjustment`, or no movement without a difference | + or − | `stock_count` |
+
+**Stock changes only through the runner.** `IInventoryStore` is internal: only its implementation and two test projects can see it, and an
+architecture test allows no other use, also inside its own project. The store itself saves a balance only with the movement that leads to it
+(and a movement only with its balance), only for a shop and product locked in the same transaction, and only if the success audit is saved with
+it. A count must fit its movement in product, shop and quantity, also without a difference.
+
+**Left to part 3B** (done for opening stock, §19.4, and receipts, §19.5; open for the other three operations):
+- `If-Match`; calling `InventoryStock` and turning its refusals into answers.
+- The quantity, reason and texts must be those of the fingerprint. The runner sees only the hash and cannot compare them.
+- Required notes (§6.3), contact details in notes, and the length of notes and reference numbers. Too long a text is refused only by the database.
+- An administrator's route names no shop (§10.1). The operation reads the product's shop first and puts it into the request. The runner checks
+  it again in the transaction. No code moves a product to another shop; somebody who did so with SQL during an operation would not be noticed.
 
 The database cannot check these points (§6.5). In one `READ COMMITTED` transaction, in this order:
 
@@ -1328,3 +1407,61 @@ Before anything is written:
 - `ActorType` is `Admin` or `Partner`. `Customer` and `System` are refused for a staff operation.
 - `ActorUserId` is not empty. The calculation of the request key already refuses an empty id; the record needs the same check.
 - Notes are checked for contact details (§6.1). This belongs to the application layer, not to the domain rules of part 1.
+
+### 19.4 Opening stock (part 3B.1) [implemented, tested and accepted on 2026-12-16]
+
+`InventoryAdministrationService.OpenStockAsync` in `PoojaSamagri/Application/InventoryAdministration.cs`. It validates, decides and describes the
+result; everything else is the runner of part 3A, which was not changed. No endpoint calls it yet. There is no new table, column or migration.
+
+| Subject | Behaviour |
+|---|---|
+| Fields | As in §10.3. All invalid fields are named in one `400 inventory_invalid`, before the database is used. A missing quantity is not 0. A fraction is refused, never rounded |
+| Threshold | Whole number ≥ 0. Its only upper limit is the column's (2,147,483,647) |
+| Note | Trimmed, at most 500 characters, no phone numbers or email addresses (the check of the shop deactivation text). Required when an administrator opens stock in a **partner's** shop (§6.3), which is decided under the shop lock. Otherwise optional |
+| Reason, reference number | None (§6.2) |
+| Headers | `Idempotency-Key` is required. **No `If-Match`:** there is no version before the first stock (§10.1). The answer contains the first one |
+| Shop | Partner: the shop of the route. Administrator: read from the product before the transaction, and checked again in it |
+| Already configured | `409 inventory_already_configured`, audited as `Denied`, also if the stock was opened with 0. Nothing is overwritten |
+| Unit | Set once, with the inventory record. Correcting it (T17) belongs to the settings and is not implemented |
+| Answer | §10.3. `lowStockThreshold` is the one of the request. The unit is not returned |
+
+**No inventory record, so no row to lock.** Under `READ COMMITTED`, `FOR UPDATE` on a missing row locks nothing. Two requests can meet in two ways:
+
+| Moment | What keeps them apart |
+|---|---|
+| The other request has inserted its record, but not committed | `FOR UPDATE` finds the uncommitted record and waits for its transaction. Only then is the key looked up. This also settles an unconfirmed commit of the first stock (§19.2) |
+| Both have looked and found no record | The primary key of `inventory_items`. The later insert fails as a duplicate key, its whole transaction is rolled back, and the next attempt sees the saved record |
+
+Either way the second request gets the first result (same key and content), `409 idempotency_conflict` (same key, other content) or
+`409 inventory_already_configured` (other key). Unique `(ProductId, MovementNumber)` also allows only one movement with the number 1.
+
+**Tests:** `OpeningStockTests` (rules and answer, without a database) and `OpeningStockMySqlTests` (both moments above forced for all three cases, a
+receipt during an uncommitted opening, rollback, deadlock, lost and unconfirmed commits, audit failure). Both operations are the real ones.
+
+**Not yet effective for customers:** checkout ignores the inventory until step 9. A product without inventory can still be bought if it is active,
+approved and available.
+
+### 19.5 Stock receipts (part 3B.2) [implemented and tested on 2026-12-17, not accepted yet]
+
+`InventoryAdministrationService.ReceiveStockAsync`, next to opening stock and with the same division of work: the runner of part 3A was not changed.
+No endpoint calls it yet. There is no new table, column or migration.
+
+| Subject | Behaviour |
+|---|---|
+| Quantity | Required whole number from 1 to 1,000,000. A fraction is refused, never rounded |
+| Reference number | Optional, trimmed, at most 100 characters. Not checked for contact details, because bill numbers can look like phone numbers (§6.1) |
+| Note | As for opening stock (§19.4): optional, but required when an administrator receives stock in a **partner's** shop |
+| Reason | None (§6.2) |
+| Batch data (`lot`) | Not part of the request until step 7 |
+| Headers | `Idempotency-Key` is required. No `If-Match`: two people may each record a delivery, and both are right (§10.1). Another key is therefore another delivery, also with the same bill number |
+| No opening stock yet | `409 inventory_not_configured`, audited as `Denied`. Nothing is created, and the key stays free |
+| More than 1,000,000 units on hand afterwards | `400 inventory_invalid` for the field `quantity`, like a quantity that is too large by itself (§10.3). Decided under the row lock; not audited, like other invalid input |
+| What changes | On hand, number of the last movement and version. Reserved units, unit and threshold stay as they are |
+| Answer | §10.3, without a threshold |
+
+Receipts of one product wait for each other at its inventory record, so simultaneous deliveries are all added and none is lost. Open shortages are
+covered by a receipt (§8.4) only from M4 on; until then there are none.
+
+**Tests:** `StockReceiptTests` (rules and answer, without a database) and `StockReceiptMySqlTests` (a receipt during an uncommitted one, many at the same
+time, the maximum under concurrency, deadlock, lost and unconfirmed commits, audit failure). Both operations share `InventoryOperationMySqlTests` and
+`FakeInventoryDatabase`.

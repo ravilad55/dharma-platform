@@ -33,7 +33,7 @@ authentication-only.
 | `Action` | `varchar(100)` | Dotted lowercase code, e.g. `identity.role.assign`. |
 | `TargetType` | `varchar(100)` | Lowercase code, e.g. `user`. |
 | `TargetId` | `varchar(100)` | Identifier of the changed item. |
-| `Outcome` | `varchar(20)` | `Succeeded`, `Denied` or `Failed`. |
+| `Outcome` | `varchar(20)` | `Succeeded`, `Denied` or `Failed` (meaning: §3). |
 | `Reason` | `varchar(100)` NULL | Lowercase code (e.g. `last_admin`), never free text. |
 | `CorrelationId` | `varchar(128)` | Request `TraceIdentifier` / `X-Correlation-ID`. |
 | `Changes` | `json` NULL | `{ "before": {…}, "after": {…} }`, sanitized. |
@@ -68,10 +68,18 @@ Indexes: `OccurredAtUtc`; `(ActorUserId, OccurredAtUtc)`; `(TargetType, TargetId
   - *Succeeded* records are staged in the same DbContext and committed in the same transaction as
     the change (`ITransactionBoundary`). If the change rolls back, the success record rolls back
     with it, so there is never a success record for an undone change.
-  - *Denied* (business rule refused) and *Failed* (unexpected error) records are written after the
-    rollback, independently, so the attempt is still recorded.
+  - *Denied* and *Failed* records are written after the rollback, independently, so the attempt is
+    still recorded. In both cases the attempt itself changed nothing:
+    - *Denied*: a business or authorization rule refused the request. Repeating it gives the same
+      answer until the data or the request changes.
+    - *Failed*: no rule refused it, but it could not be completed. Usually an unexpected error
+      (`unexpected_error`), but also an expected, temporary technical failure such as
+      `inventory_busy` (the stock row stayed locked, doc 28 §19.2). Repeating it can succeed.
   - If writing a Denied/Failed record itself fails, the failure is logged (event 3001, no payload)
-    and the caller still gets the original error.
+    and the caller still gets the original error. Catalog and shop operations use event 3002 and
+    inventory operations event 3103 for this.
+  - A failure's details never reach the caller or the audit record, which holds only the reason code.
+    The caller gets a general `500` with a `correlationId`; the exception is in the server log.
 - **Sensitive data:** `AuditRedaction` replaces values of sensitive keys (password, OTP, token,
   secret, authorization, API/signing/private keys, credentials, cookies, card data, hashes, salt,
   pepper) and values that look like bearer tokens, JWTs or long opaque strings with `[REDACTED]`.

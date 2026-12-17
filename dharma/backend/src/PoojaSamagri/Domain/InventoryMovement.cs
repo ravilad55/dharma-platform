@@ -21,3 +21,30 @@ public enum InventoryActorType
     Customer = 3,
     System = 4
 }
+
+/// <summary>API codes for <see cref="InventoryMovementType"/>.</summary>
+public static class InventoryMovementTypeCodes
+{
+    public static string Of(InventoryMovementType type) => type switch
+    {
+        InventoryMovementType.OpeningStock => "opening_stock",
+        InventoryMovementType.Receipt => "receipt",
+        InventoryMovementType.Adjustment => "adjustment",
+        InventoryMovementType.Damage => "damage",
+        InventoryMovementType.Wastage => "wastage",
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown movement type.")
+    };
+}
+
+/// <summary>API codes for <see cref="InventoryActorType"/>.</summary>
+public static class InventoryActorTypeCodes
+{
+    public static string Of(InventoryActorType type) => type switch
+    {
+        InventoryActorType.Admin => "admin",
+        InventoryActorType.Partner => "partner",
+        InventoryActorType.Customer => "customer",
+        InventoryActorType.System => "system",
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown actor type.")
+    };
+}

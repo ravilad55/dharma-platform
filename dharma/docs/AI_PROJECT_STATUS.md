@@ -22,9 +22,10 @@
   migration is applied to the local development database and verified there (§20.4). That is not
   production readiness. Everything that is still open is listed in
   `docs/architecture/27-shop-management.md` §9.5.
-- E-commerce Admin Phase 2, Inventory (2026-12-16): step 1 is implemented, tested and accepted. Step 2 has not
-  started. The migration of step 1 is not applied to the development database, so **do not start `Dharma.Api`
-  in Development from a version that contains it**: it would apply it. See §21.
+- E-commerce Admin Phase 2, Inventory (2026-12-16): step 1 and parts 1, 2, 3A and 3B.1 (opening stock) of step 2 are
+  accepted. Part 3B.2 (stock receipts) is implemented and tested and awaits its review. Neither operation has an endpoint. Adjustments, write-offs, stock counts and all
+  endpoints are not started. Roadmap: doc 28 §15 and §19.1. The inventory migrations are not applied to the development database, so **do not start `Dharma.Api`
+  in Development from a version that contains them**: it would apply them. See §21.
 
 ---
 
@@ -126,7 +127,7 @@ mobile/src/
 | Identity | Mostly done | Roles come from `user_roles` (JWT role claims, `/me` `roles`); admin OTP login; first-admin bootstrap command (§11). `User.IsActive` is checked only by the admin login, not by customer login or refresh. `MaxSessionsPerUser` and `RefreshTokenIdleLifetime` are unused. `RefreshRequest.DeviceId` is ignored. No production OTP/SMS provider (`DevelopmentOtpProvider` refuses outside Dev/Test). |
 | Customer | Partial | Addresses only. No profile, settings, favorites or support. |
 | PoojaSamagri (shop/product) | Managed (2026-12-15) | Administrators manage shops (§18–§20), categories and products (§16, §17); shop owners manage the products of their own shops. For customers the catalog is read-only, and its `LIKE` search does not escape `%`/`_`. |
-| Inventory | **Started** (2026-12-16) | Step 1 only: quantity rules and the migration for `inventory_items` and `inventory_movements`, which is **not applied to any development database** (§21). Nothing uses the tables yet: there is no stock reservation, so concurrent checkouts can still oversell. |
+| Inventory | **Started** (2026-12-16) | Step 1 and parts 1–3A of step 2: rules, three tables and the transaction infrastructure (doc 28 §19.1). Opening stock (part 3B.1, doc 28 §19.4) is accepted; stock receipts (part 3B.2, §19.5) are implemented and tested but not accepted. The migrations are **not applied to any development database** (§21). No endpoint or page calls it yet, and the other operations are missing. Checkout does not look at the inventory: there is no stock reservation, so concurrent checkouts can still oversell. |
 | Order | Partial | Orders stay `Pending` forever: no payment and no transitions. Delivery fee and tax are hard-coded to 0. |
 | Pandit | Read-only | Slots come from the dev seeder only. No availability rules or exceptions, no reviews. |
 | Booking | **Missing** | No reservation, hold, state machine or `bookings` table. `booking_slots` has no unique (pandit, start) constraint and no row version. |
@@ -292,7 +293,7 @@ Starting `Dharma.Api` in Development applies every pending migration to the data
 - No `row_version`, `deleted_at` or general `created_by`/`updated_by` columns (only `users` has them).
 - The schema has an order-specific `order_idempotency_records`, not a generic `idempotency_records`.
 - The schema has `inbox_messages`, not `processed_events`.
-- **Migration written, not applied:** `inventory_items`, `inventory_movements` (§21).
+- **Migrations written, not applied:** `inventory_items`, `inventory_movements`, `inventory_stock_counts` (§21).
 - **Not yet created:** bookings/reservations, payments/webhooks/refunds, restaurants/menus,
   delivery, reviews, favorites, device tokens, partner organizations/memberships, settings, support.
 
@@ -1153,7 +1154,7 @@ Details, with the evidence for each check: doc 27 §9.6.
 
 ## 21. E-commerce Admin Phase 2, Inventory: step 1 (2026-12-16, accepted)
 
-Design and details: `docs/architecture/28-inventory-management.md` (§18 for what was built). Step 2 has not started.
+Design and details: `docs/architecture/28-inventory-management.md` (§18 for what was built; §19 for step 2).
 
 - **Built.** Piece/pack and whole-number rules in `PoojaSamagri/Domain`; migration
   `20261216070847_AddInventoryItemsAndMovements` with two new tables; the append-only guard for

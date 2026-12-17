@@ -339,7 +339,7 @@ public sealed partial class ShopAdministrationService(
         if (text is null || text.Length > ShopRules.DeactivationExplanationMaxLength) return text;
         if (text.Any(character => char.IsControl(character) && character is not ('\r' or '\n' or '\t')))
             errors.Add("explanation", "Remove control characters; only line breaks and tabs are allowed.");
-        if (ContainsPhoneLikeNumber(text) || EmailLike().IsMatch(text))
+        if (ContainsContactDetails(text))
             errors.Add("explanation",
                 $"Leave out phone numbers and email addresses: the explanation is kept in the audit trail. {ShopRules.PhoneLikeDigitCount} or more digits in a row, even with spaces, hyphens or brackets between them, count as a phone number; dates such as 2027-01-15 do not.");
         if (!string.Equals(AuditRedaction.RedactValue(text), text, StringComparison.Ordinal))
@@ -347,6 +347,9 @@ public sealed partial class ShopAdministrationService(
                 "Rephrase it: the audit trail hides text that looks like a credential (32 or more letters, digits or + / = _ in a row, a JWT, or \"bearer\" followed by a word), and would hide this whole explanation.");
         return text;
     }
+
+    /// <summary>Whether free text may hold a phone number or an email address. Also used for inventory notes.</summary>
+    internal static bool ContainsContactDetails(string text) => ContainsPhoneLikeNumber(text) || EmailLike().IsMatch(text);
 
     /// <summary>
     /// <see cref="ShopRules.PhoneLikeDigitCount"/> or more digits (any script) in a row, ignoring the

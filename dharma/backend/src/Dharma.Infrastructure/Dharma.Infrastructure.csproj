@@ -24,6 +24,11 @@
     <PackageReference Include="StackExchange.Redis" Version="2.8.31" />
   </ItemGroup>
 
+  <!-- For EfInventoryStore, which is internal like its interface. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dharma.Admin.Api.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -6,6 +6,13 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
   </ItemGroup>
 
+  <!-- IInventoryStore is internal: only its implementation and the tests may see it. Nobody else belongs on this list. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dharma.Infrastructure" />
+    <InternalsVisibleTo Include="Dharma.Unit.Tests" />
+    <InternalsVisibleTo Include="Dharma.Admin.Api.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
