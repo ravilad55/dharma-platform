@@ -175,13 +175,14 @@ public sealed class InventoryAdministrationService(InventoryTransactionRunner ru
             case StockRefusal.NotConfigured:
                 throw new CatalogAdminException("inventory_not_configured", 409, "This product has no opening stock yet. Enter the opening stock first.", audited: true);
             case StockRefusal.AboveMaximum:
-                // A wrong number, like one that is too large by itself, so it is answered the same way and not audited.
-                var errors = new FieldErrors(InvalidCode);
-                errors.Add("quantity", $"At most {InventoryRules.MaxQuantity} units can be on hand, and {balance!.Value.OnHand} already are.");
-                errors.ThrowIfAny();
-                break;
+                // Answered like a quantity that is too large by itself, but audited: the quantity is valid, and the current stock refuses it.
+                throw new CatalogAdminException(InvalidCode, 400, "Some fields are invalid.", audited: true, errors: new Dictionary<string, string[]>(StringComparer.Ordinal)
+                {
+                    ["quantity"] = [$"At most {InventoryRules.MaxQuantity} units can be on hand, and {balance!.Value.OnHand} already are."]
+                });
+            default:
+                throw new InvalidOperationException($"No answer for the refusal {decision.Refusal}.");
         }
-        throw new InvalidOperationException($"No answer for the refusal {decision.Refusal}.");
     }
 
     /// <summary>

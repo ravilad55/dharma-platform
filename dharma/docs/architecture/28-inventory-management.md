@@ -1455,7 +1455,7 @@ No endpoint calls it yet. There is no new table, column or migration.
 | Batch data (`lot`) | Not part of the request until step 7 |
 | Headers | `Idempotency-Key` is required. No `If-Match`: two people may each record a delivery, and both are right (§10.1). Another key is therefore another delivery, also with the same bill number |
 | No opening stock yet | `409 inventory_not_configured`, audited as `Denied`. Nothing is created, and the key stays free |
-| More than 1,000,000 units on hand afterwards | `400 inventory_invalid` for the field `quantity`, like a quantity that is too large by itself (§10.3). Decided under the row lock; not audited, like other invalid input |
+| More than 1,000,000 units on hand afterwards | `400 inventory_invalid` for the field `quantity`, the same code as for a quantity that is too large by itself (§10.3). Decided under the row lock and audited as `Denied`, because the current stock refuses a valid quantity. A submitted quantity above 1,000,000 is invalid input: refused before the transaction and not audited |
 | What changes | On hand, number of the last movement and version. Reserved units, unit and threshold stay as they are |
 | Answer | §10.3, without a threshold |
 
@@ -1463,5 +1463,5 @@ Receipts of one product wait for each other at its inventory record, so simultan
 covered by a receipt (§8.4) only from M4 on; until then there are none.
 
 **Tests:** `StockReceiptTests` (rules and answer, without a database) and `StockReceiptMySqlTests` (a receipt during an uncommitted one, many at the same
-time, the maximum under concurrency, deadlock, lost and unconfirmed commits, audit failure). Both operations share `InventoryOperationMySqlTests` and
+time, the maximum under concurrency, deadlock, lost and unconfirmed commits, failure of the success and of the `Denied` audit). Both operations share `InventoryOperationMySqlTests` and
 `FakeInventoryDatabase`.

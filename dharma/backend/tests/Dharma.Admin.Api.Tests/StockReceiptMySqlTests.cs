@@ -70,10 +70,10 @@ public sealed class StockReceiptMySqlTests(InventoryTransactionFixture shared) :
         Assert.Equal("inventory_not_configured 409", await host.TryReceiveAsync(AsOwner, unconfigured, Input));
         Assert.Equal("product_not_found 404", await host.TryReceiveAsync(AsOwner, foreign, Input));
         Assert.Equal("shop_not_found 404", await host.TryReceiveAsync(stranger, own, Input));
-        // Invalid input is not audited, also when only the locked rows show that it is invalid.
+        // Invalid input is not audited, also when only the locked shop shows that the note is missing.
         Assert.Equal("inventory_invalid 400", await host.TryReceiveAsync(AsAdmin, own, Input with { Note = null }));
         Assert.Equal("inventory_invalid 400", await host.TryReceiveAsync(AsOwner, own, Input with { Quantity = 2.5m }));
-        Assert.Equal("inventory_invalid 400", await host.TryReceiveAsync(AsOwner, own, Input with { Quantity = 999_989 }));
+        Assert.Equal("inventory_invalid 400", await host.TryReceiveAsync(AsOwner, own, Input with { Quantity = 1_000_001 }));
 
         Assert.Equal(new State("none", "", "Denied:inventory_not_configured"), await StateAsync(unconfigured));
         Assert.Equal(new State("1/0 Piece - #1", "1:OpeningStock+1", "Succeeded,Denied:shop_not_owned"), await StateAsync(foreign));
@@ -130,7 +130,42 @@ public sealed class StockReceiptMySqlTests(InventoryTransactionFixture shared) :
         var answers = await RunAsync(full, number => $"k{number}");
         Assert.Single(answers, answer => answer.StartsWith('{'));
         Assert.Equal(11, answers.Count(answer => answer == "inventory_invalid 400"));
-        Assert.Equal("1000000/0 Pack - #2", (await StateAsync(full)).Item);
+        Assert.Equal(new State("1000000/0 Pack - #2", "1:OpeningStock+999950,2:Receipt+50", ""), await StateAsync(full) with { Audits = "" });
+        Assert.Equal(11, (await StateAsync(full)).Audits.Split(',').Count(audit => audit == "Denied:inventory_invalid"));
+    }
+
+    /// <summary>
+    /// A valid quantity that the current stock has no room for: one Denied record and no other trace. If that record cannot be written
+    /// either, the person still gets the same answer.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AReceiptAboveTheMaximum_ChangesNothing_AndIsAnsweredAlsoIfItsAuditFails(bool auditWorks)
+    {
+        var product = await AddConfiguredAsync(12);
+        await using var host = new Host(fixture.Database);
+        var before = await ItemAsync(product);
+        if (!auditWorks)
+            await ExecuteAsync("CREATE TRIGGER `refuse_denied_audit` BEFORE INSERT ON `admin_audit_events` FOR EACH ROW " +
+                $"IF NEW.`TargetId` = '{product}' AND NEW.`Outcome` = 'Denied' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'audit refused'; END IF");
+        try
+        {
+            var error = await Assert.ThrowsAsync<CatalogAdminException>(() => host.ReceiveAsync(AsOwner, product, Input with { Quantity = 999_989 }));
+
+            Assert.Equal(("inventory_invalid", 400), (error.Code, error.Status));
+            Assert.Equal(["At most 1000000 units can be on hand, and 12 already are."], error.Errors!["quantity"]);
+        }
+        finally
+        {
+            if (!auditWorks) await ExecuteAsync("DROP TRIGGER `refuse_denied_audit`");
+        }
+
+        Assert.Equal(1, host.Attempts);
+        Assert.Equal(new State("12/0 Pack - #1", "1:OpeningStock+12", auditWorks ? "Succeeded,Denied:inventory_invalid" : "Succeeded"), await StateAsync(product));
+        Assert.Equal(before.UpdatedAtUtc, (await ItemAsync(product)).UpdatedAtUtc);
+        // The refused key is still free.
+        Assert.Equal(62, (await host.ReceiveAsync(AsOwner, product, Input)).OnHand);
     }
 
     /// <summary>The other transaction holds the product's record and then wants the shop, so each waits for the other and MySQL ends ours.</summary>

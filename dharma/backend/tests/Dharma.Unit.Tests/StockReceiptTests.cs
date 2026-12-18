@@ -109,6 +109,7 @@ public sealed class StockReceiptTests
         if (quantity is "2.5") Assert.Equal(["Enter a whole number of pieces or packs."], error.Errors["quantity"]);
         if (quantity is "0") Assert.Equal(["Enter a number from 1 to 1000000."], error.Errors["quantity"]);
         Assert.Equal(0, database.Transactions);
+        Assert.Empty(database.Audits);
     }
 
     /// <summary>§6.1: bill numbers have long rows of digits, so only the note is checked for contact details.</summary>
@@ -127,17 +128,18 @@ public sealed class StockReceiptTests
         Assert.Equal(["note"], (await RefusedAsync(AsOwner, new StockReceiptInput(1, null, new string('a', 501)), "d")).Errors!.Keys);
     }
 
-    /// <summary>§10.3: more than 1,000,000 on hand is refused like a number that is too large by itself.</summary>
+    /// <summary>§10.3: more than 1,000,000 on hand is answered like a number that is too large by itself, but audited, because the stock refuses it.</summary>
     [Fact]
     public async Task TheMaximumOnHand_CanBeReached_ButNotExceeded()
     {
         await OpenAsync(999_990);
 
         var error = await RefusedAsync(AsOwner, Valid with { Quantity = 11 });
-        Assert.Equal(("inventory_invalid", 400), (error.Code, error.Status));
+        Assert.Equal(("inventory_invalid", 400, "Some fields are invalid."), (error.Code, error.Status, error.Message));
+        Assert.Equal(["quantity"], error.Errors!.Keys);
         Assert.Equal(["At most 1000000 units can be on hand, and 999990 already are."], error.Errors!["quantity"]);
         Assert.Single(database.Saved);
-        Assert.Single(database.Audits); // only the opening: invalid input, not a refused change
+        Assert.Equal(["inventory.stock.initialize Succeeded:", "inventory.stock.receive Denied:inventory_invalid"], database.Audits.Select(audit => $"{audit.Action} {audit.Outcome}:{audit.Reason}"));
 
         Assert.Equal(1_000_000, (await ReceiveAsync(AsOwner, Valid with { Quantity = 10 })).OnHand);
     }
