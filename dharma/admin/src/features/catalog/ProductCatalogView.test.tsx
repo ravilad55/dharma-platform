@@ -4,6 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { PortalRole } from "@/features/auth/roles";
 import { renderAsSignedIn } from "@/test/render";
 
+import { inventoryApi } from "@/features/inventory/api";
+import { detail, inventoryItem } from "@/features/inventory/testData";
+
 import { productAdminApi, shopApi } from "./api";
 import { ProductCatalogView } from "./ProductCatalogView";
 import { paged, problem, product } from "./testData";
@@ -22,6 +25,10 @@ vi.mock("./api", () => ({
     categoryOptions: vi.fn(),
   },
   shopApi: { listAll: vi.fn(), listOwned: vi.fn() },
+}));
+
+vi.mock("@/features/inventory/api", () => ({
+  inventoryApi: { get: vi.fn(), listMovements: vi.fn() },
 }));
 
 const adminScope: ProductScope = { kind: "admin" };
@@ -286,5 +293,33 @@ describe("ProductCatalogView", () => {
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
       "Use a JPEG, PNG or WebP image.",
     );
+  });
+
+  it("opens the stock of a product with the administrators' scope", async () => {
+    const user = userEvent.setup();
+    vi.mocked(productAdminApi.list).mockResolvedValue(paged([approved]));
+    vi.mocked(inventoryApi.get).mockReset().mockResolvedValue(detail(inventoryItem()));
+    renderAsSignedIn(<ProductCatalogView scope={adminScope} />, [PortalRole.Admin]);
+
+    await user.click(await screen.findByRole("button", { name: "Stock of Clay diya" }));
+    const drawer = screen.getByRole("dialog", { name: "Stock: Clay diya" });
+    expect(await within(drawer).findByRole("region", { name: "On hand" })).toHaveTextContent("62");
+    expect(inventoryApi.get).toHaveBeenCalledWith(adminScope, "prod-1", expect.anything());
+
+    await user.click(within(drawer).getByRole("button", { name: "Close stock details" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    // Read-only: the product list is not reloaded and nothing was changed.
+    expect(productAdminApi.list).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens an owner's stock through the owner's shop", async () => {
+    const user = userEvent.setup();
+    vi.mocked(productAdminApi.list).mockResolvedValue(paged([approved]));
+    vi.mocked(inventoryApi.get).mockReset().mockResolvedValue(detail(inventoryItem()));
+    renderAsSignedIn(<ProductCatalogView scope={shopScope} />, [PortalRole.PoojaShop]);
+
+    await user.click(await screen.findByRole("button", { name: "Stock of Clay diya" }));
+    await screen.findByRole("region", { name: "On hand" });
+    expect(inventoryApi.get).toHaveBeenCalledWith(shopScope, "prod-1", expect.anything());
   });
 });

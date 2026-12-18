@@ -1,8 +1,9 @@
 # 28 Inventory Management (E-commerce Admin Phase 2)
 
-Status (2026-12-16): **step 1 (§15) is implemented, tested and accepted. The design of step 2 is approved. Its parts 1 and 2
-(domain rules, stock-count table), 3A (transaction infrastructure) and 3B.1 (opening stock, §19.4) are accepted. Part 3B.2 (stock receipts, §19.5) is implemented
-and tested, but not accepted yet. Neither has an endpoint. Adjustments, write-offs, stock counts, all endpoints and all pages are missing, and nothing else in this document is implemented.** Neither inventory migration is applied to the development database. The grants script
+Status (2026-12-18): **step 1 (§15) is implemented, tested and accepted. The design of step 2 is approved. Its parts 1 and 2
+(domain rules, stock-count table), 3A (transaction infrastructure), 3B.1 (opening stock, §19.4), 3B.2 (stock receipts, §19.5) and 3B.3 (stock adjustments, §19.6,
+and write-offs, §19.7) and 3B.4 (physical stock counts, §19.8) are accepted. Part 4, the Admin API endpoints of step 2 (§19.9), is implemented and tested
+(unit and MySQL), but not accepted yet. All other endpoints and all pages are missing, and nothing else in this document is implemented.** Neither inventory migration is applied to the development database. The grants script
 was tested on an isolated MySQL 8.4.11 server and has not been executed against the development database (§18).
 The business decisions D1–D7 and B8 (§1), the technical decisions T1–T4, T12, T15 and T17 and step 1 are approved. The other technical
 recommendations (§17) still need approval before the step that uses them. The open questions in §16 block later steps, as listed there.
@@ -501,7 +502,7 @@ request could not be recognised. Therefore **every** successful count writes one
 | `ExpectedQuantity`, `CountedQuantity`, `ReservedQuantity` ≥ 0; `ReservedQuantity` at most `ExpectedQuantity` and `CountedQuantity` | The limits of the balance, before and after the count |
 | `(ShopId, OccurredAtUtc)` | Counts of a shop |
 
-**What the database does not check.** The operation has to ensure it (§19.3):
+**What the database does not check.** The operation has to ensure it (§19.3); the stock count of part 3B.4 does (§19.8):
 - MySQL skips the composite key while `MovementId` is null. The shop of a count **without** a difference can therefore be wrong for the database.
 - That the linked movement is an `Adjustment` with the reason `stock_count`, and that its quantities are those of the count.
 - That `ActorType` is `Admin` or `Partner`, and that `ActorUserId` is not the empty id (all zeros).
@@ -758,7 +759,7 @@ Fields, endpoints and portal parts for reservations, shortages and returns appea
 `acceptShortage` is the number of reserved units the person has agreed to mark as missing, as shown in the preview (default 0).
 If the real number is higher, the answer is `409 shortage_confirmation_required` with the affected orders, and nothing is saved.
 
-**Answer of a stock change [approved on 2026-12-16 for part 3B; implemented for opening stock and receipts, §19.4 and §19.5].** The five operations return only facts that were recorded
+**Answer of a stock change [approved on 2026-12-16 for part 3B; implemented for all five operations, §19.4–§19.8].** The five operations return only facts that were recorded
 with the change. A repeated request therefore gets the same answer as the first, also after later changes:
 
 | Returned | From |
@@ -892,6 +893,11 @@ Consistency:
   edit. The mobile app already does this for orders. This includes `409 inventory_busy`, `503 inventory_outcome_unknown`, `500` and no
   answer at all: in each of these cases an earlier request with the key may have been saved.
 - The shop filter must search on the server. Today's filter lists only the first 100 shops (G4b in [27](27-shop-management.md) §9.5).
+
+**Part 5.1 as implemented (2026-12-18, read-only, awaiting review).** The details drawer exists for both roles. It opens from the **Stock**
+action of a product row in `ProductCatalogView` (Products and My shop products), with the tabs *Overview* and *Movement history*. It uses
+only `GET {scope}/inventory/{productId}` and `…/movements`. The inventory list (`/inventory`), the forms for the five changes, the settings,
+reservations, shortages and batches are not built. Code: `admin/src/features/inventory/`.
 
 ## 12. Authorization
 
@@ -1139,7 +1145,7 @@ step 9 on. It must not change an existing catalogue.
 
 Each step is approved, tested and reviewed separately.
 
-**Status (2026-12-16):** step 1 is accepted. Step 2 is in progress: parts 1, 2, 3A and 3B.1 are accepted, part 3B.2 awaits its review, the rest of part 3B and
+**Status (2026-12-16):** step 1 is accepted. Step 2 is in progress: parts 1, 2, 3A, 3B.1 and 3B.2 are accepted, part 3B.3 (adjustments and write-offs) awaits its review, the stock count and
 the endpoints are not started (§19.1). Steps 3–10 are not started. Neither M1 nor M1b is applied to the development database.
 
 | Step | Content | Migration | Visible effect |
@@ -1267,8 +1273,8 @@ Still to be changed:
 The tables of step 1 also follow T1 (balance plus ledger), T2 (no row = `NotConfigured`), T3 (no shop column on the balance) and
 T17 (unit on the inventory record).
 
-**Stop point: step 1 and parts 1, 2, 3A and 3B.1 of step 2 were accepted on 2026-12-16. Part 3B.2 (stock receipts) awaits its review. Adjustments,
-write-offs and stock counts do not start before they have been explicitly approved.**
+**Stop point: step 1 and parts 1, 2, 3A, 3B.1, 3B.2 and 3B.3 of step 2 are accepted. Part 3B.4 (physical stock counts, §19.8) awaits its review. Part 3B
+is not complete until it is accepted, and the endpoints do not start before they have been explicitly approved.**
 
 ## 18. Step 1 as implemented (2026-12-16)
 
@@ -1320,9 +1326,10 @@ Details that the design had left open:
 | 2 | `inventory_stock_counts` with its constraints, migration M1b, append-only guard, grants script | **Implemented**, accepted |
 | 3A | Transaction, locks, retry, duplicate protection, unknown outcome and audit, shared by all five operations (§19.2) | **Implemented**, accepted |
 | 3B.1 | Opening stock: application service and persistence, without an endpoint (§19.4) | **Implemented**, accepted |
-| 3B.2 | Stock receipts: application service and persistence, without an endpoint (§19.5) | **Implemented and tested.** Not accepted yet |
-| 3B, rest | Adjustment, write-off and stock count, with what §19.3 leaves to them | **Not implemented.** Each part needs its own approval |
-| Later | The endpoints below, for administrators and partners | **Not implemented.** Needs its own approval |
+| 3B.2 | Stock receipts: application service and persistence, without an endpoint (§19.5) | **Implemented**, accepted |
+| 3B.3 | Stock adjustments (§19.6) and write-offs (§19.7): application service and persistence, without an endpoint | **Implemented**, accepted |
+| 3B.4 | Physical stock count, with what §19.3 leaves to it: application service and persistence, without an endpoint (§19.8) | **Implemented**, accepted |
+| 4 | The endpoints below, for administrators and partners (§19.9) | **Implemented and tested** (2026-12-18). Not accepted yet |
 
 Approved endpoints of step 2, for administrators and partners: the five `POST` operations (opening stock, receipt, adjustment, write-off, stock
 count), `GET …/inventory/{productId}`, which supplies the version that a count sends in `If-Match`, and `GET …/inventory/{productId}/movements`.
@@ -1363,7 +1370,7 @@ count), `GET …/inventory/{productId}`, which supplies the version that a count
 | Repeated request, same content | First result, no audit record. Other content: `409 idempotency_conflict`, audited as `Denied` |
 | Time of a movement | Equal to the version it gives the inventory record, so a repeated request can return the same version |
 
-### 19.3 What every operation must ensure [points 1–4 and 6 implemented in part 3A, except `If-Match`]
+### 19.3 What every operation must ensure [points 1–4 and 6 implemented in part 3A; `If-Match` and the rest in part 3B]
 
 Part 3A also takes shop, product, person, time and key from the request and not from the operation, and links a count to its own movement.
 
@@ -1385,7 +1392,7 @@ architecture test allows no other use, also inside its own project. The store it
 (and a movement only with its balance), only for a shop and product locked in the same transaction, and only if the success audit is saved with
 it. A count must fit its movement in product, shop and quantity, also without a difference.
 
-**Left to part 3B** (done for opening stock, §19.4, and receipts, §19.5; open for the other three operations):
+**Left to part 3B** (done for all five operations, §19.4–§19.8):
 - `If-Match`; calling `InventoryStock` and turning its refusals into answers.
 - The quantity, reason and texts must be those of the fingerprint. The runner sees only the hash and cannot compare them.
 - Required notes (§6.3), contact details in notes, and the length of notes and reference numbers. Too long a text is refused only by the database.
@@ -1411,7 +1418,7 @@ Before anything is written:
 ### 19.4 Opening stock (part 3B.1) [implemented, tested and accepted on 2026-12-16]
 
 `InventoryAdministrationService.OpenStockAsync` in `PoojaSamagri/Application/InventoryAdministration.cs`. It validates, decides and describes the
-result; everything else is the runner of part 3A, which was not changed. No endpoint calls it yet. There is no new table, column or migration.
+result; everything else is the runner of part 3A, which was not changed. Its endpoints are described in §19.9. There is no new table, column or migration.
 
 | Subject | Behaviour |
 |---|---|
@@ -1441,10 +1448,10 @@ receipt during an uncommitted opening, rollback, deadlock, lost and unconfirmed 
 **Not yet effective for customers:** checkout ignores the inventory until step 9. A product without inventory can still be bought if it is active,
 approved and available.
 
-### 19.5 Stock receipts (part 3B.2) [implemented and tested on 2026-12-17, not accepted yet]
+### 19.5 Stock receipts (part 3B.2) [implemented, tested and accepted]
 
 `InventoryAdministrationService.ReceiveStockAsync`, next to opening stock and with the same division of work: the runner of part 3A was not changed.
-No endpoint calls it yet. There is no new table, column or migration.
+Its endpoints are described in §19.9. There is no new table, column or migration.
 
 | Subject | Behaviour |
 |---|---|
@@ -1465,3 +1472,194 @@ covered by a receipt (§8.4) only from M4 on; until then there are none.
 **Tests:** `StockReceiptTests` (rules and answer, without a database) and `StockReceiptMySqlTests` (a receipt during an uncommitted one, many at the same
 time, the maximum under concurrency, deadlock, lost and unconfirmed commits, failure of the success and of the `Denied` audit). Both operations share `InventoryOperationMySqlTests` and
 `FakeInventoryDatabase`.
+
+### 19.6 Stock adjustments (part 3B.3) [implemented, tested and accepted]
+
+`InventoryAdministrationService.AdjustStockAsync`. Receipts, adjustments and write-offs share one private method for the command, the runner call,
+the refusals and the answer; each operation only validates its own fields and names its rule in `InventoryStock`. The runner of part 3A was not
+changed. Its endpoints are described in §19.9. There is no new table, column or migration.
+
+An adjustment **corrects the recorded quantity**. It is not a delivery (§19.5) and not damage or wastage (§19.7).
+
+| Subject | Behaviour |
+|---|---|
+| Quantity change | Required whole number from −1,000,000 to 1,000,000, not 0. A fraction is refused, never rounded |
+| Reason | Required, read ignoring case and surrounding spaces, stored in its canonical spelling. Increase: `found`, `entry_error`, `other`. Decrease: `lost`, `returned_to_supplier`, `entry_error`, `other` (§6.2). `stock_count` is refused: only a stock count records it. A reason that does not fit the direction is invalid input. Without a valid quantity change any adjustment reason is accepted, so that the quantity is the only error named |
+| Note | Trimmed, at most 500 characters, no phone numbers or email addresses. Required for `other` and `entry_error`, and for every adjustment an administrator makes in a partner's shop (§6.3). Missing: `400 inventory_invalid`, not audited |
+| Reference number, batch, `acceptShortage` | Not part of the request. Batches come with step 7, shortages with step 9 (§10.3) |
+| Headers | `Idempotency-Key` is required. No `If-Match`: it adds or removes units (§10.1) |
+| No opening stock yet | `409 inventory_not_configured`, audited as `Denied`. Nothing is created |
+| Decrease to below the reserved units, or below 0 | `409 quantity_exceeds_stock`, audited as `Denied`. In step 2 reserved units are never removed (D7, R4); the shortage workflow that could take them comes with M4 (§6.5, §8). Until step 9 nothing reserves stock, so reserved is 0 and this refuses only "more than on hand", as §10.5 defines the code |
+| Increase to above 1,000,000 on hand | `400 inventory_invalid` for the field `quantityChange`, audited as `Denied`, as for receipts |
+| What changes | On hand, number of the last movement and version. Reserved units, unit and threshold stay as they are |
+| Ledger | One `Adjustment` movement with the reason; the success audit has the reason too |
+| Answer | §10.3, without a threshold |
+
+**Tests:** `StockAdjustmentTests` (rules and answer, without a database) and `StockAdjustmentMySqlTests` (both directions; simultaneous adjustments in both
+directions; simultaneous decreases that stop at the reserved units and at 0; races with a real receipt in both orders and with an uncommitted opening stock;
+repetition and conflict; deadlock; saved and lost commits; failure of the success audit and of the `Denied` audit).
+
+### 19.7 Stock write-offs (part 3B.3) [implemented, tested and accepted]
+
+`InventoryAdministrationService.WriteOffStockAsync`, with the same division of work as §19.6.
+
+A write-off **removes units that are no longer usable**. It is recorded as a `Damage` or `Wastage` movement, never as an `Adjustment`, so damage and
+wastage stay visible as such in the ledger, the audit trail and the answer. There is no movement type `WriteOff`.
+
+| Subject | Behaviour |
+|---|---|
+| Type | Required: `damage` or `wastage`, read ignoring case and surrounding spaces. It is the movement type. `adjustment`, `expired` and anything else are invalid: loss is an adjustment reason, expiry belongs to batches (step 7) |
+| Quantity | Required whole number from 1 to 1,000,000, the number of units removed |
+| Reason | Required and must fit the type (§6.2). `damage`: `damaged`, `broken`, `contaminated`. `wastage`: `wilted`, `spoiled`, `unsold_discarded`. Without a valid type any write-off reason is accepted |
+| Note | Trimmed, at most 500 characters, no phone numbers or email addresses. Required only for an administrator in a partner's shop (§6.3) |
+| Reference number, batch, `acceptShortage` | Not part of the request, as in §19.6 |
+| Headers | `Idempotency-Key` is required. No `If-Match` (§10.1) |
+| No opening stock yet | `409 inventory_not_configured`, audited as `Denied` |
+| More than on hand minus reserved | `409 quantity_exceeds_stock`, audited as `Denied`, for the reasons given in §19.6. The whole unreserved stock can be written off |
+| What changes | On hand, number of the last movement and version. Reserved units, unit and threshold stay as they are |
+| Answer | §10.3, without a threshold. `movements[0].type` is `damage` or `wastage` |
+
+**Tests:** `StockWriteOffTests` and `StockWriteOffMySqlTests` (damage and wastage; simultaneous write-offs that stop at 0; receipts, adjustments and write-offs
+of one product at the same time; a write-off waiting for an uncommitted receipt, which it may use, and for an adjustment, which leaves too little; an
+uncommitted opening stock; repetition and conflict; deadlock; saved and lost commits; failure of the success and the `Denied` audit).
+
+### 19.8 Physical stock counts (part 3B.4) [implemented, tested and accepted]
+
+`InventoryAdministrationService.CountStockAsync`, next to the other four operations and with the same division of work: the runner of part 3A
+was not changed. Its endpoints are described in §19.9. There is no new table, column or migration: every count is written to `inventory_stock_counts` (§6.5,
+migration M1b), whose constraints are unchanged.
+
+A count **records how many units are really on the shelf** and sets the stock to that number. The system's quantity is never sent by the client;
+it is read from the locked inventory record.
+
+| Subject | Behaviour |
+|---|---|
+| Counted quantity | Required whole number from 0 to 1,000,000, in the product's own unit. 0 is an empty shelf. Missing is not 0. A fraction is refused, never rounded. The count has no unit field, so it can never change piece to pack or back (B8, T17) |
+| Note | Trimmed, at most 500 characters, no phone numbers or email addresses. Required for every difference (§6.3), and for every count an administrator makes in a **partner's** shop, also one without a difference, because it is recorded in the owner's shop. Missing: `400 inventory_invalid`, not audited. A count without a difference in the owner's own shop, or by an administrator in a Dharma shop, needs no note |
+| Reason, reference number, batch, `acceptShortage` | Not part of the request. The reason is always `stock_count`; nobody chooses it. Batches come with step 7, shortages with M4 (§10.3) |
+| Headers | `Idempotency-Key` and `If-Match` are required (§10.1). Without `If-Match`: `428 precondition_required`, before the transaction, not audited |
+| Order in the transaction | Shop lock and access, product of the shop, inventory lock, request key and fingerprint, then `If-Match`, then one calculation with `InventoryStock.Count` on the locked balance (§19.3) |
+| No opening stock yet | `409 inventory_not_configured`, audited as `Denied`. Nothing is created |
+| Stale `If-Match` | `412 version_mismatch`, audited as `Denied`. Nothing is created. Also when the count would agree with the current stock |
+| Below the reserved units | `409 quantity_exceeds_stock`, audited as `Denied`. Nothing is created. In step 2 a count never takes reserved units; from M4 it opens a shortage instead, and M4 must replace the count table's quantity constraint (§6.5). Until step 9 nothing reserves stock, so this cannot happen yet. Exactly the reserved units is allowed |
+| Positive or negative difference | One count record and one `Adjustment` movement with the reason `stock_count`, made from the same calculation: same product, shop, quantities, person, key, fingerprint, note and time. The record's `MovementId` is the movement. On hand, number of the last movement and version change; reserved units, unit and threshold stay as they are |
+| No difference | One count record with `MovementId` null, `ExpectedQuantity` = `CountedQuantity`, and `ResultVersionUtc` = the version counted against. No movement, no balance change and **no new version**: §5.1 changes the version only with on hand, shortage, threshold or tracking mode. The record still fixes the unit (T17) |
+| Success audit | `inventory.stock.count`, saved with the count in one transaction. Reason `stock_count` for a difference, none without one; before and after hold on hand, reserved and the last movement number |
+| Answer | §10.3, without a threshold: `movements` has the one adjustment, or is empty without a difference; `count` has id, expected and counted quantity, `difference` (counted − expected: above 0, below 0 or 0) and note. Everything comes from the count record and its movement |
+
+**Repetition (T12).** The key is looked up in `inventory_stock_counts`, never in the ledger, and **before** `If-Match` is compared (§13.2). The same key
+and content therefore return the first answer, with the version it had then, also after later receipts, adjustments, write-offs or counts have changed
+the version, and also with a stale or newer `If-Match`. Other content: `409 idempotency_conflict`, audited as `Denied`. `If-Match` is not part of the
+fingerprint. Unique `(ProductId, RequestKey)` is the final guard, which matters for counts without a difference, because they have no movement.
+
+**Races.** Every change of one product waits for the others at its inventory record.
+
+| Situation | Result |
+|---|---|
+| A count waits for a receipt, adjustment, write-off or another count | The version it was made against no longer exists: `412 version_mismatch`. The other change stays. The person counts again |
+| A receipt, adjustment or write-off waits for a count | It is applied to the counted stock |
+| Two counts with a difference, different keys, same `If-Match` | The first one is saved and changes the version; every other gets `412`. One never overwrites another |
+| Two counts without a difference, different keys, same `If-Match` | Both are recorded. Neither changes the stock or the version, and both agree with it |
+| The same request several times at once | One record, at most one movement; the others return its answer |
+| Deadlock, lost or unconfirmed commit | As in §19.2. A count saved by an unconfirmed commit is found by its key, so the repetition returns it instead of `412` |
+
+**Who.** An administrator in every shop, the owner in their own. Another owner's shop: `404 shop_not_found`, audited as `Denied`. A product of another
+shop: `404 product_not_found`, also without a difference, where the database would accept a wrong shop (§6.5, §13.6). The shop of the count is the
+product's shop under the lock; the administrators' route reads it from the product first. `ActorType` is `Admin` or `Partner` (an `InventoryCommand`
+for `Customer` or `System` cannot be made), and an empty `ActorUserId` is refused before any transaction.
+
+**Tests:** `StockCountTests` (30, without a database: both directions, no difference, quantity limits, reserved units, not configured, note rules, stale
+and missing version, answer, repetition and conflict, key per operation, access, empty user, `Customer` and `System`, and wrongly built movements that
+the runner refuses) and `StockCountMySqlTests` (29: both directions and no difference with all columns; refusals and their audit; the database refusing
+wrong links, duplicate keys and changes of counts that the operation wrote; failure of the success and of the `Denied` audit; repetition after a real
+receipt, adjustment and write-off; simultaneous duplicates with and without a difference; different keys with the same version; a count racing in both
+orders with a real receipt, increase, decrease, write-off and another count; deadlock; saved and lost commits with and without a difference). Every
+MySQL test also checks that each count's movement is its own `stock_count` adjustment with the same quantities, product, shop and time.
+`RuntimeGrantsMySqlTests` shows that the runtime user cannot change or delete a count (§6.4).
+
+### 19.9 Admin API endpoints of step 2 (part 4) [implemented and tested on 2026-12-18, not accepted yet]
+
+The seven approved endpoints of §19.1, on the Admin API only (`Dharma.Admin.Api`, port 5100), never on the customer API. There is no new table,
+column, index or migration, and the five operations of §19.4–§19.8 and the runner of part 3A were not changed.
+
+| Method and path | `{scope}` = `api/v1/admin` (`AdminOnly`) or `api/v1/partner/shops/{shopId}` (`PoojaShopOnly`) | Headers |
+|---|---|---|
+| `POST {scope}/inventory/{productId}/opening-stock` | `OpenStockAsync` | `Idempotency-Key` |
+| `POST {scope}/inventory/{productId}/receipts` | `ReceiveStockAsync` | `Idempotency-Key` |
+| `POST {scope}/inventory/{productId}/adjustments` | `AdjustStockAsync` | `Idempotency-Key` |
+| `POST {scope}/inventory/{productId}/write-offs` | `WriteOffStockAsync` | `Idempotency-Key` |
+| `POST {scope}/inventory/{productId}/stock-count` | `CountStockAsync` | `Idempotency-Key`, `If-Match` |
+| `GET {scope}/inventory/{productId}` | `IInventoryQueryService.GetAsync` | – |
+| `GET {scope}/inventory/{productId}/movements` | `IInventoryQueryService.ListMovementsAsync` | – |
+
+**Where the code is.** `AdminInventoryController` and `PartnerInventoryController` translate HTTP only: request DTO to the operation's input,
+headers through, the answer with its version as `ETag`, and `CatalogProblem` for every refusal. They hold no rule and check no ownership.
+`InventoryEndpoint.cs` holds the request DTOs (`OpeningStockRequest`, `ReceiptRequest`, `AdjustmentRequest`, `WriteOffRequest`,
+`StockCountRequest`, §10.3, without the fields of steps 7 and 9) and the shared answers. The reads are `InventoryQueryService` in
+`PoojaSamagri/Application/InventoryQueries.cs` over `IInventoryReadStore`, implemented by `EfInventoryReadStore`: no tracking, no locks, no
+writes. An architecture test (`TheReadStoreOnlyReads`) keeps it that way, and it is the only other class allowed to touch the inventory tables.
+
+**Access.**
+- Role and session: the existing policies, before the controller runs. A customer token or the customer audience is refused (`401`/`403`).
+- Changes: ownership and product/shop are decided by the operation inside its transaction, under the shop's row lock (§12, §19.3). Another owner's
+  shop and a Dharma-operated shop are `404 shop_not_found`, a product of another shop is `404 product_not_found`, and both are audited as `Denied`
+  with the reason `shop_not_owned`. No check in the API layer answers before the operation, so none can skip that audit.
+- Reads: decided by the query service, with the same `404` answers, not audited and without locks. An owner must own the route's shop; the product
+  must belong to it. An administrator reaches every product.
+- Administrators' routes name no shop: the operation reads it from the product and checks it again under the lock (§19.3). A `shopId` in a body is
+  not part of any request and is ignored.
+
+**Decisions taken for part 4** (doc 28 did not settle them; proposed with the plan and not objected to):
+
+| Subject | Behaviour |
+|---|---|
+| Status of the five changes | `200`, also for opening stock, so that a repetition gets the same status and body (§10.3). `ETag` = the version after the change |
+| `GET …/inventory/{productId}` | `InventoryItemDto` (§10.3) with `ETag` = `version`. `shortage` is 0 until M4, `trackingMode` is `none` until step 7. A product without opening stock: `stockStatus` `not_configured`, `unit`, every quantity, the threshold, `updatedAtUtc` and `version` null, and no `ETag` |
+| Movement history | Paged as every list (§10.1): `page`, `pageSize` 1–100, answer `items`, `page`, `pageSize`, `totalCount`. Newest first by movement number, which is unique per product, so pages never overlap |
+| `type` | One or more movement type codes (`opening_stock`, `receipt`, `adjustment`, `damage`, `wastage`), separated by commas or repeated, case ignored |
+| `from`, `to` | ISO 8601 with `Z` or an offset; a local time without one is refused. `from` inclusive, `to` exclusive, `from` < `to` |
+| `includeReservations` | Accepted, default `false`, without effect until reservations exist (M4) |
+| `MovementDto` | The movement of §10.3 plus `actorName` and `occurredAtUtc`. `actorName` is the user's display name for administrators and always null for owners (D5). Lot and order number appear with steps 7 and 9 |
+| History of a product without opening stock | `200` with an empty page |
+| Response DTOs | The operations' own DTOs (`OpeningStockDto`, `StockChangeDto`, `StockCountDto`), which are exactly the answer of §10.3. None of them exposes a record, entity or transaction |
+| Reading the body | `InventoryJsonInputFormatter` reads the five request types and nothing else; every other request keeps the framework's JSON formatter. It decides from the structure of the document, never from an error text: not JSON, or not a JSON object, is an error of `body`; a value of the wrong JSON kind, or a number that does not fit a decimal, is an error of its field; a missing field or `null` is absent, so the operation names a required one. **Quantities must be JSON numbers (B8): `"5"` is refused**, which the framework's web defaults would have accepted. Fractions reach the operation and are refused there. Bodies above 64 KiB are not read. Other media types stay `415` |
+| Binding errors | `400 inventory_invalid` (body) or `400 inventory_query_invalid` (query, for example `page=abc`), with the fields named and only the API's own messages, instead of ASP.NET's general `400` without a code (§10.3). Nothing is audited |
+| ProblemDetails title | `Inventory request could not be completed`. Code, status, type, detail, `traceId` and field `errors` are as for the catalog, whose title is unchanged |
+
+**Tests.** `InventoryApiMySqlTests` (8, on the isolated MySQL server through the real host and sign-in): every change and both reads for an owner,
+with the exact fields of every answer and the success audit; an administrator in a partner's and in a Dharma shop, the required note, and actor
+names visible to administrators only; a product without opening stock; another owner's shop, a product of another shop and a Dharma shop for all
+seven endpoints (`404`, nothing changed, each refused change audited as `Denied` with `shop_not_owned`, reads not audited) and wrong roles
+(`401`/`403`); `Idempotency-Key`, `If-Match` (`428`, `412`), repetition and conflict, and a repeated count after a later receipt; fractions, wrong
+types, overflow and malformed JSON; paging, filters and invalid queries of the history. `EveryChange_Answers200WithItsVersionAsETag_AndAReplayGetsTheSameStatusBodyAndETag` covers status, `ETag` and replay of all five.
+`InventoryBindingApiTests` (through the real host, with recording stubs instead of the two services, no database) covers the formatter: wrong kinds,
+overflow, syntax errors, non-objects, missing fields and nulls, the size limit, `415`, query conversion errors, the defaults of the history query,
+and that the products endpoints keep the framework's answers and the catalog title. `InventoryQueryTests` (unit) covers access, stock status,
+nulls, actor names and query validation. `AdminEndpointPolicyTests` lists the new partner endpoints; it sweeps their `401`/`403` answers, and leaves
+their ownership check to `InventoryApiMySqlTests` because it needs the shop lock.
+
+**Quantity contract (approved 2026-12-18, permanent).** A quantity is a JSON number: `5` is accepted, within the operation's limits. A numeric
+string such as `"5"` is refused with `400 inventory_invalid` on its field. A fraction such as `2.5` is refused by the operation, and so is a
+missing or `null` required quantity. Every refusal names its field.
+
+**Test stability corrections made during the final validation.** Neither changes a product rule, an assertion or the coverage.
+- `StockCountMySqlTests.SimultaneousCountsAgainstTheSameVersion_NeverOverwriteEachOther`: the counted quantities were `90 + n` against a stock of
+  100. One of them could equal the stock and then rightly succeed beside the winner, which failed the test about once in six runs. They are now
+  `80 + n`, so none can equal the stock.
+- `RuntimeGrantsMySqlTests`: every test used one long-lived pooled `root` connection. Its socket was occasionally aborted on the client side
+  (`IOException` 995, "Failed to read the result set"), and every later test then failed with "Connection must be Open". The failing tests also
+  left behind the runtime users they could not drop. The class was already serialised and did not overlap any other test. Each test now opens its
+  own unpooled `root` connection, and each test user is dropped over a connection of its own. The cause of the abort itself was not found.
+
+**Final validation (2026-12-18, isolated MySQL test server on port 3307, UUID verified).** Full rebuild `--no-incremental -warnaserror`: 0 warnings
+and 0 errors. Unit 765/765, Architecture 27/27, Admin API 384 passed with 1 skipped (the existing skip), Integration 119/119 serialised,
+`InventoryBindingApiTests` 33/33. The inventory MySQL regression set (opening stock, receipts, adjustments, write-offs, counts, transactions,
+migration, the seven endpoints, binding and runtime grants) passed 229/229 in three consecutive runs.
+
+**Reading the `ETag` in a browser (found in part 5.1, not changed).** The shared CORS policy (`CorsConfiguration`) exposes only
+`X-Correlation-ID` and `Retry-After`. A portal served from the API's origin (the Vite proxy, or the same host) can read `ETag`; a portal on
+another origin cannot. The portal therefore keeps the `ETag` when it can read it and otherwise uses `"<version>"` from the body, which is
+the same value by this contract. Exposing `ETag` in CORS would be a separate backend change.
+
+**Release prerequisite, separate task:** the correlation id on the log line of unhandled exceptions (host-wide; see R3 in the status document) is
+still open. It is not part of this change.

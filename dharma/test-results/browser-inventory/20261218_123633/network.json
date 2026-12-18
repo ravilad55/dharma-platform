@@ -1,0 +1,264 @@
+{
+  "admin": {
+    "requests": [
+      "POST /api/v1/auth/request-otp",
+      "POST /api/v1/auth/verify-otp",
+      "GET /api/v1/auth/me",
+      "GET /api/v1/admin/products?status=all&sort=-updatedAt&page=1&pageSize=20",
+      "GET /api/v1/admin/product-categories?status=active&sort=sortOrder&page=1&pageSize=100",
+      "GET /api/v1/admin/shops?page=1&pageSize=100",
+      "GET /api/v1/admin/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165",
+      "GET /api/v1/admin/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165/movements?page=1&pageSize=20",
+      "GET /api/v1/admin/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165/movements?from=2026-12-18T12:33:00%2B05:30&page=1&pageSize=20",
+      "GET /api/v1/admin/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165/movements?to=2026-12-18T12:33:00%2B05:30&page=1&pageSize=20",
+      "GET /api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc",
+      "GET /api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc/movements?page=1&pageSize=20",
+      "GET /api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc/movements?page=2&pageSize=20",
+      "GET /api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc/movements?type=damage&page=1&pageSize=20",
+      "GET /api/v1/admin/inventory/3042301b-fa34-4cc7-9c61-6fba5d4d0266",
+      "GET /api/v1/admin/inventory/3042301b-fa34-4cc7-9c61-6fba5d4d0266/movements?page=1&pageSize=20",
+      "GET /api/v1/admin/inventory/f014cef9-0fb9-42d4-b60b-7fb72a29b474",
+      "GET /api/v1/admin/inventory/484f7787-d754-4724-8a4b-8f78963ba705",
+      "GET /api/v1/admin/inventory/484f7787-d754-4724-8a4b-8f78963ba705/movements?page=1&pageSize=20",
+      "GET /api/v1/admin/inventory/465cc91f-ad0a-44b4-847c-964612277cd9",
+      "GET /api/v1/admin/inventory/465cc91f-ad0a-44b4-847c-964612277cd9",
+      "GET /api/v1/admin/inventory/465cc91f-ad0a-44b4-847c-964612277cd9",
+      "GET /api/v1/admin/inventory/465cc91f-ad0a-44b4-847c-964612277cd9"
+    ],
+    "responses": [
+      {
+        "path": "/api/v1/auth/request-otp",
+        "status": 202,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/auth/verify-otp",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/auth/me",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/products?status=all&sort=-updatedAt&page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/product-categories?status=active&sort=sortOrder&page=1&pageSize=100",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/shops?page=1&pageSize=100",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165",
+        "status": 200,
+        "etag": "\"v1-639331742208316590\""
+      },
+      {
+        "path": "/api/v1/admin/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165/movements?page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165/movements?from=2026-12-18T12:33:00%2B05:30&page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165/movements?to=2026-12-18T12:33:00%2B05:30&page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc",
+        "status": 200,
+        "etag": "\"v1-639331741556948030\""
+      },
+      {
+        "path": "/api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc/movements?page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc/movements?page=2&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc/movements?type=damage&page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/3042301b-fa34-4cc7-9c61-6fba5d4d0266",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/3042301b-fa34-4cc7-9c61-6fba5d4d0266/movements?page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/f014cef9-0fb9-42d4-b60b-7fb72a29b474",
+        "status": 200,
+        "etag": "\"v1-639331741542686220\""
+      },
+      {
+        "path": "/api/v1/admin/inventory/484f7787-d754-4724-8a4b-8f78963ba705",
+        "status": 200,
+        "etag": "\"v1-639331742208792090\""
+      },
+      {
+        "path": "/api/v1/admin/inventory/484f7787-d754-4724-8a4b-8f78963ba705/movements?page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/465cc91f-ad0a-44b4-847c-964612277cd9",
+        "status": 500,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/465cc91f-ad0a-44b4-847c-964612277cd9",
+        "status": 500,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/465cc91f-ad0a-44b4-847c-964612277cd9",
+        "status": 500,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/admin/inventory/465cc91f-ad0a-44b4-847c-964612277cd9",
+        "status": 200,
+        "etag": null
+      }
+    ],
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      }
+    ],
+    "failed": []
+  },
+  "owner": {
+    "requests": [
+      "POST /api/v1/auth/request-otp",
+      "POST /api/v1/auth/verify-otp",
+      "GET /api/v1/auth/me",
+      "GET /api/v1/partner/shops",
+      "GET /api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/products?status=all&sort=-updatedAt&page=1&pageSize=20",
+      "GET /api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/product-categories",
+      "GET /api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165",
+      "GET /api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165/movements?page=1&pageSize=20",
+      "GET /api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/3042301b-fa34-4cc7-9c61-6fba5d4d0266",
+      "GET /api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/f014cef9-0fb9-42d4-b60b-7fb72a29b474",
+      "GET /api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/f014cef9-0fb9-42d4-b60b-7fb72a29b474",
+      "GET /api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc",
+      "POST /api/v1/auth/refresh"
+    ],
+    "responses": [
+      {
+        "path": "/api/v1/auth/request-otp",
+        "status": 202,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/auth/verify-otp",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/auth/me",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/partner/shops",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/product-categories",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/products?status=all&sort=-updatedAt&page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165",
+        "status": 200,
+        "etag": "\"v1-639331742208316590\""
+      },
+      {
+        "path": "/api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/20d8435b-abdf-4d2e-8cbb-f58f8fa31165/movements?page=1&pageSize=20",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/3042301b-fa34-4cc7-9c61-6fba5d4d0266",
+        "status": 200,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/partner/shops/e9927360-92aa-4cc4-9358-8867bb660661/inventory/484f7787-d754-4724-8a4b-8f78963ba705",
+        "status": 404,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/484f7787-d754-4724-8a4b-8f78963ba705",
+        "status": 404,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/partner/shops/5ac0f696-4877-4c66-9c20-e802c25e9028/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc",
+        "status": 401,
+        "etag": null
+      },
+      {
+        "path": "/api/v1/auth/refresh",
+        "status": 401,
+        "etag": null
+      }
+    ],
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      }
+    ],
+    "failed": []
+  }
+}

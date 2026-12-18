@@ -1,4 +1,3 @@
-using Dharma.Infrastructure.Persistence;
 using Dharma.PoojaSamagri.Application;
 using Dharma.PoojaSamagri.Domain;
 using Dharma.SharedKernel.Abstractions;
@@ -239,20 +238,5 @@ public sealed class StockReceiptMySqlTests(InventoryTransactionFixture shared) :
         }
 
         Assert.Equal(62, (await host.ReceiveAsync(AsOwner, product, Input)).OnHand);
-    }
-
-    /// <summary>A product with opening stock, entered with the real operation.</summary>
-    private async Task<Guid> AddConfiguredAsync(int quantity)
-    {
-        var product = await AddProductAsync();
-        await using var host = new Host(fixture.Database);
-        await host.OpenAsync(AsOwner, product, new OpeningStockInput("pack", quantity));
-        return product;
-    }
-
-    private async Task<InventoryItemRecord> ItemAsync(Guid product)
-    {
-        await using var db = fixture.Database.CreateContext();
-        return await db.InventoryItems.AsNoTracking().SingleAsync(row => row.ProductId == product);
     }
 }

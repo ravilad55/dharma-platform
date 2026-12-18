@@ -15,6 +15,8 @@ var bootstrapCommand = AdminBootstrapCommand.TryParse(args);
 var builder = WebApplication.CreateBuilder(bootstrapCommand is null ? args : []);
 builder.AddDharmaHost(hostOptions);
 builder.Services.AddAdminAuthorization();
+// Reads only the five inventory request bodies (InventoryJsonInputFormatter.CanReadType); every other body keeps the framework's formatter.
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(mvc => mvc.InputFormatters.Insert(0, new Dharma.Admin.Api.Controllers.InventoryJsonInputFormatter()));
 builder.Services.AddDharmaInfrastructure(builder.Configuration, builder.Environment);
 
 var app = builder.Build();

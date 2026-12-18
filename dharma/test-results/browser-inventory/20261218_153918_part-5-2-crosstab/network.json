@@ -1,0 +1,287 @@
+{
+  "requests": [
+    {
+      "page": "A",
+      "method": "POST",
+      "path": "/auth/request-otp"
+    },
+    {
+      "page": "A",
+      "method": "POST",
+      "path": "/auth/verify-otp"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/products?status=all&sort=-updatedAt&page=1&pageSize=20"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/product-categories?status=active&sort=sortOrder&page=1&pageSize=100"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/shops?page=1&pageSize=100"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "POST",
+      "path": "/auth/request-otp"
+    },
+    {
+      "page": "B",
+      "method": "POST",
+      "path": "/auth/verify-otp"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/products?status=all&sort=-updatedAt&page=1&pageSize=20"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/product-categories?status=active&sort=sortOrder&page=1&pageSize=100"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/shops?page=1&pageSize=100"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/shops/shop-1"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/shops/shop-1"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "POST",
+      "path": "/admin/inventory/prod-1/receipts"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A",
+      "method": "POST",
+      "path": "/admin/inventory/prod-1/receipts"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "POST",
+      "path": "/admin/inventory/prod-1/receipts"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A",
+      "method": "POST",
+      "path": "/admin/inventory/prod-1/receipts"
+    },
+    {
+      "page": "B",
+      "method": "POST",
+      "path": "/admin/inventory/prod-1/receipts"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A",
+      "method": "POST",
+      "path": "/admin/inventory/prod-1/receipts"
+    },
+    {
+      "page": "B",
+      "method": "POST",
+      "path": "/admin/inventory/prod-1/receipts"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A2",
+      "method": "POST",
+      "path": "/auth/request-otp"
+    },
+    {
+      "page": "A2",
+      "method": "POST",
+      "path": "/auth/verify-otp"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/products?status=all&sort=-updatedAt&page=1&pageSize=20"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/product-categories?status=active&sort=sortOrder&page=1&pageSize=100"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/shops?page=1&pageSize=100"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/shops/shop-1"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A2",
+      "method": "POST",
+      "path": "/admin/inventory/prod-1/receipts"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1/movements?type=receipt&page=1&pageSize=10"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1/movements?type=receipt&page=1&pageSize=10"
+    },
+    {
+      "page": "B",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    },
+    {
+      "page": "A2",
+      "method": "GET",
+      "path": "/admin/inventory/prod-1"
+    }
+  ],
+  "posts": [
+    {
+      "key": "9f5206c4-ca5e-469a-b150-1bf127eb351f",
+      "body": {
+        "quantity": 4,
+        "referenceNumber": null,
+        "note": null
+      },
+      "page": "A2",
+      "ifMatch": null
+    }
+  ],
+  "unmocked": []
+}

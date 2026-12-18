@@ -24,6 +24,17 @@ internal sealed class FakeInventoryDatabase : ITransactionBoundary, IInventorySt
         return new InventoryTransactionRunner(services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), TimeProvider.System, NullLogger<InventoryTransactionRunner>.Instance);
     }
 
+    /// <summary>
+    /// Reserves units of the current balance, as checkout will from step 9. Until then nothing else can, so only tests do it. The ledger is
+    /// left alone: a reservation is not a staff movement.
+    /// </summary>
+    public void Reserve(int reserved)
+    {
+        var index = Saved.FindLastIndex(saved => saved.Balance is not null);
+        var (balance, recording) = Saved[index];
+        Saved[index] = (balance! with { Balance = new StockBalance(balance.Balance.OnHand, reserved) }, recording);
+    }
+
     public void Reset(LockedShop shop)
     {
         Shop = shop;
@@ -44,11 +55,15 @@ internal sealed class FakeInventoryDatabase : ITransactionBoundary, IInventorySt
     public Task<LockedShop?> LockShopAsync(Guid shopId, CancellationToken cancellationToken) => Task.FromResult(Shop?.Id == shopId ? Shop : null);
     public Task<Guid?> GetProductShopAsync(Guid productId, CancellationToken cancellationToken) => Task.FromResult<Guid?>(ProductShop);
 
+    /// <summary>The latest balance. A stock count without a difference saves none, and leaves the balance and its version as they were.</summary>
     public Task<LockedInventory?> LockInventoryAsync(Guid productId, CancellationToken cancellationToken) =>
-        Task.FromResult(Saved is [.., var (last, _)] ? new LockedInventory(last!.Balance, last.LastMovementNumber, last.VersionUtc) : null);
+        Task.FromResult(Saved.LastOrDefault(saved => saved.Balance is not null).Balance is { } last ? new LockedInventory(last.Balance, last.LastMovementNumber, last.VersionUtc) : null);
 
+    /// <summary>As in MySQL: a stock count is looked up among the counts, every other operation in the ledger.</summary>
     public Task<InventoryRecording?> FindRecordingAsync(Guid productId, InventoryOperation operation, string requestKey, CancellationToken cancellationToken) =>
-        Task.FromResult(Saved.Select(saved => saved.Recording).FirstOrDefault(recording => recording.Movement!.RequestKey == requestKey));
+        Task.FromResult(Saved.Select(saved => saved.Recording).FirstOrDefault(recording => operation == InventoryOperation.StockCount
+            ? recording.Count?.RequestKey == requestKey
+            : recording.Count is null && recording.Movement!.RequestKey == requestKey));
 
     public void Stage(InventoryBalanceUpdate? balance, InventoryRecording recording) => staged.Add(() => Saved.Add((balance, recording)));
     public void Stage(AdminAuditEntry entry) => staged.Add(() => Audits.Add(entry));

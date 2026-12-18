@@ -32,6 +32,39 @@ public abstract class InventoryOperationMySqlTests(InventoryTransactionFixture f
 
     private protected static string Json<T>(T answer) => JsonSerializer.Serialize(answer);
 
+    /// <summary>A product with opening stock, entered with the real operation.</summary>
+    private protected async Task<Guid> AddConfiguredAsync(int quantity)
+    {
+        var product = await AddProductAsync();
+        await using var host = new Host(fixture.Database);
+        await host.OpenAsync(AsOwner, product, new OpeningStockInput("pack", quantity));
+        return product;
+    }
+
+    private protected async Task<InventoryItemRecord> ItemAsync(Guid product)
+    {
+        await using var db = fixture.Database.CreateContext();
+        return await db.InventoryItems.AsNoTracking().SingleAsync(row => row.ProductId == product);
+    }
+
+    /// <summary>The version a client sends in <c>If-Match</c>, as the product details will show it.</summary>
+    private protected async Task<string> VersionAsync(Guid product) => EntityVersion.Of((await ItemAsync(product)).UpdatedAtUtc);
+
+    /// <summary>Reserves units, as checkout will from step 9. Until then nothing else can, so only tests do it, directly in MySQL.</summary>
+    private protected Task ReserveAsync(Guid product, int reserved) =>
+        ExecuteAsync($"UPDATE `inventory_items` SET `ReservedQuantity` = {reserved} WHERE `ProductId` = '{product}'");
+
+    /// <summary>Movements in history order, as number, type, reason and change; and whether every one continues the one before.</summary>
+    private protected async Task<string> HistoryAsync(Guid product)
+    {
+        await using var db = fixture.Database.CreateContext();
+        var rows = await db.InventoryMovements.AsNoTracking().Where(row => row.ProductId == product).OrderBy(row => row.MovementNumber).ToListAsync();
+        for (var index = 1; index < rows.Count; index++)
+            Assert.Equal(rows[index - 1].OnHandAfter, rows[index].OnHandBefore);
+        Assert.All(rows, row => Assert.True(row.OnHandAfter >= row.ReservedAfter && row.OnHandAfter >= 0));
+        return string.Join(',', rows.Select(row => $"{row.MovementNumber}:{row.Type}:{row.ReasonCode ?? "-"}{row.OnHandDelta:+0;-0}"));
+    }
+
     // ---- Database helpers
 
     private protected async Task<Guid> AddProductAsync(Guid? shop = null)
@@ -159,6 +192,42 @@ public abstract class InventoryOperationMySqlTests(InventoryTransactionFixture f
         public async Task<string> TryReceiveAsync(ProductAccess access, Guid product, StockReceiptInput input, string key = ReceiptKey)
         {
             try { return Json(await ReceiveAsync(access, product, input, key)); }
+            catch (CatalogAdminException refusal) { return $"{refusal.Code} {refusal.Status}"; }
+        }
+
+        public async Task<StockChangeDto> AdjustAsync(ProductAccess access, Guid product, StockAdjustmentInput input, string key)
+        {
+            await using var scope = provider.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<IInventoryAdministrationService>().AdjustStockAsync(access, product, input, key);
+        }
+
+        public async Task<string> TryAdjustAsync(ProductAccess access, Guid product, StockAdjustmentInput input, string key)
+        {
+            try { return Json(await AdjustAsync(access, product, input, key)); }
+            catch (CatalogAdminException refusal) { return $"{refusal.Code} {refusal.Status}"; }
+        }
+
+        public async Task<StockChangeDto> WriteOffAsync(ProductAccess access, Guid product, StockWriteOffInput input, string key)
+        {
+            await using var scope = provider.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<IInventoryAdministrationService>().WriteOffStockAsync(access, product, input, key);
+        }
+
+        public async Task<string> TryWriteOffAsync(ProductAccess access, Guid product, StockWriteOffInput input, string key)
+        {
+            try { return Json(await WriteOffAsync(access, product, input, key)); }
+            catch (CatalogAdminException refusal) { return $"{refusal.Code} {refusal.Status}"; }
+        }
+
+        public async Task<StockCountDto> CountAsync(ProductAccess access, Guid product, StockCountInput input, string? ifMatch, string key)
+        {
+            await using var scope = provider.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<IInventoryAdministrationService>().CountStockAsync(access, product, input, ifMatch, key);
+        }
+
+        public async Task<string> TryCountAsync(ProductAccess access, Guid product, StockCountInput input, string? ifMatch, string key)
+        {
+            try { return Json(await CountAsync(access, product, input, ifMatch, key)); }
             catch (CatalogAdminException refusal) { return $"{refusal.Code} {refusal.Status}"; }
         }
 

@@ -1,0 +1,416 @@
+[
+  {
+    "area": "admin",
+    "name": "login through the login page with the console OTP",
+    "ok": true,
+    "detail": "landed on /"
+  },
+  {
+    "area": "admin",
+    "name": "Products page opens and lists both shops' products",
+    "ok": true,
+    "detail": "6/6 Stock buttons"
+  },
+  {
+    "area": "admin",
+    "name": "configured: on hand / reserved / available match the API",
+    "ok": true,
+    "detail": "On hand 64packs Units in the shop | Reserved 0packs Held for open orders | Available 64packs On hand minus reserved"
+  },
+  {
+    "area": "admin",
+    "name": "in-stock status chip",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "unit and threshold",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "version shown equals the API body version",
+    "ok": true,
+    "detail": "v1-639331742208316590"
+  },
+  {
+    "area": "etag",
+    "name": "ETag header returned for configured inventory",
+    "ok": true,
+    "detail": "\"v1-639331742208316590\""
+  },
+  {
+    "area": "etag",
+    "name": "ETag readable by page JavaScript through the same-origin proxy",
+    "ok": true,
+    "detail": "getResponseHeader('etag') = \"v1-639331742208316590\""
+  },
+  {
+    "area": "etag",
+    "name": "header value equals the quoted body version (fallback is identical)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "history lists all 5 movements newest first",
+    "ok": true,
+    "detail": "#5,#4,#3,#2,#1"
+  },
+  {
+    "area": "admin",
+    "name": "movement type shown: Opening stock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "movement type shown: Receipt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "movement type shown: Adjustment",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "movement type shown: Damage",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "movement type shown: Wastage",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "administrator sees admin actor name",
+    "ok": true,
+    "detail": "#3 18 Dec 2026, 12:33 pm Adjustment −2 removed 70 → 68 Lost Admin correction for browser test Browser Test Admin Administrator"
+  },
+  {
+    "area": "admin",
+    "name": "administrator sees owner actor name",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "signed quantities: +30 added, −3 removed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "reason, note and reference shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "filters",
+    "name": "from sent as local time with the +05:30 offset",
+    "ok": true,
+    "detail": "2026-12-18T12:33:00+05:30"
+  },
+  {
+    "area": "filters",
+    "name": "from (inclusive) keeps only the later movements",
+    "ok": true,
+    "detail": "#5,#4,#3"
+  },
+  {
+    "area": "filters",
+    "name": "to (exclusive) keeps only the earlier movements",
+    "ok": true,
+    "detail": "#2,#1"
+  },
+  {
+    "area": "filters",
+    "name": "invalid range refused without a request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "low-stock state from the API",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "pagination",
+    "name": "first page 1–20 of 25 (server total)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "pagination",
+    "name": "second page requested from the server (page=2)",
+    "ok": true,
+    "detail": "1,2"
+  },
+  {
+    "area": "pagination",
+    "name": "second page shows the 5 oldest",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "filters",
+    "name": "type filter sent as type=damage, back to page 1",
+    "ok": true,
+    "detail": "/api/v1/admin/inventory/14c63f44-c717-4791-b12a-eb102f4b83fc/movements?type=damage&page=1&pageSize=20"
+  },
+  {
+    "area": "admin",
+    "name": "not configured explained, no quantity regions",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "no zero shown for not configured",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "etag",
+    "name": "not configured: no ETag header and null version",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "empty history message",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "out of stock: on hand 6, available 0, kept apart",
+    "ok": true,
+    "detail": "On hand 6packs Units in the shop | Available 0packs On hand minus reserved"
+  },
+  {
+    "area": "admin",
+    "name": "out-of-stock explanation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "Dharma shop product readable by the administrator",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "admin",
+    "name": "Dharma shop history with the admin's name",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "errors",
+    "name": "500 shows the safe message with a retry",
+    "ok": true,
+    "detail": "3 attempts (app retries 5xx twice)"
+  },
+  {
+    "area": "errors",
+    "name": "retry recovers from the real API",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "responsive",
+    "name": "1024x768: drawer 960px wide, table fits, no page overflow",
+    "ok": true,
+    "detail": "drawer=960 table=909/909"
+  },
+  {
+    "area": "responsive",
+    "name": "768x1024: drawer 768px wide, table scrolls inside the drawer, no page overflow",
+    "ok": true,
+    "detail": "drawer=768 table=860/717"
+  },
+  {
+    "area": "partner",
+    "name": "shop-owner login",
+    "ok": true,
+    "detail": "/"
+  },
+  {
+    "area": "partner",
+    "name": "My shop products loads with Stock buttons for the owner's products",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "no Dharma-shop product listed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "correct stock details",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "request used the owner's own shop route",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "etag",
+    "name": "owner route: ETag readable by page JavaScript",
+    "ok": true,
+    "detail": "\"v1-639331742208316590\""
+  },
+  {
+    "area": "partner",
+    "name": "history loads",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "admin change shown as 'Dharma administrator', no names",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "injected actorName never rendered for owners",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "not configured for the owner",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "backend refuses another shop (404) and the UI explains it",
+    "ok": true,
+    "detail": "status 404"
+  },
+  {
+    "area": "partner",
+    "name": "backend refuses a product of another shop (404) and the UI explains it",
+    "ok": true,
+    "detail": "status 404"
+  },
+  {
+    "area": "partner",
+    "name": "the portal itself only ever requested the owner's shop",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "owner refused /catalog/products, no admin API request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "partner",
+    "name": "revoked session: 401, one refresh attempt, back to login with a notice",
+    "ok": true,
+    "detail": "1 session(s) revoked; /api/v1/partner/shops/:id/inventory/:id/movements?page=1&pageSize=20 200; /api/v1/partner/shops/:id/inventory/:id 200; /api/v1/partner/shops/:id/inventory/:id 404; /api/v1/partner/shops/:id/inventory/:id 404; /api/v1/partner/shops/:id/inventory/:id 401; /api/v1/auth/refresh 401"
+  },
+  {
+    "area": "network",
+    "name": "admin: every API request went to the same-origin proxy http://localhost:5173",
+    "ok": true,
+    "detail": "23 requests"
+  },
+  {
+    "area": "network",
+    "name": "admin: no request to port 5000",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "network",
+    "name": "admin: only admin inventory endpoints",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "network",
+    "name": "admin: no unexpected 4xx/5xx",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "console",
+    "name": "admin: no console errors other than the deliberate failed requests",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "area": "console",
+    "name": "admin: no CORS messages",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "network",
+    "name": "admin: no duplicate API requests",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "network",
+    "name": "owner: every API request went to the same-origin proxy http://localhost:5173",
+    "ok": true,
+    "detail": "13 requests"
+  },
+  {
+    "area": "network",
+    "name": "owner: no request to port 5000",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "network",
+    "name": "owner: only partner inventory endpoints",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "network",
+    "name": "owner: no unexpected 4xx/5xx",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "console",
+    "name": "owner: no console errors other than the deliberate failed requests",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "area": "console",
+    "name": "owner: no CORS messages",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "area": "network",
+    "name": "owner: no duplicate API requests",
+    "ok": true,
+    "detail": ""
+  }
+]

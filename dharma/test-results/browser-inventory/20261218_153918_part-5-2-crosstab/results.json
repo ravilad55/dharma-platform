@@ -1,0 +1,232 @@
+[
+  {
+    "name": "1. both tabs share localStorage",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "1. Web Locks present in both tabs",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. two simultaneous confirmations send one request",
+    "ok": true,
+    "detail": "POSTs: 1"
+  },
+  {
+    "name": "2. the other tab says another tab is changing the stock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. one stored request with the sent key",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. sending tab shows its own request as sending",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. other tab shows it as handled in another tab",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. other tab's stock form is locked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. no If-Match sent",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. sending tab confirms the receipt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. other tab unlocks and shows the new stock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. exactly one receipt on the server",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. B reviews against 74 packs",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. stale form asks for a fresh confirmation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. fresh figures shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. nothing sent and no request stored before re-confirmation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. re-confirmed receipt recorded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. three distinct keys for three confirmed receipts",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. A shows the request as not confirmed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. B shows the same unresolved request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. B cannot start another receipt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. B left A's request untouched",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. retry from B confirmed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. retry used the original key",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. retry used the exact original body",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. the change was recorded once",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. A clears too",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. B sees the request handled in another tab",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. after A closed, B offers to send it again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. retry after the closed tab confirmed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. retry used the closed tab's key and body",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. recorded once",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. conflict needs review",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. conflict does not claim failure",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. B is locked too",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. review shows the original key",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. review shows the support reference",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. archive needs the acknowledgement",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. cancelling keeps the request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. archived and unlocked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. archive holds the exact original request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. pending record removed only after archiving",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. archive has no token",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. no new request after the conflict",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. B unlocked and sees the archive",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "no API request left unmocked",
+    "ok": true,
+    "detail": ""
+  }
+]

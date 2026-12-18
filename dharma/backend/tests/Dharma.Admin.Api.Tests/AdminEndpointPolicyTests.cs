@@ -57,7 +57,30 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         "POST api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/deactivate",
         "GET api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/image",
         "PUT api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/image",
-        "DELETE api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/image"
+        "DELETE api/v1/partner/shops/{shopId:guid}/products/{productId:guid}/image",
+        "GET api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}",
+        "GET api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/movements",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/opening-stock",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/receipts",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/adjustments",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/write-offs",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/stock-count"
+    };
+
+    /// <summary>
+    /// Partner endpoints whose ownership check needs MySQL: inventory is decided under the shop's row lock, which this database-free host
+    /// cannot provide. InventoryApiMySqlTests sends each of them as another owner (404, nothing changed, a refused change recorded as
+    /// Denied) and as an administrator (403). Every other partner endpoint is swept below.
+    /// </summary>
+    private static readonly HashSet<string> DatabaseCheckedPartnerEndpoints = new(StringComparer.Ordinal)
+    {
+        "GET api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}",
+        "GET api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/movements",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/opening-stock",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/receipts",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/adjustments",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/write-offs",
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/stock-count"
     };
 
     /// <summary>
@@ -226,6 +249,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         using var client = factory.CreateClient();
         var values = new Dictionary<string, Guid>(StringComparer.Ordinal) { ["shopId"] = shopA, ["productId"] = productA.Id };
 
+        partner = partner.Where(endpoint => !DatabaseCheckedPartnerEndpoints.Contains(endpoint.Key)).ToArray();
         foreach (var endpoint in partner.Where(endpoint => endpoint.Method == "GET" && !OwnerFilteredPartnerEndpoints.Contains(endpoint.Key)))
         {
             var url = "/" + FillRoute(endpoint.Pattern, values);

@@ -22,9 +22,20 @@
   migration is applied to the local development database and verified there (§20.4). That is not
   production readiness. Everything that is still open is listed in
   `docs/architecture/27-shop-management.md` §9.5.
-- E-commerce Admin Phase 2, Inventory (2026-12-16): step 1 and parts 1, 2, 3A and 3B.1 (opening stock) of step 2 are
-  accepted. Part 3B.2 (stock receipts) is implemented and tested and awaits its review. Neither operation has an endpoint. Adjustments, write-offs, stock counts and all
-  endpoints are not started. Roadmap: doc 28 §15 and §19.1. The inventory migrations are not applied to the development database, so **do not start `Dharma.Api`
+- E-commerce Admin Phase 2, Inventory (2026-12-18): step 1 and parts 1, 2, 3A, 3B.1 (opening stock), 3B.2 (stock
+  receipts), 3B.3 (adjustments and write-offs) and 3B.4 (physical stock counts) of step 2 are accepted. Part 4, the
+  Admin API endpoints of step 2 (the five changes, product stock and movement history, for administrators and shop
+  owners; doc 28 §19.9), is accepted. Part 5.1, the read-only stock
+  details in the Admin Portal (overview and movement history, §22), is accepted, with its browser smoke check (5.1.1).
+  Part 5.2, the portal's opening stock and stock receipt forms (§23), is accepted, with its cross-tab and
+  conflict-recovery correction. Part 5.3, the portal's stock adjustment and stock write-off forms (§24), is implemented
+  and tested (2026-12-18) and awaits its review. **The physical count form does not exist in the portal yet.** Part 5 is
+  not complete.
+  Quantities must be JSON numbers: `"5"` and fractions are refused. Two flaky MySQL tests were stabilised without weakening them: a count test's
+  data, and per-test root connections in the runtime grants tests. Final validation: every suite is green, and the inventory set passed 229/229
+  three times in a row (doc 28 §19.9).
+  **Release prerequisite:** the correlation id on the log line of unhandled exceptions (host-wide, a separate task,
+  still open; see also R3). Roadmap: doc 28 §15 and §19.1. The inventory migrations are not applied to the development database, so **do not start `Dharma.Api`
   in Development from a version that contains them**: it would apply them. See §21.
 
 ---
@@ -127,14 +138,14 @@ mobile/src/
 | Identity | Mostly done | Roles come from `user_roles` (JWT role claims, `/me` `roles`); admin OTP login; first-admin bootstrap command (§11). `User.IsActive` is checked only by the admin login, not by customer login or refresh. `MaxSessionsPerUser` and `RefreshTokenIdleLifetime` are unused. `RefreshRequest.DeviceId` is ignored. No production OTP/SMS provider (`DevelopmentOtpProvider` refuses outside Dev/Test). |
 | Customer | Partial | Addresses only. No profile, settings, favorites or support. |
 | PoojaSamagri (shop/product) | Managed (2026-12-15) | Administrators manage shops (§18–§20), categories and products (§16, §17); shop owners manage the products of their own shops. For customers the catalog is read-only, and its `LIKE` search does not escape `%`/`_`. |
-| Inventory | **Started** (2026-12-16) | Step 1 and parts 1–3A of step 2: rules, three tables and the transaction infrastructure (doc 28 §19.1). Opening stock (part 3B.1, doc 28 §19.4) is accepted; stock receipts (part 3B.2, §19.5) are implemented and tested but not accepted. The migrations are **not applied to any development database** (§21). No endpoint or page calls it yet, and the other operations are missing. Checkout does not look at the inventory: there is no stock reservation, so concurrent checkouts can still oversell. |
+| Inventory | **Started** (2026-12-16) | Step 1 and parts 1–3A of step 2: rules, three tables and the transaction infrastructure (doc 28 §19.1). Opening stock, stock receipts, adjustments, write-offs and physical stock counts (parts 3B.1–3B.4, doc 28 §19.4–§19.8) are accepted. Their Admin API endpoints and the two reads (part 4, §19.9) are accepted. The migrations are **not applied to any development database** (§21). The portal reads stock and history (part 5.1, §22, accepted) and sets opening stock and records receipts (part 5.2, §23, accepted), and records adjustments and write-offs (part 5.3, §24, awaiting review); it has no count form yet. Checkout does not look at the inventory: there is no stock reservation, so concurrent checkouts can still oversell. |
 | Order | Partial | Orders stay `Pending` forever: no payment and no transitions. Delivery fee and tax are hard-coded to 0. |
 | Pandit | Read-only | Slots come from the dev seeder only. No availability rules or exceptions, no reviews. |
 | Booking | **Missing** | No reservation, hold, state machine or `bookings` table. `booking_slots` has no unique (pandit, start) constraint and no row version. |
 | Payment | **Missing** | No Stripe, payments tables or webhooks. |
 | Restaurant / Delivery / Notification | **Missing** | Empty projects. |
 | Outbox / events | Tables only | `JsonEventPublisher` can enqueue, but nothing calls it. No dispatcher or SNS/SQS. |
-| Admin app | Partial (2026-12-15) | Frontend in `admin/`, backend in `Dharma.Admin.Api`. Done: sign-in and policies (§11, §12), roles and audit trail (§15), categories, products and images (§16, §17), shops (§18–§20). Not started: customers, orders, inventory, payments, delivery, pandits, bookings, dashboard figures. |
+| Admin app | Partial (2026-12-15) | Frontend in `admin/`, backend in `Dharma.Admin.Api`. Done: sign-in and policies (§11, §12), roles and audit trail (§15), categories, products and images (§16, §17), shops (§18–§20). Inventory: stock details and history (§22), opening stock and receipts (§23, awaiting review). Not started: customers, orders, the other inventory changes and the inventory list, payments, delivery, pandits, bookings, dashboard figures. |
 | Partner app | **Missing** | |
 
 ### 3.2 Uncommitted work in progress (working tree, not on any branch)
@@ -1182,3 +1193,171 @@ Step 1 was accepted after this final regression run, which followed the last cod
 | `Dharma.Admin.Api.Tests` | 221 passed, 1 skipped (the opt-in test on a copy of the development data) |
 | `Dharma.Integration.Tests` (serialized) | 119/119 passed |
 | `dotnet ef migrations has-pending-model-changes` | No changes |
+
+## 22. E-commerce Admin Phase 2, Inventory: part 5.1, portal stock details (2026-12-18, implemented and tested, awaiting review)
+
+Read-only. Design reference: doc 28 §10.3, §11 and §19.9. No backend file, API contract, migration or database was changed.
+
+- **Where.** A **Stock** action on every product row of the shared `ProductCatalogView` opens a details drawer (as doc 28 §11 plans), on
+  *Products* (`/catalog/products`, administrators) and *My shop products* (`/my-shop/products`, shop owners). There is no product
+  detail page, so no new route was added. Code: `admin/src/features/inventory/` (types, repository, hooks, drawer, overview, movement
+  history and filters).
+- **Routes.** Administrators: `GET /api/v1/admin/inventory/{productId}` and `…/movements`. Shop owners:
+  `GET /api/v1/partner/shops/{shopId}/inventory/{productId}` and `…/movements`, with the shop the owner chose from `GET /partner/shops`
+  (their own shops only). Ids are URL-encoded. The existing `apiClient` is used: in-memory tokens, one refresh on `401`, then sign-out.
+- **Overview.** Status from the server (`not_configured`, `shortage`, `out_of_stock`, `low_stock`, `in_stock`; an unknown code is shown as
+  it is). Not configured: "Not configured" with the opening-stock explanation, no quantity and no 0. Configured: on hand, reserved,
+  available (as the server reports them), shortage only when above 0, unit, low-stock threshold or "No warning set", last change and
+  version. Out of stock and low stock get a short explanation; nothing is recalculated.
+- **ETag.** Kept with the detail in the query cache (`InventoryDetail.etag`) for the later stock count. Read from the `ETag` header, or
+  `"<version>"` from the body when a cross-origin deployment hides the header (CORS exposes only `X-Correlation-ID` and `Retry-After`; doc 28
+  §19.9). Null for a product without opening stock.
+- **Movement history.** Server paging (`page`, `pageSize` 10/20/50, `totalCount`), newest first as the server sends it. Filters: type,
+  `from` (inclusive) and `to` (exclusive), entered in local time and sent with the browser's offset; an end that is not after the start is
+  refused before any request. Columns: number, time, type, signed change (arrow, colour and screen-reader text), on hand before → after,
+  reason, note and reference, actor. Actor names appear for administrators only; an owner's view shows "Dharma administrator" and never a
+  name, even if one arrived.
+- **Not built (later parts, each needs approval):** opening stock, receipt, adjustment, write-off and count forms; settings; the inventory list
+  and dashboard cards; reservations, shortages, batches; checkout.
+
+### 22.1 Tests (2026-12-18, on mains power, no standby during the runs)
+
+| Check | Result |
+|---|---|
+| New tests | `inventory/api.test.ts` (10: both roles' routes, id encoding, ETag from header, fallback to the version, none when not configured, shared error messages, expired session), `inventory/format.test.ts` (5: offset times, labels, signs), `inventory/InventoryDrawer.test.tsx` (19: configured, not configured, nothing available, low stock, no ETag, loading, error and retry, 403, owner scope; movement types, signed changes, actor names for administrators only, server paging, type and time filters, invalid range, empty history, failure and retry, filters kept across tabs). Added to existing files: `ProductCatalogView.test.tsx` (2), `MyShopProductsPage.test.tsx` (1, the chosen owned shop is the only one used), `routes.test.tsx` (3, each role refused the other's product page before any request) |
+| `npm test` (full suite, twice, with console output) | 38 files, 217/217 passed both times (63 s and 60 s); no `stderr` output |
+| Typecheck, lint (`--max-warnings 0`), `format:check` | clean |
+| `npm run build` | succeeds; the known chunk-size warning (bundle 1,037 kB, was 1,005 kB) |
+| Real browser against the Admin API | Done separately as part 5.1.1 (2026-12-18): 69/69 checks against an Admin API in `Test` on a temporary database of the isolated MySQL server, dropped afterwards. Evidence: `test-results/browser-inventory/20261218_123633/` |
+
+A baseline run before the change showed 4 failures; the machine went into Modern Standby twice during that run (events 506/507 at 11:24–12:09), so it
+was discarded. Both runs after the change were made without standby and passed in full.
+
+## 23. E-commerce Admin Phase 2, Inventory: part 5.2, opening stock and receipts in the portal (2026-12-18, accepted)
+
+Frontend only. Design reference: doc 28 §10.1, §11, §13.2, §19.2, §19.4 and §19.5. No backend file, API contract, migration or database was
+changed, and no API was run for this part: every test, including the real-browser check of §23.1, uses mocked API answers.
+
+- **Where.** In the stock drawer of §22, for both roles. A product without opening stock offers **Set opening stock**; a configured product
+  offers **Receive stock** instead. Each opens a form, then a confirmation with the product, unit and quantity; only the confirmation sends.
+  Code: `admin/src/features/inventory/` (`stockRules.ts`, `pendingOperations.ts`, `useStockOperation.ts`, `StockChangeDialog.tsx`,
+  `OpeningStockDialog.tsx`, `ReceiptDialog.tsx`, `StockFormFields.tsx`, `PendingOperationNotice.tsx`, `productLock.ts`,
+  `ConflictReview.tsx`).
+- **Routes.** Administrators: `POST /api/v1/admin/inventory/{productId}/opening-stock` and `…/receipts`. Shop owners: the same under
+  `/api/v1/partner/shops/{shopId}/inventory/{productId}`, with the shop of their product list (their own shops only). `Idempotency-Key` on
+  both, never `If-Match`.
+- **Opening stock.** Unit (piece or pack, nothing preselected), quantity 0–1,000,000 (0 only when typed; empty is refused, never read as
+  0), optional low-stock threshold (0–2,147,483,647, the server's only limit), note. The form says that opening stock is set once.
+  After success the stock is read again, so the action changes to **Receive stock**; a second opening stock is refused by the server
+  (`409 inventory_already_configured`), which the drawer explains after reading the stock again.
+- **Receipt.** Quantity received 1–1,000,000, shown apart from the current on-hand stock; optional supplier bill number (≤ 100 characters,
+  sent exactly as typed, not checked for contact details, as on the server); note.
+- **Validation.** Client copies of the server's rules with the server's messages: whole numbers as plain digits only, sent as JSON numbers;
+  note ≤ 500 characters without phone numbers (7+ digits of any script, separators ignored, hyphenated dates excepted) or email
+  addresses. The note is required for an administrator in a partner-operated shop. The inventory answers do not say who runs a shop, so
+  an administrator's form reads `GET /admin/shops/{id}`; until it answers the note is optional in the form, and the server's
+  `400` lands on the note field. The server remains authoritative for everything.
+- **Request keys (doc 28 §11).** One `crypto.randomUUID()` per confirmed request, created in `useStockOperation` only, stored in
+  `localStorage` together with the exact body before the request is sent (key `dharma-admin:inventory-pending:v1:{user}:{scope}:{product}:{operation}`;
+  no token or secret, only the request and the status, code and trace id of the last failure). No answer, `408`, `429`, `409 inventory_busy`,
+  `500` and `503 inventory_outcome_unknown` keep the record: the drawer shows "Not confirmed yet" with the frozen request and **Send again**,
+  which repeats the same key and body. The product's forms stay locked meanwhile, so a changed request can never go out under the old key.
+  The record survives closing the drawer and reloading the page; an answer that arrives after the drawer closed still settles it.
+  `409 idempotency_conflict` stops: the request is never sent again (see "Conflict review" below). A definitive refusal (`400`, `401`, `403`, `404`,
+  `409 inventory_already_configured` / `inventory_not_configured`) removes the record; the corrected request gets a new key. Success removes
+  it and reads the stock and the history again.
+- **Several tabs (safety review, 2026-12-18).** Every start, resend and archive runs under a Web Lock
+  `dharma-admin:inventory-lock:v1:{user}:{shop}:{product}` shared by both operations, taken with `ifAvailable` before the stored
+  request is checked or created and held until the send, the retry handling and the storage update are finished; the browser releases
+  it when the tab closes. A second tab is refused at once ("being changed in another tab or window right now") and shows the request as
+  "Being handled in another tab" without buttons until the lock is free. Stored records are written and removed only if the stored
+  `Idempotency-Key` is the expected one, so no tab overwrites or deletes another operation's record; an unreadable record is archived,
+  never discarded. Without Web Locks or usable site storage stock changes are turned off (fail closed). When another tab settles a
+  request, this tab reads the stock again.
+- **Old forms.** Under the lock, before a key is created, the stock is read again (`staleTime 0`) and its version compared with the
+  version the confirmation was built from. If it changed, nothing is sent and no key is created: a receipt's confirmation is rebuilt
+  with the latest stock and must be confirmed again; an opening stock form whose product was configured meanwhile closes with an
+  explanation. No `If-Match` is sent and the backend is unchanged.
+- **Conflict review.** A `409 idempotency_conflict` record is kept and shown as "Needs review", without saying that it failed. **Review
+  and resolve** opens a dialog that reads the stock again and shows the frozen request (key, body, time, support reference), the
+  current stock and the last ten opening-stock and receipt movements. Only after the user ticks "I have checked the movement
+  history…" can **Archive request and unlock** move the record unchanged (key, body, failure reference; no token) to its own entry
+  `dharma-admin:inventory-archive:v1:{user}:…`, under the lock and only for the expected key; then the product unlocks. Archived
+  requests stay listed under "Archived requests" in the drawer; the portal never deletes them and never creates a replacement key.
+- **ETag.** No `If-Match` is sent. The answer's ETag (or `"<version>"` from its body) is captured with the result; the drawer then reads the
+  product again, and its detail keeps the new ETag and version as in §22. No version is invented and nothing is shown before the server
+  confirms.
+- **Not built (later parts, each needs approval):** physical count form (adjustments and write-offs followed in part 5.3, §24); settings;
+  the inventory list and dashboard cards; reservations, shortages, batches; checkout.
+
+### 23.1 Tests (2026-12-18, updated after the cross-tab safety correction)
+
+| Check | Result |
+|---|---|
+| Unit and component tests | `inventory/stockRules.test.ts` (21: whole numbers, ranges, threshold, contact details incl. Devanagari digits and dates, note rules, bodies); `inventory/useStockOperation.test.ts` (39: failure classification; key-checked writes and removals; unreadable records archived; archive without secrets; one tab: success, retries with the same key and body, refusal then a new key, no Web Locks, no storage; two tabs as two module instances: simultaneous confirmation, second tab blocked for start/resend/archive, coordinated resend, closed tab releases its lock, reload, stale version and reconfirmation, foreign record never overwritten; conflict kept, never resent, no new key, archive only with the expected key); `inventory/StockOperations.test.tsx` (39: both forms and both roles, validation, partner-shop note, confirmation, success and refresh, duplicate clicks, retries, reload, closed before the answer, conflict review and archive, conflict across a reload, other tab holds the lock, request handled elsewhere, stale confirmation, obsolete opening form, no Web Locks, refresh after another tab settles); `inventory/api.test.ts` (13) |
+| Mutation checks | a lock that never refuses fails 4 two-tab tests; writes and removals without the key check fail 2 tests; both files restored and verified by checksum |
+| `npm test` (full suite, run twice, with console output) | 41 files, 319/319 passed both times; no `stderr` output |
+| Typecheck, lint (`--max-warnings 0`), `format:check` | clean |
+| `npm run build` | succeeds; the known chunk-size warning (bundle 1,088.77 kB, gzip 339.81 kB; was 1,062.68 kB / 332.23 kB before the correction) |
+| Real browser (Chromium via Playwright, Vite dev server, two tabs in one context, all `/api/v1/` requests mocked) | 46/46 checks passed in three consecutive runs, no unmocked request: shared storage, simultaneous confirmation sends one request, pending state in both tabs, other tab cannot delete or resend, resend uses the original key and body, closed tab releases the lock, conflict review keeps and archives the original, stale form needs fresh confirmation. Evidence: `test-results/browser-inventory/20261218_153918_part-5-2-crosstab/` |
+| Real browser against the Admin API | not done; not authorised for this part |
+
+## 24. E-commerce Admin Phase 2, Inventory: part 5.3, stock adjustments and write-offs in the portal (2026-12-18, implemented and tested, awaiting review)
+
+Frontend only. Design reference: doc 28 §6.2, §6.3, §10.1, §10.3, §10.5, §11, §19.6 and §19.7. No backend file, API contract, migration or
+database was changed, no API, database, Redis or Docker was started, and doc 28 was not edited: the backend contract and the document
+agree. (§6.2's table lists `stock_count` among the adjustment reasons; §19.6 states that a person cannot choose it and only a count records it,
+which is what the backend does and what the portal follows.)
+
+- **Where.** In the stock drawer, for both roles, next to **Receive stock**: **Adjust stock** and **Write off stock**, offered only for a
+  configured product. Code: `admin/src/features/inventory/AdjustmentDialog.tsx`, `WriteOffDialog.tsx`; shared pieces extended in
+  `stockRules.ts`, `types.ts`, `pendingOperations.ts`, `useStockOperation.ts`, `StockChangeDialog.tsx`, `StockFormFields.tsx`,
+  `PendingOperationNotice.tsx`, `ConflictReview.tsx`, `InventoryDrawer.tsx`, `format.ts`; `api/errors.ts` got a message for
+  `quantity_exceeds_stock` (before, the reserved-stock refusal would have shown the generic 409 "changed by someone else").
+- **Routes.** Administrators: `POST /api/v1/admin/inventory/{productId}/adjustments` and `…/write-offs`. Shop owners: the same under
+  `/api/v1/partner/shops/{shopId}/inventory/{productId}`, with the shop of their product list. `Idempotency-Key` on both, never `If-Match`.
+- **Adjustment.** One signed field: `5` or `+5` adds, `-3` removes. Whole number from −1,000,000 to 1,000,000, not 0; `-0`, fractions,
+  exponents, quoted numbers, spaces inside, the Unicode minus and other scripts' digits are refused, never rounded; missing is never 0.
+  Body `{ quantityChange, reason, note }`, quantity a JSON integer. A live line under the field gives the direction in words ("Decrease.
+  Removes 3 packs. Estimated on hand afterwards: 97 packs (an estimate…)"). Reasons appear only once the direction is known: increase
+  `found`, `entry_error`, `other`; decrease `lost`, `returned_to_supplier`, `entry_error`, `other`; `stock_count` is never offered. A
+  reason that does not fit a new direction is cleared (`entry_error` and `other` fit both and are kept). Note required for `other` and
+  `entry_error` and for an administrator in a partner-operated shop; ≤ 500 characters; no phone numbers or email addresses.
+- **Write-off.** Type **Damage** (`damaged`, `broken`, `contaminated`) or **Wastage** (`wilted`, `spoiled`, `unsold_discarded`), nothing
+  preselected; the reasons follow the type and a reason of the other type is cleared; no expiry reason. Quantity to remove 1–1,000,000.
+  Body `{ type, quantity, reason, note }`; the type is the movement type, so damage and wastage stay separate in the ledger, the success
+  message ("Damage recorded: …") and the history. Note required only for an administrator in a partner-operated shop.
+- **Form and confirmation.** Both forms show the stock as last read: on hand, reserved for orders, available. The confirmation lists the
+  change, the reason, and on hand, reserved ("not changed") and available before → after, marked as estimates; nothing is updated before
+  the server confirms. Success shows the recorded movement and the stock the server returned, then reads the stock and the history again.
+- **Reserved stock.** A client copy of the server's refusals runs at Review and again when a stale confirmation is rebuilt: more than
+  the available quantity cannot be removed ("At most 80 packs can be removed: 100 are on hand, and 20 of them are reserved for orders."),
+  never below 0, and at most 1,000,000 on hand. The entire unreserved quantity can be removed. If the server still answers
+  `409 quantity_exceeds_stock` (reservations the form could not see), the form explains it, marks the quantity, keeps nothing and shows the
+  stock read again. `409 inventory_not_configured` closes the form and the drawer offers **Set opening stock**.
+- **Request keys, tabs and recovery.** Unchanged from §23 and shared: the two new operations are two more record types of the same store
+  (`…pending:v1:{user}:{scope}:{product}:adjustments|write-offs`; earlier records stay readable) and run through the same `useStockOperation`.
+  The single Web Lock per user, shop and product covers all four operations, and under it all four slots are checked, so any unresolved
+  change of a product (any operation, any tab) locks every stock action of that product. Same rules as before for keys (created only after
+  the confirmation and the version check), key-checked writes and removals, Send again with the original key and body after no answer,
+  `408`, `429`, `409 inventory_busy`, `500` and `503 inventory_outcome_unknown`, and review-and-archive after `409 idempotency_conflict`. The
+  conflict review now reads the movements of the request's own type (`adjustment`, or `damage`/`wastage` for a write-off) and shows the
+  current reserved and available quantity as well. A stored adjustment or write-off is only read back if its reason fits its direction or
+  type, so a damaged record is never sent.
+- **Accessibility.** The reason and type groups are radio groups named by their legend (also fixed: the group itself was unnamed); the
+  direction and estimate are a polite live region; signs are always accompanied by words ("removes 3 packs").
+
+### 24.1 Tests (2026-12-18)
+
+| Check | Result |
+|---|---|
+| New unit tests | `inventory/adjustmentWriteOffRules.test.ts` (53): signed quantity incl. zero, `-0`, fractions, numeric strings, invalid characters, range, JSON integers; reasons per direction and type, no `stock_count`, no expiry; note rules; reserved and maximum limits; stored records refused for a reason of the wrong direction or type, `stock_count`, zero, strings, fractions |
+| New component tests | `inventory/AdjustmentWriteOff.test.tsx` (42): not offered without opening stock; positive (admin) and negative (owner route) adjustment with confirmation, success, stock and history read again; 10 invalid quantities; reasons change with the direction and a misfit is cleared; note for `other` and `entry_error`; administrator note in a partner shop and contact details refused; reserved refusal before sending and from the server; not configured; Back; write-off reasons per type and reset; damage (admin) and wastage (owner); entire unreserved quantity; more than available refused; 7 invalid quantities; partner note; unresolved adjustment locks all actions and resends unchanged; write-off kept across a reload; write-off conflict reviewed with damage movements and archived; stale confirmation rebuilt; stale write-off returned to the form; lock held by another tab; no Web Locks |
+| New two-tab tests | `inventory/crossOperationTabs.test.ts` (13, two module instances on a scripted server that applies the idempotency and reserved rules): adjustment vs receipt, write-off vs adjustment, receipt vs write-off; one lock for all four operations (start, resend, archive); an unresolved write-off blocks every operation in another tab; resend of another tab's write-off records once; coordinated retry; closed tab; stale confirmation; refused write-off then a new key; conflict archived by one tab only; foreign record never removed; no Web Locks |
+| Mutation check | limiting the shared slot check to the two Part 5.2 operations fails 8 of the new tests; file restored and verified byte for byte |
+| Regression | all 319 earlier tests unchanged and passing (opening stock, receipts, two-tab protections, conflict archive, overview, movement filters and pagination, routing, authentication) |
+| `npm test` (full suite, run twice, with console output) | 44 files, 427/427 passed both times; no `stderr` output |
+| Typecheck, lint (`--max-warnings 0`), `format:check` | clean |
+| `npm run build` | succeeds; the known chunk-size warning (bundle 1,103.37 kB, gzip 344.22 kB; was 1,088.77 kB / 339.81 kB) |
+| Real browser (Chromium 1255 via Playwright 1.65.1 in the scratchpad, Vite dev server, two tabs in one context, all `/api/v1/` requests mocked, proxy to a dead port) | 64/64 checks passed in three consecutive runs, no unmocked request: concurrent adjustment/receipt and write-off/adjustment, every operation type locking the other tab, key-checked storage, 503 then resend from the other tab, closed tab, conflict review and archive, reserved refusal in the form and from the server, entire unreserved write-off, history filter and pagination, owner route at 768 px, no Web Locks. Evidence: `test-results/browser-inventory/20261218_162237_part-5-3-adjust-writeoff/` |
+| Real browser against the Admin API | not done; not authorised for this part |

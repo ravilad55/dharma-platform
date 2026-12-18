@@ -17,6 +17,7 @@ import { FormTextField } from "@/components/FormTextField";
 import { PermissionAction, PermissionGate } from "@/components/PermissionGate";
 import { FilterField, SearchFilterBar } from "@/components/SearchFilterBar";
 import { PortalRole } from "@/features/auth/roles";
+import { InventoryDrawer } from "@/features/inventory/InventoryDrawer";
 
 import { approvalLabels, formatMoney } from "./format";
 import {
@@ -135,6 +136,7 @@ export function ProductCatalogView({
   });
   const [editing, setEditing] = useState<Editing>(null);
   const [imageFor, setImageFor] = useState<AdminProduct | null>(null);
+  const [stockFor, setStockFor] = useState<AdminProduct | null>(null);
   const [confirming, setConfirming] = useState<ConfirmableAction | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const products = useProductList(scope, query);
@@ -257,6 +259,14 @@ export function ProductCatalogView({
             onClick={() => setImageFor(product)}
           >
             Image
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
+            aria-label={`Stock of ${product.name}`}
+            onClick={() => setStockFor(product)}
+          >
+            Stock
           </Button>
           <Button
             size="small"
@@ -440,7 +450,7 @@ export function ProductCatalogView({
             onPageSizeChange: (pageSize) =>
               setQuery((current) => ({ ...current, page: 1, pageSize })),
           }}
-          minWidth={isAdmin ? 1180 : 1040}
+          minWidth={isAdmin ? 1260 : 1120}
         />
       </Card>
 
@@ -465,6 +475,15 @@ export function ProductCatalogView({
             setImageFor(null);
             if (saved) setNotice(`The image of ${saved.name} was updated.`);
           }}
+        />
+      ) : null}
+
+      {stockFor ? (
+        <InventoryDrawer
+          key={stockFor.id}
+          scope={scope}
+          product={stockFor}
+          onClose={() => setStockFor(null)}
         />
       ) : null}
 

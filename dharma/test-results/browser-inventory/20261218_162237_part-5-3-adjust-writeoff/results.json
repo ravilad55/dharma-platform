@@ -1,0 +1,322 @@
+[
+  {
+    "name": "1. Web Locks present in tab A",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "1. tabs share localStorage",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. adjustment preview: decrease, estimate 97",
+    "ok": true,
+    "detail": "Direction: Decrease. Removes 3 packs. Estimated on hand afterwards: 97 packs (an estimate until the server records it)."
+  },
+  {
+    "name": "2. decrease offers lost, returned, entry error, other; no stock count",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. confirmation shows change, reason and estimates",
+    "ok": true,
+    "detail": "Confirm adjustment An adjustment corrects the recorded stock. The figures after the change are an estimate from the stock as last read: nothing has been changed yet, and the server records the actual result. Product Clay diya Adjustment −3 packs (removes 3 packs) Reason Lost On hand 100 → 97 packs ("
+  },
+  {
+    "name": "2. nothing sent before confirmation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. second tab told another tab is changing the stock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. one request only",
+    "ok": true,
+    "detail": "POSTs: 1"
+  },
+  {
+    "name": "2. other tab shows the request as handled elsewhere",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. adjustment POST: admin route, exact JSON body, UUID key, no If-Match",
+    "ok": true,
+    "detail": "{\"quantityChange\":-3,\"reason\":\"lost\",\"note\":null}"
+  },
+  {
+    "name": "2. sending tab confirms the adjustment",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2./8. stale receipt confirmation asks again with current figures",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2./8. nothing sent for the stale confirmation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. receipt recorded after the fresh confirmation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. ledger: one adjustment, one receipt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. write-off preview",
+    "ok": true,
+    "detail": "Removes 5 packs. Estimated on hand afterwards: 104 packs (an estimate until the server records it)."
+  },
+  {
+    "name": "3. damage reasons only",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. write-off confirmation distinguishes on hand, reserved and available",
+    "ok": true,
+    "detail": "Confirm write-off These units are removed from usable stock for good. The figures after the write-off are an estimate from the stock as last read: nothing has been changed yet, and the server records the actual result. Product Clay diya Type Damage Reason Broken Quantity to remove −5 packs (removes "
+  },
+  {
+    "name": "3. adjustment tab refused while the write-off holds the lock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. one write-off request only",
+    "ok": true,
+    "detail": "{\"type\":\"damage\",\"quantity\":5,\"reason\":\"broken\",\"note\":null}"
+  },
+  {
+    "name": "3. write-off recorded as damage",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. Receipt in A locks Receive, Adjust and Write off in B",
+    "ok": true,
+    "detail": "[true,true,true]"
+  },
+  {
+    "name": "4. Receipt recorded once; B unlocked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. Adjustment in A locks Receive, Adjust and Write off in B",
+    "ok": true,
+    "detail": "[true,true,true]"
+  },
+  {
+    "name": "4. Adjustment recorded once; B unlocked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. Write-off (wastage) in A locks Receive, Adjust and Write off in B",
+    "ok": true,
+    "detail": "[true,true,true]"
+  },
+  {
+    "name": "4. Write-off (wastage) recorded once; B unlocked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. Opening stock in A locks Set opening stock in B",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. opening stock recorded; B offers receipts, adjustments and write-offs",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. A's success did not remove another request's record",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. A shows the write-off as not confirmed, with support reference",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. B shows the same unresolved request; its forms are locked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. B's resend: original key and exact body; recorded once",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. A unlocks too",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. B sees A's request as handled elsewhere",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. after A closed, B offers Send again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. B resent A's key and body; recorded once",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. conflict needs review; no Send again or Dismiss",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. B locked by the conflict too",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. review shows the original request with key and support reference, current stock and damage movements",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. movements read with type=damage",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. archive needs the acknowledgement",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. archived; A unlocked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. B unlocks and lists the archive",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. archive holds the exact request, no token",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. no new request after the conflict",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "9. preview explains the reserved limit",
+    "ok": true,
+    "detail": "At most 80 packs can be removed: 100 are on hand, and 20 of them are reserved for orders."
+  },
+  {
+    "name": "9. more than available is refused before sending",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "9. server's quantity_exceeds_stock shown in the form",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "9. stock read again: available now 2",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "9. nothing kept for a refused request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "10. entire unreserved quantity written off",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "10. receipt still works (regression)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. type filter sends type=adjustment",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. only adjustments listed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. pagination asks for page 2 of 10",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "12. owner: entry error needs a note",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "12. owner adjustment goes to the own shop's route",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "13. without Web Locks the drawer says stock changes are off",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "13. adjust and write-off disabled",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "all POSTs without If-Match",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "all quantities sent as JSON integers",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "no unmocked request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "no page errors",
+    "ok": true,
+    "detail": ""
+  }
+]

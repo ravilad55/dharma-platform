@@ -61,6 +61,23 @@ const codeMessages: Record<string, string> = {
   image_too_large: "Images can be at most 5 MB.",
   image_type_unsupported: "Use a JPEG, PNG or WebP image.",
   image_storage_unavailable: "Image uploads are not available right now. Please try again later.",
+  // Inventory reads (Dharma.Admin.Api inventory endpoints, doc 28 §10.5).
+  inventory_query_invalid: "Please check the movement filters and try again.",
+  // Stock changes (doc 28 §10.4, §19.4, §19.5). Busy and unknown outcome never say what was saved.
+  inventory_invalid: "Please check the highlighted fields and try again.",
+  inventory_already_configured:
+    "Opening stock has already been set for this product. It is set only once; record a receipt to add stock.",
+  inventory_not_configured: "This product has no opening stock yet. Set the opening stock first.",
+  // Adjustments and write-offs (doc 28 §10.5, §19.6, §19.7): reserved units are never removed.
+  quantity_exceeds_stock:
+    "Not enough stock for this change, so nothing was changed. Units reserved for orders cannot be removed: at most the available quantity can be. The stock was read again; check the current figures.",
+  idempotency_conflict:
+    "This request does not match the one first sent under the same request key, so nothing was changed.",
+  idempotency_key_invalid: "The request could not be sent safely. Please try again.",
+  inventory_busy:
+    "This stock is being changed by someone else right now. Send the same request again in a moment.",
+  inventory_outcome_unknown:
+    "It is not known yet whether this change was saved. Send the same request again to find out.",
 };
 
 const statusMessages: Record<number, string> = {

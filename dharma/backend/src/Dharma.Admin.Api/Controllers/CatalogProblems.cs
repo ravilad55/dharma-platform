@@ -8,9 +8,14 @@ namespace Dharma.Admin.Api.Controllers;
 /// <summary>Maps catalog administration outcomes to HTTP: ProblemDetails with <c>code</c>, <c>traceId</c> and field <c>errors</c>, and ETags.</summary>
 internal static class CatalogProblems
 {
-    public static ObjectResult CatalogProblem(this ControllerBase controller, CatalogAdminException exception)
+    public const string DefaultTitle = "Catalog request could not be completed";
+
+    /// <param name="controller">The controller answering.</param>
+    /// <param name="exception">The refusal.</param>
+    /// <param name="title">The ProblemDetails title; the catalog's own unless an area names its own (inventory).</param>
+    public static ObjectResult CatalogProblem(this ControllerBase controller, CatalogAdminException exception, string title = DefaultTitle)
     {
-        var result = controller.Problem(exception.Code, exception.Status, "Catalog request could not be completed", exception.Message);
+        var result = controller.Problem(exception.Code, exception.Status, title, exception.Message);
         if (exception.Errors is { Count: > 0 } errors && result.Value is ProblemDetails problem)
             problem.Extensions["errors"] = errors;
         return result;

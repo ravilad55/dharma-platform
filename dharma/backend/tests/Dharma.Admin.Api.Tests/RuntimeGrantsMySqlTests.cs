@@ -38,38 +38,46 @@ public sealed class RuntimeGrantsTestGroup
     public const string Name = "Runtime grants";
 }
 
-/// <summary>One fully migrated dharma_it_* database with the procedure installed. Dropped at the end.</summary>
+/// <summary>
+/// One fully migrated dharma_it_* database with the procedure installed. Dropped at the end. The database is shared by the class; the root
+/// connection is not: every test gets its own (<see cref="Root"/>), so a connection that breaks fails one test instead of every later one.
+/// </summary>
 public sealed class RuntimeGrantsFixture : IAsyncLifetime
 {
     private readonly MigrationDatabase database = MigrationDatabase.CreateNew();
 
     internal string Database => database.Name;
-    internal MySqlConnection Root { get; private set; } = null!;
+
+    /// <summary>
+    /// The root connection of the running test, opened before and closed after each test by <see cref="RuntimeGrantsMySqlTests"/>. Safe to
+    /// keep here because the collection runs alone and the tests of a class run one at a time.
+    /// </summary>
+    internal MySqlConnection Root { get; set; } = null!;
     internal PreMigrationSeed Seeded { get; private set; } = null!;
+
+    /// <summary>A new root connection of its own: not pooled, so a broken session is never handed to another test.</summary>
+    internal Task<MySqlConnection> OpenRootAsync() =>
+        GrantsScript.OpenRootAsync(new MySqlConnectionStringBuilder(database.ConnectionString) { Pooling = false }.ConnectionString);
 
     public async Task InitializeAsync()
     {
         await database.MigrateToAsync(ShopMigrationKit.PreviousMigration);
         Seeded = await PreMigrationData.SeedAsync(database, withSeedShop: true);
         await database.MigrateToAsync(null);
-        Root = await GrantsScript.OpenRootAsync(database.ConnectionString);
-        await GrantsScript.InstallAsync(Root);
-        await ExecuteAsync(Root, "CREATE VIEW `movements_view` AS SELECT * FROM `inventory_movements`");
-        await ExecuteAsync(Root, "CREATE PROCEDURE `touch_movements`() UPDATE `inventory_movements` SET `Note` = 'x'");
+        await using var setup = await OpenRootAsync();
+        await GrantsScript.InstallAsync(setup);
+        await ExecuteAsync(setup, "CREATE VIEW `movements_view` AS SELECT * FROM `inventory_movements`");
+        await ExecuteAsync(setup, "CREATE PROCEDURE `touch_movements`() UPDATE `inventory_movements` SET `Note` = 'x'");
         // One row in each protected table, so that a change that should be refused would really change something.
-        await ExecuteAsync(Root, "INSERT INTO `inventory_items` (`ProductId`, `OnHandQuantity`, `ReservedQuantity`, `Unit`, `LastMovementNumber`, `CreatedAtUtc`, `UpdatedAtUtc`) " +
+        await ExecuteAsync(setup, "INSERT INTO `inventory_items` (`ProductId`, `OnHandQuantity`, `ReservedQuantity`, `Unit`, `LastMovementNumber`, `CreatedAtUtc`, `UpdatedAtUtc`) " +
             $"VALUES ('{Seeded.PartnerProductId}', 5, 0, 'Piece', 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))");
-        await ExecuteAsync(Root, InsertMovement());
-        await ExecuteAsync(Root, InsertStockCount());
-        await ExecuteAsync(Root, InsertAuditEvent());
-        await ExecuteAsync(Root, InsertAuthAuditEvent());
+        await ExecuteAsync(setup, InsertMovement());
+        await ExecuteAsync(setup, InsertStockCount());
+        await ExecuteAsync(setup, InsertAuditEvent());
+        await ExecuteAsync(setup, InsertAuthAuditEvent());
     }
 
-    public async Task DisposeAsync()
-    {
-        if (Root is not null) await Root.DisposeAsync();
-        await database.DisposeAsync();
-    }
+    public async Task DisposeAsync() => await database.DisposeAsync();
 
     private int movements;
 
@@ -126,7 +134,12 @@ internal sealed record TestAccount(RuntimeGrantsFixture Fixture, string User, st
         return connection;
     }
 
-    public async ValueTask DisposeAsync() => await RuntimeGrantsFixture.ExecuteAsync(Fixture.Root, $"DROP USER IF EXISTS {Grantee}");
+    /// <summary>Drops the user over a connection of its own, so that the user is removed even if the test broke its root connection.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        await using var root = await Fixture.OpenRootAsync();
+        await RuntimeGrantsFixture.ExecuteAsync(root, $"DROP USER IF EXISTS {Grantee}");
+    }
 }
 
 /// <summary>
@@ -134,9 +147,18 @@ internal sealed record TestAccount(RuntimeGrantsFixture Fixture, string User, st
 /// corrected, and which are refused without changing anything.
 /// </summary>
 [Collection(RuntimeGrantsTestGroup.Name)]
-public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestOutputHelper output) : IClassFixture<RuntimeGrantsFixture>
+public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestOutputHelper output) : IClassFixture<RuntimeGrantsFixture>, IAsyncLifetime
 {
     private const string History = "__EFMigrationsHistory";
+
+    /// <summary>A fresh root connection for this test only.</summary>
+    public async Task InitializeAsync() => fixture.Root = await fixture.OpenRootAsync();
+
+    public async Task DisposeAsync()
+    {
+        await fixture.Root.DisposeAsync();
+        fixture.Root = null!;
+    }
 
     [Fact]
     public async Task NewUser_GetsExactlyTheDocumentedPrivileges_AndASecondRunChangesNothing()

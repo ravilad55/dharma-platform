@@ -53,7 +53,21 @@ public sealed class InventoryStoreAccessTests
         FilesMatching(@"\b(?:Inventory(?:Items|Movements|StockCounts)|Inventory(?:Item|Movement|StockCount)Record|inventory_(?:items|movements|stock_counts)`)").Should().BeEquivalentTo(
             Infrastructure + "Persistence/DharmaDbContext.cs",
             Infrastructure + "Persistence/InventoryRecords.cs",
-            Infrastructure + "Persistence/EfInventoryStore.cs");
+            Infrastructure + "Persistence/EfInventoryStore.cs",
+            Infrastructure + "Persistence/EfInventoryReadStore.cs"); // the two GET endpoints of step 2 (doc 28 §19.9)
+    }
+
+    /// <summary>The read store of the GET endpoints may query the inventory tables, but never change anything or take a lock.</summary>
+    [Fact]
+    public void TheReadStoreOnlyReads()
+    {
+        var code = string.Join('\n', Read(Infrastructure + "Persistence/EfInventoryReadStore.cs").Split('\n')
+            .Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal) && !line.TrimStart().StartsWith("///", StringComparison.Ordinal)));
+        code.Should().Contain("\ninternal sealed class EfInventoryReadStore(");
+        code.Should().NotMatchRegex(@"\b(?:SaveChanges\w*|Add\w*|Update\w*|Remove\w*|Attach\w*|Entry|ExecuteUpdate\w*|ExecuteDelete\w*|ExecuteSql\w*|FromSql\w*|BeginTransaction\w*)\s*\(");
+        code.Should().NotContain("FOR UPDATE").And.NotContain("FOR SHARE");
+        // Every table it reads is read without tracking.
+        Regex.Count(code, @"dbContext\.\w+").Should().Be(Regex.Count(code, @"dbContext\.\w+\.AsNoTracking\(\)"));
     }
 
     private static string Source => Path.Combine(DependencyRulesTests.BackendRoot(), "src");

@@ -19,6 +19,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel = "Cancel",
   tone = "default",
   pending = false,
   error,
@@ -29,6 +30,8 @@ export function ConfirmDialog({
   title: string;
   description: ReactNode;
   confirmLabel: string;
+  /** E.g. "Back" where closing returns to a form instead of abandoning the action. */
+  cancelLabel?: string;
   tone?: "default" | "danger";
   pending?: boolean;
   error?: unknown;
@@ -59,7 +62,7 @@ export function ConfirmDialog({
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
         <Button onClick={close} disabled={pending}>
-          Cancel
+          {cancelLabel}
         </Button>
         <Button
           variant="contained"
