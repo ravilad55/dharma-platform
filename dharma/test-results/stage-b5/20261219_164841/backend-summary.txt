@@ -1,0 +1,5 @@
+Passed!  - Failed:     0, Passed:   834, Skipped:     0, Total:   834, Duration: 7 s - Dharma.Unit.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:    36, Skipped:     0, Total:    36, Duration: 1 s - Dharma.Architecture.Tests.dll (net8.0)
+  Skipped Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [1 ms]
+Passed!  - Failed:     0, Passed:   585, Skipped:     1, Total:   586, Duration: 4 m 57 s - Dharma.Admin.Api.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:   150, Skipped:     0, Total:   150, Duration: 1 m 52 s - Dharma.Integration.Tests.dll (net8.0)

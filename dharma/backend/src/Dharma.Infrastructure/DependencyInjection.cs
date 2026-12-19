@@ -45,6 +45,9 @@ public static class DependencyInjection
         services.AddScoped<IInventoryAdministrationService, InventoryAdministrationService>();
         services.AddScoped<IInventoryReadStore, EfInventoryReadStore>();
         services.AddScoped<IInventoryQueryService, InventoryQueryService>();
+        services.AddScoped<TransactionLockRegistry>();
+        services.AddScoped<IOrderInventoryStore, EfOrderInventoryStore>();
+        services.AddScoped<IOrderInventory, OrderInventoryService>();
         AddProductImageStorage(services, configuration, environment);
         services.AddScoped<IPanditQueryService, EfPanditQueryService>();
         services.AddScoped<IAvailabilityQueryService, EfAvailabilityQueryService>();
@@ -57,6 +60,12 @@ public static class DependencyInjection
         services.AddScoped<IOrderCheckoutService, OrderCheckoutService>();
         services.AddScoped<IOrderHistoryStore, EfOrderHistoryStore>();
         services.AddScoped<IOrderHistoryService, OrderHistoryService>();
+        services.AddScoped<IOrderActionStore, EfOrderActionStore>();
+        services.AddScoped<IStaffOrderReadStore, EfStaffOrderReadStore>();
+        services.AddScoped<IOrderActionService, OrderActionService>();
+        // The worker that calls it runs only in Dharma.Api (doc 28-B §9).
+        services.AddScoped<IReservationExpiryStore, EfReservationExpiryStore>();
+        services.AddScoped<IReservationExpiryService, ReservationExpiryService>();
         services.AddScoped<IAddressService, AddressService>();
         services.AddScoped<IAddressStore, EfAddressStore>();
         var connectionString = configuration.GetConnectionString("Default");

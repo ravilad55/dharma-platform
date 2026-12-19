@@ -33,6 +33,7 @@ import { MovementHistory } from "./MovementHistory";
 import { OpeningStockDialog } from "./OpeningStockDialog";
 import { PendingOperationNotice } from "./PendingOperationNotice";
 import { ReceiptDialog } from "./ReceiptDialog";
+import { StockCountDialog } from "./StockCountDialog";
 import { type StockOperationOutcome, useStockOperation } from "./useStockOperation";
 import { WriteOffDialog } from "./WriteOffDialog";
 
@@ -119,6 +120,20 @@ function successMessage({
       const reason = reasonLabel(recorded?.reason ?? record.payload.reason);
       return `${type} recorded: ${formatQuantity(removed)} ${units} written off (${reason}). ${onHandNow}`;
     }
+    case "stock-count": {
+      const count = result.count;
+      const counted = count?.countedQuantity ?? record.payload.countedQuantity;
+      const reference = count ? ` Count record ${count.id}.` : "";
+      const version = ` Stock version ${result.version}.`;
+      if (count !== undefined && count.difference === 0) {
+        return `Stock count recorded with no stock change: ${formatQuantity(counted)} ${units} counted, as expected. No movement was written and the stock version is unchanged.${reference}${version}`;
+      }
+      const difference =
+        count !== undefined
+          ? `${formatQuantity(count.expectedQuantity)} expected, ${formatQuantity(counted)} counted, difference ${formatSignedQuantity(count.difference)} ${units}.`
+          : `${formatQuantity(counted)} ${units} counted.`;
+      return `Stock count recorded: ${difference} ${onHandNow}${reference}${version}`;
+    }
   }
 }
 
@@ -127,7 +142,7 @@ const unsupportedMessage =
 
 /**
  * The stock of one product, opened from the product list of either role, with its opening stock and
- * receipts (Part 5.2), adjustments and write-offs (Part 5.3); the stock count comes in a later part. The scope chooses the administrators' or the shop owner's
+ * receipts (Part 5.2), adjustments and write-offs (Part 5.3), and the physical stock count (Part 5.4). The scope chooses the administrators' or the shop owner's
  * endpoints; for an owner it is the shop the server listed as theirs.
  */
 export function InventoryDrawer({
@@ -148,7 +163,7 @@ export function InventoryDrawer({
   const { user } = useAuth();
   const operation = useStockOperation(scope, product, detail.data?.item.shopId ?? null);
   const [dialog, setDialog] = useState<
-    "opening-stock" | "receipt" | "adjustment" | "write-off" | "conflict" | null
+    "opening-stock" | "receipt" | "adjustment" | "write-off" | "stock-count" | "conflict" | null
   >(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const settle = (outcome: StockOperationOutcome) => {
@@ -284,6 +299,10 @@ export function InventoryDrawer({
                     setFeedback(null);
                     setDialog("write-off");
                   }}
+                  onStockCount={() => {
+                    setFeedback(null);
+                    setDialog("stock-count");
+                  }}
                 />
                 <InventoryOverview detail={detail.data} />
               </>
@@ -358,6 +377,18 @@ export function InventoryDrawer({
           onClose={() => setDialog(null)}
         />
       ) : null}
+      {dialog === "stock-count" &&
+      item !== undefined &&
+      item.unit !== null &&
+      item.onHand !== null ? (
+        <StockCountDialog
+          scope={scope}
+          item={{ ...item, unit: item.unit, onHand: item.onHand }}
+          control={operation}
+          onSettled={settle}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
       {dialog === "conflict" && operation.pending?.display === "conflict" ? (
         <ConflictReviewDialog
           scope={scope}
@@ -373,7 +404,8 @@ export function InventoryDrawer({
 }
 
 /**
- * The stock changes: opening stock while there is none (once); receipts, adjustments and write-offs after it. All
+ * The stock changes: opening stock while there is none (once); receipts, adjustments, write-offs and the physical
+ * count after it. All
  * stay disabled while a change of this product, of any kind, waits for its outcome.
  */
 function StockActions({
@@ -384,6 +416,7 @@ function StockActions({
   onReceipt,
   onAdjustment,
   onWriteOff,
+  onStockCount,
 }: {
   configured: boolean;
   locked: boolean;
@@ -393,6 +426,7 @@ function StockActions({
   onReceipt: () => void;
   onAdjustment: () => void;
   onWriteOff: () => void;
+  onStockCount: () => void;
 }) {
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5, mb: 2 }}>
@@ -406,6 +440,9 @@ function StockActions({
           </Button>
           <Button variant="outlined" onClick={onWriteOff} disabled={locked || disabled}>
             Write off stock
+          </Button>
+          <Button variant="outlined" onClick={onStockCount} disabled={locked || disabled}>
+            Physical stock count
           </Button>
         </>
       ) : (

@@ -25,6 +25,8 @@ public static class InventoryRules
     public const string MovementArithmeticConstraint = "CK_inventory_movements_OnHandArithmetic";
     public const string MovementQuantitiesConstraint = "CK_inventory_movements_Quantities";
     public const string MovementNotEmptyConstraint = "CK_inventory_movements_NotEmpty";
+    public const string MovementOrderStockConstraint = "CK_inventory_movements_order_stock";
+    public const string ReservationQuantityConstraint = "CK_inventory_reservations_quantity";
     public const string StockCountQuantitiesConstraint = "CK_inventory_stock_counts_Quantities";
     public const string StockCountMovementConstraint = "CK_inventory_stock_counts_MovementOnlyForDifference";
 

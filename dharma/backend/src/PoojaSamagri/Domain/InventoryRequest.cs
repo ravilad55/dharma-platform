@@ -23,7 +23,7 @@ public enum InventoryOperation
 public static class InventoryRequestKey
 {
     public const int ClientKeyMaxLength = 100;
-    /// <summary>Keeps clients' keys apart from system keys such as <c>order:{id}:dispatch</c>.</summary>
+    /// <summary>Keeps clients' keys apart from system keys such as <c>order:{id}:settle</c>.</summary>
     public const string ClientPrefix = "client:";
 
     /// <summary>1 to 100 visible ASCII characters. Spaces are refused, and commas too: they join repeated headers.</summary>
@@ -89,6 +89,30 @@ public static class InventoryRequestFingerprint
     }
 
     private static string? Number(int? value) => value?.ToString(CultureInfo.InvariantCulture);
+}
+
+/// <summary>
+/// The request keys and fingerprints of the movements of orders (doc 28-B §7.4). Release and dispatch share a key on purpose: an order
+/// is settled once. Stored as long as the ledger, so the calculation must never change.
+/// </summary>
+public static class InventoryOrderRequest
+{
+    public static string ReserveKey(Guid orderId) => $"order:{orderId:N}:reserve";
+
+    public static string SettleKey(Guid orderId) => $"order:{orderId:N}:settle";
+
+    public static string Fingerprint(InventoryMovementType type, Guid orderId, Guid productId, int quantity)
+    {
+        var operation = type switch
+        {
+            InventoryMovementType.Reserved => "reserve",
+            InventoryMovementType.Released => "release",
+            InventoryMovementType.Dispatched => "dispatch",
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Not a movement of an order.")
+        };
+        // Unambiguous: the operation has no separator, the ids have a fixed length, and the number comes last.
+        return InventoryHash.Of(string.Create(CultureInfo.InvariantCulture, $"{operation}|{orderId:N}|{productId:N}|{quantity}"));
+    }
 }
 
 internal static class InventoryHash

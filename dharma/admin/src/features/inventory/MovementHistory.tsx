@@ -18,10 +18,16 @@ import {
   formatSignedQuantity,
   movementTypeLabel,
   reasonLabel,
+  visibleActorName,
 } from "./format";
 import { useInventoryMovements } from "./hooks";
 import { type AppliedMovementFilters, MovementFilters } from "./MovementFilters";
-import type { InventoryMovement, MovementQuery } from "./types";
+import {
+  type InventoryMovement,
+  type KnownMovementType,
+  type MovementQuery,
+  reservationMovementTypes,
+} from "./types";
 
 const srOnly = {
   border: 0,
@@ -35,21 +41,28 @@ const srOnly = {
   width: "1px",
 } as const;
 
-const typeColors: Record<string, ChipProps["color"]> = {
+const typeColors: Record<KnownMovementType, ChipProps["color"]> = {
   opening_stock: "primary",
   receipt: "success",
   adjustment: "info",
   damage: "error",
   wastage: "warning",
+  reserved: "secondary",
+  released: "default",
+  dispatched: "primary",
 };
 
+const isKnownType = (type: string): type is KnownMovementType => Object.hasOwn(typeColors, type);
+
+/** Order movements are filled, so that a dispatch does not look like an opening stock. */
 function MovementTypeChip({ type }: { type: string }) {
+  const ofOrder = type === "reserved" || type === "released" || type === "dispatched";
   return (
     <Chip
       size="small"
-      variant="outlined"
+      variant={ofOrder ? "filled" : "outlined"}
       label={movementTypeLabel(type)}
-      color={typeColors[type] ?? "default"}
+      color={isKnownType(type) ? typeColors[type] : "default"}
     />
   );
 }
@@ -110,6 +123,17 @@ function MovementDetails({ movement }: { movement: InventoryMovement }) {
         Reference {movement.referenceNumber}
       </Typography>
     ) : null,
+    movement.orderNumber ? (
+      <Typography
+        key="order"
+        component="span"
+        variant="body2"
+        color="text.secondary"
+        sx={{ display: "block", overflowWrap: "anywhere" }}
+      >
+        Order {movement.orderNumber}
+      </Typography>
+    ) : null,
   ].filter(Boolean);
   return parts.length > 0 ? (
     <Box sx={{ maxWidth: 280 }}>{parts}</Box>
@@ -167,8 +191,7 @@ function movementColumns(viewer: "admin" | "shop"): DataTableColumn<InventoryMov
       id: "actor",
       header: "By",
       cell: (movement) => {
-        // Names are only ever shown to administrators (doc 28 D5); an owner's view ignores the field.
-        const name = viewer === "admin" ? movement.actorName : null;
+        const name = visibleActorName(movement, viewer);
         return name ? (
           <Box>
             <Typography component="span" sx={{ display: "block" }}>
@@ -187,7 +210,8 @@ function movementColumns(viewer: "admin" | "shop"): DataTableColumn<InventoryMov
 }
 
 /**
- * The ledger of one product, newest first, paged and filtered by the server. Read-only.
+ * The ledger of one product, newest first, paged and filtered by the server. Read-only. Reserved and released
+ * units are left out until they are asked for; their numbers are then missing in the list.
  */
 export function MovementHistory({
   scope,
@@ -198,18 +222,37 @@ export function MovementHistory({
   productId: string;
   isConfigured: boolean;
 }) {
-  const [query, setQuery] = useState<MovementQuery>({ page: 1, pageSize: 20, types: [] });
+  const [query, setQuery] = useState<MovementQuery & { includeReservations: boolean }>({
+    page: 1,
+    pageSize: 20,
+    types: [],
+    includeReservations: false,
+  });
   const movements = useInventoryMovements(scope, productId, query);
   const viewer = scope.kind === "admin" ? "admin" : "shop";
   const columns = useMemo(() => movementColumns(viewer), [viewer]);
   const filtered = query.types.length > 0 || query.from !== undefined || query.to !== undefined;
 
-  const applyFilters = ({ types, from, to }: AppliedMovementFilters) =>
-    setQuery((current) => ({ page: 1, pageSize: current.pageSize, types, from, to }));
+  const applyFilters = (filters: AppliedMovementFilters) =>
+    setQuery((current) => ({ page: 1, pageSize: current.pageSize, ...filters }));
+  // One state change, so one request. Without reservations the server refuses their types, so they go too.
+  const showReservations = (includeReservations: boolean) =>
+    setQuery((current) => ({
+      ...current,
+      page: 1,
+      includeReservations,
+      types: includeReservations
+        ? current.types
+        : current.types.filter((type) => !reservationMovementTypes.includes(type)),
+    }));
 
   return (
     <>
-      <MovementFilters onApply={applyFilters} />
+      <MovementFilters
+        includeReservations={query.includeReservations}
+        onIncludeReservationsChange={showReservations}
+        onApply={applyFilters}
+      />
       <Card variant="outlined">
         <DataTable
           label="Stock movements"

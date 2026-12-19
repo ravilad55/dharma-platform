@@ -1,0 +1,6 @@
+== typecheck
+ok
+== lint
+ok
+== format
+All matched files use Prettier code style!

@@ -1,0 +1,7 @@
+One rule broken at a time in the source; totals as printed by the test runner.
+
+M9 one failing order ends the run: 14 failed, 34 passed -> detected
+M17 an exception ends the worker: 1 failed, 25 passed -> detected
+M18 disabled worker runs: 3 failed, 23 passed -> detected
+
+Sources restored byte for byte: True

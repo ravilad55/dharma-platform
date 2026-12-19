@@ -1,0 +1,9 @@
+      Now listening on: http://127.0.0.1:5100
+      Hosting environment: Test
+      Content root path: C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Admin.Api
+API pid 13156, remote ends:
+      1 0.0.0.0:0
+      3 127.0.0.1:3307
+      2 127.0.0.1:6380
+port 5000 listeners: 0
+database: dharma_e2e_b5_20261219_171000

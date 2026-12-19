@@ -1,0 +1,206 @@
+[
+  {
+    "run": "owner",
+    "name": "O1. owner signed in; My shop products lists only the owner's products",
+    "ok": true,
+    "detail": "E2E Puja Thali, E2E Tulsi Mala"
+  },
+  {
+    "run": "owner",
+    "name": "O1. owner's shop shown",
+    "ok": false,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O1. role navigation: owner has My shop products, no admin Products/Shops/Access control",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O2. owner opening stock on own shop's route, recorded as a partner change",
+    "ok": true,
+    "detail": "{\"path\":\"/api/v1/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/4f3f17b4-4b43-4cd6-90ec-3db6e0cc25eb/opening-stock\",\"mv\":[{\"Type\":\"OpeningStock\",\"ReasonCode\":null,\"OnHandDelta\":12,\"OnHandAfter\":12,\"ReferenceNumber\":null,\"Note\":null,\"ActorType\":\"Partner\"}]}"
+  },
+  {
+    "run": "owner",
+    "name": "O2. owner receipt recorded via the partner route",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O2. owner adjustment recorded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O2. owner write-off recorded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O2. owner stock count via the partner route with If-Match; count record linked to a movement",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O2. owner history: admin changes shown as 'Dharma administrator', own as 'Shop owner', never a name",
+    "ok": true,
+    "detail": "#5 Dec 18, 2026, 7:28 PM Adjustment +2 added 43 → 45 Stock count Two found under the counter, E2E Shop owner | #4 Dec 18, 2026, 7:28 PM Damage −1 removed 44 → 43 Broken Shop owner | #3 Dec 18, 2026, 7:28 PM Adjustment −1 removed 45 → 44 Entry error Typed one too many, E2E Shop owner"
+  },
+  {
+    "run": "owner",
+    "name": "O2. partner movement API returns no actor names",
+    "ok": true,
+    "detail": "200 5"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner refused: other owner's shop and product (404 shop_not_found)",
+    "ok": true,
+    "detail": "/partner/shops/89d2b4ba-570b-4c56-8792-50db6c27a3e6/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner refused: other owner's product through own shop (404 product_not_found)",
+    "ok": true,
+    "detail": "/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner refused: Dharma-operated product through own shop (404 product_not_found)",
+    "ok": true,
+    "detail": "/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/e18449e5-9521-4032-9004-58ff9a3ecd72"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner refused: Dharma-operated shop (404 shop_not_found)",
+    "ok": true,
+    "detail": "/partner/shops/45058d43-8795-4353-9961-94a5ce3a5ce0/inventory/e18449e5-9521-4032-9004-58ff9a3ecd72"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner refused: admin inventory route (403 )",
+    "ok": true,
+    "detail": "/admin/inventory/6a6f5661-40b5-4186-bd3e-64570cc7c637"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner refused: other owner's movement history (404 shop_not_found)",
+    "ok": true,
+    "detail": "/partner/shops/89d2b4ba-570b-4c56-8792-50db6c27a3e6/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7/movements"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner write refused: receipt on the other owner's product in their shop (404 shop_not_found); nothing written",
+    "ok": true,
+    "detail": "/partner/shops/89d2b4ba-570b-4c56-8792-50db6c27a3e6/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7/receipts"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner write refused: receipt on a Dharma product through own shop (404 product_not_found); nothing written",
+    "ok": true,
+    "detail": "/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/e18449e5-9521-4032-9004-58ff9a3ecd72/receipts"
+  },
+  {
+    "run": "owner",
+    "name": "O3. owner write refused: opening stock on the other owner's product (404 product_not_found); nothing written",
+    "ok": true,
+    "detail": "/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7/opening-stock"
+  },
+  {
+    "run": "owner",
+    "name": "O3. other owner's product still not configured",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O3. unauthenticated request refused (401)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O4. expired access token refused (200)",
+    "ok": false,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O4. portal renewed the session (/auth/refresh 200) and the request succeeded",
+    "ok": false,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O5. fixture: owner session marked Revoked in the E2E database",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O5. revoked session's access token refused (401)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O5. portal signs out to the login page; refresh refused",
+    "ok": false,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O6. customer gets the generic challenge, but no code is sent (none printed)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O6. customer verification refused (401); still on the login page; no portal navigation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "O6. request audited as Suppressed with a reason",
+    "ok": true,
+    "detail": "{\"Outcome\":\"Suppressed\",\"Reason\":\"NoPortalRole\"}"
+  },
+  {
+    "run": "owner",
+    "name": "network: owner inventory traffic uses /partner/shops/{own shop}/ only",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "network: all requests same-origin through the proxy; nothing to port 5000",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "network: ETag equals the body version (owner)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "console: no errors or React warnings (owner, customer)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "owner",
+    "name": "token claims recorded (audience and roles only)",
+    "ok": true,
+    "detail": "{\"aud\":\"dharma-admin-api\",\"iss\":\"dharma-admin-api\",\"roles\":\"POOJA_SHOP\",\"lifetimeSeconds\":600}"
+  }
+]

@@ -96,6 +96,14 @@ public sealed class InventoryRulesTests
     public void Unit_IsFixedFromTheSecondMovementOrTheFirstCountOn(int lastMovementNumber, bool hasStockCount, bool canChange) =>
         Assert.Equal(canChange, InventoryRules.CanChangeUnit(lastMovementNumber, hasStockCount));
 
+    /// <summary>Stored by name and sent by code: neither may change (28-stage-b-reservation-design.md §6.3).</summary>
+    [Theory]
+    [InlineData(InventoryMovementType.Reserved, 6, "Reserved", "reserved")]
+    [InlineData(InventoryMovementType.Released, 7, "Released", "released")]
+    [InlineData(InventoryMovementType.Dispatched, 8, "Dispatched", "dispatched")]
+    public void TheMovementsOfOrders_HaveFixedNamesAndCodes(InventoryMovementType type, int value, string name, string code) =>
+        Assert.Equal((value, name, code), ((int)type, type.ToString(), InventoryMovementTypeCodes.Of(type)));
+
     /// <summary>The application half of the ledger protection. No database is used.</summary>
     [Theory]
     [InlineData(EntityState.Modified)]

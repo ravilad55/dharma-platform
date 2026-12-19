@@ -77,7 +77,7 @@ public static class ShopRules
     /// dates written with hyphens (2027-01-15, 15-01-2027, 01-15-2027) are accepted too: they add no
     /// digits to the run, though digits on either side of them still count together.
     /// </summary>
-    public const int PhoneLikeDigitCount = 7;
+    public const int PhoneLikeDigitCount = ContactDetails.PhoneLikeDigitCount;
 
     /// <summary>Dharma-operated shops have no owner; partner-operated shops have one.</summary>
     public static bool IsValidOwnership(ShopOperatedBy operatedBy, Guid? ownerUserId) => operatedBy switch

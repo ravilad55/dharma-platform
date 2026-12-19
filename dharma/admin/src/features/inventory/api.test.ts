@@ -137,6 +137,7 @@ describe("inventoryApi.listMovements", () => {
       type: undefined,
       from: undefined,
       to: undefined,
+      includeReservations: undefined,
       page: 1,
       pageSize: 20,
     });
@@ -145,9 +146,23 @@ describe("inventoryApi.listMovements", () => {
       type: "damage,wastage",
       from: "2026-12-01T00:00:00+05:30",
       to: "2026-12-16T00:00:00+05:30",
+      includeReservations: undefined,
       page: 3,
       pageSize: 50,
     });
+  });
+
+  it("asks for reservations only when they are wanted", async () => {
+    setSessionTokens({ accessToken: "access", refreshToken: "refresh", sessionId: "session-1" });
+    const requests = capture({ items: [], page: 1, pageSize: 20, totalCount: 0 });
+    const query = { page: 1, pageSize: 20, types: [] };
+
+    await inventoryApi.listMovements(admin, "prod-1", { ...query, includeReservations: true });
+    await inventoryApi.listMovements(admin, "prod-1", { ...query, includeReservations: false });
+
+    const sent = requests.map((request) => apiClient.getUri(request));
+    expect(sent[0]).toContain("includeReservations=true");
+    expect(sent[1]).not.toContain("includeReservations");
   });
 
   it("shows the inventory filter error without the server's text", async () => {

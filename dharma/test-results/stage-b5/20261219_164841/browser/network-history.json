@@ -1,0 +1,107 @@
+[
+  {
+    "who": "admin",
+    "method": "GET",
+    "url": "/api/v1/admin/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?page=1&pageSize=20",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "admin",
+    "method": "GET",
+    "url": "/api/v1/admin/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?includeReservations=true&page=1&pageSize=20",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "admin",
+    "method": "GET",
+    "url": "/api/v1/admin/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?includeReservations=true&page=1&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "admin",
+    "method": "GET",
+    "url": "/api/v1/admin/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?includeReservations=true&page=2&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "admin",
+    "method": "GET",
+    "url": "/api/v1/admin/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?page=1&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "admin",
+    "method": "GET",
+    "url": "/api/v1/admin/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?type=released&includeReservations=true&page=1&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "admin",
+    "method": "GET",
+    "url": "/api/v1/admin/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?type=dispatched&page=1&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "admin",
+    "method": "GET",
+    "url": "/api/v1/admin/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?page=1&pageSize=50",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "owner",
+    "method": "GET",
+    "url": "/api/v1/partner/shops/8beacafb-10bd-402f-94d8-6c78fb19e139/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?page=1&pageSize=20",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "owner",
+    "method": "GET",
+    "url": "/api/v1/partner/shops/8beacafb-10bd-402f-94d8-6c78fb19e139/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?includeReservations=true&page=1&pageSize=20",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "owner",
+    "method": "GET",
+    "url": "/api/v1/partner/shops/8beacafb-10bd-402f-94d8-6c78fb19e139/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?includeReservations=true&page=1&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "owner",
+    "method": "GET",
+    "url": "/api/v1/partner/shops/8beacafb-10bd-402f-94d8-6c78fb19e139/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?includeReservations=true&page=2&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "owner",
+    "method": "GET",
+    "url": "/api/v1/partner/shops/8beacafb-10bd-402f-94d8-6c78fb19e139/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?page=1&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "owner",
+    "method": "GET",
+    "url": "/api/v1/partner/shops/8beacafb-10bd-402f-94d8-6c78fb19e139/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?type=released&includeReservations=true&page=1&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  },
+  {
+    "who": "owner",
+    "method": "GET",
+    "url": "/api/v1/partner/shops/8beacafb-10bd-402f-94d8-6c78fb19e139/inventory/825234d3-714c-4825-ac8d-c2a333cdc162/movements?type=dispatched&page=1&pageSize=10",
+    "status": 200,
+    "origin": "http://localhost:5173"
+  }
+]

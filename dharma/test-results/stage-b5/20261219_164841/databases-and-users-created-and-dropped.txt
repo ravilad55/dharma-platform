@@ -1,0 +1,790 @@
+CREATE DATABASE dharma_it_orderact_62adfc0f4bae47c7be213dcbb959a6ac /* xid=1627184 */
+CREATE DATABASE dharma_it_orderact_7b619855627847c0a5af3ce0d5760c61 /* xid=1627182 */
+CREATE DATABASE dharma_it_orderact_92036a88e4dc400396185e2fd4631278 /* xid=1627181 */
+CREATE DATABASE dharma_it_orderact_ff6e89676d4345af99ed5dd784e53a4a /* xid=1627183 */
+CREATE DATABASE dharma_it_invtx_e1c38a4a1f1e44278565869f3e32e681 /* xid=1627186 */
+CREATE DATABASE dharma_it_admin_9e02d408588c4bf08942dd496f132978 /* xid=1627218 */
+CREATE DATABASE dharma_it_admin_b11ce4cc235244879c8af1c3ba31d319 /* xid=1627219 */
+CREATE DATABASE dharma_it_invtx_72b1904ccde34de6a4610ad0c76d6213 /* xid=1627360 */
+DROP DATABASE dharma_it_orderact_7b619855627847c0a5af3ce0d5760c61 /* xid=1629687 */
+CREATE DATABASE dharma_it_orderact_7ca9d6b4d31e4ea08d7b3339d83d21fe /* xid=1629739 */
+DROP DATABASE dharma_it_invtx_72b1904ccde34de6a4610ad0c76d6213 /* xid=1638298 */
+DROP DATABASE dharma_it_invtx_e1c38a4a1f1e44278565869f3e32e681 /* xid=1639012 */
+CREATE DATABASE dharma_it_admin_3a24fe49d93b4a768faf515d23eb43c1 /* xid=1640390 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_3bbd4b4754fe4cfb8412'@'%' 
+CREATE DATABASE dharma_it_admin_333351e0aa20449ba41f5cd05d259b01 /* xid=1640866 */
+DROP DATABASE dharma_it_orderact_7ca9d6b4d31e4ea08d7b3339d83d21fe /* xid=1640884 */
+CREATE DATABASE dharma_it_orderact_0d1cb2c051d34b94a65237017c94f18c /* xid=1641820 */
+DROP USER 'dharma_rt_3bbd4b4754fe4cfb8412'@'%' /* xid=1641905 */
+DROP DATABASE dharma_it_admin_9e02d408588c4bf08942dd496f132978 /* xid=1641755 */
+CREATE DATABASE dharma_it_invtx_c004dd9e037d4d758784faaef74f134b /* xid=1642742 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_023b267eb47b435dbcec'@'%' 
+DROP USER 'dharma_rt_023b267eb47b435dbcec'@'%' /* xid=1643468 */
+DROP DATABASE dharma_it_orderact_92036a88e4dc400396185e2fd4631278 /* xid=1651746 */
+CREATE DATABASE dharma_it_admin_a9d689402e4d4c578b276a4981b56fc9 /* xid=1653776 */
+DROP DATABASE dharma_it_orderact_0d1cb2c051d34b94a65237017c94f18c /* xid=1659371 */
+CREATE DATABASE dharma_it_orderact_928553d0fe084359a0b50868a69aee34 /* xid=1660883 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_8c54cb51eeda4e55bf58'@'%' 
+DROP USER 'dharma_rt_8c54cb51eeda4e55bf58'@'%' /* xid=1663092 */
+DROP DATABASE dharma_it_orderact_ff6e89676d4345af99ed5dd784e53a4a /* xid=1666495 */
+CREATE DATABASE dharma_it_admin_40f3238be54c4aba926926f756aa82b2 /* xid=1667494 */
+DROP DATABASE dharma_it_orderact_62adfc0f4bae47c7be213dcbb959a6ac /* xid=1668693 */
+CREATE DATABASE dharma_it_admin_dbe17293e3d241c8b6457b4fc0e1b54d /* xid=1669025 */
+DROP DATABASE dharma_it_orderact_928553d0fe084359a0b50868a69aee34 /* xid=1671415 */
+CREATE DATABASE dharma_it_orderact_a731d44e727045e8b26ddf382fcf34cc /* xid=1672213 */
+DROP DATABASE dharma_it_orderact_a731d44e727045e8b26ddf382fcf34cc /* xid=1677178 */
+CREATE DATABASE dharma_it_resv_4374d5e4060048139ef7ae37d66f8596 /* xid=1678703 */
+DROP DATABASE dharma_it_admin_40f3238be54c4aba926926f756aa82b2 /* xid=1681574 */
+CREATE DATABASE dharma_it_admin_71eaed903627477cbe78de7380a5d1b3 /* xid=1681894 */
+DROP DATABASE dharma_it_admin_a9d689402e4d4c578b276a4981b56fc9 /* xid=1682330 */
+CREATE DATABASE dharma_it_admin_cba776ed4d5e4264a22c3c1292bedac3 /* xid=1682824 */
+DROP DATABASE dharma_it_admin_333351e0aa20449ba41f5cd05d259b01 /* xid=1683657 */
+CREATE DATABASE dharma_it_orderact_f0bdcba49cbe4ae7a259e49698c7b7df /* xid=1685243 */
+DROP DATABASE dharma_it_resv_4374d5e4060048139ef7ae37d66f8596 /* xid=1685358 */
+CREATE DATABASE dharma_it_resv_8c0d7ae49d5746fdb81899bd8da78810 /* xid=1685952 */
+DROP DATABASE dharma_it_resv_8c0d7ae49d5746fdb81899bd8da78810 /* xid=1691613 */
+CREATE DATABASE dharma_it_resv_838fd9e065fb4b74bd25055c4195906e /* xid=1692698 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_085915a7a33e4862a5fc'@'%' 
+DROP DATABASE dharma_it_admin_3a24fe49d93b4a768faf515d23eb43c1 /* xid=1694681 */
+CREATE DATABASE dharma_it_stockcount_b5284f17b2f64a378f3720cd659d807b /* xid=1696504 */
+DROP USER 'dharma_rt_085915a7a33e4862a5fc'@'%' /* xid=1697082 */
+DROP DATABASE dharma_it_admin_71eaed903627477cbe78de7380a5d1b3 /* xid=1696361 */
+CREATE DATABASE dharma_it_admin_431833374ef74c5b8ce2989ff4195e66 /* xid=1698142 */
+DROP DATABASE dharma_it_invtx_c004dd9e037d4d758784faaef74f134b /* xid=1697773 */
+CREATE DATABASE dharma_it_admin_32bd3bd5963241a9b9653cf9b040f3cf /* xid=1699228 */
+DROP DATABASE dharma_it_admin_b11ce4cc235244879c8af1c3ba31d319 /* xid=1699260 */
+DROP DATABASE dharma_it_resv_838fd9e065fb4b74bd25055c4195906e /* xid=1704844 */
+CREATE DATABASE dharma_it_admin_a8abd2bdd0ae425e8c94d6e13704198f /* xid=1705509 */
+CREATE DATABASE dharma_it_resv_a0db2e50ef0d4e1c9af75f45d55b36ca /* xid=1705672 */
+DROP DATABASE dharma_it_stockcount_b5284f17b2f64a378f3720cd659d807b /* xid=1706779 */
+DROP DATABASE dharma_it_admin_cba776ed4d5e4264a22c3c1292bedac3 /* xid=1707149 */
+CREATE DATABASE dharma_it_stockcount_2e0b520a8fa04f20babfda31776036a4 /* xid=1708311 */
+CREATE DATABASE dharma_it_invtx_c1cf6fff495f4d92afe7715555d75bad /* xid=1708686 */
+DROP DATABASE dharma_it_admin_dbe17293e3d241c8b6457b4fc0e1b54d /* xid=1722340 */
+DROP DATABASE dharma_it_resv_a0db2e50ef0d4e1c9af75f45d55b36ca /* xid=1724461 */
+DROP DATABASE dharma_it_stockcount_2e0b520a8fa04f20babfda31776036a4 /* xid=1725385 */
+CREATE DATABASE dharma_it_resv_8ac9aa0ad8c74c94aae0c8a2fd708d27 /* xid=1726189 */
+CREATE DATABASE dharma_it_mig_8d98a83645254dcd897ab50ba0ab9bdb /* xid=1726211 */
+CREATE DATABASE dharma_it_stockcount_42a470b9e2854fc9804e86bdb93b50fc /* xid=1726959 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_4c7e279bdeed4eafab44'@'%' 
+DROP USER 'dharma_rt_4c7e279bdeed4eafab44'@'%' /* xid=1731357 */
+DROP DATABASE dharma_it_admin_a8abd2bdd0ae425e8c94d6e13704198f /* xid=1732623 */
+CREATE DATABASE dharma_it_invtx_8b2c512d3251409db4ffb7bb1f5d36ea /* xid=1733856 */
+DROP DATABASE dharma_it_mig_8d98a83645254dcd897ab50ba0ab9bdb /* xid=1738489 */
+CREATE DATABASE dharma_it_mig_b65154ffc1814152a1cd29b96d0a0de0 /* xid=1740477 */
+DROP DATABASE dharma_it_resv_8ac9aa0ad8c74c94aae0c8a2fd708d27 /* xid=1743604 */
+DROP DATABASE dharma_it_admin_431833374ef74c5b8ce2989ff4195e66 /* xid=1743937 */
+DROP DATABASE dharma_it_stockcount_42a470b9e2854fc9804e86bdb93b50fc /* xid=1744107 */
+CREATE DATABASE dharma_it_resv_51150741fd774a1697b71af93352731e /* xid=1744714 */
+CREATE DATABASE dharma_it_invtx_6442e524f1304f8d833fdb84836749b9 /* xid=1745017 */
+CREATE DATABASE dharma_it_stockcount_9a0db24f23be458287ccc8b018ed71ad /* xid=1745206 */
+DROP DATABASE dharma_it_invtx_c1cf6fff495f4d92afe7715555d75bad /* xid=1745057 */
+CREATE DATABASE dharma_it_admin_532ecbb838934cc4bcf167de62fbb40b /* xid=1745781 */
+DROP DATABASE dharma_it_admin_32bd3bd5963241a9b9653cf9b040f3cf /* xid=1746537 */
+DROP DATABASE dharma_it_orderact_f0bdcba49cbe4ae7a259e49698c7b7df /* xid=1748902 */
+CREATE DATABASE dharma_it_mig_c91fb263f6644687a38227d9dd23552a /* xid=1749241 */
+CREATE DATABASE dharma_it_admin_80900899edcb4707af9c2e70a44e9e2c /* xid=1749619 */
+DROP DATABASE dharma_it_mig_b65154ffc1814152a1cd29b96d0a0de0 /* xid=1750581 */
+CREATE DATABASE dharma_it_mig_f6484b6d1e1d43af8a1c546007dd767c /* xid=1751626 */
+DROP DATABASE dharma_it_invtx_8b2c512d3251409db4ffb7bb1f5d36ea /* xid=1751911 */
+DROP DATABASE dharma_it_resv_51150741fd774a1697b71af93352731e /* xid=1752576 */
+CREATE DATABASE dharma_it_resv_562f15f4db62458092f9fc7e470b9680 /* xid=1753392 */
+DROP DATABASE dharma_it_stockcount_9a0db24f23be458287ccc8b018ed71ad /* xid=1753128 */
+CREATE DATABASE dharma_it_stockcount_c652de7faee245ff82f973014e56b6dc /* xid=1754336 */
+DROP DATABASE dharma_it_mig_c91fb263f6644687a38227d9dd23552a /* xid=1755373 */
+CREATE DATABASE dharma_it_mig_3f3393b1bee74c2a81b4add9647b055f /* xid=1755921 */
+DROP DATABASE dharma_it_invtx_6442e524f1304f8d833fdb84836749b9 /* xid=1755840 */
+DROP DATABASE dharma_it_admin_532ecbb838934cc4bcf167de62fbb40b /* xid=1756844 */
+DROP DATABASE dharma_it_mig_f6484b6d1e1d43af8a1c546007dd767c /* xid=1757096 */
+CREATE DATABASE dharma_it_mig_d3082216fbc34d8f9d7090db3ef52cb8 /* xid=1757244 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_52413ee918304349ab5d'@'%' 
+DROP USER 'dharma_rt_52413ee918304349ab5d'@'%' /* xid=1758815 */
+DROP DATABASE dharma_it_resv_562f15f4db62458092f9fc7e470b9680 /* xid=1758845 */
+DROP DATABASE dharma_it_stockcount_c652de7faee245ff82f973014e56b6dc /* xid=1758846 */
+DROP DATABASE dharma_it_mig_3f3393b1bee74c2a81b4add9647b055f /* xid=1758941 */
+CREATE DATABASE dharma_it_resv_6711b178320741d0ae82c44614cc1fa3 /* xid=1758977 */
+CREATE DATABASE dharma_it_mig_0d7e5e4785c34076b069b94a9a5651d3 /* xid=1759151 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_24d30101e28f40fbb116'@'%' 
+DROP USER 'dharma_rt_24d30101e28f40fbb116'@'%' /* xid=1760013 */
+DROP DATABASE dharma_it_mig_d3082216fbc34d8f9d7090db3ef52cb8 /* xid=1760028 */
+CREATE DATABASE dharma_it_mig_f2907e90ed974180a2a2f52884be64f1 /* xid=1760491 */
+CREATE USER 'dharma_rt_56a5a20b6ba840649028'@'%' 
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+DROP USER 'dharma_rt_56a5a20b6ba840649028'@'%' /* xid=1761821 */
+DROP DATABASE dharma_it_mig_0d7e5e4785c34076b069b94a9a5651d3 /* xid=1761549 */
+DROP DATABASE dharma_it_resv_6711b178320741d0ae82c44614cc1fa3 /* xid=1761846 */
+CREATE DATABASE dharma_it_mig_97001ba9e1074467b23bf0c7ad1e3be1 /* xid=1761952 */
+CREATE DATABASE dharma_it_resv_cb7c64aeeef4466a910133235a8dd9b3 /* xid=1762005 */
+DROP DATABASE dharma_it_mig_f2907e90ed974180a2a2f52884be64f1 /* xid=1762706 */
+DROP DATABASE dharma_it_mig_97001ba9e1074467b23bf0c7ad1e3be1 /* xid=1763462 */
+CREATE DATABASE dharma_it_mig_28c98eb93c5e4b4faaa182cd8e28d40e /* xid=1763499 */
+DROP DATABASE dharma_it_admin_80900899edcb4707af9c2e70a44e9e2c /* xid=1763733 */
+DROP DATABASE dharma_it_resv_cb7c64aeeef4466a910133235a8dd9b3 /* xid=1763810 */
+CREATE DATABASE dharma_it_resv_41d49003f9174e169c9793ad1bb31b27 /* xid=1763854 */
+DROP DATABASE dharma_it_mig_28c98eb93c5e4b4faaa182cd8e28d40e /* xid=1764354 */
+CREATE DATABASE dharma_it_mig_58e560d1c604465d9cc04505eafd9665 /* xid=1764403 */
+DROP DATABASE dharma_it_resv_41d49003f9174e169c9793ad1bb31b27 /* xid=1764763 */
+CREATE DATABASE dharma_it_resv_19cbb51994ff4b3b82c601199bb3dcd8 /* xid=1764864 */
+DROP DATABASE dharma_it_mig_58e560d1c604465d9cc04505eafd9665 /* xid=1765051 */
+CREATE DATABASE dharma_it_mig_b1e3f044620649cfbfd4ba0ddcb0605e /* xid=1765083 */
+DROP DATABASE dharma_it_resv_19cbb51994ff4b3b82c601199bb3dcd8 /* xid=1765956 */
+DROP DATABASE dharma_it_mig_b1e3f044620649cfbfd4ba0ddcb0605e /* xid=1766127 */
+CREATE DATABASE dharma_it_resv_081041f065e444eb9fcc037820cae579 /* xid=1766141 */
+DROP DATABASE dharma_it_resv_081041f065e444eb9fcc037820cae579 /* xid=1766616 */
+CREATE DATABASE dharma_it_resv_b48aab7a725d40dcafd45391e6ba3ca2 /* xid=1766630 */
+DROP DATABASE dharma_it_resv_b48aab7a725d40dcafd45391e6ba3ca2 /* xid=1766984 */
+CREATE DATABASE dharma_it_resv_b14aadfc48d040698eb9e32ce11f9815 /* xid=1766998 */
+DROP DATABASE dharma_it_resv_b14aadfc48d040698eb9e32ce11f9815 /* xid=1767347 */
+CREATE DATABASE dharma_it_resv_a7f91623420347269b5572cbf2e03b74 /* xid=1767361 */
+DROP DATABASE dharma_it_resv_a7f91623420347269b5572cbf2e03b74 /* xid=1767729 */
+CREATE DATABASE dharma_it_resv_4784e2f55fe74aa8b17829a9bd15857c /* xid=1767743 */
+DROP DATABASE dharma_it_resv_4784e2f55fe74aa8b17829a9bd15857c /* xid=1768111 */
+CREATE DATABASE dharma_it_resv_1777778c70d449efa89ec563ea513b99 /* xid=1768125 */
+DROP DATABASE dharma_it_resv_1777778c70d449efa89ec563ea513b99 /* xid=1768491 */
+CREATE DATABASE dharma_it_resv_5025a1c4d3554edd87116e6e1491d05a /* xid=1768505 */
+DROP DATABASE dharma_it_resv_5025a1c4d3554edd87116e6e1491d05a /* xid=1768871 */
+CREATE DATABASE dharma_it_resv_2c05f22ee98f464d8d90a09ab89b4750 /* xid=1768885 */
+DROP DATABASE dharma_it_resv_2c05f22ee98f464d8d90a09ab89b4750 /* xid=1769244 */
+CREATE DATABASE dharma_it_resv_09af21cfa8a643ed826723489d9dc93a /* xid=1769258 */
+DROP DATABASE dharma_it_resv_09af21cfa8a643ed826723489d9dc93a /* xid=1769708 */
+CREATE DATABASE dharma_it_resv_49a7c633d7124bdebff2cbc9e6c21acd /* xid=1769722 */
+DROP DATABASE dharma_it_resv_49a7c633d7124bdebff2cbc9e6c21acd /* xid=1770079 */
+CREATE DATABASE dharma_it_resv_e2caaa9666584389812a0a926e20651e /* xid=1770093 */
+DROP DATABASE dharma_it_resv_e2caaa9666584389812a0a926e20651e /* xid=1770443 */
+CREATE DATABASE dharma_it_resv_fa1487a7d2fd48ac9ba716b77d61795c /* xid=1770457 */
+DROP DATABASE dharma_it_resv_fa1487a7d2fd48ac9ba716b77d61795c /* xid=1771080 */
+CREATE DATABASE dharma_it_resv_c48a8ba8570c4ab48b8a374859cfd974 /* xid=1771094 */
+DROP DATABASE dharma_it_resv_c48a8ba8570c4ab48b8a374859cfd974 /* xid=1771449 */
+CREATE DATABASE dharma_it_resv_b827b4753f2f4dd39353f241d6833150 /* xid=1771463 */
+DROP DATABASE dharma_it_resv_b827b4753f2f4dd39353f241d6833150 /* xid=1772301 */
+CREATE DATABASE dharma_it_resv_3dffb76f24a143a5b77302cc7c9c1106 /* xid=1772315 */
+DROP DATABASE dharma_it_resv_3dffb76f24a143a5b77302cc7c9c1106 /* xid=1772734 */
+CREATE DATABASE dharma_it_mig_0bda093500504fc9a047e4cafeaa0cee /* xid=1772748 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_cf0bec16e41f4bcfa3b5'@'%' 
+DROP USER 'dharma_rt_cf0bec16e41f4bcfa3b5'@'%' /* xid=1773726 */
+CREATE USER 'dharma_rt_74657e5f6ca64eb5a672'@'%' 
+DROP USER 'dharma_rt_74657e5f6ca64eb5a672'@'%' /* xid=1773786 */
+CREATE USER 'dharma_rt_fd0111dd0e5f49fdbd2b'@'%' 
+DROP USER 'dharma_rt_fd0111dd0e5f49fdbd2b'@'%' /* xid=1773846 */
+CREATE USER 'dharma_rt_7b2c367338ca465fbef5'@'%' 
+DROP USER 'dharma_rt_7b2c367338ca465fbef5'@'%' /* xid=1773906 */
+CREATE USER 'dharma_rt_157ca916ff7f4b7382c6'@'%' 
+DROP USER 'dharma_rt_157ca916ff7f4b7382c6'@'%' /* xid=1773966 */
+CREATE USER 'dharma_rt_6a939cb62fdd46c7aa2a'@'%' 
+DROP USER 'dharma_rt_6a939cb62fdd46c7aa2a'@'%' /* xid=1774026 */
+CREATE USER 'dharma_rt_584286c1d46c411ca1cb'@'%' 
+DROP USER 'dharma_rt_584286c1d46c411ca1cb'@'%' /* xid=1774086 */
+CREATE USER 'dharma_rt_ab66586e74b849fdaaef'@'%' 
+DROP USER 'dharma_rt_ab66586e74b849fdaaef'@'%' /* xid=1774146 */
+CREATE USER 'dharma_rt_6cb9b65982a94d158bdf'@'%' 
+DROP USER 'dharma_rt_6cb9b65982a94d158bdf'@'%' /* xid=1774206 */
+CREATE USER 'dharma_rt_c06e006cb6844cb9898d'@'%' 
+DROP USER 'dharma_rt_c06e006cb6844cb9898d'@'%' /* xid=1774266 */
+CREATE USER 'dharma_rt_f827eb9e20bc4ca1bb25'@'%' 
+DROP USER 'dharma_rt_f827eb9e20bc4ca1bb25'@'%' /* xid=1774326 */
+CREATE USER 'dharma_rt_a2bf8c79b4074225b9ca'@'%' 
+DROP USER 'dharma_rt_a2bf8c79b4074225b9ca'@'%' /* xid=1774386 */
+CREATE USER 'dharma_rt_e776c4cfc81c445294dd'@'%' 
+DROP USER 'dharma_rt_e776c4cfc81c445294dd'@'%' /* xid=1774446 */
+CREATE USER 'dharma_rt_c465403c0fdd44188f78'@'%' 
+DROP USER 'dharma_rt_c465403c0fdd44188f78'@'%' /* xid=1774506 */
+CREATE USER 'dharma_rt_d8ff479be7b84a8f890a'@'%' 
+DROP USER 'dharma_rt_d8ff479be7b84a8f890a'@'%' /* xid=1774566 */
+CREATE USER 'dharma_rt_1a8dcee5cd5d4d51a58a'@'%' 
+DROP USER 'dharma_rt_1a8dcee5cd5d4d51a58a'@'%' /* xid=1774626 */
+CREATE USER 'dharma_rt_cea4d61d029c44a7a02c'@'%' 
+DROP USER 'dharma_rt_cea4d61d029c44a7a02c'@'%' /* xid=1774686 */
+CREATE USER 'dharma_rt_ed2ff4e3f16a4cff9e86'@'%' 
+DROP USER 'dharma_rt_ed2ff4e3f16a4cff9e86'@'%' /* xid=1774746 */
+CREATE USER 'dharma_rt_b594c10bb08346649a71'@'%' 
+DROP USER 'dharma_rt_b594c10bb08346649a71'@'%' /* xid=1774806 */
+CREATE USER 'dharma_rt_40c3256f026346469922'@'%' 
+DROP USER 'dharma_rt_40c3256f026346469922'@'%' /* xid=1774866 */
+CREATE USER 'dharma_rt_56ff87163ea6460193c1'@'%' 
+DROP USER 'dharma_rt_56ff87163ea6460193c1'@'%' /* xid=1774926 */
+CREATE USER 'dharma_rt_0d534181667542dba531'@'%' 
+DROP USER 'dharma_rt_0d534181667542dba531'@'%' /* xid=1774986 */
+CREATE USER 'dharma_rt_65d30200bdcb4f099dd3'@'%' 
+DROP USER 'dharma_rt_65d30200bdcb4f099dd3'@'%' /* xid=1775046 */
+CREATE USER 'dharma_rt_08123319c1284a4bb91d'@'%' 
+DROP USER 'dharma_rt_08123319c1284a4bb91d'@'%' /* xid=1775106 */
+CREATE USER 'dharma_rt_3d558c27d5354abdb692'@'%' 
+DROP USER 'dharma_rt_3d558c27d5354abdb692'@'%' /* xid=1775166 */
+CREATE USER 'dharma_rt_2e335d8726e848d0b477'@'%' 
+DROP USER 'dharma_rt_2e335d8726e848d0b477'@'%' /* xid=1775226 */
+CREATE USER 'dharma_rt_7599d84724db4acb98bb'@'%' 
+DROP USER 'dharma_rt_7599d84724db4acb98bb'@'%' /* xid=1775286 */
+CREATE USER 'dharma_rt_4c303be8b7cf4a33a917'@'%' 
+DROP USER 'dharma_rt_4c303be8b7cf4a33a917'@'%' /* xid=1775346 */
+CREATE USER 'dharma_rt_edf403249a8c44a284db'@'%' 
+DROP USER 'dharma_rt_edf403249a8c44a284db'@'%' /* xid=1775954 */
+CREATE USER 'dharma_rt_207318d7de3349e0b65d'@'%' 
+DROP USER 'dharma_rt_207318d7de3349e0b65d'@'%' /* xid=1776562 */
+CREATE USER 'dharma_rt_61b616c353984aafa666'@'%' 
+DROP USER 'dharma_rt_61b616c353984aafa666'@'%' /* xid=1777163 */
+CREATE USER 'dharma_rt_95bc210203074de5a3b2'@'%' 
+DROP USER 'dharma_rt_95bc210203074de5a3b2'@'%' /* xid=1777771 */
+CREATE USER 'dharma_rt_929f6e5711024baf9ffb'@'%' 
+DROP USER 'dharma_rt_929f6e5711024baf9ffb'@'%' /* xid=1778374 */
+CREATE USER 'dharma_rt_35735df6040941a6be58'@'%' 
+DROP USER 'dharma_rt_35735df6040941a6be58'@'%' /* xid=1778996 */
+CREATE USER 'dharma_rt_cd421e24fec340508ae7'@'%' 
+DROP USER 'dharma_rt_cd421e24fec340508ae7'@'%' /* xid=1779604 */
+CREATE USER 'dharma_rt_0e9d8d52898a46a98469'@'%' 
+DROP USER 'dharma_rt_0e9d8d52898a46a98469'@'%' /* xid=1780205 */
+CREATE USER 'dharma_rt_c4b054fa5e9444de868f'@'%' 
+DROP USER 'dharma_rt_c4b054fa5e9444de868f'@'%' /* xid=1780806 */
+CREATE USER 'dharma_rt_422308868c514b05afc6'@'%' 
+DROP USER 'dharma_rt_422308868c514b05afc6'@'%' /* xid=1781414 */
+CREATE USER 'dharma_rt_cadaac1c38794ac0ba1e'@'%' 
+DROP USER 'dharma_rt_cadaac1c38794ac0ba1e'@'%' /* xid=1782029 */
+CREATE USER 'dharma_rt_e94226df145747dba037'@'%' 
+DROP USER 'dharma_rt_e94226df145747dba037'@'%' /* xid=1782630 */
+CREATE USER 'dharma_rt_703a55e583cb46ceae69'@'%' 
+DROP USER 'dharma_rt_703a55e583cb46ceae69'@'%' /* xid=1783231 */
+CREATE USER 'dharma_rt_c090111776fc4f52bb6c'@'%' 
+DROP USER 'dharma_rt_c090111776fc4f52bb6c'@'%' /* xid=1783832 */
+CREATE USER 'dharma_rt_f3a6f0e639fa44dcba93'@'%' 
+DROP USER 'dharma_rt_f3a6f0e639fa44dcba93'@'%' /* xid=1784435 */
+CREATE USER 'dharma_rt_ec85efa6659b4c749687'@'%' 
+DROP USER 'dharma_rt_ec85efa6659b4c749687'@'%' /* xid=1785050 */
+CREATE USER 'dharma_rt_e6e2f9eb56864c20a438'@'%' 
+DROP USER 'dharma_rt_e6e2f9eb56864c20a438'@'%' /* xid=1785658 */
+CREATE USER 'dharma_rt_b884435a8b524fea84bc'@'%' 
+DROP USER 'dharma_rt_b884435a8b524fea84bc'@'%' /* xid=1786259 */
+CREATE USER 'dharma_rt_3c1093c6bbd1401aacdd'@'%' 
+DROP USER 'dharma_rt_3c1093c6bbd1401aacdd'@'%' /* xid=1786867 */
+CREATE USER 'dharma_rt_1b9c5954b36643809536'@'%' 
+DROP USER 'dharma_rt_1b9c5954b36643809536'@'%' /* xid=1787475 */
+CREATE USER 'dharma_rt_f8c52408faa9400e8557'@'%' 
+CREATE DATABASE dharma_it_wc70461eb22f1b_a /* xid=1787481 */
+CREATE DATABASE dharma_it_wc70461eb22f1bXa /* xid=1787491 */
+DROP DATABASE dharma_it_wc70461eb22f1b_a /* xid=1787891 */
+DROP DATABASE dharma_it_wc70461eb22f1bXa /* xid=1787892 */
+DROP USER 'dharma_rt_f8c52408faa9400e8557'@'%' /* xid=1787894 */
+CREATE USER 'dharma_rt_e7b270afe5d3449cbc7c'@'%' 
+CREATE DATABASE dharma_it_wc4cd3fc5f1339_a /* xid=1787900 */
+CREATE DATABASE dharma_it_wc4cd3fc5f1339Xa /* xid=1787910 */
+DROP DATABASE dharma_it_wc4cd3fc5f1339_a /* xid=1788671 */
+DROP DATABASE dharma_it_wc4cd3fc5f1339Xa /* xid=1788672 */
+DROP USER 'dharma_rt_e7b270afe5d3449cbc7c'@'%' /* xid=1788674 */
+CREATE USER 'dharma_rt_c4b45881d21a4051bfb5'@'%' 
+CREATE DATABASE dharma_it_wc2511d6118575%a /* xid=1788680 */
+CREATE DATABASE dharma_it_wc2511d6118575XYZa /* xid=1788690 */
+DROP DATABASE dharma_it_wc2511d6118575%a /* xid=1789074 */
+DROP DATABASE dharma_it_wc2511d6118575XYZa /* xid=1789075 */
+DROP USER 'dharma_rt_c4b45881d21a4051bfb5'@'%' /* xid=1789077 */
+CREATE USER 'dharma_rt_d46c306ac5ea4382bef8'@'%' 
+CREATE DATABASE dharma_it_wc94e627c27c17%a /* xid=1789083 */
+CREATE DATABASE dharma_it_wc94e627c27c17XYZa /* xid=1789093 */
+DROP DATABASE dharma_it_wc94e627c27c17%a /* xid=1789493 */
+DROP DATABASE dharma_it_wc94e627c27c17XYZa /* xid=1789494 */
+DROP USER 'dharma_rt_d46c306ac5ea4382bef8'@'%' /* xid=1789496 */
+CREATE USER 'dharma_rt_ef5d6bbff2994b6a8a49'@'%' 
+CREATE DATABASE dharma_it_wce8acb6d9c94f%a /* xid=1789502 */
+CREATE DATABASE dharma_it_wce8acb6d9c94fXYZa /* xid=1789512 */
+DROP DATABASE dharma_it_wce8acb6d9c94f%a /* xid=1790273 */
+DROP DATABASE dharma_it_wce8acb6d9c94fXYZa /* xid=1790274 */
+DROP USER 'dharma_rt_ef5d6bbff2994b6a8a49'@'%' /* xid=1790276 */
+CREATE USER 'dharma_rt_1bdd711671ac49c9af83'@'%' 
+CREATE DATABASE dharma_it_wc9cb072d3b390_a /* xid=1790282 */
+CREATE DATABASE dharma_it_wc9cb072d3b390Xa /* xid=1790292 */
+DROP DATABASE dharma_it_wc9cb072d3b390_a /* xid=1790674 */
+DROP DATABASE dharma_it_wc9cb072d3b390Xa /* xid=1790675 */
+DROP USER 'dharma_rt_1bdd711671ac49c9af83'@'%' /* xid=1790677 */
+CREATE USER 'dharma_rt_f10c6e7300c449de94e7'@'%' 
+DROP USER 'dharma_rt_f10c6e7300c449de94e7'@'%' /* xid=1790704 */
+CREATE USER 'dharma_rt_e4b24809230a426d88c0'@'%' 
+DROP USER 'dharma_rt_e4b24809230a426d88c0'@'%' /* xid=1790732 */
+CREATE USER 'dharma_rt_c93871c7cd1f4a15a55e'@'%' 
+DROP USER 'dharma_rt_c93871c7cd1f4a15a55e'@'%' /* xid=1790758 */
+CREATE USER 'dharma_rt_adeb7877f1e54a239366'@'%' 
+DROP USER 'dharma_rt_adeb7877f1e54a239366'@'%' /* xid=1790795 */
+CREATE USER 'dharma_rt_bed1ea3a579a413ab5bf'@'%' 
+DROP USER 'dharma_rt_bed1ea3a579a413ab5bf'@'%' /* xid=1790822 */
+CREATE USER 'dharma_rt_db46eb4ad4674df88ecb'@'%' 
+DROP USER 'dharma_rt_db46eb4ad4674df88ecb'@'%' /* xid=1790860 */
+CREATE USER 'dharma_rt_b0454a0ccd2b45a284c3'@'%' 
+DROP USER 'dharma_rt_b0454a0ccd2b45a284c3'@'%' /* xid=1790898 */
+CREATE USER 'dharma_rt_1ccaa452392e42c68133'@'%' 
+CREATE USER 'dharma_rt_46fca57ada494555b1dc'@'%' 
+DROP USER 'dharma_rt_46fca57ada494555b1dc'@'%' /* xid=1790960 */
+DROP USER 'dharma_rt_1ccaa452392e42c68133'@'%' /* xid=1790963 */
+CREATE USER 'dharma_rt_5700508e23924399b647'@'%' 
+CREATE USER 'dharma_rt_413c511602114ce298cb'@'%' 
+CREATE USER 'dharma_rt_4175bb5395954891a9c1'@'%' 
+DROP USER 'dharma_rt_4175bb5395954891a9c1'@'%' /* xid=1791414 */
+DROP USER 'dharma_rt_413c511602114ce298cb'@'%' /* xid=1791417 */
+DROP USER 'dharma_rt_5700508e23924399b647'@'%' /* xid=1791420 */
+CREATE USER 'dharma_rt_4c508ecacfd94a65a99c'@'%' 
+CREATE USER 'dharma_rt_4c508ecacfd94a65a99c'@'192.0.2.1' 
+DROP USER 'dharma_rt_4c508ecacfd94a65a99c'@'192.0.2.1' /* xid=1791481 */
+DROP USER 'dharma_rt_4c508ecacfd94a65a99c'@'%' /* xid=1791484 */
+CREATE USER 'dharma_rt_84622c7a0bfa43838356'@'%' 
+CREATE USER 'dharma_rt_84622c7a0bfa43838356'@'192.0.2.1' 
+DROP USER 'dharma_rt_84622c7a0bfa43838356'@'192.0.2.1' /* xid=1791545 */
+DROP USER 'dharma_rt_84622c7a0bfa43838356'@'%' /* xid=1791548 */
+CREATE USER 'dharma_rt_0abbac4d692b4541bb5d'@'%' 
+CREATE USER 'dharma_rt_0abbac4d692b4541bb5d'@'192.0.2.1' 
+DROP USER 'dharma_rt_0abbac4d692b4541bb5d'@'192.0.2.1' /* xid=1791609 */
+DROP USER 'dharma_rt_0abbac4d692b4541bb5d'@'%' /* xid=1791612 */
+CREATE USER 'dharma_rt_7839444c584a4be69909'@'%' 
+CREATE USER ''@'192.0.2.1' 
+DROP USER ''@'192.0.2.1' /* xid=1791673 */
+DROP USER 'dharma_rt_7839444c584a4be69909'@'%' /* xid=1791676 */
+CREATE USER 'dharma_rt_9a67bfae9c8d4135912c'@'%' 
+CREATE USER 'dharma_rt_be9bc0df1fb74ed49834'@'%' 
+DROP USER 'dharma_rt_be9bc0df1fb74ed49834'@'%' /* xid=1791999 */
+DROP USER 'dharma_rt_9a67bfae9c8d4135912c'@'%' /* xid=1792002 */
+CREATE USER 'dharma_rt_4bd28c6352424dc0a863'@'%' 
+DROP USER 'dharma_rt_4bd28c6352424dc0a863'@'%' /* xid=1792335 */
+CREATE USER 'dharma_rt_895f4366d6a24132802a'@'%' 
+CREATE USER 'dharma_rt_66444f6945644a13bf31'@'%' 
+DROP USER 'dharma_rt_66444f6945644a13bf31'@'%' /* xid=1792913 */
+DROP USER 'dharma_rt_895f4366d6a24132802a'@'%' /* xid=1792916 */
+DROP DATABASE dharma_it_mig_0bda093500504fc9a047e4cafeaa0cee /* xid=1792929 */
+CREATE DATABASE dharma_it_customer_a481c4dc01a541f5afd68af42601bcd7 /* xid=1792948 */
+DROP DATABASE dharma_it_customer_a481c4dc01a541f5afd68af42601bcd7 /* xid=1793951 */
+CREATE DATABASE dharma_it_customer_bc9cc0ff3f154088a8e97f8ffe627145 /* xid=1793968 */
+DROP DATABASE dharma_it_customer_bc9cc0ff3f154088a8e97f8ffe627145 /* xid=1795150 */
+CREATE DATABASE dharma_it_customer_3924522007494047b05c65ae310c977b /* xid=1795167 */
+DROP DATABASE dharma_it_customer_3924522007494047b05c65ae310c977b /* xid=1796160 */
+CREATE DATABASE dharma_it_customer_09eed686a6b640708031da58325c2724 /* xid=1796177 */
+DROP DATABASE dharma_it_customer_09eed686a6b640708031da58325c2724 /* xid=1796788 */
+CREATE DATABASE dharma_it_customer_37dce8cb98fe4d78818a2fd0e215f2d9 /* xid=1796805 */
+DROP DATABASE dharma_it_customer_37dce8cb98fe4d78818a2fd0e215f2d9 /* xid=1801973 */
+CREATE DATABASE dharma_it_customer_f5eba1ce36934571970d4e24d2777bda /* xid=1801990 */
+DROP DATABASE dharma_it_customer_f5eba1ce36934571970d4e24d2777bda /* xid=1802717 */
+CREATE DATABASE dharma_it_customer_8406490327f149ad960a21a2b15abc5e /* xid=1802734 */
+DROP DATABASE dharma_it_customer_8406490327f149ad960a21a2b15abc5e /* xid=1803615 */
+CREATE DATABASE dharma_it_customer_ea243f7d70e5461a91f4991611ab7d5d /* xid=1803632 */
+DROP DATABASE dharma_it_customer_ea243f7d70e5461a91f4991611ab7d5d /* xid=1804479 */
+CREATE DATABASE dharma_it_customer_e4683e6d84fb4b7cb6d3d9355eeb0531 /* xid=1804496 */
+DROP DATABASE dharma_it_customer_e4683e6d84fb4b7cb6d3d9355eeb0531 /* xid=1805713 */
+CREATE DATABASE dharma_it_customer_b09ac2c0d44e4feab300ffdcbe375dc3 /* xid=1805730 */
+DROP DATABASE dharma_it_customer_b09ac2c0d44e4feab300ffdcbe375dc3 /* xid=1806087 */
+CREATE DATABASE dharma_it_images_1c90c10d3a1647bcbf3cb647b11bf8d2 /* xid=1806104 */
+DROP DATABASE dharma_it_images_1c90c10d3a1647bcbf3cb647b11bf8d2 /* xid=1806542 */
+CREATE DATABASE dharma_it_expiry_521427e706974e098bc9c39953f37fc6 /* xid=1806554 */
+DROP DATABASE dharma_it_expiry_521427e706974e098bc9c39953f37fc6 /* xid=1807056 */
+CREATE DATABASE dharma_it_expiry_9beef4085c83419eaf224f6e85d07ef9 /* xid=1807068 */
+DROP DATABASE dharma_it_expiry_9beef4085c83419eaf224f6e85d07ef9 /* xid=1807364 */
+CREATE DATABASE dharma_it_customer_bfc5635d57964277a2eda25c723efaae /* xid=1807381 */
+DROP DATABASE dharma_it_customer_bfc5635d57964277a2eda25c723efaae /* xid=1808482 */
+CREATE DATABASE dharma_it_customer_6c072bd22c2e45d1a1f77964486e8f37 /* xid=1808499 */
+DROP DATABASE dharma_it_customer_6c072bd22c2e45d1a1f77964486e8f37 /* xid=1809771 */
+CREATE DATABASE dharma_it_customer_188066db00e84c309af93698c88924d7 /* xid=1809788 */
+DROP DATABASE dharma_it_customer_188066db00e84c309af93698c88924d7 /* xid=1811288 */
+CREATE DATABASE dharma_it_customer_99c18ade1f9d4602bb410df5dc9b39ad /* xid=1811305 */
+DROP DATABASE dharma_it_customer_99c18ade1f9d4602bb410df5dc9b39ad /* xid=1811613 */
+create database dharma_e2e_b5_20261219_170806 character set utf8mb4 /* xid=1811626 */
+drop database dharma_e2e_b5_20261219_170806 /* xid=1813341 */
+create database dharma_e2e_b5_20261219_171000 character set utf8mb4 /* xid=1813346 */
+drop database dharma_e2e_b5_20261219_171000 /* xid=1815287 */
+CREATE DATABASE dharma_it_admin_5f09bcdfdb0a47089c5d704a00b201c9 /* xid=1815326 */
+DROP DATABASE dharma_it_admin_5f09bcdfdb0a47089c5d704a00b201c9 /* xid=1822104 */
+CREATE DATABASE dharma_it_admin_d8a9c56734c84d4f918017d0ec65e790 /* xid=1822135 */
+DROP DATABASE dharma_it_admin_d8a9c56734c84d4f918017d0ec65e790 /* xid=1828518 */
+CREATE DATABASE dharma_it_admin_5c57ce514a004134a43530431836b138 /* xid=1828545 */
+DROP DATABASE dharma_it_admin_5c57ce514a004134a43530431836b138 /* xid=1835887 */
+CREATE DATABASE dharma_it_admin_eccde6cea78f4527a8bfdace6e789973 /* xid=1835916 */
+DROP DATABASE dharma_it_admin_eccde6cea78f4527a8bfdace6e789973 /* xid=1843258 */
+CREATE DATABASE dharma_it_admin_638619c3f55e49149c26da54c1a3e027 /* xid=1843287 */
+DROP DATABASE dharma_it_admin_638619c3f55e49149c26da54c1a3e027 /* xid=1850354 */
+CREATE DATABASE dharma_it_admin_a4b6925a4d944f70b13309a61753e024 /* xid=1850383 */
+DROP DATABASE dharma_it_admin_a4b6925a4d944f70b13309a61753e024 /* xid=1857315 */
+CREATE DATABASE dharma_it_mig_f1448413bbce48129b5a5b759a080ad5 /* xid=1857426 */
+CREATE DATABASE dharma_it_orderact_72e7ba7560524c86a40601f2b9be2e8e /* xid=1857427 */
+CREATE DATABASE dharma_it_invtx_a77803a701bf42cd9b6829120231bd6d /* xid=1857431 */
+CREATE DATABASE dharma_it_invtx_55d1caa8787340a884d1dd94f59d64f8 /* xid=1857432 */
+CREATE DATABASE dharma_it_admin_095e2b11267649489d6d7981c83509f3 /* xid=1857464 */
+CREATE DATABASE dharma_it_admin_8a5faf70a17b4f6a91234a1806c1f674 /* xid=1857463 */
+CREATE DATABASE dharma_it_admin_772a3613266e4fc38db696e1b953ec76 /* xid=1857462 */
+CREATE DATABASE dharma_it_admin_a23d03a503b7400d92ea7871c340435e /* xid=1857713 */
+DROP DATABASE dharma_it_mig_f1448413bbce48129b5a5b759a080ad5 /* xid=1859979 */
+CREATE DATABASE dharma_it_mig_2c1494171f314654a3d326aac8de946e /* xid=1860035 */
+DROP DATABASE dharma_it_invtx_55d1caa8787340a884d1dd94f59d64f8 /* xid=1868094 */
+CREATE DATABASE dharma_it_invtx_537a46f965db40508922fedb6fe62c1f /* xid=1869598 */
+DROP DATABASE dharma_it_mig_2c1494171f314654a3d326aac8de946e /* xid=1870143 */
+CREATE DATABASE dharma_it_mig_d1b5b3bddc80468c9299983de4164c9a /* xid=1870998 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_b1b9d7764c2244fbbbe1'@'%' 
+DROP USER 'dharma_rt_b1b9d7764c2244fbbbe1'@'%' /* xid=1873822 */
+DROP DATABASE dharma_it_invtx_a77803a701bf42cd9b6829120231bd6d /* xid=1877400 */
+CREATE DATABASE dharma_it_admin_0d46dc824a2448dbbd4a1ae598102b83 /* xid=1878858 */
+DROP DATABASE dharma_it_orderact_72e7ba7560524c86a40601f2b9be2e8e /* xid=1879766 */
+CREATE DATABASE dharma_it_orderact_f1b3d8dcaf6b4b62af7602326fd7d460 /* xid=1881127 */
+DROP DATABASE dharma_it_mig_d1b5b3bddc80468c9299983de4164c9a /* xid=1881603 */
+CREATE DATABASE dharma_it_mig_029f1faddc9a40d89649ee5f50549803 /* xid=1882382 */
+DROP DATABASE dharma_it_admin_095e2b11267649489d6d7981c83509f3 /* xid=1882559 */
+CREATE DATABASE dharma_it_admin_8d8b6b93f4584db8b5b0f0bc05f54e7a /* xid=1883576 */
+DROP DATABASE dharma_it_invtx_537a46f965db40508922fedb6fe62c1f /* xid=1884686 */
+CREATE DATABASE dharma_it_admin_6439328d1df446e4bb4c8dc038c47360 /* xid=1885440 */
+DROP DATABASE dharma_it_admin_a23d03a503b7400d92ea7871c340435e /* xid=1885966 */
+CREATE DATABASE dharma_it_orderact_53bf4ede4f7e424a94813e2c0b6c4191 /* xid=1886699 */
+DROP DATABASE dharma_it_admin_772a3613266e4fc38db696e1b953ec76 /* xid=1887382 */
+DROP DATABASE dharma_it_mig_029f1faddc9a40d89649ee5f50549803 /* xid=1887457 */
+CREATE DATABASE dharma_it_invtx_4561353f6dc943578c690400c403a157 /* xid=1887676 */
+CREATE DATABASE dharma_it_mig_54f9a57c80b741f8a6906de33231bc3d /* xid=1887726 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_9de5557b28884cc2b5af'@'%' 
+DROP USER 'dharma_rt_9de5557b28884cc2b5af'@'%' /* xid=1891468 */
+DROP DATABASE dharma_it_admin_8a5faf70a17b4f6a91234a1806c1f674 /* xid=1892379 */
+CREATE DATABASE dharma_it_orderact_33573ae26ef74ca9881c560d010131e9 /* xid=1893112 */
+DROP DATABASE dharma_it_orderact_53bf4ede4f7e424a94813e2c0b6c4191 /* xid=1895013 */
+DROP DATABASE dharma_it_mig_54f9a57c80b741f8a6906de33231bc3d /* xid=1895338 */
+CREATE DATABASE dharma_it_orderact_04f1cd020da7464ebcb40756f8fc81da /* xid=1896048 */
+CREATE DATABASE dharma_it_mig_6ddd96a47c0c441b951b520d4325334f /* xid=1896366 */
+DROP DATABASE dharma_it_admin_8d8b6b93f4584db8b5b0f0bc05f54e7a /* xid=1898237 */
+CREATE DATABASE dharma_it_admin_dd2519ad91aa4ab5a3bc1e1529ce65ac /* xid=1899580 */
+DROP DATABASE dharma_it_admin_6439328d1df446e4bb4c8dc038c47360 /* xid=1900680 */
+CREATE DATABASE dharma_it_admin_50b915fbc7364215982d32a8836f9f97 /* xid=1902907 */
+DROP DATABASE dharma_it_invtx_4561353f6dc943578c690400c403a157 /* xid=1903258 */
+CREATE DATABASE dharma_it_orderact_dba01daec24948c7af8cc7292b04eeae /* xid=1904093 */
+DROP DATABASE dharma_it_mig_6ddd96a47c0c441b951b520d4325334f /* xid=1904007 */
+CREATE DATABASE dharma_it_mig_44588e5b7f9848d38e956facf1e8f448 /* xid=1904995 */
+DROP DATABASE dharma_it_orderact_04f1cd020da7464ebcb40756f8fc81da /* xid=1906114 */
+CREATE DATABASE dharma_it_orderact_05e8d6e3f7af4342b652215b398f63eb /* xid=1907189 */
+DROP DATABASE dharma_it_mig_44588e5b7f9848d38e956facf1e8f448 /* xid=1915330 */
+CREATE DATABASE dharma_it_resv_ea77ab34fc3d468d9d71173dd0d669d3 /* xid=1920821 */
+DROP DATABASE dharma_it_orderact_05e8d6e3f7af4342b652215b398f63eb /* xid=1923246 */
+CREATE DATABASE dharma_it_orderact_557aa34abd7742409baa981d4d9e6c0d /* xid=1924210 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_4be2f0589f8a452fa521'@'%' 
+DROP USER 'dharma_rt_4be2f0589f8a452fa521'@'%' /* xid=1929643 */
+DROP DATABASE dharma_it_admin_50b915fbc7364215982d32a8836f9f97 /* xid=1934346 */
+CREATE DATABASE dharma_it_admin_f6d2ccb6d4e149acb8715da3181e8234 /* xid=1941121 */
+DROP DATABASE dharma_it_resv_ea77ab34fc3d468d9d71173dd0d669d3 /* xid=1940915 */
+CREATE DATABASE dharma_it_resv_a25aca08634f43bc93b9769779d6c457 /* xid=1943309 */
+DROP DATABASE dharma_it_orderact_f1b3d8dcaf6b4b62af7602326fd7d460 /* xid=1944959 */
+DROP DATABASE dharma_it_orderact_557aa34abd7742409baa981d4d9e6c0d /* xid=1945374 */
+CREATE DATABASE dharma_it_orderact_d1e4c20ca97047a8bea2b382deaa46bb /* xid=1949527 */
+DROP DATABASE dharma_it_admin_0d46dc824a2448dbbd4a1ae598102b83 /* xid=1949681 */
+CREATE DATABASE dharma_it_invtx_b32fe5566f644c6dab6eb510d78127e1 /* xid=1950887 */
+DROP DATABASE dharma_it_admin_dd2519ad91aa4ab5a3bc1e1529ce65ac /* xid=1953826 */
+CREATE DATABASE dharma_it_admin_dc479aab0297403fa0a123bf53aeb6e4 /* xid=1954610 */
+DROP DATABASE dharma_it_orderact_33573ae26ef74ca9881c560d010131e9 /* xid=1954623 */
+CREATE DATABASE dharma_it_admin_ce011e11cde24640aba0beda1ff2db18 /* xid=1955237 */
+CREATE DATABASE dharma_it_admin_24027cf7ffc94b238b935ba2196cd363 /* xid=1955363 */
+DROP DATABASE dharma_it_resv_a25aca08634f43bc93b9769779d6c457 /* xid=1958530 */
+CREATE DATABASE dharma_it_resv_3d5025e0cd6a4386b628bc5a0bdb248e /* xid=1959100 */
+DROP DATABASE dharma_it_orderact_dba01daec24948c7af8cc7292b04eeae /* xid=1959052 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_bb0251dbf2eb490196d2'@'%' 
+DROP USER 'dharma_rt_bb0251dbf2eb490196d2'@'%' /* xid=1959619 */
+CREATE DATABASE dharma_it_admin_4da1cec898d44595b5e05747216dc663 /* xid=1959696 */
+DROP DATABASE dharma_it_orderact_d1e4c20ca97047a8bea2b382deaa46bb /* xid=1959703 */
+CREATE DATABASE dharma_it_stockcount_3ddd2cc172504c7485888c0ba3cab68f /* xid=1960029 */
+DROP DATABASE dharma_it_admin_f6d2ccb6d4e149acb8715da3181e8234 /* xid=1959955 */
+CREATE DATABASE dharma_it_invtx_ecf201298ebf4ad98ee7f3473a3ae8be /* xid=1960891 */
+DROP DATABASE dharma_it_invtx_b32fe5566f644c6dab6eb510d78127e1 /* xid=1962327 */
+CREATE DATABASE dharma_it_mig_ff49fa8bdd854bc1aeb379ed30a8f089 /* xid=1962487 */
+DROP DATABASE dharma_it_admin_dc479aab0297403fa0a123bf53aeb6e4 /* xid=1965329 */
+DROP DATABASE dharma_it_resv_3d5025e0cd6a4386b628bc5a0bdb248e /* xid=1966582 */
+CREATE DATABASE dharma_it_resv_b904b42375b84297b541c077e281e980 /* xid=1967141 */
+DROP DATABASE dharma_it_mig_ff49fa8bdd854bc1aeb379ed30a8f089 /* xid=1967749 */
+DROP DATABASE dharma_it_stockcount_3ddd2cc172504c7485888c0ba3cab68f /* xid=1967897 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE DATABASE dharma_it_mig_ce7ca8b099634e7aa0e8202da047ef43 /* xid=1968462 */
+CREATE USER 'dharma_rt_7f6c101f4939448f9166'@'%' 
+CREATE DATABASE dharma_it_stockcount_68a7f95e672b44b8949f000f002f1322 /* xid=1968964 */
+DROP USER 'dharma_rt_7f6c101f4939448f9166'@'%' /* xid=1969107 */
+DROP DATABASE dharma_it_mig_ce7ca8b099634e7aa0e8202da047ef43 /* xid=1973024 */
+CREATE DATABASE dharma_it_mig_d89d99b9da3f4f3c89d57c697b9e2ead /* xid=1973700 */
+DROP DATABASE dharma_it_resv_b904b42375b84297b541c077e281e980 /* xid=1973790 */
+DROP DATABASE dharma_it_stockcount_68a7f95e672b44b8949f000f002f1322 /* xid=1973889 */
+CREATE DATABASE dharma_it_resv_a848770128234073bbbec836b8139fa6 /* xid=1974296 */
+CREATE DATABASE dharma_it_stockcount_1425f1dcebb74205843de746250d0d41 /* xid=1974406 */
+DROP DATABASE dharma_it_admin_24027cf7ffc94b238b935ba2196cd363 /* xid=1974527 */
+DROP DATABASE dharma_it_mig_d89d99b9da3f4f3c89d57c697b9e2ead /* xid=1977818 */
+CREATE DATABASE dharma_it_mig_0ba5aba4f1c74f37aa2d67e8c1f08cd3 /* xid=1978400 */
+DROP DATABASE dharma_it_stockcount_1425f1dcebb74205843de746250d0d41 /* xid=1978970 */
+DROP DATABASE dharma_it_resv_a848770128234073bbbec836b8139fa6 /* xid=1979010 */
+CREATE DATABASE dharma_it_stockcount_5e9a298544ba4ebab566eae187115ec9 /* xid=1980238 */
+CREATE DATABASE dharma_it_resv_c71cf49b4d52452498ad12169cdb2206 /* xid=1980303 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_bbe1522334fa4878877e'@'%' 
+DROP USER 'dharma_rt_bbe1522334fa4878877e'@'%' /* xid=1984383 */
+DROP DATABASE dharma_it_mig_0ba5aba4f1c74f37aa2d67e8c1f08cd3 /* xid=1984413 */
+CREATE DATABASE dharma_it_mig_313d020031314b85b8830c9717bff756 /* xid=1984962 */
+DROP DATABASE dharma_it_resv_c71cf49b4d52452498ad12169cdb2206 /* xid=1985034 */
+DROP DATABASE dharma_it_stockcount_5e9a298544ba4ebab566eae187115ec9 /* xid=1985126 */
+CREATE DATABASE dharma_it_resv_8ad5bd71f0bd40d59bb7e4da0ed18ffa /* xid=1985504 */
+CREATE DATABASE dharma_it_stockcount_44721cf896e3429caa9737a41de9ff97 /* xid=1985616 */
+DROP DATABASE dharma_it_mig_313d020031314b85b8830c9717bff756 /* xid=1989041 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_9ab2b3416f8d4b57a7b2'@'%' 
+DROP USER 'dharma_rt_9ab2b3416f8d4b57a7b2'@'%' /* xid=1990044 */
+DROP DATABASE dharma_it_admin_ce011e11cde24640aba0beda1ff2db18 /* xid=1989873 */
+DROP DATABASE dharma_it_resv_8ad5bd71f0bd40d59bb7e4da0ed18ffa /* xid=1990061 */
+DROP DATABASE dharma_it_stockcount_44721cf896e3429caa9737a41de9ff97 /* xid=1990065 */
+CREATE DATABASE dharma_it_resv_daa3eddb6731474e9da2d4055f854eb3 /* xid=1990085 */
+CREATE USER 'dharma_rt_a9836ca72d694e34a8fc'@'%' 
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+DROP DATABASE dharma_it_invtx_ecf201298ebf4ad98ee7f3473a3ae8be /* xid=1991318 */
+DROP USER 'dharma_rt_a9836ca72d694e34a8fc'@'%' /* xid=1991681 */
+DROP DATABASE dharma_it_resv_daa3eddb6731474e9da2d4055f854eb3 /* xid=1991693 */
+CREATE DATABASE dharma_it_resv_38411e40705740f2b6ca6178f68489d2 /* xid=1991707 */
+DROP DATABASE dharma_it_resv_38411e40705740f2b6ca6178f68489d2 /* xid=1992952 */
+CREATE DATABASE dharma_it_resv_eb7465a02d7f4e5abfe6cc33142abcb3 /* xid=1992966 */
+DROP DATABASE dharma_it_resv_eb7465a02d7f4e5abfe6cc33142abcb3 /* xid=1994372 */
+CREATE DATABASE dharma_it_resv_55774f8b8ea5484eb5d59c51ff56517b /* xid=1994408 */
+DROP DATABASE dharma_it_resv_55774f8b8ea5484eb5d59c51ff56517b /* xid=1996130 */
+DROP DATABASE dharma_it_admin_4da1cec898d44595b5e05747216dc663 /* xid=1996276 */
+CREATE DATABASE dharma_it_resv_a02846007fcc4a0fba21cab5865e7d80 /* xid=1996290 */
+DROP DATABASE dharma_it_resv_a02846007fcc4a0fba21cab5865e7d80 /* xid=1996765 */
+CREATE DATABASE dharma_it_resv_04bb03850c5e48c2953d9024b69e8148 /* xid=1996779 */
+DROP DATABASE dharma_it_resv_04bb03850c5e48c2953d9024b69e8148 /* xid=1997133 */
+CREATE DATABASE dharma_it_resv_5f9a348f58f2493db3a718fe67037364 /* xid=1997147 */
+DROP DATABASE dharma_it_resv_5f9a348f58f2493db3a718fe67037364 /* xid=1997496 */
+CREATE DATABASE dharma_it_resv_28ff5607791d433d93de8d02031e8f80 /* xid=1997510 */
+DROP DATABASE dharma_it_resv_28ff5607791d433d93de8d02031e8f80 /* xid=1997878 */
+CREATE DATABASE dharma_it_resv_c8de331019b34bd5a2ac5bb3ef7a9f0a /* xid=1997892 */
+DROP DATABASE dharma_it_resv_c8de331019b34bd5a2ac5bb3ef7a9f0a /* xid=1998260 */
+CREATE DATABASE dharma_it_resv_f6a1e8d8ba2a4b17bd18cde114723eb1 /* xid=1998274 */
+DROP DATABASE dharma_it_resv_f6a1e8d8ba2a4b17bd18cde114723eb1 /* xid=1998640 */
+CREATE DATABASE dharma_it_resv_33583a186e47416380c7992cef08c57c /* xid=1998654 */
+DROP DATABASE dharma_it_resv_33583a186e47416380c7992cef08c57c /* xid=1999020 */
+CREATE DATABASE dharma_it_resv_8ed93d21d0f9482b8782618c39319d87 /* xid=1999034 */
+DROP DATABASE dharma_it_resv_8ed93d21d0f9482b8782618c39319d87 /* xid=1999393 */
+CREATE DATABASE dharma_it_resv_832a190597f54b2ca58244e8d90d95f7 /* xid=1999407 */
+DROP DATABASE dharma_it_resv_832a190597f54b2ca58244e8d90d95f7 /* xid=1999857 */
+CREATE DATABASE dharma_it_resv_9dac0245e4b74cd5b64324a473398908 /* xid=1999871 */
+DROP DATABASE dharma_it_resv_9dac0245e4b74cd5b64324a473398908 /* xid=2000228 */
+CREATE DATABASE dharma_it_resv_582f1654efaf46ca828e5eb521bfd149 /* xid=2000242 */
+DROP DATABASE dharma_it_resv_582f1654efaf46ca828e5eb521bfd149 /* xid=2000592 */
+CREATE DATABASE dharma_it_resv_cda3d123d7624e32854edce888d85f14 /* xid=2000606 */
+DROP DATABASE dharma_it_resv_cda3d123d7624e32854edce888d85f14 /* xid=2001231 */
+CREATE DATABASE dharma_it_resv_d96079dc29d347f4a3046e232a98696c /* xid=2001245 */
+DROP DATABASE dharma_it_resv_d96079dc29d347f4a3046e232a98696c /* xid=2001600 */
+CREATE DATABASE dharma_it_resv_e3862895ffa3436b9d277577e7848abd /* xid=2001614 */
+DROP DATABASE dharma_it_resv_e3862895ffa3436b9d277577e7848abd /* xid=2002450 */
+CREATE DATABASE dharma_it_resv_48f4649a0b0e4150868959b24c73f0a9 /* xid=2002464 */
+DROP DATABASE dharma_it_resv_48f4649a0b0e4150868959b24c73f0a9 /* xid=2002883 */
+CREATE DATABASE dharma_it_mig_3c6ea2ab4c0d4b8888556ccc801cb8f6 /* xid=2002897 */
+CREATE USER', NULL),\n IF(u.Create_role_priv = 'Y', 'CREATE ROLE', NULL), IF(u.Drop_role_priv = 'Y', 'DROP ROLE', NULL),\n IF(u.Create_tablespace_priv = 'Y', 'CREATE TABLESPACE', NULL), IF(u.Repl_slave_priv = 'Y', 'REPLICATION SLAVE', NULL)))\n INTO v_found FROM mysql.user u WHERE u.User = v_user AND u.Host = v_host
+CREATE USER 'dharma_rt_bd431639a2d14306ac4a'@'%' 
+DROP USER 'dharma_rt_bd431639a2d14306ac4a'@'%' /* xid=2003875 */
+CREATE USER 'dharma_rt_094cfced96f740f685ed'@'%' 
+DROP USER 'dharma_rt_094cfced96f740f685ed'@'%' /* xid=2003935 */
+CREATE USER 'dharma_rt_b851410d5e534ae1a078'@'%' 
+DROP USER 'dharma_rt_b851410d5e534ae1a078'@'%' /* xid=2003995 */
+CREATE USER 'dharma_rt_dbce1fd102af4d2884ac'@'%' 
+DROP USER 'dharma_rt_dbce1fd102af4d2884ac'@'%' /* xid=2004055 */
+CREATE USER 'dharma_rt_1c5119cf167e47be9049'@'%' 
+DROP USER 'dharma_rt_1c5119cf167e47be9049'@'%' /* xid=2004115 */
+CREATE USER 'dharma_rt_b505a25c69a146e69e9c'@'%' 
+DROP USER 'dharma_rt_b505a25c69a146e69e9c'@'%' /* xid=2004175 */
+CREATE USER 'dharma_rt_82673309ace344c3aa66'@'%' 
+DROP USER 'dharma_rt_82673309ace344c3aa66'@'%' /* xid=2004235 */
+CREATE USER 'dharma_rt_98173c25484947a0af78'@'%' 
+DROP USER 'dharma_rt_98173c25484947a0af78'@'%' /* xid=2004295 */
+CREATE USER 'dharma_rt_a683250166844f668fe7'@'%' 
+DROP USER 'dharma_rt_a683250166844f668fe7'@'%' /* xid=2004355 */
+CREATE USER 'dharma_rt_298e61f629df4ffc8f0e'@'%' 
+DROP USER 'dharma_rt_298e61f629df4ffc8f0e'@'%' /* xid=2004415 */
+CREATE USER 'dharma_rt_2c30df3c9a9e432b8c4e'@'%' 
+DROP USER 'dharma_rt_2c30df3c9a9e432b8c4e'@'%' /* xid=2004475 */
+CREATE USER 'dharma_rt_2ab45ecb1edc4a0abefd'@'%' 
+DROP USER 'dharma_rt_2ab45ecb1edc4a0abefd'@'%' /* xid=2004535 */
+CREATE USER 'dharma_rt_0268a81779b54f739693'@'%' 
+DROP USER 'dharma_rt_0268a81779b54f739693'@'%' /* xid=2004595 */
+CREATE USER 'dharma_rt_be93cb851e2a4a328ac7'@'%' 
+DROP USER 'dharma_rt_be93cb851e2a4a328ac7'@'%' /* xid=2004655 */
+CREATE USER 'dharma_rt_429b3a3753cf451889ce'@'%' 
+DROP USER 'dharma_rt_429b3a3753cf451889ce'@'%' /* xid=2004715 */
+CREATE USER 'dharma_rt_9ad755d3f5e74cf2a75c'@'%' 
+DROP USER 'dharma_rt_9ad755d3f5e74cf2a75c'@'%' /* xid=2004775 */
+CREATE USER 'dharma_rt_53b79b1c7fe4442e8d93'@'%' 
+DROP USER 'dharma_rt_53b79b1c7fe4442e8d93'@'%' /* xid=2004835 */
+CREATE USER 'dharma_rt_f24b93eda21746639121'@'%' 
+DROP USER 'dharma_rt_f24b93eda21746639121'@'%' /* xid=2004895 */
+CREATE USER 'dharma_rt_20ec40044b364b63a4db'@'%' 
+DROP USER 'dharma_rt_20ec40044b364b63a4db'@'%' /* xid=2004955 */
+CREATE USER 'dharma_rt_003ed169c0c54a529976'@'%' 
+DROP USER 'dharma_rt_003ed169c0c54a529976'@'%' /* xid=2005015 */
+CREATE USER 'dharma_rt_4f847674782b4401b792'@'%' 
+DROP USER 'dharma_rt_4f847674782b4401b792'@'%' /* xid=2005075 */
+CREATE USER 'dharma_rt_5c95ae17407043e6846c'@'%' 
+DROP USER 'dharma_rt_5c95ae17407043e6846c'@'%' /* xid=2005135 */
+CREATE USER 'dharma_rt_121f0057a931475183a6'@'%' 
+DROP USER 'dharma_rt_121f0057a931475183a6'@'%' /* xid=2005195 */
+CREATE USER 'dharma_rt_76b7dcefde744ec4811d'@'%' 
+DROP USER 'dharma_rt_76b7dcefde744ec4811d'@'%' /* xid=2005255 */
+CREATE USER 'dharma_rt_c3104804a6f641809e95'@'%' 
+DROP USER 'dharma_rt_c3104804a6f641809e95'@'%' /* xid=2005315 */
+CREATE USER 'dharma_rt_ca881025f14146a59276'@'%' 
+DROP USER 'dharma_rt_ca881025f14146a59276'@'%' /* xid=2005375 */
+CREATE USER 'dharma_rt_1ddf1c18b1fe4079ab27'@'%' 
+DROP USER 'dharma_rt_1ddf1c18b1fe4079ab27'@'%' /* xid=2005435 */
+CREATE USER 'dharma_rt_6e8dd9b6b9b048c9a91b'@'%' 
+DROP USER 'dharma_rt_6e8dd9b6b9b048c9a91b'@'%' /* xid=2005495 */
+CREATE USER 'dharma_rt_7cc2fd19ea934fc9a92a'@'%' 
+DROP USER 'dharma_rt_7cc2fd19ea934fc9a92a'@'%' /* xid=2006103 */
+CREATE USER 'dharma_rt_5892902f9a72423d9a0d'@'%' 
+DROP USER 'dharma_rt_5892902f9a72423d9a0d'@'%' /* xid=2006713 */
+CREATE USER 'dharma_rt_e7468c43724644279881'@'%' 
+DROP USER 'dharma_rt_e7468c43724644279881'@'%' /* xid=2007314 */
+CREATE USER 'dharma_rt_4e0543082e1945cf8cb7'@'%' 
+DROP USER 'dharma_rt_4e0543082e1945cf8cb7'@'%' /* xid=2007922 */
+CREATE USER 'dharma_rt_699b48018aa744949288'@'%' 
+DROP USER 'dharma_rt_699b48018aa744949288'@'%' /* xid=2008523 */
+CREATE USER 'dharma_rt_5548e99a943b4f10a02d'@'%' 
+DROP USER 'dharma_rt_5548e99a943b4f10a02d'@'%' /* xid=2009145 */
+CREATE USER 'dharma_rt_9e6fe035987b4c62a690'@'%' 
+DROP USER 'dharma_rt_9e6fe035987b4c62a690'@'%' /* xid=2009753 */
+CREATE USER 'dharma_rt_a6d1e23d6c504274bd26'@'%' 
+DROP USER 'dharma_rt_a6d1e23d6c504274bd26'@'%' /* xid=2010354 */
+CREATE USER 'dharma_rt_c1ebc07b5be0421d98ac'@'%' 
+DROP USER 'dharma_rt_c1ebc07b5be0421d98ac'@'%' /* xid=2010955 */
+CREATE USER 'dharma_rt_27352bedbde14da3a1af'@'%' 
+DROP USER 'dharma_rt_27352bedbde14da3a1af'@'%' /* xid=2011563 */
+CREATE USER 'dharma_rt_43eca2b45921460781f6'@'%' 
+DROP USER 'dharma_rt_43eca2b45921460781f6'@'%' /* xid=2012178 */
+CREATE USER 'dharma_rt_35e2be0ad52e46c4bfa3'@'%' 
+DROP USER 'dharma_rt_35e2be0ad52e46c4bfa3'@'%' /* xid=2012779 */
+CREATE USER 'dharma_rt_922bda65e0cb45048026'@'%' 
+DROP USER 'dharma_rt_922bda65e0cb45048026'@'%' /* xid=2013380 */
+CREATE USER 'dharma_rt_eeae2376765440a78729'@'%' 
+DROP USER 'dharma_rt_eeae2376765440a78729'@'%' /* xid=2013983 */
+CREATE USER 'dharma_rt_675431fa6b8b4462a421'@'%' 
+DROP USER 'dharma_rt_675431fa6b8b4462a421'@'%' /* xid=2014584 */
+CREATE USER 'dharma_rt_35be647b874548338212'@'%' 
+DROP USER 'dharma_rt_35be647b874548338212'@'%' /* xid=2015199 */
+CREATE USER 'dharma_rt_14d98010ccf841be86d7'@'%' 
+DROP USER 'dharma_rt_14d98010ccf841be86d7'@'%' /* xid=2015807 */
+CREATE USER 'dharma_rt_dd24a8859b81430e9ee1'@'%' 
+DROP USER 'dharma_rt_dd24a8859b81430e9ee1'@'%' /* xid=2016408 */
+CREATE USER 'dharma_rt_b69ddc6b6cff438cb4d5'@'%' 
+DROP USER 'dharma_rt_b69ddc6b6cff438cb4d5'@'%' /* xid=2017016 */
+CREATE USER 'dharma_rt_3f7951e7cba94f3f9893'@'%' 
+DROP USER 'dharma_rt_3f7951e7cba94f3f9893'@'%' /* xid=2017624 */
+CREATE USER 'dharma_rt_f6e3182c8a0547a290c7'@'%' 
+CREATE DATABASE dharma_it_wc09fee5233132_a /* xid=2017630 */
+CREATE DATABASE dharma_it_wc09fee5233132Xa /* xid=2017640 */
+DROP DATABASE dharma_it_wc09fee5233132_a /* xid=2018040 */
+DROP DATABASE dharma_it_wc09fee5233132Xa /* xid=2018041 */
+DROP USER 'dharma_rt_f6e3182c8a0547a290c7'@'%' /* xid=2018043 */
+CREATE USER 'dharma_rt_707289ed4bc0432a890f'@'%' 
+CREATE DATABASE dharma_it_wc685ed12a90dd_a /* xid=2018049 */
+CREATE DATABASE dharma_it_wc685ed12a90ddXa /* xid=2018059 */
+DROP DATABASE dharma_it_wc685ed12a90dd_a /* xid=2018820 */
+DROP DATABASE dharma_it_wc685ed12a90ddXa /* xid=2018821 */
+DROP USER 'dharma_rt_707289ed4bc0432a890f'@'%' /* xid=2018823 */
+CREATE USER 'dharma_rt_671fa57151be4f0f953d'@'%' 
+CREATE DATABASE dharma_it_wc47408e24aede%a /* xid=2018829 */
+CREATE DATABASE dharma_it_wc47408e24aedeXYZa /* xid=2018839 */
+DROP DATABASE dharma_it_wc47408e24aede%a /* xid=2019223 */
+DROP DATABASE dharma_it_wc47408e24aedeXYZa /* xid=2019224 */
+DROP USER 'dharma_rt_671fa57151be4f0f953d'@'%' /* xid=2019226 */
+CREATE USER 'dharma_rt_b6a1bc1d8d964df2931f'@'%' 
+CREATE DATABASE dharma_it_wc55c8fce492ca%a /* xid=2019232 */
+CREATE DATABASE dharma_it_wc55c8fce492caXYZa /* xid=2019242 */
+DROP DATABASE dharma_it_wc55c8fce492ca%a /* xid=2019642 */
+DROP DATABASE dharma_it_wc55c8fce492caXYZa /* xid=2019643 */
+DROP USER 'dharma_rt_b6a1bc1d8d964df2931f'@'%' /* xid=2019645 */
+CREATE USER 'dharma_rt_c99f74360a714306a0e9'@'%' 
+CREATE DATABASE dharma_it_wc398193708b34%a /* xid=2019651 */
+CREATE DATABASE dharma_it_wc398193708b34XYZa /* xid=2019661 */
+DROP DATABASE dharma_it_wc398193708b34%a /* xid=2020422 */
+DROP DATABASE dharma_it_wc398193708b34XYZa /* xid=2020423 */
+DROP USER 'dharma_rt_c99f74360a714306a0e9'@'%' /* xid=2020425 */
+CREATE USER 'dharma_rt_8017f0fe02be496c98ec'@'%' 
+CREATE DATABASE dharma_it_wc20d4270962ce_a /* xid=2020431 */
+CREATE DATABASE dharma_it_wc20d4270962ceXa /* xid=2020441 */
+DROP DATABASE dharma_it_wc20d4270962ce_a /* xid=2020823 */
+DROP DATABASE dharma_it_wc20d4270962ceXa /* xid=2020824 */
+DROP USER 'dharma_rt_8017f0fe02be496c98ec'@'%' /* xid=2020826 */
+CREATE USER 'dharma_rt_2bca89a1d68041a68ce8'@'%' 
+DROP USER 'dharma_rt_2bca89a1d68041a68ce8'@'%' /* xid=2020853 */
+CREATE USER 'dharma_rt_ea0bb1345a92400eb0e2'@'%' 
+DROP USER 'dharma_rt_ea0bb1345a92400eb0e2'@'%' /* xid=2020881 */
+CREATE USER 'dharma_rt_c3d39eb8672e420893cc'@'%' 
+DROP USER 'dharma_rt_c3d39eb8672e420893cc'@'%' /* xid=2020907 */
+CREATE USER 'dharma_rt_e41d9336964c431abde3'@'%' 
+DROP USER 'dharma_rt_e41d9336964c431abde3'@'%' /* xid=2020944 */
+CREATE USER 'dharma_rt_364bc454bfd34a75ab11'@'%' 
+DROP USER 'dharma_rt_364bc454bfd34a75ab11'@'%' /* xid=2020971 */
+CREATE USER 'dharma_rt_c1f55b78acb94d2d94d0'@'%' 
+DROP USER 'dharma_rt_c1f55b78acb94d2d94d0'@'%' /* xid=2021009 */
+CREATE USER 'dharma_rt_72c0c66f1f534a4db60a'@'%' 
+DROP USER 'dharma_rt_72c0c66f1f534a4db60a'@'%' /* xid=2021047 */
+CREATE USER 'dharma_rt_a90b0f1ec5de42159a30'@'%' 
+CREATE USER 'dharma_rt_26ee82c4f8c14a86b824'@'%' 
+DROP USER 'dharma_rt_26ee82c4f8c14a86b824'@'%' /* xid=2021109 */
+DROP USER 'dharma_rt_a90b0f1ec5de42159a30'@'%' /* xid=2021112 */
+CREATE USER 'dharma_rt_2f6968c42a2b4d1e944a'@'%' 
+CREATE USER 'dharma_rt_79d6ce18b0874612b01c'@'%' 
+CREATE USER 'dharma_rt_412f3884784b487facdb'@'%' 
+DROP USER 'dharma_rt_412f3884784b487facdb'@'%' /* xid=2021563 */
+DROP USER 'dharma_rt_79d6ce18b0874612b01c'@'%' /* xid=2021566 */
+DROP USER 'dharma_rt_2f6968c42a2b4d1e944a'@'%' /* xid=2021569 */
+CREATE USER 'dharma_rt_95a9c00a6376497785db'@'%' 
+CREATE USER 'dharma_rt_95a9c00a6376497785db'@'192.0.2.1' 
+DROP USER 'dharma_rt_95a9c00a6376497785db'@'192.0.2.1' /* xid=2021630 */
+DROP USER 'dharma_rt_95a9c00a6376497785db'@'%' /* xid=2021633 */
+CREATE USER 'dharma_rt_599c8b82832245389872'@'%' 
+CREATE USER 'dharma_rt_599c8b82832245389872'@'192.0.2.1' 
+DROP USER 'dharma_rt_599c8b82832245389872'@'192.0.2.1' /* xid=2021694 */
+DROP USER 'dharma_rt_599c8b82832245389872'@'%' /* xid=2021697 */
+CREATE USER 'dharma_rt_c6d73f4d5718416db09e'@'%' 
+CREATE USER 'dharma_rt_c6d73f4d5718416db09e'@'192.0.2.1' 
+DROP USER 'dharma_rt_c6d73f4d5718416db09e'@'192.0.2.1' /* xid=2021758 */
+DROP USER 'dharma_rt_c6d73f4d5718416db09e'@'%' /* xid=2021761 */
+CREATE USER 'dharma_rt_961941df29fe410eab80'@'%' 
+CREATE USER ''@'192.0.2.1' 
+DROP USER ''@'192.0.2.1' /* xid=2021822 */
+DROP USER 'dharma_rt_961941df29fe410eab80'@'%' /* xid=2021825 */
+CREATE USER 'dharma_rt_e8905af2c1ef44dc8a19'@'%' 
+CREATE USER 'dharma_rt_8688128f254941d98852'@'%' 
+DROP USER 'dharma_rt_8688128f254941d98852'@'%' /* xid=2022150 */
+DROP USER 'dharma_rt_e8905af2c1ef44dc8a19'@'%' /* xid=2022153 */
+CREATE USER 'dharma_rt_e56a19dc97db42bc9dc1'@'%' 
+DROP USER 'dharma_rt_e56a19dc97db42bc9dc1'@'%' /* xid=2022484 */
+CREATE USER 'dharma_rt_bf653c39b54a4e9397a9'@'%' 
+CREATE USER 'dharma_rt_6627eb8fe51446cdb12d'@'%' 
+DROP USER 'dharma_rt_6627eb8fe51446cdb12d'@'%' /* xid=2023062 */
+DROP USER 'dharma_rt_bf653c39b54a4e9397a9'@'%' /* xid=2023065 */
+DROP DATABASE dharma_it_mig_3c6ea2ab4c0d4b8888556ccc801cb8f6 /* xid=2023078 */
+CREATE DATABASE dharma_it_customer_cdce620232874fcf923618102054b90e /* xid=2023099 */
+DROP DATABASE dharma_it_customer_cdce620232874fcf923618102054b90e /* xid=2024318 */
+CREATE DATABASE dharma_it_customer_7c44ddc5442544769b549c1a45a4d117 /* xid=2024335 */
+DROP DATABASE dharma_it_customer_7c44ddc5442544769b549c1a45a4d117 /* xid=2025607 */
+CREATE DATABASE dharma_it_customer_59d8462ce8ce48dcaffd969b2bdedc4d /* xid=2025624 */
+DROP DATABASE dharma_it_customer_59d8462ce8ce48dcaffd969b2bdedc4d /* xid=2026471 */
+CREATE DATABASE dharma_it_customer_75873d67ecc94ba4838333c919f934f7 /* xid=2026488 */
+DROP DATABASE dharma_it_customer_75873d67ecc94ba4838333c919f934f7 /* xid=2026845 */
+CREATE DATABASE dharma_it_customer_1037abd1ac7244b9a97457e9f2f495cb /* xid=2026862 */
+DROP DATABASE dharma_it_customer_1037abd1ac7244b9a97457e9f2f495cb /* xid=2028042 */
+CREATE DATABASE dharma_it_customer_1f402bf3167245b29337b00e05865389 /* xid=2028059 */
+DROP DATABASE dharma_it_customer_1f402bf3167245b29337b00e05865389 /* xid=2028786 */
+CREATE DATABASE dharma_it_customer_1c8a5e93be8348e8a41533f4ae0b623f /* xid=2028803 */
+DROP DATABASE dharma_it_customer_1c8a5e93be8348e8a41533f4ae0b623f /* xid=2029796 */
+CREATE DATABASE dharma_it_customer_88454a9a8fa14f22910ac3296099fb11 /* xid=2029813 */
+DROP DATABASE dharma_it_customer_88454a9a8fa14f22910ac3296099fb11 /* xid=2030121 */
+CREATE DATABASE dharma_it_customer_28f2c0eb50984af082a3892ca783e49d /* xid=2030140 */
+DROP DATABASE dharma_it_customer_28f2c0eb50984af082a3892ca783e49d /* xid=2035306 */
+CREATE DATABASE dharma_it_customer_de0e8383af5f49468b871d84b89ecdb6 /* xid=2035323 */
+DROP DATABASE dharma_it_customer_de0e8383af5f49468b871d84b89ecdb6 /* xid=2036823 */
+CREATE DATABASE dharma_it_customer_ec2c159037d243318c439f1bef414855 /* xid=2036840 */
+DROP DATABASE dharma_it_customer_ec2c159037d243318c439f1bef414855 /* xid=2037939 */
+CREATE DATABASE dharma_it_images_1d2eb5c2dcc340e5b72d49d22ebf7473 /* xid=2037956 */
+DROP DATABASE dharma_it_images_1d2eb5c2dcc340e5b72d49d22ebf7473 /* xid=2038394 */
+CREATE DATABASE dharma_it_expiry_ddefc60acea64fb287a4f53dbb454678 /* xid=2038406 */
+DROP DATABASE dharma_it_expiry_ddefc60acea64fb287a4f53dbb454678 /* xid=2038911 */
+CREATE DATABASE dharma_it_expiry_a18552b8f6ac453e9e0a1ae696a75232 /* xid=2038923 */
+DROP DATABASE dharma_it_expiry_a18552b8f6ac453e9e0a1ae696a75232 /* xid=2039219 */
+CREATE DATABASE dharma_it_customer_79c1439db60c49c7a0b0a8d4f61453dd /* xid=2039236 */
+DROP DATABASE dharma_it_customer_79c1439db60c49c7a0b0a8d4f61453dd /* xid=2040117 */
+CREATE DATABASE dharma_it_customer_88490ee1670e4668a635976ccdaaef80 /* xid=2040134 */
+DROP DATABASE dharma_it_customer_88490ee1670e4668a635976ccdaaef80 /* xid=2041135 */
+CREATE DATABASE dharma_it_customer_0a53d724e9864158b26fbe5268f8e668 /* xid=2041152 */
+DROP DATABASE dharma_it_customer_0a53d724e9864158b26fbe5268f8e668 /* xid=2041763 */

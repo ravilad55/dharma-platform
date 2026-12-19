@@ -131,6 +131,8 @@ public sealed class InventoryQueryTests
     [InlineData(1, 0, null, null, null, null)]
     [InlineData(1, 101, null, null, null, null)]
     [InlineData(1, 20, "reserved", null, null, "type")]
+    [InlineData(1, 20, "released", null, null, "type")]
+    [InlineData(1, 20, "receipt,Reserved", null, null, "type")]
     [InlineData(1, 20, "receipt,unknown", null, null, "type")]
     [InlineData(1, 20, null, "2026-12-16", null, "from")]
     [InlineData(1, 20, null, "2026-12-16T10:00:00", null, "from")]
@@ -143,6 +145,75 @@ public sealed class InventoryQueryTests
 
         Assert.Equal(("inventory_query_invalid", 400, false), (refusal.Code, refusal.Status, refusal.Audited));
         if (field is not null) Assert.Equal([field], refusal.Errors!.Keys);
+    }
+
+    [Fact]
+    public void MovementQuery_LeavesReservationsOutByDefault_AndOffersEveryTypeWithThem()
+    {
+        Assert.False(InventoryMovementQuery.Create().IncludeReservations);
+        Assert.Equal([InventoryMovementType.Dispatched], InventoryMovementQuery.Create(types: ["dispatched"]).Types);
+
+        var all = Enum.GetValues<InventoryMovementType>();
+        var query = InventoryMovementQuery.Create(types: all.Select(InventoryMovementTypeCodes.Of), includeReservations: true);
+        Assert.Equal(all.ToHashSet(), query.Types);
+    }
+
+    /// <summary>28-stage-b-reservation-design.md F5. The message names the parameter; an unknown code keeps its own message.</summary>
+    [Fact]
+    public void MovementQuery_SaysThatReservedAndReleasedNeedTheParameter()
+    {
+        foreach (var type in new[] { "reserved", "released" })
+        {
+            var refusal = Assert.Throws<CatalogAdminException>(() => InventoryMovementQuery.Create(types: [type]));
+            Assert.Equal(["The types reserved and released need includeReservations=true."], refusal.Errors!["type"]);
+        }
+        var unknown = Assert.Throws<CatalogAdminException>(() => InventoryMovementQuery.Create(types: ["unknown"], includeReservations: true));
+        Assert.Equal("Unknown movement type. Choose from: opening_stock, receipt, adjustment, damage, wastage, reserved, released, dispatched.", Assert.Single(unknown.Errors!["type"]));
+    }
+
+    /// <summary>The store hands over a name for every actor here, which the real one does not: the service must not rely on it.</summary>
+    [Theory]
+    [InlineData(InventoryActorType.Admin, "admin", "Asha")]
+    [InlineData(InventoryActorType.Partner, "partner", "Asha")]
+    [InlineData(InventoryActorType.Customer, "customer", null)]
+    [InlineData(InventoryActorType.System, "system", null)]
+    [InlineData(null, "unknown", null)]
+    public async Task OnlyStaffAreNamed_AndOnlyToAdministrators(InventoryActorType? actor, string code, string? nameForAdministrators)
+    {
+        var product = store.Add(ShopA, new InventoryRecordView(4, 0, InventoryUnit.Piece, null, Version));
+        store.Movements.Add(new InventoryMovementView(Guid.NewGuid(), 1, InventoryMovementType.Released, "order_cancelled", 4, 0, 4, -1, 0, null, null, actor, "Asha", Version));
+        store.HandsOutEveryName = true;
+        var query = InventoryMovementQuery.Create(includeReservations: true);
+
+        var asAdmin = Assert.Single((await service.ListMovementsAsync(Admin, product, query)).Items);
+        Assert.Equal((code, nameForAdministrators), (asAdmin.Actor, asAdmin.ActorName));
+        var asOwner = Assert.Single((await service.ListMovementsAsync(Owner(OwnerA, ShopA), product, query)).Items);
+        Assert.Equal((code, (string?)null), (asOwner.Actor, asOwner.ActorName));
+    }
+
+    [Fact]
+    public async Task AnUnknownStoredType_IsAnsweredAsUnknown_WithItsReason_AndTheOrderIsPassedOn()
+    {
+        var product = store.Add(ShopA, new InventoryRecordView(4, 0, InventoryUnit.Piece, null, Version));
+        var order = Guid.NewGuid();
+        store.Movements.Add(new InventoryMovementView(Guid.NewGuid(), 1, null, "future_reason", 4, 0, 4, 0, 0, null, null, InventoryActorType.System, null, Version, order, "DH-1"));
+
+        var movement = Assert.Single((await service.ListMovementsAsync(Admin, product, InventoryMovementQuery.Create())).Items);
+        Assert.Equal(("unknown", "future_reason", order, "DH-1"), (movement.Type, movement.Reason, movement.OrderId, movement.OrderNumber));
+    }
+
+    [Fact]
+    public void StoredNames_AreReadBack_AndAnythingElseIsNull_NeverAnotherType()
+    {
+        Assert.All(Enum.GetValues<InventoryMovementType>(), type => Assert.Equal(type, InventoryMovementTypeCodes.FromStored(type.ToString())));
+        Assert.All(Enum.GetValues<InventoryActorType>(), type => Assert.Equal(type, InventoryActorTypeCodes.FromStored(type.ToString())));
+        foreach (var value in new[] { null, "", "CustomerReturn", "3", "Receipt, Damage", "opening_stock" })
+        {
+            Assert.Null(InventoryMovementTypeCodes.FromStored(value));
+            Assert.Null(InventoryActorTypeCodes.FromStored(value));
+        }
+        Assert.DoesNotContain(InventoryMovementTypeCodes.Unknown, Enum.GetValues<InventoryMovementType>().Select(InventoryMovementTypeCodes.Of));
+        Assert.Equal([InventoryMovementType.Reserved, InventoryMovementType.Released], Enum.GetValues<InventoryMovementType>().Where(InventoryMovementTypeCodes.IsReservationOnly));
     }
 
     [Fact]
@@ -163,6 +234,7 @@ public sealed class InventoryQueryTests
         public int Reads { get; private set; }
         public bool MovementsListed { get; private set; }
         public bool LastIncludedActorNames { get; private set; }
+        public bool HandsOutEveryName { get; set; }
 
         public Guid Add(ShopSnapshot shop, InventoryRecordView? inventory)
         {
@@ -182,7 +254,7 @@ public sealed class InventoryQueryTests
             MovementsListed = true;
             LastIncludedActorNames = includeActorNames;
             // Like the real store: the name is only read when it was asked for.
-            var page = Movements.Select(m => includeActorNames ? m : m with { ActorName = null }).ToArray();
+            var page = Movements.Select(m => includeActorNames || HandsOutEveryName ? m : m with { ActorName = null }).ToArray();
             return Task.FromResult(new PagedResult<InventoryMovementView>(page, query.Page, query.PageSize, page.Length));
         }
     }

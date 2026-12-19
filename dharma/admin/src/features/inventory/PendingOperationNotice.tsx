@@ -28,6 +28,8 @@ function operationName(record: PendingOperation): string {
       return "Adjustment";
     case "write-offs":
       return `Write-off (${movementTypeLabel(record.payload.type).toLowerCase()})`;
+    case "stock-count":
+      return "Physical stock count";
   }
 }
 
@@ -63,6 +65,17 @@ function requestRows(record: PendingOperation): SummaryRow[] {
       { label: "Type", value: movementTypeLabel(payload.type) },
       { label: "Reason", value: reasonLabel(payload.reason) },
       { label: "Quantity to remove", value: `${formatSignedQuantity(-payload.quantity)} ${units}` },
+      ...(payload.note !== null ? [{ label: "Note", value: payload.note.trim() }] : []),
+    ];
+  }
+  if (record.operation === "stock-count") {
+    const { payload } = record;
+    return [
+      { label: "Counted quantity", value: `${formatQuantity(payload.countedQuantity)} ${units}` },
+      {
+        label: "Counted against version",
+        value: <span style={{ fontFamily: "monospace" }}>{record.ifMatch}</span>,
+      },
       ...(payload.note !== null ? [{ label: "Note", value: payload.note.trim() }] : []),
     ];
   }

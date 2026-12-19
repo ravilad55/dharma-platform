@@ -5,7 +5,7 @@ using FluentAssertions;
 namespace Dharma.Architecture.Tests;
 
 /// <summary>
-/// Stock changes only through InventoryTransactionRunner, which locks, recognises repeated requests and audits. The compiler keeps other
+/// Staff change stock only through InventoryTransactionRunner, which locks, recognises repeated requests and audits. The compiler keeps other
 /// projects away from the store, because it is internal. These tests keep it that way, and cover the two projects that can see it.
 /// </summary>
 public sealed class InventoryStoreAccessTests
@@ -45,17 +45,66 @@ public sealed class InventoryStoreAccessTests
 
     /// <summary>
     /// Other infrastructure classes could reach the tables through the context. A query for a new read endpoint may be added to this
-    /// list deliberately; a second place that writes may not.
+    /// list deliberately. Two places write: staff operations and the stock of orders. A third may not.
     /// </summary>
     [Fact]
     public void NoOtherCodeTouchesTheInventoryTables()
     {
-        FilesMatching(@"\b(?:Inventory(?:Items|Movements|StockCounts)|Inventory(?:Item|Movement|StockCount)Record|inventory_(?:items|movements|stock_counts)`)").Should().BeEquivalentTo(
+        FilesMatching(@"\b(?:Inventory(?:Items|Movements|StockCounts|Reservations)|Inventory(?:Item|Movement|StockCount|Reservation)Record|inventory_(?:items|movements|stock_counts|reservations)`)").Should().BeEquivalentTo(
             Infrastructure + "Persistence/DharmaDbContext.cs",
             Infrastructure + "Persistence/InventoryRecords.cs",
             Infrastructure + "Persistence/EfInventoryStore.cs",
+            Infrastructure + "Persistence/EfOrderInventoryStore.cs", // the stock of orders (doc 28-B §7.2)
             Infrastructure + "Persistence/EfInventoryReadStore.cs"); // the two GET endpoints of step 2 (doc 28 §19.9)
     }
+
+    /// <summary>
+    /// The stock of orders (doc 28-B §7.2) is the second place that writes. The compiler keeps its store internal; only the service uses it.
+    /// Only the order actions and the system's expiry call the service; checkout (stage C) extends the first list deliberately.
+    /// </summary>
+    [Fact]
+    public void TheStockOfOrdersIsReachedOnlyThroughItsServiceAndOnlyByTheOrderActions()
+    {
+        FilesMatching(@"\bIOrderInventory\b").Should().BeEquivalentTo(
+            "Dharma.Shared/Abstractions/OrderInventory.cs", Application + "OrderInventoryService.cs", Infrastructure + "DependencyInjection.cs", "Order/Application/OrderActions.cs",
+            "Order/Application/OrderExpiry.cs", "Order/Application/ReservationExpiry.cs");
+        FilesMatching(@"\b(?:IOrderInventoryStore|EfOrderInventoryStore|OrderStockEntry)\b").Should().BeEquivalentTo(
+            Application + "OrderInventoryStore.cs", Application + "OrderInventoryService.cs", Infrastructure + "Persistence/EfOrderInventoryStore.cs", Infrastructure + "DependencyInjection.cs");
+        FilesMatching(@"\bTransactionLockRegistry\b").Should().BeEquivalentTo(
+            [
+                Infrastructure + "Persistence/TransactionLockRegistry.cs",
+                Infrastructure + "Persistence/EfOrderActionStore.cs",    // locks shop and order
+                Infrastructure + "Persistence/EfOrderInventoryStore.cs", // locks inventory records
+                Infrastructure + "DependencyInjection.cs"
+            ],
+            "only a store that takes a lock may register it");
+        Read(Application + "OrderInventoryStore.cs").Should().Contain("\ninternal interface IOrderInventoryStore");
+        Read(Application + "OrderInventoryService.cs").Should().Contain("\ninternal sealed partial class OrderInventoryService(");
+        Read(Infrastructure + "Persistence/EfOrderInventoryStore.cs").Should().Contain("\ninternal sealed class EfOrderInventoryStore(");
+        Read(Infrastructure + "Persistence/TransactionLockRegistry.cs").Should().Contain("\ninternal sealed class TransactionLockRegistry(");
+        Read(Infrastructure + "DependencyInjection.cs").Should().Contain("AddScoped<TransactionLockRegistry>()", "lock evidence never outlives the scope");
+    }
+
+    /// <summary>They work in the caller's transaction: they neither begin, save, end nor repeat one, and what was recorded is only added to.</summary>
+    [Fact]
+    public void TheStockOfOrdersNeverOwnsATransactionAndNeverChangesWhatWasRecorded()
+    {
+        foreach (var file in new[]
+                 {
+                     Application + "OrderInventoryService.cs", Application + "OrderInventoryStore.cs", Application + "OrderStockLedger.cs",
+                     Infrastructure + "Persistence/EfOrderInventoryStore.cs", Infrastructure + "Persistence/TransactionLockRegistry.cs"
+                 })
+        {
+            var code = CodeOf(file);
+            code.Should().NotMatchRegex(@"\b(?:BeginTransaction|UseTransaction|SaveChanges|Commit|Rollback|CreateSavepoint|CreateExecutionStrategy|ExecuteUpdate|ExecuteDelete|ExecuteSql|Remove|RemoveRange|Update|UpdateRange|Attach)\w*\s*(?:<[^>]*>)?\(", file);
+            code.Should().NotMatchRegex(@"\b(?:ITransactionBoundary|IServiceScopeFactory|IServiceProvider|IDbContextFactory|TransactionScope|while|catch|goto)\b", file);
+        }
+        Regex.Matches(CodeOf(Infrastructure + "Persistence/EfOrderInventoryStore.cs"), @"dbContext\.Inventory(?:Reservations|Movements)\.(\w+)").Select(match => match.Groups[1].Value)
+            .Should().BeEquivalentTo("AsNoTracking", "AsNoTracking", "Add", "Add");
+    }
+
+    private static string CodeOf(string file) =>
+        string.Join('\n', Read(file).Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)));
 
     /// <summary>The read store of the GET endpoints may query the inventory tables, but never change anything or take a lock.</summary>
     [Fact]

@@ -1,0 +1,13 @@
+One rule broken at a time in the source; OrderInventoryMySqlTests (36 tests) on MySQL. Totals as printed by the test runner.
+Afterwards the sources were restored byte for byte and rebuilt.
+
+M1 lock in the order of the lines, registry order check off: 5 failed, 31 passed -> detected
+M2 staged movements ignored: 6 failed, 30 passed -> detected
+M3 lock evidence survives the transaction: 1 failed, 35 passed -> detected
+M4 inventory read without lock: 8 failed, 28 passed -> detected
+M5 partial reservation staged: 17 failed, 19 passed -> detected
+M6 version raised by every movement: 7 failed, 29 passed -> detected
+M7 isolation level not checked: 1 failed, 35 passed -> detected
+M8 release of dispatched stock answers nothing: 2 failed, 34 passed -> detected
+M9 own shop not required: 1 failed, 35 passed -> detected
+M10 product of another shop accepted: 1 failed, 35 passed -> detected

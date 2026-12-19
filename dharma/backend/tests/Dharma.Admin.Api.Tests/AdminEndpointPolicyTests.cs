@@ -64,13 +64,20 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/receipts",
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/adjustments",
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/write-offs",
-        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/stock-count"
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/stock-count",
+        "GET api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/confirm",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/start-processing",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/ready",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/dispatch",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/cancel"
     };
 
     /// <summary>
     /// Partner endpoints whose ownership check needs MySQL: inventory is decided under the shop's row lock, which this database-free host
     /// cannot provide. InventoryApiMySqlTests sends each of them as another owner (404, nothing changed, a refused change recorded as
-    /// Denied) and as an administrator (403). Every other partner endpoint is swept below.
+    /// Denied) and as an administrator (403); OrderActionApiMySqlTests does the same for the order endpoints (doc 28 §20). Every other
+    /// partner endpoint is swept below.
     /// </summary>
     private static readonly HashSet<string> DatabaseCheckedPartnerEndpoints = new(StringComparer.Ordinal)
     {
@@ -80,7 +87,13 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/receipts",
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/adjustments",
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/write-offs",
-        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/stock-count"
+        "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/stock-count",
+        "GET api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/confirm",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/start-processing",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/ready",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/dispatch",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/cancel"
     };
 
     /// <summary>

@@ -1,8 +1,15 @@
-import type { InventoryUnit, MovementActor, MovementType, StockStatus } from "./types";
+import type {
+  InventoryMovement,
+  InventoryUnit,
+  KnownMovementType,
+  MovementActor,
+  MovementType,
+  StockStatus,
+} from "./types";
 
 /**
- * Display labels only. The server decides every status and quantity; an unknown code is shown as it
- * arrives rather than being guessed into a known one.
+ * Display labels only. The server decides every status and quantity; an unknown code is never guessed
+ * into a known one.
  */
 const stockStatusLabels: Record<string, string> = {
   not_configured: "Not configured",
@@ -30,19 +37,31 @@ export function unitPlural(unit: InventoryUnit | null): string {
   return unitLabels[unit]?.many.toLowerCase() ?? unit;
 }
 
-export const movementTypeLabels: Record<string, string> = {
+export const movementTypeLabels: Record<KnownMovementType, string> = {
   opening_stock: "Opening stock",
   receipt: "Receipt",
   adjustment: "Adjustment",
   damage: "Damage",
   wastage: "Wastage",
+  reserved: "Reserved",
+  released: "Released",
+  dispatched: "Dispatched",
 };
 
-export function movementTypeLabel(type: MovementType): string {
-  return movementTypeLabels[type] ?? type;
+/**
+ * The label of a code, or one that says it is unknown and, if that tells more, shows the code. Only own
+ * properties count, so a code such as "constructor" is unknown too.
+ */
+function labelOf(labels: Record<string, string>, code: string, unknown: string): string {
+  const label = Object.hasOwn(labels, code) ? labels[code] : undefined;
+  return label ?? (code === "" || code === "unknown" ? unknown : `${unknown} (${code})`);
 }
 
-/** Reason codes of doc 28 §6.2. */
+export function movementTypeLabel(type: MovementType): string {
+  return labelOf(movementTypeLabels, type, "Unknown type");
+}
+
+/** Reason codes of doc 28 §6.2, and the two that follow from an order (InventoryReasons.ForRelease). */
 const reasonLabels: Record<string, string> = {
   found: "Found",
   lost: "Lost",
@@ -56,15 +75,17 @@ const reasonLabels: Record<string, string> = {
   wilted: "Wilted",
   spoiled: "Spoiled",
   unsold_discarded: "Unsold, discarded",
+  order_cancelled: "Order cancelled",
+  reservation_expired: "Reservation expired",
 };
 
 export function reasonLabel(reason: string): string {
-  return reasonLabels[reason] ?? reason;
+  return labelOf(reasonLabels, reason, "Unknown reason");
 }
 
 /**
  * Who made a change. A shop owner never learns which administrator it was (doc 28 §12, D5), so the
- * owner's view names the role only.
+ * owner's view names the role only. Customers, the system and unknown actors only ever have these words.
  */
 export function actorLabel(actor: MovementActor, viewer: "admin" | "shop"): string {
   switch (actor) {
@@ -77,8 +98,20 @@ export function actorLabel(actor: MovementActor, viewer: "admin" | "shop"): stri
     case "system":
       return "System";
     default:
-      return actor;
+      return "Unknown";
   }
+}
+
+/**
+ * The name to show for a movement, if any: administrators see who of the staff made a change (doc 28 D5). The
+ * server sends no other name; if one arrived, it would not be shown.
+ */
+export function visibleActorName(
+  movement: Pick<InventoryMovement, "actor" | "actorName">,
+  viewer: "admin" | "shop",
+): string | null {
+  const isStaff = movement.actor === "admin" || movement.actor === "partner";
+  return viewer === "admin" && isStaff ? movement.actorName : null;
 }
 
 const quantityFormat = new Intl.NumberFormat("en-IN");
@@ -92,6 +125,16 @@ export function formatSignedQuantity(value: number): string {
   if (value > 0) return `+${quantityFormat.format(value)}`;
   if (value < 0) return `\u2212${quantityFormat.format(-value)}`;
   return "0";
+}
+
+export const expectedQuantityExplanation =
+  "The expected quantity is the current quantity recorded in Dharma. Enter the quantity physically counted in the shop.";
+
+/** What a count would change, in words, so that the direction never depends on a colour or a sign. */
+export function countOutcomeText(difference: number, units: string): string {
+  if (difference > 0) return `Stock will increase by ${formatQuantity(difference)} ${units}.`;
+  if (difference < 0) return `Stock will decrease by ${formatQuantity(-difference)} ${units}.`;
+  return "No stock adjustment is required. The physical count will still be recorded.";
 }
 
 export type Direction = "increase" | "decrease" | "none";

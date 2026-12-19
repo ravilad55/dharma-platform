@@ -1,5 +1,6 @@
 using Dharma.Api.Authorization;
 using Dharma.Api.Hosting;
+using Dharma.Api.Reservations;
 using Dharma.Identity.Application;
 using Dharma.Infrastructure;
 using Dharma.Infrastructure.Persistence;
@@ -12,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddDharmaHost(hostOptions);
 builder.Services.AddCustomerAuthorization();
 builder.Services.AddDharmaInfrastructure(builder.Configuration, builder.Environment);
+builder.Services.AddReservationExpiry();
 
 var app = builder.Build();
 

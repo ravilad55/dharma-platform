@@ -1,0 +1,30 @@
+One rule broken at a time in the source; totals as printed by the test runner.
+
+M1 deadline itself not yet due: 27 failed, 21 passed -> detected
+M2 inactive shop takes precedence over the deadline: 2 failed, 46 passed -> detected
+M3 shop activity not checked under the lock: 3 failed, 45 passed -> detected
+M4 shop read without a lock: 2 failed, 46 passed -> detected
+M5 worker waits for locked orders: 10 failed, 38 passed -> detected
+M6 outcome settled with SKIP LOCKED: 4 failed, 44 passed -> detected
+M7 saved commit not recognised: 2 failed, 46 passed -> detected
+M8 lock conflicts not repeated: 2 failed, 46 passed -> detected
+M9 one failing order ends the run BUILD FAILED ["error CS8604: Possible null reference argument for parameter 'exception' in 'void ReservationExpiryService.LogOrderFailed(ILogger logger, Guid orderId, string correlationId, Exception exception)'. [C:\\Data\\TestProjects\\dharma-platform\\dharma\\backend\\src\\Order\\Application\\Dharma.Order.Application.csproj]", "error CS8604: Possible null reference argument for parameter 'exception' in 'void ReservationExpiryService.LogOrderFailed(ILogger logger, Guid orderId, string correlationId, Exception exception)'. [C:\\Data\\TestProjects\\dharma-platform\\dharma\\backend\\src\\Order\\Application\\Dharma.Order.Application.csproj]"]
+M10 next page starts at the beginning: 1 failed, 47 passed -> detected
+M11 limit of a run ignored: 1 failed, 47 passed -> detected
+M12 order without held stock closed: 1 failed, 47 passed -> detected
+M13 overdue orders in both lists: 1 failed, 47 passed -> detected
+M14 inactive shop recorded as an expired deadline: 7 failed, 41 passed -> detected
+M15 stock stays reserved: 45 failed, 3 passed -> detected
+M16 unreachable database ends in an exception: 1 failed, 47 passed -> detected
+M17 an exception ends the worker BUILD FAILED ["error CS8604: Possible null reference argument for parameter 'exception' in 'void ReservationExpiryWorker.LogRunFailed(ILogger logger, Exception exception)'. [C:\\Data\\TestProjects\\dharma-platform\\dharma\\backend\\src\\Dharma.Api\\Dharma.Api.csproj]", "error CS8604: Possible null reference argument for parameter 'exception' in 'void ReservationExpiryWorker.LogRunFailed(ILogger logger, Exception exception)'. [C:\\Data\\TestProjects\\dharma-platform\\dharma\\backend\\src\\Dharma.Api\\Dharma.Api.csproj]"]
+M18 disabled worker runs: 0 failed, 20 passed -> SURVIVED
+M19 no pause after a run: 2 failed, 24 passed -> detected
+M20 enabled in Test: 2 failed, 24 passed -> detected
+M21 missing runs noticed too late: 1 failed, 25 passed -> detected
+M22 failed run counts as completed: 1 failed, 25 passed -> detected
+M23 failures of an order never forgotten: 1 failed, 25 passed -> detected
+M24 a locked order forgets its failures: 1 failed, 25 passed -> detected
+M25 overdue at exactly 15 minutes: 1 failed, 25 passed -> detected
+M26 disabled in Production is healthy: 1 failed, 25 passed -> detected
+
+Sources restored byte for byte: True

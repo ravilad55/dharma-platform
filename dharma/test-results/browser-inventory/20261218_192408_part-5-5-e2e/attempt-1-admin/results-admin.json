@@ -1,0 +1,554 @@
+[
+  {
+    "run": "admin",
+    "name": "admin signed in through the real login page",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "verify-otp answered 200 through the same-origin proxy",
+    "ok": true,
+    "detail": "{\"ctx\":\"admin\",\"kind\":\"api\",\"at\":\"2026-12-18T13:56:11.953Z\",\"method\":\"POST\",\"host\":\"localhost:5173\",\"path\":\"/api/v1/auth/verify-otp\",\"idempotencyKey\":null,\"ifMatch\":null,\"bearer\":\"absent\",\"status\":200}"
+  },
+  {
+    "run": "admin",
+    "name": "A. E2E Clay Diya: on hand 100, reserved 20, available 80, In stock (as the API reports)",
+    "ok": false,
+    "detail": "Stock: E2E Clay Diya SKU E2E-003 · E2E Dharma Store Overview Movement history Receive stock Adjust stock Write off stock Physical stock count Inventory In stock On hand 100packs Units in the shop Reserved 20packs Held for open orders Available 80packs On hand minus reserved Inventory unit Pack Low-stock threshold 10 packs Last stock change Dec 18, 2026, 7:11 PM Inventory version v1-639331980612801"
+  },
+  {
+    "run": "admin",
+    "name": "A. E2E Brass Bell: not configured, offers opening stock only",
+    "ok": true,
+    "detail": "Stock: E2E Brass Bell SKU E2E-001 · E2E Dharma Store Overview Movement history Set opening stock Inventory Not configured Not configured No opening stock has been set for this product, so its stock is unknown. Opening stock must be configured before the product can take part in inventory-managed pur"
+  },
+  {
+    "run": "admin",
+    "name": "A. E2E Camphor Tablets: on hand 8, reserved 0, available 8, Low stock (as the API reports)",
+    "ok": false,
+    "detail": "Stock: E2E Camphor Tablets SKU E2E-004 · E2E Dharma Store Overview Movement history Receive stock Adjust stock Write off stock Physical stock count Inventory Low stock Low stock Available stock is at or below the warning threshold of 10 packs. On hand 8packs Units in the shop Reserved 0packs Held for open orders Available 8packs On hand minus reserved Inventory unit Pack Low-stock threshold 10 pac"
+  },
+  {
+    "run": "admin",
+    "name": "A. E2E Sandal Incense: on hand 6, reserved 6, available 0, Out of stock (as the API reports)",
+    "ok": false,
+    "detail": "Stock: E2E Sandal Incense SKU E2E-005 · E2E Dharma Store Overview Movement history Receive stock Adjust stock Write off stock Physical stock count Inventory Out of stock Out of stock No packs are available. The 6 on hand are all reserved. On hand 6packs Units in the shop Reserved 6packs Held for open orders Available 0packs On hand minus reserved Inventory unit Pack Low-stock threshold 2 packs Las"
+  },
+  {
+    "run": "admin",
+    "name": "A. E2E Kumkum Box: on hand 47, reserved 10, available 37, In stock (as the API reports)",
+    "ok": false,
+    "detail": "Stock: E2E Kumkum Box SKU E2E-006 · E2E Dharma Store Overview Movement history Receive stock Adjust stock Write off stock Physical stock count Inventory In stock On hand 47packs Units in the shop Reserved 10packs Held for open orders Available 37packs On hand minus reserved Inventory unit Pack Low-stock threshold 5 packs Last stock change Dec 18, 2026, 7:12 PM Inventory version v1-6393319813006458"
+  },
+  {
+    "run": "admin",
+    "name": "B. opening stock 25 packs, threshold 5: success shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "B. opening POST: admin route, exact body, UUID key, no If-Match",
+    "ok": true,
+    "detail": "/api/v1/admin/inventory/42714c02-68d9-47d9-88a1-427896fe63ed/opening-stock {\"unit\":\"pack\",\"quantity\":25,\"lowStockThreshold\":5,\"note\":null}"
+  },
+  {
+    "run": "admin",
+    "name": "B. DB: one opening_stock movement +25 by an admin; item 25 Pack threshold 5",
+    "ok": false,
+    "detail": "{\"mv\":[],\"it\":[{\"OnHandQuantity\":25,\"Unit\":\"Pack\",\"LowStockThreshold\":5}]}"
+  },
+  {
+    "run": "admin",
+    "name": "B. opening stock of zero accepted and recorded (configured, 0 on hand)",
+    "ok": false,
+    "detail": "{\"zit\":{\"onHand\":0,\"reserved\":0,\"UpdatedAtUtc\":\"2026-12-18T13:56:21.710Z\",\"n\":1},\"zmv\":[],\"raw\":\"{\\\"unit\\\":\\\"piece\\\",\\\"quantity\\\":0,\\\"lowStockThreshold\\\":null,\\\"note\\\":null}\"}"
+  },
+  {
+    "run": "admin",
+    "name": "B. after opening, the drawer offers receipts and counts",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "C. receipt +24 with bill and note recorded",
+    "ok": false,
+    "detail": "[]"
+  },
+  {
+    "run": "admin",
+    "name": "C. lost answer: portal shows the receipt as not confirmed",
+    "ok": true,
+    "detail": "Not confirmed yet: Receipt of E2E Clay Diya No answer arrived from the server (connection lost, timeout or page closed), so it is not known whether it was saved. Send the same request again: if it was already saved, the server answers with the first result and records nothing twice. Until then the stock forms of this product stay locked, and the request cannot be changed. Quantity received +6 packs Supplier bill number E2E-RCPT-002 Send again"
+  },
+  {
+    "run": "admin",
+    "name": "C. lost answer: DB proves the original transaction committed (server answered 200, one movement under the key)",
+    "ok": false,
+    "detail": "{\"status\":200,\"committed\":[]}"
+  },
+  {
+    "run": "admin",
+    "name": "C. Send again: same key and exact body; answered from the key, nothing recorded twice",
+    "ok": false,
+    "detail": "{\"again\":true,\"same\":true,\"n\":0}"
+  },
+  {
+    "run": "admin",
+    "name": "D. +5 Found recorded",
+    "ok": false,
+    "detail": "[]"
+  },
+  {
+    "run": "admin",
+    "name": "D. −3 Lost recorded",
+    "ok": false,
+    "detail": "[]"
+  },
+  {
+    "run": "admin",
+    "name": "D. stock_count is not offered as an adjustment reason",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "D. 'Other' without a note refused in the form",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "D. more than the 1,000,000 limit refused in the form",
+    "ok": true,
+    "detail": "Adjust stock Current stock (as last read) On hand 132 packs Reserved for orders 20 packs Available 112 packs Adjustment (packs) * Adjustment (packs) * Enter a number from -1000000 to 1000000, but not 0. Direction: enter the adjustment first. The reasons depend on the direction: enter the adjustment "
+  },
+  {
+    "run": "admin",
+    "name": "D. adjustment below the reserved units refused in the form",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "D. server refusal (409 quantity_exceeds_stock) shown in the form; other change applied first",
+    "ok": true,
+    "detail": "{\"status\":200,\"key\":\"bfa927b5-a65a-4662-a991-6def79ecb68a\",\"version\":\"v1-639331989922912660\",\"code\":null}"
+  },
+  {
+    "run": "admin",
+    "name": "D. refusal audited as Denied; no movement under the refused key; nothing kept",
+    "ok": true,
+    "detail": "[{\"Action\":\"inventory.stock.adjust\",\"Outcome\":\"Denied\",\"Reason\":\"quantity_exceeds_stock\"}]"
+  },
+  {
+    "run": "admin",
+    "name": "E. damage write-off (Broken) recorded",
+    "ok": false,
+    "detail": "[]"
+  },
+  {
+    "run": "admin",
+    "name": "E. wastage write-off (Spoiled) with note recorded",
+    "ok": false,
+    "detail": "[]"
+  },
+  {
+    "run": "admin",
+    "name": "E. write-off above the available units refused in the form",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "E. server refusal of a write-off beyond the available stock; audited as Denied; no movement",
+    "ok": true,
+    "detail": "[{\"Action\":\"inventory.stock.write_off\",\"Outcome\":\"Denied\",\"Reason\":\"quantity_exceeds_stock\"}]"
+  },
+  {
+    "run": "admin",
+    "name": "E. full unreserved write-off brings on hand to 0",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "F. positive count: count record linked to a stock_count adjustment +3",
+    "ok": false,
+    "detail": "{\"c\":[],\"mv\":[]}"
+  },
+  {
+    "run": "admin",
+    "name": "F. count POST carries If-Match of the counted version and the exact body",
+    "ok": true,
+    "detail": "\"v1-639331981300645850\" {\"countedQuantity\":50,\"note\":\"Three packs found, E2E\"}"
+  },
+  {
+    "run": "admin",
+    "name": "F. negative count: linked movement −5",
+    "ok": false,
+    "detail": "{\"c\":[],\"mv\":[]}"
+  },
+  {
+    "run": "admin",
+    "name": "F. zero-difference count: record with MovementId NULL, no movement, version (UpdatedAtUtc) unchanged",
+    "ok": false,
+    "detail": "{\"c\":[],\"before\":\"2026-12-18T13:56:43.805Z\",\"after\":\"2026-12-18T13:56:43.805Z\"}"
+  },
+  {
+    "run": "admin",
+    "name": "F. 428 without If-Match: explained, nothing recorded, nothing kept",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "F. 412 version_mismatch: explained, counted quantity cleared, nothing recorded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "F. 412: fresh figures shown (expected now includes the other receipt)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "F. 412 audited as Denied",
+    "ok": true,
+    "detail": "[{\"Action\":\"inventory.stock.count\",\"Outcome\":\"Denied\",\"Reason\":\"version_mismatch\"}]"
+  },
+  {
+    "run": "admin",
+    "name": "F. recount after 412 is a new request: new key, new If-Match",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "F. preview warns that the count cannot be below the reserved units",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "F. count below reserved refused before sending",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "G. empty history explained",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "G. newest first, numbers match the ledger",
+    "ok": false,
+    "detail": "#15 Dec 18, 2026, 7:11 PM Wastage −1 removed 86 → 85 Spoiled E2E Admin Administrator | #14 Dec 18, 2026, 7:11 PM Adjustment −2 removed 88 → 86 Lost E2E Admin Administrator | #13 Dec 18, 2026, 7:11 PM Receipt +12 added 76 → 88 Reference E2E-BILL-12 E2E Admin Administrator"
+  },
+  {
+    "run": "admin",
+    "name": "G. types, signs and reasons shown (Adjustment −2 Lost, Wastage −1 Spoiled, Receipt +)",
+    "ok": false,
+    "detail": "undefined || undefined || #13 Dec 18, 2026, 7:11 PM Receipt +12 added 76 → 88 Reference E2E-BILL-12 E2E Admin Administrator"
+  },
+  {
+    "run": "admin",
+    "name": "G. before/after quantities match the ledger",
+    "ok": true,
+    "detail": "#15 Dec 18, 2026, 7:11 PM Wastage −1 removed 86 → 85 Spoiled E2E Admin Administrator vs 86->85"
+  },
+  {
+    "run": "admin",
+    "name": "G. admin sees the actor's name (E2E Admin) and role",
+    "ok": true,
+    "detail": "#15 Dec 18, 2026, 7:11 PM Wastage −1 removed 86 → 85 Spoiled E2E Admin Administrator"
+  },
+  {
+    "run": "admin",
+    "name": "G. notes shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "G. pagination: 10 + rest, descending, no duplicates, nothing missing",
+    "ok": false,
+    "detail": "NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN / NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN"
+  },
+  {
+    "run": "admin",
+    "name": "G. page 2 requested with page=2&pageSize=10",
+    "ok": false,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "G. type filter: only receipts, from the first page",
+    "ok": true,
+    "detail": "10"
+  },
+  {
+    "run": "admin",
+    "name": "G. filter with no match explained",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "G. date filter sends offset-aware from/to and lists exactly the ledger rows in [from, to)",
+    "ok": false,
+    "detail": "from=2026-12-18T19:11:00+05:30 to=2026-12-18T19:12:00+05:30 got= want=15,14,13,12,11,10,9,8,7,6,5,4,3,2,1"
+  },
+  {
+    "run": "admin",
+    "name": "G. from is inclusive and to exclusive at exact timestamps (API)",
+    "ok": true,
+    "detail": "got 4,5,6 want 4,5,6"
+  },
+  {
+    "run": "admin",
+    "name": "X1. Opening stock in A holds the product: Opening stock in B refused, nothing sent from B, shown as handled elsewhere without Send again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X1. B's second opening stock not recorded (one opening movement only)",
+    "ok": true,
+    "detail": "[{\"n\":1}]"
+  },
+  {
+    "run": "admin",
+    "name": "X1. both recorded once each after B's fresh confirmation (2 keys, DB rows 0)",
+    "ok": true,
+    "detail": "[\"opening-stock\",\"receipts\"]"
+  },
+  {
+    "run": "admin",
+    "name": "X2. Receipt in A holds the product: Adjustment in B refused, nothing sent from B, shown as handled elsewhere without Send again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X2. both recorded once each after B's fresh confirmation (2 keys, DB rows 0)",
+    "ok": true,
+    "detail": "[\"receipts\",\"adjustments\"]"
+  },
+  {
+    "run": "admin",
+    "name": "X3. Adjustment in A holds the product: Write-off in B refused, nothing sent from B, shown as handled elsewhere without Send again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X3. both recorded once each after B's fresh confirmation (2 keys, DB rows 0)",
+    "ok": true,
+    "detail": "[\"adjustments\",\"write-offs\"]"
+  },
+  {
+    "run": "admin",
+    "name": "X4. Write-off in A holds the product: Stock count in B refused, nothing sent from B, shown as handled elsewhere without Send again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X4. both recorded once each after B's fresh confirmation (2 keys, DB rows 0)",
+    "ok": true,
+    "detail": "[\"write-offs\",\"stock-count\"]"
+  },
+  {
+    "run": "admin",
+    "name": "X5. Stock count in A holds the product: Receipt in B refused, nothing sent from B, shown as handled elsewhere without Send again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X5. both recorded once each after B's fresh confirmation (2 keys, DB rows 0)",
+    "ok": true,
+    "detail": "[\"stock-count\",\"receipts\"]"
+  },
+  {
+    "run": "admin",
+    "name": "X6. Stock count in A holds the product: Stock count in B refused, nothing sent from B, shown as handled elsewhere without Send again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X6. both recorded once each after B's fresh confirmation (2 keys, DB rows 0)",
+    "ok": true,
+    "detail": "[\"stock-count\",\"stock-count\"]"
+  },
+  {
+    "run": "admin",
+    "name": "X7. count's answer lost: both tabs show it as not confirmed; all actions locked in B",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X7. DB proves the count committed (one count record + one movement under the key; version moved)",
+    "ok": false,
+    "detail": "{\"status\":200,\"counts\":[]}"
+  },
+  {
+    "run": "admin",
+    "name": "X7. B resent the same key, exact body and original If-Match (stale by then); the server replayed it",
+    "ok": true,
+    "detail": "{\"k\":true,\"b\":true,\"m\":true}"
+  },
+  {
+    "run": "admin",
+    "name": "X7. still one count record and one movement under the key",
+    "ok": false,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X7. A unlocks too",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X8. changed payload under the same key: 409 idempotency_conflict, needs review, no Send again or Dismiss",
+    "ok": true,
+    "detail": "{\"fixture\":{\"status\":200,\"key\":\"045c3a92-fda1-4eee-aed4-5553e1dd3b9d\",\"version\":\"v1-639331990597512530\",\"code\":null},\"e409\":\"idempotency_conflict\"}"
+  },
+  {
+    "run": "admin",
+    "name": "X8. B locked by the conflict too",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X8. review shows key, payload and If-Match",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X8. review explains a zero-difference count leaves no movement, so its absence proves nothing",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X8. DB: the key holds the fixture's zero-difference count (MovementId NULL), not the portal's",
+    "ok": false,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X8. archive needs the acknowledgement",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X8. archived; both tabs unlock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X8. archive keeps the original key, body and If-Match; no replacement key; no new request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X9. stored record: key, exact payload, operation, product, scope, user; no token",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "X9. finishing a request did not remove a record with another key",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "network: every API request went to the same-origin /api/v1 proxy",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "network: nothing to port 5000 or any other origin",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "run": "admin",
+    "name": "network: admin inventory requests use /admin/inventory only",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "network: every stock-change POST has a UUID Idempotency-Key",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "network: If-Match on stock counts only (except the deliberately stripped one)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "network: no duplicate POSTs except the intended Send again of lost answers",
+    "ok": true,
+    "detail": "{\"repeated\":2,\"intended\":2}"
+  },
+  {
+    "run": "admin",
+    "name": "network: ETag equals the body version on every successful inventory read and change",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "run": "admin",
+    "name": "network: statuses observed",
+    "ok": true,
+    "detail": "200,202,409,412,428,"
+  },
+  {
+    "run": "admin",
+    "name": "network: problem responses are application/problem+json",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "run": "admin",
+    "name": "console: no errors or React warnings",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "admin",
+    "name": "token claims recorded (audience and roles only)",
+    "ok": true,
+    "detail": "{\"aud\":\"dharma-admin-api\",\"iss\":\"dharma-admin-api\",\"roles\":\"ADMIN\",\"lifetimeSeconds\":600}"
+  },
+  {
+    "run": "admin",
+    "name": "auth: access-token renewals observed during the run (informational)",
+    "ok": true,
+    "detail": "none (run shorter than the 10-minute token)"
+  }
+]

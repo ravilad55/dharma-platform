@@ -27,7 +27,10 @@ public sealed class PartnerInventoryController(IInventoryAdministrationService i
     public Task<IActionResult> Get(Guid shopId, Guid productId, CancellationToken cancellationToken) =>
         InventoryEndpoint.GetAsync(this, () => queries.GetAsync(AccessTo(shopId), productId, cancellationToken));
 
-    /// <summary>The ledger, newest first. <c>actorName</c> is always null here.</summary>
+    /// <summary>
+    /// The ledger, newest first. <c>actorName</c> is always null here. Units reserved for orders and released again are left out unless
+    /// <c>includeReservations=true</c>; dispatches are always there.
+    /// </summary>
     [HttpGet("movements")]
     [ProducesResponseType(typeof(PagedResult<InventoryMovementHistoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

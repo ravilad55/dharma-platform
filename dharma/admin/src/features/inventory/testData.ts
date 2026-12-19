@@ -59,6 +59,8 @@ export function movement(overrides: Partial<InventoryMovement> = {}): InventoryM
     actor: "partner",
     actorName: null,
     occurredAtUtc: "2026-12-15T08:00:00+00:00",
+    orderId: null,
+    orderNumber: null,
     ...overrides,
   };
 }

@@ -1,0 +1,6 @@
+M1 reservations not hidden by default => DETECTED ['Passed!  - Failed:     0, Passed:    35, Skipped:     0, Total:    35', 'Failed!  - Failed:     2, Passed:     5, Skipped:     0, Total:     7']
+M2 dispatches hidden too => DETECTED ['Passed!  - Failed:     0, Passed:    35, Skipped:     0, Total:    35', 'Failed!  - Failed:     3, Passed:     4, Skipped:     0, Total:     7']
+M3 store reads every name => DETECTED ['Passed!  - Failed:     0, Passed:    35, Skipped:     0, Total:    35', 'Failed!  - Failed:     1, Passed:     6, Skipped:     0, Total:     7']
+M4 service passes every name => DETECTED ['Failed!  - Failed:     3, Passed:    32, Skipped:     0, Total:    35', 'Passed!  - Failed:     0, Passed:     7, Skipped:     0, Total:     7']
+M5 type=reserved accepted without the parameter => DETECTED ['Failed!  - Failed:     4, Passed:    31, Skipped:     0, Total:    35', 'Failed!  - Failed:     1, Passed:     6, Skipped:     0, Total:     7']
+M6 type read as enum again => DETECTED ['Passed!  - Failed:     0, Passed:    35, Skipped:     0, Total:    35', 'Failed!  - Failed:     1, Passed:     6, Skipped:     0, Total:     7']

@@ -1,0 +1,36 @@
+Attempt 1 POSTs re-verified in the E2E database after the run (key hashed as the server stores it).
+operation | interception | status(es) | movements under key | count records under key
+opening-stock | pass | 200 | 1 | 0
+opening-stock | pass | 200 | 1 | 0
+receipts | pass | 200 | 1 | 0
+receipts | lose | net::ERR_FAILED/200 | 1 | 0
+receipts | pass | net::ERR_FAILED/200 | 1 | 0
+adjustments | pass | 200 | 1 | 0
+adjustments | pass | 200 | 1 | 0
+adjustments | before | 409 | 0 | 0
+write-offs | pass | 200 | 1 | 0
+write-offs | pass | 200 | 1 | 0
+write-offs | before | 409 | 0 | 0
+write-offs | pass | 200 | 1 | 0
+stock-count | pass | 200 | 1 | 1
+stock-count | pass | 200 | 1 | 1
+stock-count | pass | 200 | 0 | 1
+stock-count | strip-if-match | 428 | 0 | 0
+stock-count | before | 412 | 0 | 0
+stock-count | pass | 200 | 1 | 1
+opening-stock | hold | 200 | 1 | 0
+receipts | pass | 200 | 1 | 0
+receipts | hold | 200 | 1 | 0
+adjustments | pass | 200 | 1 | 0
+adjustments | hold | 200 | 1 | 0
+write-offs | pass | 200 | 1 | 0
+write-offs | hold | 200 | 1 | 0
+stock-count | pass | 200 | 1 | 1
+stock-count | hold | 200 | 1 | 1
+receipts | pass | 200 | 1 | 0
+stock-count | hold | 200 | 1 | 1
+stock-count | pass | 200 | 1 | 1
+stock-count | lose | net::ERR_FAILED/200 | 1 | 1
+stock-count | pass | net::ERR_FAILED/200 | 1 | 1
+stock-count | before | 409 | 0 | 1
+receipts | hold | 200 | 1 | 0

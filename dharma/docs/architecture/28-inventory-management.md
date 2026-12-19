@@ -1,5 +1,7 @@
 # 28 Inventory Management (E-commerce Admin Phase 2)
 
+Phase 6, stage A (order actions without any stock effect, §20) is complete and was accepted for development on 2026-12-19 (§20.6). Stage B has a final design ([28-stage-b-reservation-design.md](28-stage-b-reservation-design.md), §20.7): its decisions and migration are approved, steps B1 (migration and database proofs), B2 (reservation rules and transaction service) and B3 (confirm, cancel, late confirmation and dispatch with reserved stock) are accepted, as is step B4 (expiry worker); step B5 (stock history) is implemented and awaits review; stage C is not started. The paragraph below describes the state before it.
+
 Status (2026-12-18): **step 1 (§15) is implemented, tested and accepted. The design of step 2 is approved. Its parts 1 and 2
 (domain rules, stock-count table), 3A (transaction infrastructure), 3B.1 (opening stock, §19.4), 3B.2 (stock receipts, §19.5) and 3B.3 (stock adjustments, §19.6,
 and write-offs, §19.7) and 3B.4 (physical stock counts, §19.8) are accepted. Part 4, the Admin API endpoints of step 2 (§19.9), is implemented and tested
@@ -735,7 +737,8 @@ Cases are only created, moved or closed while the product's inventory row is loc
 allowed), `sort` (`name`, `sku`, `available`, `-updatedAt`). `NotConfigured` products are included. The low-stock report is this list
 with `stockStatus=shortage,out_of_stock,low_stock&sort=available`.
 
-**Movement filters:** `type` (several), `from`, `to`, and `includeReservations` (default `false`). Newest first.
+**Movement filters:** `type` (several), `from`, `to`, and `includeReservations` (default `false`: without `reserved` and `released`, which cannot be
+chosen as `type` then either; `dispatched` is always included). Newest first. Customers are never named ([28-B](28-stage-b-reservation-design.md) §21).
 
 ### 10.3 Requests and responses
 
@@ -898,6 +901,9 @@ Consistency:
 action of a product row in `ProductCatalogView` (Products and My shop products), with the tabs *Overview* and *Movement history*. It uses
 only `GET {scope}/inventory/{productId}` and `…/movements`. The inventory list (`/inventory`), the forms for the five changes, the settings,
 reservations, shortages and batches are not built. Code: `admin/src/features/inventory/`.
+
+**Step B5 (2026-12-19, awaiting review).** The *Movement history* tab also shows the movements of orders: dispatches always, reserved and released units with the
+switch **Show reservations**, off at first ([28-B](28-stage-b-reservation-design.md) §21.4).
 
 ## 12. Authorization
 
@@ -1264,6 +1270,8 @@ Still to be changed:
 | | | Order status for order actions | Technical, to approve with step 6 |
 | T13 | Checkout lock | Cart row in MySQL, in addition to Redis | Technical, to approve |
 | T14 | Expiry worker | Hosted service in the customer API | Technical, to approve |
+| SB-D1 to SB-D5 | Phase 6, stage B | Immutable reservations, inactive shops, dispatch, stock history, append-only order history (§20.7) | **Approved** (2026-12-19) |
+| M4a | Migration `AddInventoryReservations` | §20.7 | **Approved** (2026-12-19); step B1 implemented and accepted |
 | T15 | First migration | M1: two new tables, nothing else | **Approved** with step 1 (2026-12-16) |
 | T16 | Cart defect | Separate step: an empty cart takes the new product's shop | Technical, to approve |
 | T17 | Storage of the unit | On the inventory record, fixed from the second movement **or the first count** on | **Approved** with step 2 (2026-12-16) |
@@ -1616,10 +1624,10 @@ writes. An architecture test (`TheReadStoreOnlyReads`) keeps it that way, and it
 | Status of the five changes | `200`, also for opening stock, so that a repetition gets the same status and body (§10.3). `ETag` = the version after the change |
 | `GET …/inventory/{productId}` | `InventoryItemDto` (§10.3) with `ETag` = `version`. `shortage` is 0 until M4, `trackingMode` is `none` until step 7. A product without opening stock: `stockStatus` `not_configured`, `unit`, every quantity, the threshold, `updatedAtUtc` and `version` null, and no `ETag` |
 | Movement history | Paged as every list (§10.1): `page`, `pageSize` 1–100, answer `items`, `page`, `pageSize`, `totalCount`. Newest first by movement number, which is unique per product, so pages never overlap |
-| `type` | One or more movement type codes (`opening_stock`, `receipt`, `adjustment`, `damage`, `wastage`), separated by commas or repeated, case ignored |
+| `type` | One or more movement type codes (`opening_stock`, `receipt`, `adjustment`, `damage`, `wastage`, and since step B5 `dispatched`, and with `includeReservations=true` also `reserved` and `released`), separated by commas or repeated, case ignored |
 | `from`, `to` | ISO 8601 with `Z` or an offset; a local time without one is refused. `from` inclusive, `to` exclusive, `from` < `to` |
-| `includeReservations` | Accepted, default `false`, without effect until reservations exist (M4) |
-| `MovementDto` | The movement of §10.3 plus `actorName` and `occurredAtUtc`. `actorName` is the user's display name for administrators and always null for owners (D5). Lot and order number appear with steps 7 and 9 |
+| `includeReservations` | Default `false`: `reserved` and `released` are left out, also from `totalCount`, and refused as `type` (`400 inventory_query_invalid`). Since step B5; before, it had no effect |
+| `MovementDto` | The movement of §10.3 plus `actorName` and `occurredAtUtc`. `actorName` is the user's display name for administrators and always null for owners (D5); since step B5 also null for customers, the system and unknown actors. `orderId` and `orderNumber` since step B5. The lot appears with step 7. `type` and `actor` are `unknown` for a stored value this version does not know |
 | History of a product without opening stock | `200` with an empty page |
 | Response DTOs | The operations' own DTOs (`OpeningStockDto`, `StockChangeDto`, `StockCountDto`), which are exactly the answer of §10.3. None of them exposes a record, entity or transaction |
 | Reading the body | `InventoryJsonInputFormatter` reads the five request types and nothing else; every other request keeps the framework's JSON formatter. It decides from the structure of the document, never from an error text: not JSON, or not a JSON object, is an error of `body`; a value of the wrong JSON kind, or a number that does not fit a decimal, is an error of its field; a missing field or `null` is absent, so the operation names a required one. **Quantities must be JSON numbers (B8): `"5"` is refused**, which the framework's web defaults would have accepted. Fractions reach the operation and are refused there. Bodies above 64 KiB are not read. Other media types stay `415` |
@@ -1663,3 +1671,178 @@ the same value by this contract. Exposing `ETag` in CORS would be a separate bac
 
 **Release prerequisite, separate task:** the correlation id on the log line of unhandled exceptions (host-wide; see R3 in the status document) is
 still open. It is not part of this change.
+
+## 20. Phase 6, stage A: order actions and concurrency (step 6) [design written before implementation, 2026-12-19]
+
+Approved on 2026-12-19: Phase 6 runs in three stages, each stopped for review. **A** (this section) is the order actions without any stock effect.
+**B** is reservations, release, dispatch and the expiry worker (M4a). **C** connects cart and checkout to the stock. No release may contain A or B
+without C, and no release may reserve stock (C) without A and B.
+
+Decisions taken on 2026-12-19: **T8** approved (confirmation at or after the deadline is refused with `409 order_expired`; stage B). **T9** approved
+only for `ReadyForDelivery → Cancelled` by staff, before dispatch; nothing can be cancelled from `OutForDelivery`. **T13** approved (cart row lock;
+stage C). **T14** approved (expiry worker in `Dharma.Api`; stage B). **B1** not approved: customers never cancel after confirmation. **B4** approved
+with that limit: customers cancel only while `Pending`. **B9** approved: an inactive shop accepts no checkout and no confirmation; its `Pending`
+orders are cancelled and released in batches (stage B, together with the worker); its confirmed orders continue normally. **B10** approved: existing
+orders are never changed by a migration and get no invented deadline or reservation (stage B makes them legacy orders). Multi-shop carts stay out
+of scope. Order actions get durable idempotency (T12 for orders).
+
+### 20.1 What stage A builds
+
+| Action | From → to | Who | Route |
+|---|---|---|---|
+| Confirm | `Pending` → `Confirmed` | Administrator; owner of the shop | `POST {scope}/orders/{orderId}/confirm` |
+| Start processing | `Confirmed` → `Processing` | Same | `POST {scope}/orders/{orderId}/start-processing` |
+| Mark ready | `Processing` → `ReadyForDelivery` | Same | `POST {scope}/orders/{orderId}/ready` |
+| Cancel (staff) | `Pending`, `Confirmed`, `Processing`, `ReadyForDelivery` → `Cancelled` | Same | `POST {scope}/orders/{orderId}/cancel` |
+| Cancel (customer) | `Pending` → `Cancelled` | The customer who placed it | `POST /api/v1/orders/{orderId}/cancel` (customer API) |
+| Read one order | – | Administrator; owner of the shop | `GET {scope}/orders/{orderId}`, with the version as `ETag` |
+
+`{scope}` is `api/v1/admin` (`AdminOnly`) or `api/v1/partner/shops/{shopId}` (`PoojaShopOnly`) on the Admin API, as in §10.1. Not in stage A:
+dispatch and its deduction (stage B), deliver and delivery-failed, payment method and status (M2's payment columns), the order lists, the portal pages,
+and the mobile app. No action changes stock in stage A.
+
+### 20.2 Schema of stage A (migration `AddOrderActions`, applied before M4a)
+
+| Change | Definition |
+|---|---|
+| `orders.Version` | `bigint NOT NULL DEFAULT 1`, `CHECK (Version >= 1)`, EF concurrency token. +1 on every saved status change and on nothing else. Existing rows get 1 from the default; no other value of an existing row changes |
+| New `order_action_requests` | One row per accepted order action (§20.4). Columns below. Append-only by convention; nothing updates or deletes it |
+
+`order_action_requests`:
+
+| Column | Type | Notes |
+|---|---|---|
+| `Id` | char(36) PK | |
+| `OrderId` | char(36), FK → `orders`, `RESTRICT` | |
+| `Operation` | varchar(20) | `confirm`, `start_processing`, `ready`, `cancel`; `CHECK` byte-exact. Stage B adds `expire` and `dispatch` |
+| `RequestKey` | varchar(120), `utf8mb4_0900_bin` | `client:` + SHA-256 (§20.4), or a system key in stage B |
+| `RequestFingerprint` | varchar(64) | SHA-256 of the request (§20.4) |
+| `ActorType` | varchar(10) | `Admin`, `Partner`, `Customer`, `System`; `CHECK` byte-exact |
+| `ActorUserId` | char(36), null | Null only for `System` (`CHECK`) |
+| `FromStatus`, `ToStatus` | int | The status before and after. Equal when the order was already in the target status |
+| `ResultVersion` | bigint | `orders.Version` after the action |
+| `StatusHistoryId` | char(36), null, FK → `order_status_history`, `RESTRICT` | The history row this action wrote. Null exactly when nothing changed (`CHECK (StatusHistoryId IS NULL) = (FromStatus = ToStatus)`) |
+| `ReasonCode` | varchar(30), null | Cancellation only |
+| `Note` | varchar(500), null | Cancellation only |
+| `CorrelationId` | varchar(128) | |
+| `OccurredAtUtc` | datetime(6) | Also the order's `UpdatedAtUtc` after a change |
+
+| Index | Purpose |
+|---|---|
+| Unique `(OrderId, RequestKey)` | One key is applied to one order once. The same key for two orders is two requests, as for products (§13.2) |
+| `(OrderId, OccurredAtUtc)` | The actions of an order |
+
+Dependency order: `AddOrderActions` (stage A), then M4a (stage B: `inventory_reservations`, `orders.ReservationExpiresAtUtc`, `inventory_movements.OrderId`,
+with the composite keys required on 2026-12-19). M4a depends on `orders.Version` for its own actions. Down of `AddOrderActions` drops the table and the column;
+it loses only the action history and the versions, never an order. Rehearsed Up/Down/Up only on the isolated server (port 3307).
+
+### 20.3 One transaction per action
+
+The runner (`OrderActionRunner`, Order module) follows part 3A (§19.2) but is its own class; the inventory runner is unchanged.
+
+```text
+BEGIN (READ COMMITTED, lock wait 5 s)
+  lock the shop row (shared)                       -- shop of the route; for administrators and customers read from the order first
+  access: owner of the shop / customer of the order
+  lock the order row (FOR UPDATE); it must belong to that shop
+  look up (OrderId, RequestKey): same fingerprint → return the recorded outcome; other → 409 idempotency_conflict
+  already in the target status → record a no-change outcome, return it (checked before If-Match, §10.4)
+  If-Match (staff only) → 412 version_mismatch
+  transition allowed? confirm also needs an active shop → 409 order_state_conflict / shop_inactive
+  status, Version + 1, UpdatedAtUtc, status history, action request, success audit (staff) — one save
+COMMIT
+```
+
+- Lock order shop (shared) → order, as §13.1. Stage B adds the inventory rows after the order, sorted by product.
+- Deadlocks and lock timeouts are repeated up to three attempts, each in a new DI scope and `DbContext`; then `409 order_busy`. A commit without
+  confirmation is repeated with the same key; finding the key settles it, otherwise `503 order_outcome_unknown`. Only an attempt that certainly saved
+  nothing writes a `Denied` or `Failed` audit record, after the rollback.
+- A shop deactivation updates the shop row and so waits for, or is waited for by, the shared lock: a confirmation either commits before the deactivation
+  or sees the inactive shop. Neither holds the shop exclusively while locking orders.
+
+### 20.4 Duplicate protection of order actions
+
+- **Key.** Every action requires `Idempotency-Key` (1–100 visible ASCII characters, no spaces or commas; otherwise `400 idempotency_key_invalid`).
+  Stored as `client:` + SHA-256 of `{userId:N}|order_{operation}|{key}`, 64 lower-case hex digits: same rules as T12 (§13.2), with an operation code that
+  inventory never uses. Role is not part of it.
+- **Fingerprint.** SHA-256 of `order_{operation}|{orderId:N}` plus the submitted fields (`reason`, `note`), trimmed, blank as absent, each as
+  `|name=length:value`. `If-Match` is not part of it.
+- **Replay.** Same key and fingerprint → the recorded outcome, `200`, same body, also after later changes of the order. Other fingerprint →
+  `409 idempotency_conflict` (staff: audited `Denied`). Checked under the order lock, before `If-Match`.
+- **Already in the target status, new key** → `200` with a no-change outcome, recorded with the key, so a repetition answers the same.
+- **Concurrent duplicates** wait for the order lock; the second finds the first's row. Unique `(OrderId, RequestKey)` is the final guard.
+- Refusals store nothing; the key stays free.
+
+**Answer** (`OrderActionDto`, all actions, both APIs): `orderId`, `orderNumber`, `shopId`, `action`, `fromStatus`, `status`, `version`, `changed`,
+`occurredAtUtc`, built only from the recorded row. `ETag` = the version. The order itself is read with `GET` (§10.4 had planned to return the whole
+order; that answer could not be replayed unchanged).
+
+**Version.** `ETag` and `If-Match` carry `"o{Version}"`, for example `"o3"`. Staff actions require `If-Match` (`428 precondition_required` without it).
+The customer's cancellation needs none: from `Pending` it can only end in `Cancelled`.
+
+### 20.5 Rules and answers
+
+| Case | Answer |
+|---|---|
+| Owner of another shop, Dharma-operated shop | `404 shop_not_found`, audited `Denied` `shop_not_owned` |
+| Order of another shop in the owner's route; unknown order | `404 order_not_found` (audited `Denied` if the order exists) |
+| Another customer's order | `404 order_not_found`, not audited |
+| Transition not allowed (also a customer cancelling a confirmed order) | `409 order_state_conflict`, staff audited `Denied` |
+| Confirmation in an inactive shop (B9) | `409 shop_inactive`, audited `Denied`. Other actions are allowed in an inactive shop (§12) |
+| Cancellation reason (staff) | Required: `customer_request`, `out_of_stock`, `address_not_served`, `suspected_abuse`, `other`; `note` ≤ 500, required for `other`. `400 order_invalid` |
+| Customer cancellation | No body. Reason `customer_request` |
+| Status history | `Actor` `admin`, `partner` or `customer`; `Reason` the reason code of a cancellation |
+| Audit (staff only) | `order.confirm`, `order.process`, `order.ready`, `order.cancel`; target `order`; before and after hold status and version. Customers are not audited (§10.4) |
+
+### 20.6 Stage A as implemented (2026-12-19, accepted for development)
+
+Differences from the design above, and points it left open:
+
+- There is no separate runner class. `OrderActionService` (Order module) holds the transaction and its repetition (§20.3) together with the rules.
+- A repeated request and a no-change outcome write no audit record. Only a change (`Succeeded`), a refusal (`Denied`) and a failure (`Failed`) do.
+- An order that a customer cancels while staff confirm it answers the staff request with `412 version_mismatch`, because `If-Match` is checked before the status.
+- The note of a staff cancellation is stored in `order_action_requests.Note` only. It is not checked for contact data (it is since step B3), and is not in the audit record.
+- `OrderStatus` is sent as a number, as in the existing customer API.
+- The runtime grants script is unchanged: the application user may insert, update and delete in `order_action_requests`. That nothing does is only a convention.
+- Until stage B (changed by its step B3), an order of any age can be confirmed (no `409 order_expired`, no legacy guard), and deactivating a shop leaves its `Pending` orders as they are.
+- The migration `20261218195916_AddOrderActions` has been applied only to throwaway databases on port 3307, never to the development database.
+
+| Verified | Result |
+|---|---|
+| Full rebuild, warnings as errors | 0 warnings |
+| Unit, architecture, endpoint-policy tests | 783, 30 and 7 passed |
+| `OrderActionMySqlTests` (locks, races, repetition, unconfirmed commits) | 19 of 19 passed |
+| `CustomerOrderCancellationTests` | 2 of 2 passed |
+| `OrderActionMigrationMySqlTests` (Up/Down/Up on existing data, constraints, model) | 3 of 3 passed |
+| `OrderActionApiMySqlTests` (both route families over HTTP; a deactivation racing a confirmation) | 5 of 5 passed |
+| Full Admin API suite (includes the order tests above, except the customer's) | 411 passed, 1 skipped (needs a copy of the development data) |
+| Full integration suite, serialized | 121 passed |
+
+An earlier run of the full Admin API suite had 2 failures (a lock wait measured at 135 s, and a `500` during sign-in). The Windows event log shows the
+computer in standby from 09:30:18 to 09:33:15, when both happened. The run in the table was the next one, with the computer kept awake and no standby.
+
+### 20.7 Stage B: approved decisions and migration (2026-12-19)
+
+The complete design is in [28-stage-b-reservation-design.md](28-stage-b-reservation-design.md). Step B1, the migration with its
+database proofs, is accepted (results there in §17). Step B2, the rules and the service that reserve, release and dispatch the stock of an order, is
+accepted (§18 there). Step B3 connects the order actions to it and adds dispatch; it is accepted (§19 there). Step B4 adds the expiry worker in `Dharma.Api`; it is accepted (§20 there). Step B5 adds these movements to the stock history and its portal tab; it is implemented and awaits review (§21 there). Checkout does not use it yet. "SB" distinguishes these decisions from D1–D7 in §1.
+
+| # | Approved decision | Replaces in this document |
+|---|---|---|
+| SB-D1 | Reservation rows never change. Their state comes from the ledger, and the database allows one outcome per reservation: released or dispatched | The counters and `UpdatedAtUtc` in §5.2 |
+| SB-D2 | The expiry worker closes `Pending` orders of inactive shops, rechecking the shop under its lock. A shop reactivated before that keeps its orders | Adds to §7.4 (B9) |
+| SB-D3 | Administrators and authorised owners dispatch whole orders, only from `ReadyForDelivery`. A duplicate dispatch is refused; only a repetition with the same key returns the first answer | "The other answers `200` without a change" for two dispatches in §13.4 |
+| SB-D4 | `Reserved` and `Released` are hidden unless `includeReservations=true`; `Dispatched` is always visible | Makes §10.2 precise |
+| SB-D5 | `order_status_history` is append-only | Adds to §6.4 |
+
+Points that the review of the code added, part of the approved migration:
+
+- The foreign key from `order_status_history` to `orders` changes from `CASCADE` to `RESTRICT`. Otherwise deleting an order would delete its history
+  despite the missing privilege, because MySQL checks no privileges on a cascade.
+- Movements of orders also store the reserved quantity, so that the database compares it with the reservation.
+- The index for expiry is on `ReservationExpiresAtUtc` alone instead of `(Status, ReservationExpiresAtUtc)` (§5.4), because only `Pending` orders have a deadline.
+- Down is refused as soon as a reservation, order movement, deadline, dispatch or expiry exists.
+
+- Down of the stage A migration is refused while an order action is recorded.
+
+The sections above keep their earlier text. Where they differ, §20.7 and the stage B design apply.

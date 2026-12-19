@@ -1,0 +1,162 @@
+[
+  {
+    "name": "unauthenticated GET inventory -> 401",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "unauthenticated POST receipt -> 401, nothing written",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "count without If-Match -> 428 precondition_required",
+    "ok": true,
+    "detail": "428"
+  },
+  {
+    "name": "428 wrote no count record",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "count with stale If-Match -> 412 version_mismatch",
+    "ok": true,
+    "detail": "412"
+  },
+  {
+    "name": "412 wrote nothing; stock unchanged",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "count below reserved (9 < 10) -> 409 quantity_exceeds_stock",
+    "ok": true,
+    "detail": "409"
+  },
+  {
+    "name": "412 and below-reserved count audited as Denied",
+    "ok": true,
+    "detail": "inventory.stock.count:version_mismatch, inventory.stock.count:quantity_exceeds_stock, inventory.stock.count:idempotency_conflict (re-verified with a UTC-correct query; the first query compared IST against UTC)"
+  },
+  {
+    "name": "zero-difference count -> 200 with count record, no movements, same version",
+    "ok": true,
+    "detail": "{\"id\":\"9014a175-3228-442d-b7ec-fd2a4b12505d\",\"expectedQuantity\":50,\"countedQuantity\":50,\"difference\":0,\"note\":null}"
+  },
+  {
+    "name": "zero-difference count: one count record with MovementId NULL; no movement; version unchanged in DB",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "zero-difference same-key replay -> original count id; still one record",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "positive count: one count record linked to one adjustment/stock_count movement (+3)",
+    "ok": true,
+    "detail": "[{\"Type\":\"Adjustment\",\"Reason\":\"stock_count\",\"OnHandDelta\":3}]"
+  },
+  {
+    "name": "same-key replay with the now-stale If-Match -> 200 with the original count (replay before version check)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "same key, changed payload -> 409 idempotency_conflict; nothing written",
+    "ok": true,
+    "detail": "idempotency_conflict"
+  },
+  {
+    "name": "negative count (47, above reserved 10): linked adjustment −6",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "ETag equals the body version after a count",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "receipt same-key replay -> identical answer, one movement",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "receipt same key, changed body -> 409 idempotency_conflict",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "adjustment with reason stock_count -> 400 inventory_invalid",
+    "ok": true,
+    "detail": "{\"reason\":[\"This reason does not fit. Choose one of: entry_error, found, other.\"]}"
+  },
+  {
+    "name": "adjustment with an increase reason for a decrease -> 400",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "adjustment 'other' without note -> 400 on note",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "adjustment above 1,000,000 -> 400 on quantityChange",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "adjustment below zero (−36 of 35) -> 409 quantity_exceeds_stock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "write-off above available -> 409 quantity_exceeds_stock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "write-off with a wastage reason for damage -> 400",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "refused stock changes beyond the stock audited as Denied",
+    "ok": true,
+    "detail": "inventory.stock.receive:idempotency_conflict, inventory.stock.adjust:quantity_exceeds_stock, inventory.stock.write_off:quantity_exceeds_stock (re-verified with a UTC-correct query; the first query compared IST against UTC)"
+  },
+  {
+    "name": "no movement from any refusal",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "quantity as a string -> 400 (strict JSON integer)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "not configured: quantities and version null, not 0",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "receipt before opening stock -> 409 inventory_not_configured",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "unknown product -> 404",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "ETag equals the body version",
+    "ok": true,
+    "detail": ""
+  }
+]

@@ -1,0 +1,80 @@
+  ok   the admin's session is in the temporary database
+  ok   API admin (default): 15,11,10,9,8,7,6,5,4,3,2,1
+  ok   API admin (default): nothing about the customer
+  ok   API admin ?includeReservations=true&pageSize=50: 18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1
+  ok   API admin ?includeReservations=true&pageSize=50: nothing about the customer
+  ok   API admin ?includeReservations=true&type=reserved: 18,16,14,12
+  ok   API admin ?includeReservations=true&type=reserved: nothing about the customer
+  ok   API admin ?includeReservations=true&type=released: 17,13
+  ok   API admin ?includeReservations=true&type=released: nothing about the customer
+  ok   API admin ?type=dispatched: 15
+  ok   API admin ?type=dispatched: nothing about the customer
+  ok   API admin ?type=reserved: 400 inventory_query_invalid
+  ok   API admin ?type=reserved: nothing about the customer
+  ok   API admin ?type=released: 400 inventory_query_invalid
+  ok   API admin ?type=released: nothing about the customer
+  ok   API admin ?type=reserved&includeReservations=false: 400 inventory_query_invalid
+  ok   API admin ?type=reserved&includeReservations=false: nothing about the customer
+  ok   API partner (default): 15,11,10,9,8,7,6,5,4,3,2,1
+  ok   API partner (default): nothing about the customer
+  ok   API partner ?includeReservations=true&pageSize=50: 18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1
+  ok   API partner ?includeReservations=true&pageSize=50: nothing about the customer
+  ok   API partner ?includeReservations=true&type=reserved: 18,16,14,12
+  ok   API partner ?includeReservations=true&type=reserved: nothing about the customer
+  ok   API partner ?includeReservations=true&type=released: 17,13
+  ok   API partner ?includeReservations=true&type=released: nothing about the customer
+  ok   API partner ?type=dispatched: 15
+  ok   API partner ?type=dispatched: nothing about the customer
+  ok   API partner ?type=reserved: 400 inventory_query_invalid
+  ok   API partner ?type=reserved: nothing about the customer
+  ok   API partner ?type=released: 400 inventory_query_invalid
+  ok   API partner ?type=released: nothing about the customer
+  ok   API partner ?type=reserved&includeReservations=false: 400 inventory_query_invalid
+  ok   API partner ?type=reserved&includeReservations=false: nothing about the customer
+  ok   API owner on the admin route: 403
+  ok   API owner with an unknown shop: 404
+  ok   API no token: 401
+== portal, admin
+  ok   admin: reservations hidden at first, dispatch visible
+  ok   admin: switch off, one request, no parameter
+  ok   admin: the dispatch names its order
+  ok   admin: all 18 after switching on
+  ok   admin: exactly one more request, includeReservations=true
+  ok   admin: labels
+  ok   admin: names of staff shown
+  ok   admin: no customer data on the page
+  ok   admin: 10 per page
+  ok   admin: page 2 keeps reservations, no overlap
+  ok   admin: switching off goes to page 1 of the default
+  ok   admin: type Released
+  ok   admin: choosing it switched reservations on
+  ok   admin: switching off gives the type up
+  ok   admin: type Dispatched without reservations
+  ok   admin: filter sent without the parameter
+  ok   admin: a movement type of a later version, shown by default
+  ok   admin: unknown type, reason and actor are labelled
+  ok   admin: no refused history request
+  ok   admin: no customer data in any history answer
+== portal, owner
+  ok   owner: reservations hidden at first, dispatch visible
+  ok   owner: switch off, one request, no parameter
+  ok   owner: the dispatch names its order
+  ok   owner: all 18 after switching on
+  ok   owner: exactly one more request, includeReservations=true
+  ok   owner: labels
+  ok   owner: names of staff not shown
+  ok   owner: no customer data on the page
+  ok   owner: 10 per page
+  ok   owner: page 2 keeps reservations, no overlap
+  ok   owner: switching off goes to page 1 of the default
+  ok   owner: type Released
+  ok   owner: choosing it switched reservations on
+  ok   owner: switching off gives the type up
+  ok   owner: type Dispatched without reservations
+  ok   owner: filter sent without the parameter
+  ok   owner: no refused history request
+  ok   owner: no customer data in any history answer
+  ok   every browser request went to the portal's own origin
+  ok   no console error, warning or page error
+
+76 passed, 0 failed

@@ -43,7 +43,7 @@ public sealed class OrderStateMachineTests
     [InlineData(OrderStatus.Pending, OrderStatus.Processing)]
     [InlineData(OrderStatus.Pending, OrderStatus.Delivered)]
     [InlineData(OrderStatus.Confirmed, OrderStatus.OutForDelivery)]
-    [InlineData(OrderStatus.ReadyForDelivery, OrderStatus.Cancelled)]
+    [InlineData(OrderStatus.OutForDelivery, OrderStatus.Cancelled)]
     public void InvalidTransitionsAreRejected(OrderStatus current, OrderStatus attempted)
     {
         var order = MoveTo(current);
@@ -56,6 +56,7 @@ public sealed class OrderStateMachineTests
     [InlineData(OrderStatus.Pending)]
     [InlineData(OrderStatus.Confirmed)]
     [InlineData(OrderStatus.Processing)]
+    [InlineData(OrderStatus.ReadyForDelivery)]
     public void CancellationIsAllowedBeforeDeliveryHandover(OrderStatus current)
     {
         var order = MoveTo(current);

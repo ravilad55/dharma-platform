@@ -11,10 +11,12 @@ import type { StockOperation } from "./types";
 import type { OperationRequest } from "./useStockOperation";
 
 /**
- * A scripted server for all four stock changes of one product, shared by every "tab" of a test as one server is.
+ * A scripted server for all five stock changes of one product, shared by every "tab" of a test as one server is.
  * It follows the rules the portal relies on: a key seen before with the same body gets the first answer and changes
  * nothing; with another body it is `409 idempotency_conflict`; units reserved for orders are never removed
- * (`409 quantity_exceeds_stock`). Requests wait for `answer` unless `auto` is set.
+ * (`409 quantity_exceeds_stock`). A count is looked up by its key first and only then checked against If-Match
+ * (`412 version_mismatch`); If-Match is not part of its fingerprint; a count without a difference keeps the
+ * version and writes no movement (doc 28 §13.2, §19.8). Requests wait for `answer` unless `auto` is set.
  */
 const server = vi.hoisted(() => {
   type Answer = "ok" | Error;
@@ -22,6 +24,7 @@ const server = vi.hoisted(() => {
     operation: string;
     payload: Record<string, unknown>;
     key: string;
+    ifMatch: string | undefined;
     answer: (outcome: Answer) => void;
   }
   const state = {
@@ -31,6 +34,8 @@ const server = vi.hoisted(() => {
     received: [] as Received[],
     /** Ledger: one entry per recorded change. */
     ledger: [] as { key: string; operation: string; delta: number }[],
+    /** Count records, also those without a difference (which write no ledger entry). */
+    counts: [] as { key: string; counted: number; difference: number }[],
     seen: new Map<string, { body: string; result: unknown }>(),
     auto: null as Answer | null,
     reset() {
@@ -39,11 +44,17 @@ const server = vi.hoisted(() => {
       state.counter = 1;
       state.received = [];
       state.ledger = [];
+      state.counts = [];
       state.seen = new Map();
       state.auto = null;
     },
     version() {
       return state.onHand === null ? null : `v${state.counter}`;
+    },
+    /** A change made by someone else (another user), which moves the version. */
+    changeElsewhere(delta: number) {
+      state.onHand = (state.onHand ?? 0) + delta;
+      state.counter += 1;
     },
   };
   return state;
@@ -85,6 +96,7 @@ vi.mock("./api", () => ({
         operation: string,
         payload: Record<string, unknown>,
         key: string,
+        ifMatch?: string,
       ) =>
         new Promise((resolve, reject) => {
           const apply = (): unknown => {
@@ -93,6 +105,36 @@ vi.mock("./api", () => ({
             if (earlier) {
               if (earlier.body !== body) throw problemError(409, "idempotency_conflict");
               return earlier.result;
+            }
+            const result = (onHand: number) => ({
+              result: {
+                productId: "prod-1",
+                shopId: "shop-1",
+                onHand,
+                reserved: server.reserved,
+                available: onHand - server.reserved,
+                updatedAtUtc: "2026-12-18T10:00:00+00:00",
+                version: server.version(),
+                movements: [],
+              },
+              etag: `"${server.version()}"`,
+            });
+            if (operation === "stock-count") {
+              if (ifMatch === undefined) throw problemError(428, "precondition_required");
+              if (server.onHand === null) throw problemError(409, "inventory_not_configured");
+              if (ifMatch !== `"${server.version()}"`) throw problemError(412, "version_mismatch");
+              const counted = payload.countedQuantity as number;
+              if (counted < server.reserved) throw problemError(409, "quantity_exceeds_stock");
+              const difference = counted - server.onHand;
+              if (difference !== 0) {
+                server.onHand = counted;
+                server.counter += 1;
+                server.ledger.push({ key, operation, delta: difference });
+              }
+              server.counts.push({ key, counted, difference });
+              const answered = result(counted);
+              server.seen.set(key, { body, result: answered });
+              return answered;
             }
             const delta =
               operation === "opening-stock" || operation === "receipts"
@@ -113,21 +155,9 @@ vi.mock("./api", () => ({
             server.onHand = onHand;
             server.counter += 1;
             server.ledger.push({ key, operation, delta });
-            const result = {
-              result: {
-                productId: "prod-1",
-                shopId: "shop-1",
-                onHand,
-                reserved: server.reserved,
-                available: onHand - server.reserved,
-                updatedAtUtc: "2026-12-18T10:00:00+00:00",
-                version: server.version(),
-                movements: [],
-              },
-              etag: `"${server.version()}"`,
-            };
-            server.seen.set(key, { body, result });
-            return result;
+            const answered = result(onHand);
+            server.seen.set(key, { body, result: answered });
+            return answered;
           };
           const answer = (outcome: "ok" | Error) => {
             if (outcome !== "ok") {
@@ -146,7 +176,7 @@ vi.mock("./api", () => ({
               reject(error instanceof Error ? error : new Error(String(error)));
             }
           };
-          server.received.push({ operation, payload, key, answer });
+          server.received.push({ operation, payload, key, ifMatch, answer });
           if (server.auto !== null) answer(server.auto);
         }),
     ),
@@ -172,7 +202,17 @@ const requests = {
     operation: "opening-stock",
     payload: { unit: "pack", quantity: 10, lowStockThreshold: null, note: null },
   },
+  count: {
+    operation: "stock-count",
+    payload: { countedQuantity: 96, note: "Four packs missing" },
+  },
 } satisfies Record<string, OperationRequest>;
+
+/** A count that finds exactly the recorded 100 packs. */
+const zeroCount: OperationRequest = {
+  operation: "stock-count",
+  payload: { countedQuantity: 100, note: null },
+};
 
 /**
  * One browser tab: its own instance of the stock modules (its own in-flight requests and held locks) on the shared
@@ -199,7 +239,7 @@ async function openTab() {
 const waitForReceived = (count: number) =>
   vi.waitFor(() => expect(server.received).toHaveLength(count));
 const storedSlots = () =>
-  (["opening-stock", "receipts", "adjustments", "write-offs"] as const).filter(
+  (["opening-stock", "receipts", "adjustments", "write-offs", "stock-count"] as const).filter(
     (operation) => readPending(slot(operation)) !== null,
   );
 
@@ -231,7 +271,7 @@ describe("two tabs, different operations on the same product", () => {
     expect(locks.isHeld(lockName)).toBe(false);
   });
 
-  it("use one lock for all four operations: while one is sent, no other can start, resend or archive", async () => {
+  it("use one lock for all five operations: while one is sent, no other can start, resend or archive", async () => {
     const tabA = await openTab();
     const tabB = await openTab();
     const fromA = tabA.start(requests.adjustment);
@@ -259,7 +299,12 @@ describe("two tabs, different operations on the same product", () => {
     server.auto = "ok";
 
     const tabB = await openTab();
-    for (const request of [requests.receipt, requests.adjustment, requests.writeOff]) {
+    for (const request of [
+      requests.receipt,
+      requests.adjustment,
+      requests.writeOff,
+      requests.count,
+    ]) {
       // The version is current: only the unresolved write-off stands in the way.
       expect(await tabB.start(request, server.version())).toEqual({ kind: "pending-exists" });
     }
@@ -393,10 +438,252 @@ describe("two tabs, different operations on the same product", () => {
   it("fail closed without Web Locks for every operation", async () => {
     installFakeLocks(null);
     const tab = await openTab();
-    for (const request of [requests.receipt, requests.adjustment, requests.writeOff]) {
+    for (const request of [
+      requests.receipt,
+      requests.adjustment,
+      requests.writeOff,
+      requests.count,
+    ]) {
       expect(await tab.start(request)).toEqual({ kind: "unavailable" });
     }
     expect(server.received).toHaveLength(0);
     expect(localStorage.length).toBe(0);
+  });
+});
+
+describe("two tabs, a physical stock count and another operation on the same product", () => {
+  it.each([
+    ["a count and a receipt", requests.count, requests.receipt],
+    ["an adjustment and a count", requests.adjustment, requests.count],
+    ["a count and a write-off", requests.count, requests.writeOff],
+    ["two counts", requests.count, zeroCount],
+  ])("let only one of %s through at the same time", async (_, first, second) => {
+    const tabA = await openTab();
+    const tabB = await openTab();
+
+    const [a, b] = await Promise.all([
+      tabA.start(first),
+      tabB.start(second),
+      waitForReceived(1).then(() => server.received[0]!.answer("ok")),
+    ]);
+
+    expect([a.kind, b.kind].sort()).toEqual(["locked", "success"]);
+    expect(server.received).toHaveLength(1);
+    expect(storedSlots()).toEqual([]);
+    expect(locks.isHeld(lockName)).toBe(false);
+  });
+
+  it("let a count wait for opening stock set in another tab, then count against the new version", async () => {
+    server.onHand = null;
+    server.reserved = 0;
+    const tabA = await openTab();
+    const tabB = await openTab();
+    const opening = tabA.start(requests.opening, null);
+    await waitForReceived(1);
+    // The count was reviewed before; the lock keeps it out while the opening stock is sent.
+    expect(await tabB.start(requests.count, "v1")).toEqual({ kind: "locked" });
+    server.received[0]!.answer("ok");
+    expect((await opening).kind).toBe("success"); // 10 packs, v2
+
+    server.auto = "ok";
+    expect(await tabB.start(zeroCount, "v1")).toMatchObject({
+      kind: "stale",
+      stillApplies: true,
+      item: { onHand: 10, version: "v2" },
+    });
+    const recount: OperationRequest = {
+      operation: "stock-count",
+      payload: { countedQuantity: 10, note: null },
+    };
+    expect((await tabB.start(recount, "v2")).kind).toBe("success");
+    expect(server.received.map((request) => request.ifMatch)).toEqual([undefined, '"v2"']);
+  });
+
+  it("send the count with the version it was counted against, read under the lock", async () => {
+    const tab = await openTab();
+    server.auto = "ok";
+    const outcome = await tab.start(requests.count, "v1");
+    expect(outcome.kind).toBe("success");
+    expect(server.received[0]).toMatchObject({
+      operation: "stock-count",
+      payload: { countedQuantity: 96, note: "Four packs missing" },
+      ifMatch: '"v1"',
+    });
+    expect(server.onHand).toBe(96);
+    expect(server.version()).toBe("v2");
+    expect(server.ledger).toEqual([
+      { key: server.received[0]!.key, operation: "stock-count", delta: -4 },
+    ]);
+  });
+
+  it("record several counts without a difference with different keys at the same version", async () => {
+    const tabA = await openTab();
+    const tabB = await openTab();
+    server.auto = "ok";
+    expect((await tabA.start(zeroCount, "v1")).kind).toBe("success");
+    // Nothing changed, so the version is still the one both tabs reviewed.
+    expect(server.version()).toBe("v1");
+    expect((await tabB.start(zeroCount, "v1")).kind).toBe("success");
+    expect((await tabA.start(zeroCount, "v1")).kind).toBe("success");
+
+    expect(server.counts.map((count) => count.difference)).toEqual([0, 0, 0]);
+    expect(new Set(server.received.map((request) => request.key)).size).toBe(3);
+    expect(server.received.map((request) => request.ifMatch)).toEqual(['"v1"', '"v1"', '"v1"']);
+    expect(server.ledger).toEqual([]);
+    expect(server.version()).toBe("v1");
+    expect(storedSlots()).toEqual([]);
+  });
+
+  it("recover a count whose answer was lost from another tab: same key, body and If-Match, recorded once", async () => {
+    const tabA = await openTab();
+    server.auto = networkFailure(); // recorded (now v2, 96 on hand), answer lost
+    expect((await tabA.start(requests.count, "v1")).kind).toBe("uncertain");
+    const kept = readPending(slot("stock-count"))!;
+    expect(kept).toMatchObject({
+      operation: "stock-count",
+      payload: requests.count.payload,
+      ifMatch: '"v1"',
+      status: "uncertain",
+    });
+    expect(server.version()).toBe("v2");
+
+    const tabB = await openTab();
+    server.auto = "ok";
+    // No version check stands in the way: the stored If-Match is stale, and the server answers from the key.
+    const outcome = await tabB.retry(kept.key);
+    expect(outcome.kind).toBe("success");
+    expect(server.received.map(({ key, ifMatch, payload }) => ({ key, ifMatch, payload }))).toEqual(
+      [
+        { key: kept.key, ifMatch: '"v1"', payload: requests.count.payload },
+        { key: kept.key, ifMatch: '"v1"', payload: requests.count.payload },
+      ],
+    );
+    expect(server.counts).toHaveLength(1);
+    expect(server.ledger).toHaveLength(1);
+    expect(server.onHand).toBe(96);
+    expect(storedSlots()).toEqual([]);
+  });
+
+  it("end a count with 412 when the stock moved and it was never recorded: no new key, no resend", async () => {
+    const tab = await openTab();
+    const fromTab = tab.start(requests.count, "v1");
+    await waitForReceived(1);
+    // Someone else changes the stock first; this count then fails with an open outcome (503) without being recorded.
+    server.changeElsewhere(5); // 105 on hand, v2
+    server.received[0]!.answer(problem(503, "inventory_outcome_unknown"));
+    expect((await fromTab).kind).toBe("uncertain");
+    const kept = readPending(slot("stock-count"))!;
+    expect(server.counts).toEqual([]); // the scripted server refused it with 412 behind the lost answer
+
+    server.auto = "ok";
+    const retried = await tab.retry(kept.key);
+    expect(retried.kind).toBe("rejected");
+    expect(server.received.map((request) => [request.key, request.ifMatch])).toEqual([
+      [kept.key, '"v1"'],
+      [kept.key, '"v1"'],
+    ]);
+    // Nothing is kept and nothing is sent by itself: the user counts again, against the new figures.
+    expect(storedSlots()).toEqual([]);
+    expect(server.received).toHaveLength(2);
+    expect(server.counts).toEqual([]);
+  });
+
+  it("make a count reviewed before another tab's change confirm again, without a key", async () => {
+    const tabA = await openTab();
+    const tabB = await openTab();
+    server.auto = "ok";
+    await tabA.start(requests.receipt, "v1"); // 112 on hand, v2
+
+    expect(await tabB.start(requests.count, "v1")).toMatchObject({
+      kind: "stale",
+      stillApplies: true,
+      item: { onHand: 112, version: "v2" },
+    });
+    expect(server.received).toHaveLength(1);
+    expect(storedSlots()).toEqual([]);
+    expect((await tabB.start(requests.count, "v2")).kind).toBe("success");
+    expect(server.received[1]!.ifMatch).toBe('"v2"');
+  });
+
+  it("release the lock of a tab closed while its count was sent, so another tab resends it unchanged", async () => {
+    const tabA = await openTab();
+    void tabA.start(requests.count); // never answered: the tab is closed
+    await waitForReceived(1);
+    const stored = readPending(slot("stock-count"))!;
+
+    const tabB = await openTab();
+    expect(await tabB.start(requests.receipt)).toEqual({ kind: "locked" });
+    locks.forceRelease(lockName);
+    expect(await tabB.start(requests.receipt)).toEqual({ kind: "pending-exists" });
+    server.auto = "ok";
+    expect((await tabB.retry(stored.key)).kind).toBe("success");
+    expect(server.received.map((request) => [request.key, request.ifMatch])).toEqual([
+      [stored.key, '"v1"'],
+      [stored.key, '"v1"'],
+    ]);
+    expect(server.counts).toHaveLength(1);
+  });
+
+  it("archive a count's key conflict once, keeping key, body and If-Match, without a new key", async () => {
+    const tabA = await openTab();
+    server.auto = problem(409, "idempotency_conflict");
+    expect((await tabA.start(zeroCount)).kind).toBe("conflict");
+    const original = readPending(slot("stock-count"))!;
+    expect(await tabA.retry(original.key)).toEqual({ kind: "changed" });
+
+    const tabB = await openTab();
+    const [a, b] = await Promise.all([tabA.archive(original.key), tabB.archive(original.key)]);
+    expect([a.kind, b.kind].sort()).toEqual(["archived", "locked"]);
+    const [archived] = readArchive("user-1", "prod-1");
+    expect(archived?.record).toEqual(original);
+    expect(archived?.record).toMatchObject({ key: original.key, ifMatch: '"v1"' });
+    expect(storedSlots()).toEqual([]);
+    expect(server.received).toHaveLength(1);
+  });
+
+  it("never let a count's answer remove another request's record in its slot", async () => {
+    const tabA = await openTab();
+    const fromA = tabA.start(requests.count);
+    await waitForReceived(1);
+    const foreign = {
+      ...readPending(slot("stock-count"))!,
+      key: "key-of-another-request",
+      status: "uncertain" as const,
+    };
+    window.localStorage.setItem(slot("stock-count"), JSON.stringify(foreign));
+
+    server.received[0]!.answer("ok");
+    expect((await fromA).kind).toBe("success");
+    expect(readPending(slot("stock-count"))).toEqual(foreign);
+  });
+
+  it("drop a count below the reserved units: nothing kept; exactly the reserved units are counted", async () => {
+    const tab = await openTab();
+    server.auto = "ok";
+    const below: OperationRequest = {
+      operation: "stock-count",
+      payload: { countedQuantity: 19, note: "Short" },
+    };
+    expect((await tab.start(below)).kind).toBe("rejected");
+    expect(storedSlots()).toEqual([]);
+    const exact: OperationRequest = {
+      operation: "stock-count",
+      payload: { countedQuantity: 20, note: "Only the reserved packs are left" },
+    };
+    expect((await tab.start(exact)).kind).toBe("success");
+    expect(server.onHand).toBe(20);
+  });
+
+  it("start no count where site storage cannot be written", async () => {
+    const tab = await openTab();
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    try {
+      expect(await tab.start(requests.count)).toEqual({ kind: "unavailable" });
+    } finally {
+      setItem.mockRestore();
+    }
+    expect(server.received).toHaveLength(0);
   });
 });

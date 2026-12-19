@@ -24,10 +24,11 @@ public readonly record struct StockBalance
 /// <param name="Type">The kind of movement.</param>
 /// <param name="ReasonCode">One of <see cref="InventoryReasons"/>; null for opening stock and receipts.</param>
 /// <param name="Before">The balance before. Opening stock starts from nothing.</param>
-/// <param name="After">The new balance. Staff entries never change the reserved units.</param>
+/// <param name="After">The new balance. Staff entries never change the reserved units; entries of orders always do.</param>
 public sealed record StockChange(InventoryMovementType Type, string? ReasonCode, StockBalance Before, StockBalance After)
 {
     public int OnHandDelta => After.OnHand - Before.OnHand;
+    public int ReservedDelta => After.Reserved - Before.Reserved;
 
     /// <summary>
     /// Whether a person has to explain the change: for the reasons "other" and "entry error", for every difference found
@@ -72,7 +73,7 @@ public sealed record StockDecision
 }
 
 /// <summary>
-/// What the five staff operations do to the stock of a product. Only calculates: the caller reads the balance under the
+/// What the five staff operations and the three movements of orders do to the stock of a product. Only calculates: the caller reads the balance under the
 /// row lock and writes the result. Quantities and reasons must already have been validated (<see cref="InventoryRules"/>,
 /// <see cref="InventoryReasons"/>); an invalid one is a programming error and throws.
 /// </summary>
@@ -114,6 +115,31 @@ public static class InventoryStock
         return countedQuantity == before.OnHand
             ? StockDecision.NoDifference
             : Change(current, InventoryMovementType.Adjustment, InventoryReasons.StockCount, countedQuantity - before.OnHand);
+    }
+
+    /// <summary>Holds units for an order line. They stay on hand. Refused if fewer units are available.</summary>
+    public static StockDecision Reserve(StockBalance? current, int quantity)
+    {
+        Require(InventoryRules.IsValidUnitCount(quantity), quantity);
+        if (current is not { } before) return StockDecision.Refused(StockRefusal.NotConfigured);
+        return quantity > before.Available
+            ? StockDecision.Refused(StockRefusal.QuantityExceedsStock)
+            : StockDecision.Accepted(new StockChange(InventoryMovementType.Reserved, null, before, new StockBalance(before.OnHand, before.Reserved + quantity)));
+    }
+
+    /// <summary>Makes the units of an order line available again. They were reserved, so nothing is refused: too few are an error.</summary>
+    public static StockChange Release(StockBalance current, int quantity, string reason)
+    {
+        Require(InventoryRules.IsValidUnitCount(quantity) && quantity <= current.Reserved, quantity);
+        Require(InventoryReasons.ForRelease, reason);
+        return new StockChange(InventoryMovementType.Released, reason, current, new StockBalance(current.OnHand, current.Reserved - quantity));
+    }
+
+    /// <summary>The units of an order line leave the shop: fewer on hand and fewer reserved, so the available units stay the same.</summary>
+    public static StockChange Dispatch(StockBalance current, int quantity)
+    {
+        Require(InventoryRules.IsValidUnitCount(quantity) && quantity <= current.Reserved, quantity);
+        return new StockChange(InventoryMovementType.Dispatched, null, current, new StockBalance(current.OnHand - quantity, current.Reserved - quantity));
     }
 
     private static StockDecision Change(StockBalance? current, InventoryMovementType type, string? reason, int delta)

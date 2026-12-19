@@ -28,9 +28,11 @@
   owners; doc 28 §19.9), is accepted. Part 5.1, the read-only stock
   details in the Admin Portal (overview and movement history, §22), is accepted, with its browser smoke check (5.1.1).
   Part 5.2, the portal's opening stock and stock receipt forms (§23), is accepted, with its cross-tab and
-  conflict-recovery correction. Part 5.3, the portal's stock adjustment and stock write-off forms (§24), is implemented
-  and tested (2026-12-18) and awaits its review. **The physical count form does not exist in the portal yet.** Part 5 is
-  not complete.
+  conflict-recovery correction. Part 5.3, the portal's stock adjustment and stock write-off forms (§24), is accepted.
+  Part 5.4, the portal's physical stock count and reconciliation (§25), is accepted. Part 5.5, the end-to-end test of the
+  inventory portal against the real Admin API in the Test environment (§26), is done (2026-12-18) and awaits its review.
+  Phase 6 stage A, the order actions without stock effect (§27), is complete and accepted for development (2026-12-19). Stage B: steps B1 (migration and database proofs), B2 (reservation rules and transaction service) and B3 (order actions with reserved stock, dispatch) are accepted, as is step B4 (expiry worker); step B5 (stock history API and portal) is implemented and awaits review.
+  Inventory is **not** production-ready: reservations (M4), Checkout integration and the release prerequisites in §26.3 are open.
   Quantities must be JSON numbers: `"5"` and fractions are refused. Two flaky MySQL tests were stabilised without weakening them: a count test's
   data, and per-test root connections in the runtime grants tests. Final validation: every suite is green, and the inventory set passed 229/229
   three times in a row (doc 28 §19.9).
@@ -138,8 +140,8 @@ mobile/src/
 | Identity | Mostly done | Roles come from `user_roles` (JWT role claims, `/me` `roles`); admin OTP login; first-admin bootstrap command (§11). `User.IsActive` is checked only by the admin login, not by customer login or refresh. `MaxSessionsPerUser` and `RefreshTokenIdleLifetime` are unused. `RefreshRequest.DeviceId` is ignored. No production OTP/SMS provider (`DevelopmentOtpProvider` refuses outside Dev/Test). |
 | Customer | Partial | Addresses only. No profile, settings, favorites or support. |
 | PoojaSamagri (shop/product) | Managed (2026-12-15) | Administrators manage shops (§18–§20), categories and products (§16, §17); shop owners manage the products of their own shops. For customers the catalog is read-only, and its `LIKE` search does not escape `%`/`_`. |
-| Inventory | **Started** (2026-12-16) | Step 1 and parts 1–3A of step 2: rules, three tables and the transaction infrastructure (doc 28 §19.1). Opening stock, stock receipts, adjustments, write-offs and physical stock counts (parts 3B.1–3B.4, doc 28 §19.4–§19.8) are accepted. Their Admin API endpoints and the two reads (part 4, §19.9) are accepted. The migrations are **not applied to any development database** (§21). The portal reads stock and history (part 5.1, §22, accepted) and sets opening stock and records receipts (part 5.2, §23, accepted), and records adjustments and write-offs (part 5.3, §24, awaiting review); it has no count form yet. Checkout does not look at the inventory: there is no stock reservation, so concurrent checkouts can still oversell. |
-| Order | Partial | Orders stay `Pending` forever: no payment and no transitions. Delivery fee and tax are hard-coded to 0. |
+| Inventory | **Started** (2026-12-16) | Step 1 and parts 1–3A of step 2: rules, three tables and the transaction infrastructure (doc 28 §19.1). Opening stock, stock receipts, adjustments, write-offs and physical stock counts (parts 3B.1–3B.4, doc 28 §19.4–§19.8) are accepted. Their Admin API endpoints and the two reads (part 4, §19.9) are accepted. The migrations are **not applied to any development database** (§21). The portal reads stock and history (part 5.1, §22, accepted) and sets opening stock and records receipts (part 5.2, §23, accepted), records adjustments and write-offs (part 5.3, §24, accepted), and records physical stock counts (part 5.4, §25, awaiting review). Checkout does not look at the inventory: there is no stock reservation, so concurrent checkouts can still oversell. |
+| Order | Partial | Staff can confirm, process, mark ready and cancel; customers can cancel while `Pending` (Phase 6 stage A, §27, accepted 2026-12-19, uncommitted). No stock effect, dispatch, expiry or payment yet, and no order pages in the portal or app for these actions. Delivery fee and tax are hard-coded to 0. |
 | Pandit | Read-only | Slots come from the dev seeder only. No availability rules or exceptions, no reviews. |
 | Booking | **Missing** | No reservation, hold, state machine or `bookings` table. `booking_slots` has no unique (pandit, start) constraint and no row version. |
 | Payment | **Missing** | No Stripe, payments tables or webhooks. |
@@ -208,7 +210,7 @@ Ordered by severity. `[fixed-uncommitted]` marks items addressed in the working 
 ### Testing / CI / hygiene
 - CI workflow is not at the git root, and its integration job has no MySQL/Redis service containers.
 - No E2E tests (no Detox or Maestro).
-- `/health/ready` has no DB or Redis checks.
+- `/health/ready` has no DB or Redis checks. Since Phase 6 step B4 the customer API reports its expiry worker there.
 - Committed artifacts that should be removed and ignored:
   - `backend/.vs/`
   - `backend/tests/*/TestResults/*.trx` (dated 2026-09; stale)
@@ -1302,7 +1304,7 @@ changed, and no API was run for this part: every test, including the real-browse
 | Real browser (Chromium via Playwright, Vite dev server, two tabs in one context, all `/api/v1/` requests mocked) | 46/46 checks passed in three consecutive runs, no unmocked request: shared storage, simultaneous confirmation sends one request, pending state in both tabs, other tab cannot delete or resend, resend uses the original key and body, closed tab releases the lock, conflict review keeps and archives the original, stale form needs fresh confirmation. Evidence: `test-results/browser-inventory/20261218_153918_part-5-2-crosstab/` |
 | Real browser against the Admin API | not done; not authorised for this part |
 
-## 24. E-commerce Admin Phase 2, Inventory: part 5.3, stock adjustments and write-offs in the portal (2026-12-18, implemented and tested, awaiting review)
+## 24. E-commerce Admin Phase 2, Inventory: part 5.3, stock adjustments and write-offs in the portal (2026-12-18, accepted)
 
 Frontend only. Design reference: doc 28 §6.2, §6.3, §10.1, §10.3, §10.5, §11, §19.6 and §19.7. No backend file, API contract, migration or
 database was changed, no API, database, Redis or Docker was started, and doc 28 was not edited: the backend contract and the document
@@ -1361,3 +1363,168 @@ which is what the backend does and what the portal follows.)
 | `npm run build` | succeeds; the known chunk-size warning (bundle 1,103.37 kB, gzip 344.22 kB; was 1,088.77 kB / 339.81 kB) |
 | Real browser (Chromium 1255 via Playwright 1.65.1 in the scratchpad, Vite dev server, two tabs in one context, all `/api/v1/` requests mocked, proxy to a dead port) | 64/64 checks passed in three consecutive runs, no unmocked request: concurrent adjustment/receipt and write-off/adjustment, every operation type locking the other tab, key-checked storage, 503 then resend from the other tab, closed tab, conflict review and archive, reserved refusal in the form and from the server, entire unreserved write-off, history filter and pagination, owner route at 768 px, no Web Locks. Evidence: `test-results/browser-inventory/20261218_162237_part-5-3-adjust-writeoff/` |
 | Real browser against the Admin API | not done; not authorised for this part |
+
+## 25. E-commerce Admin Phase 2, Inventory: part 5.4, physical stock count in the portal (2026-12-18, accepted)
+
+Frontend only. Design reference: doc 28 §6.3, §6.5, §10.1, §10.3, §11, §13.2 and §19.8; backend `InventoryAdministrationService.CountStockAsync`,
+`StockCountDto`, `StockCountRecordDto` and `EntityVersion`. No backend file, API contract, migration or database was changed; no API,
+database, Redis or Docker was started; doc 28 was not edited, because the frontend and backend contracts agree (checked before coding).
+
+- **Where.** In the stock drawer, for both roles: **Physical stock count**, next to the other actions, only for a configured product
+  (never for `not_configured`). Code: `admin/src/features/inventory/StockCountDialog.tsx`; shared pieces extended in `types.ts`, `api.ts`,
+  `pendingOperations.ts`, `useStockOperation.ts`, `stockRules.ts`, `StockChangeDialog.tsx` (per-code refusal notices, fields emptied for a
+  recount), `PendingOperationNotice.tsx`, `ConflictReview.tsx`, `InventoryDrawer.tsx`, `format.ts`.
+- **Routes and headers.** Administrators: `POST /api/v1/admin/inventory/{productId}/stock-count`; shop owners:
+  `POST /api/v1/partner/shops/{shopId}/inventory/{productId}/stock-count` with the shop of their product list. Both `Idempotency-Key` and
+  `If-Match`. Body exactly `{ countedQuantity, note }` (JSON integer, note or null): no unit, expected quantity, type, reason, batch,
+  `acceptShortage` or supplier field; the unit is the record's.
+- **If-Match.** The ETag of the stock detail read under the product lock right before the key is created (the server's `"v1-<ticks>"`),
+  or `"<version>"` from the body where the header cannot be read or is not an entity tag. It is stored with the request and sent unchanged on
+  every retry.
+- **Form.** Read-only "Recorded in Dharma (as last read)": product, unit, expected on hand, reserved, available, stock status, stock version,
+  with "The expected quantity is the current quantity recorded in Dharma. Enter the quantity physically counted in the shop." Counted
+  quantity: whole number 0–1,000,000; 0 only when typed (missing gives the server's "Counted quantity is required. Enter 0 if the shelf is
+  empty."); fractions, negatives, signs, exponents, separators and other scripts' digits refused, never rounded. Note: required for any
+  difference (server's wording "Explain the difference in a note: 100 units were expected and 96 were counted.") and for an administrator
+  in a partner-operated shop even without one; ≤ 500 characters, no phone numbers or email addresses (shared rules).
+- **Preview and confirmation.** A polite live region gives expected, counted and the signed difference, and in words "Stock will
+  increase by N packs" / "Stock will decrease by N packs" / "No stock adjustment is required. The physical count will still be recorded."
+  The confirmation lists product, unit, expected on hand, physical count, difference (with the words), reserved ("not changed"), on hand and
+  available afterwards (estimate), the version counted against, and the note. Nothing is updated before the server answers.
+- **Version.** At confirmation the stock is read again under the lock. If its version changed, nothing is created or sent: the confirmation
+  is rebuilt with the new expected quantity and difference and must be confirmed again; if the new stock makes the count fall below the
+  reserved units, or turns an unexplained count into one with a difference, the form returns with the reason. A `412 version_mismatch` is
+  definitive: nothing is kept, the stock is read again, the form explains that nothing was recorded, empties the counted quantity and asks
+  for a new count, which is a new request (new key, new If-Match) only when confirmed. Nothing is resent by itself. `428
+  precondition_required` is explained the same way. A count without a difference keeps the version, so several such counts in a row (or
+  from two tabs) at the same version are all recorded, each with its own key.
+- **Reserved stock.** A count below the reserved units is refused at Review and in the preview ("The count cannot be lower than the 20
+  packs reserved for orders…"); exactly the reserved units are allowed. The server's `409 quantity_exceeds_stock` is shown on the counted
+  quantity and nothing is kept. No optimistic update, no shortage workflow.
+- **Success.** The drawer shows the server's count record: "Stock count recorded: 100 expected, 96 counted, difference −4 packs. On hand is
+  now 96 packs, 76 available. Count record count-…. Stock version …." Without a difference: "Stock count recorded with no stock change: …
+  No movement was written and the stock version is unchanged. Count record …". The stock and the history are read again.
+- **Request keys, tabs and recovery.** No new mechanism: the count is a fifth record type of the same store
+  (`…pending:v1:{user}:{scope}:{product}:stock-count`, earlier records stay readable) with the same single Web Lock per user, shop and
+  product and the same five-slot check, so an unresolved change of any kind locks all five actions, in every tab. A count record holds the
+  key, the exact body, operation, product, scope, user, the original If-Match, creation time and the last failure's status, code and support
+  reference; no token. A record that would not read back (for example a bad If-Match) is never created. After no answer, `408`, `429`,
+  `409 inventory_busy`, `500` or `503 inventory_outcome_unknown`, Send again repeats the stored key, body and If-Match with **no client
+  version check**: the server looks the key up before it compares the version (doc 28 §13.2), so a count it already saved is answered
+  with its first result even though the stored If-Match is no longer current. Fails closed without Web Locks or writable site storage.
+- **Key conflict.** `409 idempotency_conflict` goes to the shared review (no Dismiss): key, counted quantity, If-Match, confirmation time
+  and support reference; the current stock; the latest adjustments (`type=adjustment`) with stock-count adjustments marked "Stock count
+  adjustment" apart from ordinary ones; and the statement that a count without a difference writes no movement, so a missing movement does
+  not show the count failed. Acknowledgement required, then archived with key, body and If-Match; no replacement key, no new endpoint.
+
+### 25.1 Tests (2026-12-18)
+
+| Check | Result |
+|---|---|
+| New unit tests | `inventory/stockCountRules.test.ts` (31): counted quantity (0 only typed, missing, fractions, signs, exponents, separators, other scripts' digits, range, no rounding); note rules (difference, partner-shop administrator with and without difference, contact details, length); exact body; reserved limit incl. exactly reserved; preview wording; stored count record (fifth operation, key/body/If-Match kept, no secret, refused without a valid If-Match or with an invalid body); API: exact URL, body, `Idempotency-Key` and `If-Match` on both routes, `StockCountDto` with `count` and empty `movements`, ETag fallback |
+| New component tests | `inventory/StockCount.test.tsx` (28): not offered without opening stock; offered to both roles; read-only figures and only two inputs; empty and 5 invalid counts; preview for increase, decrease and none; note for a difference and for a partner-shop administrator; reserved refusal and exactly reserved; confirmation rows, key and If-Match, stock and history read again; owner route with 0; weak ETag kept and invalid ETag replaced by the body's version; zero-difference success; two zero-difference counts with different keys and the same If-Match; stale version rebuilds the confirmation; stale stock requiring a note returns to the form; 412 (nothing kept, field emptied, re-read, no resend, recount with new key and If-Match); 428; server reserved refusal; 503 then Send again with identical key, body and If-Match although the stock now reads another version; network failure kept across a reload; key conflict review (zero-difference statement, stock-count vs ordinary adjustments, archive); lock held elsewhere; no Web Locks |
+| Two-tab tests | `inventory/crossOperationTabs.test.ts`: the scripted server now also applies the count rules (key before If-Match, 412, 428, zero difference keeps the version); 15 new tests: count vs receipt, adjustment, write-off and another count; count vs opening stock; If-Match of the read under the lock; three zero-difference counts at one version; lost answer recovered from another tab with the stale original If-Match, recorded once; 412 on retry with nothing resent; stale count without a key; closed tab; conflict archived once with If-Match; foreign record kept; reserved refusal and exactly reserved; no storage. Existing tests now cover five operations (28 in all) |
+| Mutation checks | sending a current version instead of the stored If-Match on retry fails 20 tests; ignoring the detail's ETag fails 1; file restored and verified byte for byte |
+| Regression | all 427 earlier tests passing |
+| `npm test` (full suite, run twice, with console output) | 46 files, 501/501 passed both times; no `stderr` output |
+| Typecheck, lint (`--max-warnings 0`), `format:check` | clean |
+| `npm run build` | succeeds; the known chunk-size warning (bundle 1,111.58 kB, gzip 346.29 kB; was 1,103.37 kB / 344.22 kB: +8.21 kB, +2.07 kB gzip) |
+| Real browser (Chromium 1255 via Playwright 1.65.1 in the scratchpad, Vite dev server, two tabs in one context, all `/api/v1/` requests mocked by a server following the count rules, proxy to a dead port) | 72/72 checks passed in three consecutive runs, no unmocked request: form, preview and confirmation; count vs receipt, adjustment, write-off, another count and opening stock; stale count needing a note; two zero-difference counts at one version; key-checked storage; 503 then resend from the other tab with the original If-Match, recorded once; closed tab; real 412 with recount; zero-difference key conflict review and archive; reserved in the form and from the server; owner route at 768 px; no Web Locks; no storage. Evidence: `test-results/browser-inventory/20261218_165341_part-5-4-stock-count/` |
+| Real browser against the Admin API | not done; not authorised for this part |
+
+## 26. E-commerce Admin Phase 2, Inventory: part 5.5, end-to-end test against the real Admin API (2026-12-18, awaiting review)
+
+This is the first run of the inventory portal against the real backend. Requests went from real Chromium to the Vite dev server
+(`localhost:5173`, same-origin `/api` proxy) and on to `Dharma.Admin.Api` in the **Test** environment (`127.0.0.1:5100`, no launch
+profile). The API used a dedicated database, `dharma_e2e_inventory_20261218_170520`, on the isolated MySQL test server (3307, UUID verified),
+and the isolated Redis (6380). Every operation was confirmed in that database.
+
+**Nothing was changed:** no frontend or backend code, API contract, migration, Development database, Docker container or `Dharma.Api`. Doc 28 was not
+edited, because no contract discrepancy was found. Evidence (README, screenshots, `results.json`, `network.json`):
+`test-results/browser-inventory/20261218_192408_part-5-5-e2e/`.
+
+- **Setup.**
+  - The 16 existing migrations were applied to the E2E database only: `dotnet ef … --connection`, with the connection variable set and checked.
+  - The Test API was identified by its log line, by the admin session row in the E2E database (ruling out the in-memory fallback), and by its outbound connections (only 3307 and 6380).
+  - Synthetic data went through the real API: shops, products, stock operations, and `POOJA_SHOP` assigned with `If-Match`.
+  - Documented direct fixtures, used only where no API exists:
+    - the owners' and the customer's user rows (sign-up exists only in `Dharma.Api`);
+    - reserved quantities on 4 products (reservations, M4, are **not** implemented);
+    - one session revocation (`sessions.State`).
+- **Results.**
+  - API contract checks: 32/32.
+  - Admin browser run: **92/92**. Overview; opening stock including 0; receipts with a lost answer re-sent under the same key, the database proving one commit; adjustments and write-offs with form and server refusals (409 audited `Denied`); counts +/−/0 (a zero difference gives `MovementId` NULL and an unchanged version); 428; real 412; below reserved; movement history (types, signs, actor names, pagination, type and date filters, from inclusive and to exclusive at exact timestamps); six cross-tab pairs; a lost count answer re-sent from the other tab with the stale original `If-Match` and replayed once; a real `idempotency_conflict` on a zero-difference count, reviewed and archived; a foreign record kept.
+  - Shop owner: 30/34. Own products only; all five operations on the partner route; no actor names; cross-shop, other-owner, Dharma-shop and admin-route requests refused (404/403) with nothing written; the customer refused (code suppressed, verification 401). The 4 failed checks were test-design errors, explained in the README and re-tested.
+  - Session re-test: **9/9**. Token renewal after a real expiry (401 → one refresh → retry), and sign-out after revocation.
+  - Network: same origin only, nothing to port 5000, UUID `Idempotency-Key` on every change, `If-Match` on counts only, `ETag` equal to the body version, problem+json errors. No console errors or React warnings.
+  - A first admin attempt failed on script errors only (the database stores `client:` + SHA-256 of user, operation and key, not the raw key). All of its writes were re-verified in the database. It is kept in the evidence.
+- **Frontend defects found:** none functional. Cosmetic and pre-existing: quantities of 1 read "1 packs" in some messages and lists. Not changed in this part.
+
+### 26.1 Tests (2026-12-18)
+
+| Check | Result |
+|---|---|
+| Real Chromium, admin (two tabs) | 92/92 (final run, fresh not-configured products) |
+| Real Chromium, shop owner and customer | 30/34 (4 test-design failures, explained; re-tested below) |
+| Real Chromium, session expiry and revocation | 9/9 |
+| API contract checks (no browser) | 32/32 |
+| `npm test` (full suite) | 46 files, 501/501 |
+| Typecheck, lint (`--max-warnings 0`), `format:check` | clean |
+| `npm run build` | succeeds; bundle 1,111.58 kB, gzip 346.29 kB, the same as Part 5.4 (no frontend change); the known chunk-size warning |
+| Backend (isolated MySQL 3307 / Redis 6380, after the Test API was stopped) | full rebuild `--no-incremental -warnaserror`: 0 warnings, 0 errors. Unit 765/765; Architecture 27/27; Admin API 384 passed, 1 skipped (the existing skip); Integration 119/119 (`-m:1`); inventory MySQL regression set 229/229 |
+
+### 26.2 Findings for review (not changed)
+
+- **Access-token clock skew.** The Admin API does not set `TokenValidationParameters.ClockSkew`, so ASP.NET's default of 5 minutes applies. An access token with a 10-minute lifetime is accepted for up to about 15 minutes (measured: accepted 10 s after `exp`, refused 15 s after `exp` + 5 min). Revocation is not affected, because the session is checked on every request (refused at once). A backend decision; not changed.
+- **Cross-origin `ETag`.** The CORS policy exposes only `X-Correlation-ID` and `Retry-After`. Through the same-origin proxy, `ETag` was always readable and matched the body. A deployment with the portal on another origin needs `ETag` exposed, or relies on the body's `version` (doc 28, part 5.1 note). An environment consideration.
+- **Synthetic shops created inactive.** The portal says so ("This shop is inactive"); inventory is unaffected. Data only.
+
+### 26.3 Open before release
+
+- The correlation id on the log line of unhandled exceptions (host-wide; a separate release prerequisite, still open).
+- Reservations (M4) and Checkout integration: without them, the Checkout oversell risk recorded in doc 28 remains.
+- A decision on the clock skew (§26.2) and on exposing `ETag` for a cross-origin deployment.
+- The inventory migrations are still not applied to the development database (§21).
+
+## 27. E-commerce Admin Phase 2, Inventory: Phase 6 stage A, order actions (2026-12-19, complete, accepted for development)
+
+Confirm, start processing, ready and cancel for staff (`api/v1/admin/orders/{id}` and `api/v1/partner/shops/{shopId}/orders/{id}`), and the customer's
+cancellation while `Pending` (`POST /api/v1/orders/{id}/cancel`). With an order version (`ETag`/`If-Match`), durable `Idempotency-Key` records and
+staff audit. No action changes stock. Design, deviations and test results: [28 §20](architecture/28-inventory-management.md).
+
+- Migration `20261218195916_AddOrderActions` (`orders.Version`, `order_action_requests`): isolated test server only, **not** applied to development.
+- Existing tests changed: the state machine allows `ReadyForDelivery → Cancelled` (T9); the pre-migration seed writes orders with SQL, because the
+  model now has a column the old schema lacks; the stock-count model test no longer expects its migration to be the last.
+- Tests (isolated MySQL 3307 / Redis 6380): Unit 783, Architecture 30, Admin API 411 passed and 1 skipped, Integration 121 passed.
+- **Accepted for development on 2026-12-19.** Uncommitted. This is not a release approval: stage A must not be released without stages B and C.
+- Stage B (reservations, release, dispatch, expiry): [28-stage-b-reservation-design.md](architecture/28-stage-b-reservation-design.md).
+  Design and migration approved on 2026-12-19.
+  - **Approved:** D1 immutable reservations with their state from the ledger; D2 the worker closes `Pending` orders of inactive shops;
+    D3 whole-order dispatch by administrators and owners, duplicates refused; D4 reservations and releases hidden in the stock history by default;
+    D5 `order_status_history` append-only.
+  - **Step B1 implemented and accepted:** migration `20261219050736_AddInventoryReservations`, append-only protection of reservations, order actions
+    and order history, and a guard in `AddOrderActions.Down`. Isolated test server only, **not** applied to development; uncommitted.
+  - All proofs R1–R18 passed on MySQL. One CHECK needed `IS TRUE` around the approved expression (MySQL error 3812).
+  - Tests: Unit 804, Architecture 30, Admin API 445 passed and 1 skipped, Integration 121 passed. Evidence: `test-results/stage-b1/20261219_104515/`.
+  - **Careful:** `Dharma.Api` applies pending migrations when it starts in Development, so starting it from this branch applies this one too.
+  - **Step B2 implemented and accepted:** `IOrderInventory` (reserve, state, release, dispatch), its store and the transaction lock registry. It only
+    stages changes in the caller's transaction. Called by the order actions since step B3. Uncommitted.
+  - Tests for B2: 36 new MySQL cases including races, 12 unit, 2 architecture. Suites: Unit 816, Architecture 32, Admin API 481 passed and 1 skipped,
+    Integration 121 passed. Evidence: `test-results/stage-b2/20261219_121311/`. Details: design §18.
+  - **Step B3 accepted:** confirming needs reserved stock and, after the deadline, expires the order (`409 order_expired`); cancelling releases the
+    stock; new dispatch endpoints for administrators and shop owners deduct it. Notes of cancellations are checked for contact details. No schema change. Uncommitted.
+  - Tests for B3: 46 new MySQL cases, 3 over HTTP, 1 through the customer API, 9 unit. Suites: Unit 825, Architecture 32, Admin API 530 passed and 1 skipped,
+    Integration 122 passed. Evidence: `test-results/stage-b3/20261219_131140/`. Details: design §19.
+  - Administrators would have seen customer names in the stock history of cancelled orders (design §19.4); fixed in step B5.
+  - **Step B4 accepted:** `ReservationExpiryWorker` in `Dharma.Api` closes pending orders past their deadline and pending orders of inactive shops, and
+    releases their stock, once, also with several instances. It shares its rule with the late confirmation. On by default, off in Development and Test. Health check
+    `reservation-expiry` on `/health/ready` (*Degraded*, HTTP 200). No migration. Uncommitted.
+  - Tests for B4: 48 new MySQL cases, 28 for worker, health and host, 3 architecture rules. Suites: Unit 825, Architecture 35, Admin API 578 passed and 1 skipped,
+    Integration 150 passed. Evidence: `test-results/stage-b4/20261219_160109/`. Details: design §20.
+  - **Step B5 implemented, awaiting review:** the existing movement history (Admin and Partner API, portal tab) includes the movements of orders. `reserved` and
+    `released` are hidden unless `includeReservations=true`, and as `type` without it are `400 inventory_query_invalid`; `dispatched` is always visible. No customer is
+    ever named; entries carry the order id and number only. Unknown stored types are answered as `unknown` instead of `500`. Portal switch "Show reservations".
+    No migration, uncommitted.
+  - Tests for B5: 7 new MySQL cases over HTTP, 9 unit, 1 architecture, 11 portal, 76 browser checks. Suites: Unit 834, Architecture 36, Admin API 585 passed and 1 skipped,
+    Integration 150, portal 512 passed. Evidence: `test-results/stage-b5/20261219_164841/`. Details: design §21.
+- Stage C (cart and checkout): not started.

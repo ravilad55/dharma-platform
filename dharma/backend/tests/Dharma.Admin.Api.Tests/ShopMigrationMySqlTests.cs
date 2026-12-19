@@ -796,8 +796,12 @@ internal static class PreMigrationData
                 .ToList();
             partnerOrder = orders[1].Id;
             db.Carts.AddRange(carts);
-            db.Orders.AddRange(orders);
             await db.SaveChangesAsync();
+            // Orders are written with the columns they had before the shop migration: the model has gained columns since
+            // (orders.Version, doc 28 §20.2) that the earlier schema does not have.
+            foreach (var order in orders)
+                await db.Database.ExecuteSqlInterpolatedAsync(
+                    $"INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ({order.Id}, {order.OrderNumber}, {order.CustomerId}, {order.ShopId}, {(int)order.Status}, {order.Currency}, {order.Subtotal}, {order.TaxAmount}, {order.DiscountAmount}, {order.DeliveryFee}, {order.TotalAmount}, {order.CreatedAtUtc}, {order.UpdatedAtUtc})");
 
             foreach (var cart in carts)
                 db.CartItems.Add(new CartItemRecord

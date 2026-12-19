@@ -50,6 +50,29 @@ public sealed class InventoryMovementRecord
     public string RequestFingerprint { get; set; } = string.Empty;
     public string CorrelationId { get; set; } = string.Empty;
     public DateTimeOffset OccurredAtUtc { get; set; }
+    /// <summary>The order, exactly for <c>Reserved</c>, <c>Released</c> and <c>Dispatched</c>.</summary>
+    public Guid? OrderId { get; set; }
+    /// <summary>The quantity of the order's reservation, set together with <see cref="OrderId"/>. Part of the foreign key, so a movement cannot have another quantity.</summary>
+    public int? OrderQuantity { get; set; }
+    /// <summary>
+    /// Calculated by MySQL: 1 for <c>Reserved</c>, 2 for <c>Released</c> and <c>Dispatched</c>, otherwise null. Unique with the order and
+    /// the product, so a reservation is either released or dispatched, once (doc 28-B §5).
+    /// </summary>
+    public int? OrderStockPhase { get; private set; }
+}
+
+/// <summary>
+/// A row of <c>inventory_reservations</c>: the units one order line holds. Never changed and never deleted. Whether they are still held
+/// follows from the ledger: there is a <c>Reserved</c> movement and neither a <c>Released</c> nor a <c>Dispatched</c> one (doc 28-B §4).
+/// </summary>
+public sealed class InventoryReservationRecord
+{
+    public Guid OrderItemId { get; set; }
+    public Guid OrderId { get; set; }
+    public Guid ProductId { get; set; }
+    /// <summary>The ordered quantity; the foreign key to the order line compares it.</summary>
+    public int Quantity { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
 }
 
 /// <summary>

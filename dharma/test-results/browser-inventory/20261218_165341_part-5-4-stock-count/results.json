@@ -1,0 +1,362 @@
+[
+  {
+    "name": "1. Web Locks present in tab A",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "1. tabs share localStorage",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "1. count offered for configured stock in both tabs",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. recorded figures: product, unit, expected, reserved, available, status, version",
+    "ok": true,
+    "detail": "Recorded in Dharma (as last read) Product Clay diya Unit Pack Expected on hand 100 packs Reserved for orders 20 packs Available 80 packs Stock status In stock Stock version v1"
+  },
+  {
+    "name": "2. explanation of the expected quantity",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. only counted quantity and note can be entered",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. empty count refused, not read as 0",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. fraction refused",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. preview: increase in words",
+    "ok": true,
+    "detail": "Expected 100 packs, counted 103 packs. Difference: +3 packs. Stock will increase by 3 packs."
+  },
+  {
+    "name": "2. preview: no difference still recorded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. preview: decrease in words",
+    "ok": true,
+    "detail": "Expected 100 packs, counted 96 packs. Difference: −4 packs. Stock will decrease by 4 packs."
+  },
+  {
+    "name": "2. a difference needs a note, in the server's words",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. confirmation: product, unit, expected, count, difference, reserved, estimate, version, note",
+    "ok": true,
+    "detail": "Confirm stock count The counted quantity replaces the recorded one. The figures after the count are an estimate from the stock as last read: nothing has been recorded yet. The count is sent with the stock version it was made against; if the stock changes before it arrives, nothing is recorded and you count again. Product Clay diya Unit Pack Expected on hand 100 packs Physical count 96 packs Differ"
+  },
+  {
+    "name": "2. nothing sent before confirmation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. receipt tab refused while the count holds the lock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. other tab shows the count as handled elsewhere",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. count POST: admin route, exact body, UUID key, If-Match of the counted version",
+    "ok": true,
+    "detail": "{\"countedQuantity\":96,\"note\":\"Four packs missing from the back shelf\"} \"v1\""
+  },
+  {
+    "name": "2. count recorded with count record and new version",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. stale receipt confirmation asks again; nothing sent",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. receipt recorded after the fresh confirmation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "2. ledger: a stock_count adjustment and a receipt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. adjustment refused while the count is sent",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "3. count recorded (+2)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. count refused while the write-off is sent",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. stale count returns to the form: now differs, note required; nothing sent",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "4. a fresh review against the current stock shows no difference",
+    "ok": true,
+    "detail": "Confirm stock count The counted quantity replaces the recorded one. The figures after the count are an estimate from the stock as last read: nothing has been recorded yet. The count is sent with the s"
+  },
+  {
+    "name": "5. second count refused while the first is sent",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. zero-difference count recorded with no stock change; version kept",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. the other tab's zero-difference count is recorded too, without re-confirming",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. two counts: different keys, same If-Match, no movement, version kept",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "5. count button still enabled after zero-difference counts",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. no count before opening stock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. opening stock in A locks B",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. B then offers the count",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "6. count against the new opening stock recorded, If-Match of the new version",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. stored count: key, exact payload, operation, product, scope, user, If-Match, time; no token",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "7. the count's success did not remove another request's record",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. A shows the count as not confirmed, with support reference and If-Match",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. the count was committed: version moved on the server",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. B shows the same unresolved count; all five actions locked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. resend: same key, body and the original (now stale) If-Match; answered from the key",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. recorded once",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "8. A unlocks too",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "9. B sees A's count as handled elsewhere",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "9. after A closed, B offers Send again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "9. B resent A's key, body and If-Match; recorded once",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "10. 412 explained; nothing recorded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "10. counted quantity cleared for a fresh count",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "10. new figures read again (102)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "10. nothing kept, nothing resent",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "10. the recount is a new request: new key, new If-Match",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. conflict needs review; no Send again or Dismiss",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. B locked by the conflict too",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. review: key, payload, If-Match, time, support reference",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. review explains zero-difference counts leave no movement and never says the count failed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. stock count adjustments marked apart from ordinary ones",
+    "ok": true,
+    "detail": "Latest adjustments in the movement history Adjustments recorded by a stock count are marked \"Stock count adjustment\"; the others are ordinary adjustments. #9 · Dec 18, 2026, 4:53 PM · Ordinary adjustment +3 packs · on hand after 101 · Found #8 · Dec 18, 2026, 4:53 PM · Stock count adjustment −4 packs · on hand after 98 · Stock count · note: Four packs missing #7 · Dec 18, 2026, 4:53 PM · Stock cou"
+  },
+  {
+    "name": "11. movements read with type=adjustment",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. archive needs the acknowledgement",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. archived; both tabs unlock",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. archive keeps key, payload and If-Match; no token",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "11. no new request after the conflict",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "12. preview warns about reserved units",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "12. refused before sending",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "12. counting exactly the reserved units is recorded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "12. server's quantity_exceeds_stock on the counted quantity",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "13. owner count goes to the own shop's route with If-Match",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "14. without Web Locks the count is off",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "14. without usable storage the count is off",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "all count POSTs carry If-Match; no other POST does",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "count bodies are exactly { countedQuantity, note } with integers",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "no unmocked request",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "no page errors",
+    "ok": true,
+    "detail": ""
+  }
+]

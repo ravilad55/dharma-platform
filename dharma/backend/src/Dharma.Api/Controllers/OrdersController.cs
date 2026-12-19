@@ -1,4 +1,5 @@
 using Dharma.Api.Authorization;
+using Dharma.Api.Hosting;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Dharma.Order.Application;
@@ -10,7 +11,7 @@ namespace Dharma.Api.Controllers;
 [ApiController]
 [Authorize(Policy = AuthorizationPolicies.CustomerOnly)]
 [Route("api/v1/orders")]
-public sealed class OrdersController(IOrderCheckoutService checkoutService, IOrderHistoryService orderHistoryService) : ControllerBase
+public sealed class OrdersController(IOrderCheckoutService checkoutService, IOrderHistoryService orderHistoryService, IOrderActionService orderActions) : ControllerBase
 {
     [HttpPost]
     [ProducesResponseType(typeof(OrderCreatedDto), StatusCodes.Status201Created)]
@@ -55,6 +56,28 @@ public sealed class OrdersController(IOrderCheckoutService checkoutService, IOrd
             return order is null ? NotFound() : Ok(order);
         }
         catch (OrderHistoryException exception) { return Problem(exception.Code, exception.Status, exception.Message, "Order could not be retrieved"); }
+    }
+
+    /// <summary>
+    /// The customer cancels their own order while it is still <c>Pending</c> (doc 28 §20, B4); never after confirmation (B1). Requires
+    /// <c>Idempotency-Key</c>; a repetition returns the first answer. No body and no <c>If-Match</c>.
+    /// </summary>
+    [HttpPost("{orderId:guid}/cancel")]
+    [ProducesResponseType(typeof(OrderActionDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> Cancel(Guid orderId, [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await orderActions.CancelByCustomerAsync(OrderActionAccess.Customer(this.GetAuditActor()), orderId, idempotencyKey, cancellationToken);
+            Response.Headers.ETag = $"\"{result.Version}\"";
+            return Ok(result);
+        }
+        catch (OrderActionException exception) { return Problem(exception.Code, exception.Status, exception.Message, "Order cancellation could not be completed"); }
     }
 
     private ObjectResult Problem(string code, int status, string detail, string title)

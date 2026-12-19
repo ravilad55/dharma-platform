@@ -1,0 +1,45 @@
+PASS O1. owner signed in; My shop products lists only the owner's products (E2E Puja Thali, E2E Tulsi Mala)
+FAIL O1. owner's shop shown
+PASS O1. role navigation: owner has My shop products, no admin Products/Shops/Access control
+--- O2
+PASS O2. owner opening stock on own shop's route, recorded as a partner change ({"path":"/api/v1/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/4f3f17b4-4b43-4cd6-90ec-3db6e0cc25eb/opening-stock","mv":[{"Type":"OpeningStock","ReasonCode":null,"OnHandDelta":12,"OnHandAfter":12,"ReferenceNumber":null,"Note":null,"ActorType":"Partner"}]})
+PASS O2. owner receipt recorded via the partner route
+PASS O2. owner adjustment recorded
+PASS O2. owner write-off recorded
+PASS O2. owner stock count via the partner route with If-Match; count record linked to a movement
+PASS O2. owner history: admin changes shown as 'Dharma administrator', own as 'Shop owner', never a name (#5 Dec 18, 2026, 7:28 PM Adjustment +2 added 43 → 45 Stock count Two found under the counter, E2E Shop owner | #4 Dec 18, 2026, 7:28 PM Damage −1 removed 44 → 43 Broken Shop owner | #3 Dec 18, 2026, 7:28 PM Adjustment −1 removed 45 → 44 Entry error Typed one too many, E2E Shop owner)
+PASS O2. partner movement API returns no actor names (200 5)
+--- O3
+PASS O3. owner refused: other owner's shop and product (404 shop_not_found) (/partner/shops/89d2b4ba-570b-4c56-8792-50db6c27a3e6/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7)
+PASS O3. owner refused: other owner's product through own shop (404 product_not_found) (/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7)
+PASS O3. owner refused: Dharma-operated product through own shop (404 product_not_found) (/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/e18449e5-9521-4032-9004-58ff9a3ecd72)
+PASS O3. owner refused: Dharma-operated shop (404 shop_not_found) (/partner/shops/45058d43-8795-4353-9961-94a5ce3a5ce0/inventory/e18449e5-9521-4032-9004-58ff9a3ecd72)
+PASS O3. owner refused: admin inventory route (403 ) (/admin/inventory/6a6f5661-40b5-4186-bd3e-64570cc7c637)
+PASS O3. owner refused: other owner's movement history (404 shop_not_found) (/partner/shops/89d2b4ba-570b-4c56-8792-50db6c27a3e6/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7/movements)
+PASS O3. owner write refused: receipt on the other owner's product in their shop (404 shop_not_found); nothing written (/partner/shops/89d2b4ba-570b-4c56-8792-50db6c27a3e6/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7/receipts)
+PASS O3. owner write refused: receipt on a Dharma product through own shop (404 product_not_found); nothing written (/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/e18449e5-9521-4032-9004-58ff9a3ecd72/receipts)
+PASS O3. owner write refused: opening stock on the other owner's product (404 product_not_found); nothing written (/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/fe81c568-dc92-4f07-89df-7f3bff3f3af7/opening-stock)
+PASS O3. other owner's product still not configured
+PASS O3. unauthenticated request refused (401)
+--- O4
+  waiting 596 s for the owner's access token to expire
+FAIL O4. expired access token refused (200)
+  timeout waiting for refresh
+FAIL O4. portal renewed the session (/auth/refresh 200) and the request succeeded
+--- O5
+PASS O5. fixture: owner session marked Revoked in the E2E database
+PASS O5. revoked session's access token refused (401)
+  timeout waiting for signed out
+FAIL O5. portal signs out to the login page; refresh refused
+--- O6
+PASS O6. customer gets the generic challenge, but no code is sent (none printed)
+PASS O6. customer verification refused (401); still on the login page; no portal navigation
+PASS O6. request audited as Suppressed with a reason ({"Outcome":"Suppressed","Reason":"NoPortalRole"})
+PASS network: owner inventory traffic uses /partner/shops/{own shop}/ only
+PASS network: all requests same-origin through the proxy; nothing to port 5000
+PASS network: ETag equals the body version (owner)
+PASS console: no errors or React warnings (owner, customer)
+PASS token claims recorded (audience and roles only) ({"aud":"dharma-admin-api","iss":"dharma-admin-api","roles":"POOJA_SHOP","lifetimeSeconds":600})
+
+30/34 owner checks passed
+exit 1

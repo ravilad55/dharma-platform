@@ -7,12 +7,15 @@ namespace Dharma.Unit.Tests;
 
 /// <summary>
 /// The application level of the append-only protection: DharmaDbContext refuses to save a changed or deleted audit record or
-/// stock movement or count. The database level (the privileges of the runtime user) is tested in RuntimeGrantsMySqlTests.
+/// stock movement, count, reservation, order action or order history. The database level (the privileges of the runtime user) is tested in RuntimeGrantsMySqlTests.
 /// No database is used: a save that passes the guard stops in an interceptor, before any connection is opened.
 /// </summary>
 public sealed class AppendOnlyGuardTests
 {
-    public static TheoryData<string> Tables => new() { "auth_audit_events", "admin_audit_events", "inventory_movements", "inventory_stock_counts" };
+    public static TheoryData<string> Tables => new()
+    {
+        "auth_audit_events", "admin_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history"
+    };
 
     [Fact]
     public async Task AuthenticationAuditEvent_IsStillWrittenByThePublisher()
@@ -47,7 +50,13 @@ public sealed class AppendOnlyGuardTests
         await using var db = CreateContext(saves);
         var entry = db.Attach(NewRecord(table));
         // A normal change of a loaded record, found by change detection.
-        entry.Property("CorrelationId").CurrentValue = "changed";
+        var (property, value) = table switch
+        {
+            "inventory_reservations" => ("CreatedAtUtc", DateTimeOffset.UtcNow),
+            "order_status_history" => ("Actor", (object)"changed"),
+            _ => ("CorrelationId", "changed")
+        };
+        entry.Property(property).CurrentValue = value;
         Assert.Equal(EntityState.Modified, entry.State);
 
         await AssertRefusedAsync(db, saves);
@@ -65,6 +74,14 @@ public sealed class AppendOnlyGuardTests
         await AssertRefusedAsync(db, saves);
     }
 
+    /// <summary>MySQL checks no privileges on the rows that a cascade deletes, so a cascade would get around both levels.</summary>
+    [Theory, MemberData(nameof(Tables))]
+    public void NoForeignKey_DeletesTheseRowsWithTheirParent(string table)
+    {
+        using var db = CreateContext(new StopBeforeTheDatabase());
+        Assert.All(db.Model.GetEntityTypes().Single(type => type.GetTableName() == table).GetForeignKeys(), key => Assert.Equal(DeleteBehavior.Restrict, key.DeleteBehavior));
+    }
+
     private static async Task AssertRefusedAsync(DharmaDbContext db, StopBeforeTheDatabase saves)
     {
         Assert.Contains("append-only", Assert.Throws<InvalidOperationException>(() => db.SaveChanges()).Message, StringComparison.Ordinal);
@@ -80,6 +97,9 @@ public sealed class AppendOnlyGuardTests
             "admin_audit_events" => new AdminAuditEventRecord { Id = Guid.NewGuid(), CorrelationId = "c" },
             "inventory_movements" => new InventoryMovementRecord { Id = Guid.NewGuid(), ProductId = Guid.NewGuid(), ShopId = Guid.NewGuid(), MovementNumber = 1, CorrelationId = "c" },
             "inventory_stock_counts" => new InventoryStockCountRecord { Id = Guid.NewGuid(), ProductId = Guid.NewGuid(), ShopId = Guid.NewGuid(), ActorUserId = Guid.NewGuid(), CorrelationId = "c" },
+            "inventory_reservations" => new InventoryReservationRecord { OrderItemId = Guid.NewGuid(), OrderId = Guid.NewGuid(), ProductId = Guid.NewGuid(), Quantity = 1 },
+            "order_action_requests" => new OrderActionRequestRecord { Id = Guid.NewGuid(), OrderId = Guid.NewGuid(), CorrelationId = "c" },
+            "order_status_history" => new OrderStatusHistoryRecord { Id = Guid.NewGuid(), OrderId = Guid.NewGuid(), Actor = "system" },
             _ => throw new ArgumentOutOfRangeException(nameof(table), table, null)
         };
         using var db = CreateContext(new StopBeforeTheDatabase());

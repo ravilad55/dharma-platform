@@ -201,7 +201,7 @@ public sealed class OpeningStockTests
     [Fact]
     public void EveryMovementTypeAndActor_HasItsOwnCode()
     {
-        Assert.Equal(["opening_stock", "receipt", "adjustment", "damage", "wastage"], Enum.GetValues<InventoryMovementType>().Select(InventoryMovementTypeCodes.Of));
+        Assert.Equal(["opening_stock", "receipt", "adjustment", "damage", "wastage", "reserved", "released", "dispatched"], Enum.GetValues<InventoryMovementType>().Select(InventoryMovementTypeCodes.Of));
         Assert.Equal(["admin", "partner", "customer", "system"], Enum.GetValues<InventoryActorType>().Select(InventoryActorTypeCodes.Of));
     }
 

@@ -1,0 +1,677 @@
+##### Passed Down_IsRefusedWhileAnActionIsRecorded_AndChangesNothing (00:00:18.51)
+[Stage A guard] database dharma_it_orderact_81b9b5eb075b4706ba89c32c5e122e6e on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[Stage A guard] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('9795072e-8144-4541-9fc7-fb8f44421491', 'ac57752c-f69c-4adb-8dc3-56a0c2969ff3', 'cancel', 'client:1', 'f', 'Partner', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[Stage A guard] Down with one recorded action
+    expected: 3819 Refused_recorded_order_actions_exist | actual: 3819 Check constraint 'Refused_recorded_order_actions_exist' is violated.
+[Stage A guard] DELETE FROM `order_action_requests`
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[Stage A guard] Down with an empty table: table and orders.Version removed
+
+##### Passed Down_PastBothMigrations_StopsAtTheRecordedActions (00:00:21.76)
+[Stage A guard] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('26f31c22-0b07-4382-9bb4-1ddf61443646', '69534599-2b98-497d-a8dd-00e82cc94b33', 'confirm', 'client:1', 'f', 'Admin', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[Stage A guard] Down past AddInventoryReservations and AddOrderActions
+    expected: 3819 Refused_recorded_order_actions_exist | actual: 3819 Check constraint 'Refused_recorded_order_actions_exist' is violated.
+
+##### Passed TheDatabase_RefusesInvalidActions_AndProtectsOrdersAndHistory (00:00:07.24)
+
+
+##### Passed TheModel_MatchesTheLatestMigration_AndVersionIsTheOrderConcurrencyToken (00:00:09.41)
+
+
+##### Passed UpDownUp_OnExistingData_GivesEveryOrderVersion1_AddsAnEmptyTable_AndChangesNothingElse (00:00:23.69)
+CREATE TABLE `orders` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderNumber` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `CustomerId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `ShopId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Status` int NOT NULL,
+  `Currency` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `Subtotal` decimal(18,2) NOT NULL,
+  `TaxAmount` decimal(18,2) NOT NULL,
+  `DiscountAmount` decimal(18,2) NOT NULL,
+  `DeliveryFee` decimal(18,2) NOT NULL,
+  `TotalAmount` decimal(18,2) NOT NULL,
+  `CreatedAtUtc` datetime(6) NOT NULL,
+  `UpdatedAtUtc` datetime(6) NOT NULL,
+  `Version` bigint NOT NULL DEFAULT '1',
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_orders_OrderNumber` (`OrderNumber`),
+  KEY `IX_orders_CustomerId_Status_CreatedAtUtc` (`CustomerId`,`Status`,`CreatedAtUtc`),
+  KEY `IX_orders_ShopId_Status_CreatedAtUtc` (`ShopId`,`Status`,`CreatedAtUtc`),
+  KEY `IX_orders_CustomerId_CreatedAtUtc` (`CustomerId`,`CreatedAtUtc`),
+  CONSTRAINT `FK_orders_pooja_shops_ShopId` FOREIGN KEY (`ShopId`) REFERENCES `pooja_shops` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_orders_users_CustomerId` FOREIGN KEY (`CustomerId`) REFERENCES `users` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_orders_version_positive` CHECK ((`Version` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+CREATE TABLE `order_action_requests` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Operation` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `RequestKey` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
+  `RequestFingerprint` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorType` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorUserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `FromStatus` int NOT NULL,
+  `ToStatus` int NOT NULL,
+  `ResultVersion` bigint NOT NULL,
+  `StatusHistoryId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `ReasonCode` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `Note` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `CorrelationId` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `OccurredAtUtc` datetime(6) NOT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_order_action_requests_OrderId_RequestKey` (`OrderId`,`RequestKey`),
+  KEY `IX_order_action_requests_OrderId_OccurredAtUtc` (`OrderId`,`OccurredAtUtc`),
+  KEY `IX_order_action_requests_StatusHistoryId` (`StatusHistoryId`),
+  CONSTRAINT `FK_order_action_requests_order_status_history_StatusHistoryId` FOREIGN KEY (`StatusHistoryId`) REFERENCES `order_status_history` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_order_action_requests_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_order_action_requests_actor` CHECK (((cast(`ActorType` as char charset binary) in (_utf8mb4'Admin',_utf8mb4'Partner',_utf8mb4'Customer',_utf8mb4'System')) and ((`ActorUserId` is null) = (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_history` CHECK (((`StatusHistoryId` is null) = (`FromStatus` = `ToStatus`))),
+  CONSTRAINT `CK_order_action_requests_operation` CHECK ((cast(`Operation` as char charset binary) in (_utf8mb4'confirm',_utf8mb4'start_processing',_utf8mb4'ready',_utf8mb4'cancel'))),
+  CONSTRAINT `CK_order_action_requests_version` CHECK ((`ResultVersion` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+29 existing tables, 51 rows: unchanged by Up, Down and Up apart from orders.Version
+
+##### Passed R01_MigrationModelAndSnapshotAgree_AndTheSchemaIsTheApprovedOne (00:00:04.59)
+[R1] database dharma_it_resv_072c1555b0074af983009310f9e3e905 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[R1] 18 migrations applied to an empty database; no pending model changes
+[R1] column: inventory_movements | OrderId | char(36) | YES | ascii_general_ci | 
+[R1] column: inventory_movements | OrderQuantity | int | YES | ␀ | 
+[R1] column: inventory_movements | OrderStockPhase | tinyint | YES | ␀ | STORED GENERATED
+[R1] column: inventory_reservations | OrderItemId | char(36) | NO | ascii_general_ci | 
+[R1] column: inventory_reservations | OrderId | char(36) | NO | ascii_general_ci | 
+[R1] column: inventory_reservations | ProductId | char(36) | NO | ascii_general_ci | 
+[R1] column: inventory_reservations | Quantity | int | NO | ␀ | 
+[R1] column: inventory_reservations | CreatedAtUtc | datetime(6) | NO | ␀ | 
+[R1] column: orders | ReservationExpiresAtUtc | datetime(6) | YES | ␀ | 
+[R1] index: inventory_movements | IX_inventory_movements_OrderId_ProductId_OrderQuantity | OrderId,ProductId,OrderQuantity | 1
+[R1] index: inventory_movements | IX_inventory_movements_OrderId_ProductId_OrderStockPhase | OrderId,ProductId,OrderStockPhase | 0
+[R1] index: inventory_reservations | AK_inventory_reservations_OrderId_ProductId_Quantity | OrderId,ProductId,Quantity | 0
+[R1] index: inventory_reservations | IX_inventory_reservations_Line | OrderItemId,OrderId,ProductId,Quantity | 0
+[R1] index: inventory_reservations | IX_inventory_reservations_OrderId_ProductId | OrderId,ProductId | 0
+[R1] index: inventory_reservations | IX_inventory_reservations_ProductId | ProductId | 1
+[R1] index: inventory_reservations | PRIMARY | OrderItemId | 0
+[R1] index: order_items | AK_order_items_Id_OrderId_ProductId_Quantity | Id,OrderId,ProductId,Quantity | 0
+[R1] index: orders | IX_orders_ReservationExpiresAtUtc | ReservationExpiresAtUtc | 1
+[R1] foreign key: inventory_movements | FK_inventory_movements_inventory_reservations_Order | OrderId,ProductId,OrderQuantity | inventory_reservations | OrderId,ProductId,Quantity | RESTRICT | NO ACTION
+[R1] foreign key: inventory_reservations | FK_inventory_reservations_inventory_items_ProductId | ProductId | inventory_items | ProductId | RESTRICT | NO ACTION
+[R1] foreign key: inventory_reservations | FK_inventory_reservations_order_items_Line | OrderItemId,OrderId,ProductId,Quantity | order_items | Id,OrderId,ProductId,Quantity | RESTRICT | NO ACTION
+[R1] foreign key: inventory_reservations | FK_inventory_reservations_orders_OrderId | OrderId | orders | Id | RESTRICT | NO ACTION
+[R1] foreign key: order_status_history | FK_order_status_history_orders_OrderId | OrderId | orders | Id | RESTRICT | NO ACTION
+[R1] check: CK_inventory_movements_order_stock | YES | ((0 <> (case when (cast(`Type` as char charset binary) = _utf8mb4\'Reserved\') then ((`OrderId` is not null) and (`OrderQuantity` is not null) and (`OrderQuantity` > 0) and (`OnHandDelta` = 0) and (`ReservedDelta` = `OrderQuantity`)) when (cast(`Type` as char charset binary) = _utf8mb4\'Released\') then ((`OrderId` is not null) and (`OrderQuantity` is not null) and (`OrderQuantity` > 0) and (`OnHandDelta` = 0) and (`ReservedDelta` = -(`OrderQuantity`))) when (cast(`Type` as char charset binary) = _utf8mb4\'Dispatched\') then ((`OrderId` is not null) and (`OrderQuantity` is not null) and (`OrderQuantity` > 0) and (`OnHandDelta` = -(`OrderQuantity`)) and (`ReservedDelta` = -(`OrderQuantity`))) else ((`OrderId` is null) and (`OrderQuantity` is null) and (`ReservedDelta` = 0)) end)) is true)
+[R1] check: CK_inventory_reservations_quantity | YES | (`Quantity` > 0)
+[R1] check: CK_order_action_requests_operation | YES | ((cast(`Operation` as char charset binary) in (_utf8mb4\'confirm\',_utf8mb4\'start_processing\',_utf8mb4\'ready\',_utf8mb4\'dispatch\',_utf8mb4\'cancel\',_utf8mb4\'expire\')) and ((cast(`Operation` as char charset binary) <> _utf8mb4\'expire\') or (cast(`ActorType` as char charset binary) = _utf8mb4\'System\')))
+[R1] check: CK_orders_reservation_deadline | YES | ((`ReservationExpiresAtUtc` is null) or (`Status` = 1))
+[R1] CREATE TABLE `inventory_reservations` (
+  `OrderItemId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `ProductId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Quantity` int NOT NULL,
+  `CreatedAtUtc` datetime(6) NOT NULL,
+  PRIMARY KEY (`OrderItemId`),
+  UNIQUE KEY `AK_inventory_reservations_OrderId_ProductId_Quantity` (`OrderId`,`ProductId`,`Quantity`),
+  UNIQUE KEY `IX_inventory_reservations_OrderId_ProductId` (`OrderId`,`ProductId`),
+  UNIQUE KEY `IX_inventory_reservations_Line` (`OrderItemId`,`OrderId`,`ProductId`,`Quantity`),
+  KEY `IX_inventory_reservations_ProductId` (`ProductId`),
+  CONSTRAINT `FK_inventory_reservations_inventory_items_ProductId` FOREIGN KEY (`ProductId`) REFERENCES `inventory_items` (`ProductId`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_inventory_reservations_order_items_Line` FOREIGN KEY (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`) REFERENCES `order_items` (`Id`, `OrderId`, `ProductId`, `Quantity`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_inventory_reservations_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_inventory_reservations_quantity` CHECK ((`Quantity` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+[R1] CREATE TABLE `inventory_movements` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `ProductId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `MovementNumber` int NOT NULL,
+  `ShopId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ReasonCode` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `OnHandBefore` int NOT NULL,
+  `OnHandDelta` int NOT NULL,
+  `OnHandAfter` int NOT NULL,
+  `ReservedDelta` int NOT NULL,
+  `ReservedAfter` int NOT NULL,
+  `ReferenceNumber` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `Note` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ActorType` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorUserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `RequestKey` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
+  `RequestLine` int NOT NULL,
+  `RequestFingerprint` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `CorrelationId` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `OccurredAtUtc` datetime(6) NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `OrderQuantity` int DEFAULT NULL,
+  `OrderStockPhase` tinyint GENERATED ALWAYS AS ((case when (cast(`Type` as char charset binary) = _utf8mb4'Reserved') then 1 when (cast(`Type` as char charset binary) in (_utf8mb4'Released',_utf8mb4'Dispatched')) then 2 end)) STORED,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_inventory_movements_ProductId_MovementNumber` (`ProductId`,`MovementNumber`),
+  UNIQUE KEY `IX_inventory_movements_ProductId_RequestKey_RequestLine` (`ProductId`,`RequestKey`,`RequestLine`),
+  UNIQUE KEY `AK_inventory_movements_Id_ProductId_ShopId` (`Id`,`ProductId`,`ShopId`),
+  UNIQUE KEY `IX_inventory_movements_OrderId_ProductId_OrderStockPhase` (`OrderId`,`ProductId`,`OrderStockPhase`),
+  KEY `IX_inventory_movements_ShopId_OccurredAtUtc` (`ShopId`,`OccurredAtUtc`),
+  KEY `IX_inventory_movements_OrderId_ProductId_OrderQuantity` (`OrderId`,`ProductId`,`OrderQuantity`),
+  CONSTRAINT `FK_inventory_movements_inventory_items_ProductId` FOREIGN KEY (`ProductId`) REFERENCES `inventory_items` (`ProductId`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_inventory_movements_inventory_reservations_Order` FOREIGN KEY (`OrderId`, `ProductId`, `OrderQuantity`) REFERENCES `inventory_reservations` (`OrderId`, `ProductId`, `Quantity`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_inventory_movements_pooja_shops_ShopId` FOREIGN KEY (`ShopId`) REFERENCES `pooja_shops` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_inventory_movements_NotEmpty` CHECK (((`OnHandDelta` <> 0) or (`ReservedDelta` <> 0) or (`MovementNumber` = 1))),
+  CONSTRAINT `CK_inventory_movements_OnHandArithmetic` CHECK (((`OnHandBefore` + `OnHandDelta`) = `OnHandAfter`)),
+  CONSTRAINT `CK_inventory_movements_order_stock` CHECK (((0 <> (case when (cast(`Type` as char charset binary) = _utf8mb4'Reserved') then ((`OrderId` is not null) and (`OrderQuantity` is not null) and (`OrderQuantity` > 0) and (`OnHandDelta` = 0) and (`ReservedDelta` = `OrderQuantity`)) when (cast(`Type` as char charset binary) = _utf8mb4'Released') then ((`OrderId` is not null) and (`OrderQuantity` is not null) and (`OrderQuantity` > 0) and (`OnHandDelta` = 0) and (`ReservedDelta` = -(`OrderQuantity`))) when (cast(`Type` as char charset binary) = _utf8mb4'Dispatched') then ((`OrderId` is not null) and (`OrderQuantity` is not null) and (`OrderQuantity` > 0) and (`OnHandDelta` = -(`OrderQuantity`)) and (`ReservedDelta` = -(`OrderQuantity`))) else ((`OrderId` is null) and (`OrderQuantity` is null) and (`ReservedDelta` = 0)) end)) is true)),
+  CONSTRAINT `CK_inventory_movements_Quantities` CHECK (((`OnHandBefore` >= 0) and (`OnHandAfter` >= 0) and (`ReservedAfter` >= 0) and (`ReservedAfter` <= `OnHandAfter`)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+[R1] CREATE TABLE `orders` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderNumber` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `CustomerId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `ShopId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Status` int NOT NULL,
+  `Currency` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `Subtotal` decimal(18,2) NOT NULL,
+  `TaxAmount` decimal(18,2) NOT NULL,
+  `DiscountAmount` decimal(18,2) NOT NULL,
+  `DeliveryFee` decimal(18,2) NOT NULL,
+  `TotalAmount` decimal(18,2) NOT NULL,
+  `CreatedAtUtc` datetime(6) NOT NULL,
+  `UpdatedAtUtc` datetime(6) NOT NULL,
+  `Version` bigint NOT NULL DEFAULT '1',
+  `ReservationExpiresAtUtc` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_orders_OrderNumber` (`OrderNumber`),
+  KEY `IX_orders_CustomerId_Status_CreatedAtUtc` (`CustomerId`,`Status`,`CreatedAtUtc`),
+  KEY `IX_orders_ShopId_Status_CreatedAtUtc` (`ShopId`,`Status`,`CreatedAtUtc`),
+  KEY `IX_orders_CustomerId_CreatedAtUtc` (`CustomerId`,`CreatedAtUtc`),
+  KEY `IX_orders_ReservationExpiresAtUtc` (`ReservationExpiresAtUtc`),
+  CONSTRAINT `FK_orders_pooja_shops_ShopId` FOREIGN KEY (`ShopId`) REFERENCES `pooja_shops` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_orders_users_CustomerId` FOREIGN KEY (`CustomerId`) REFERENCES `users` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_orders_reservation_deadline` CHECK (((`ReservationExpiresAtUtc` is null) or (`Status` = 1))),
+  CONSTRAINT `CK_orders_version_positive` CHECK ((`Version` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+[R1] CREATE TABLE `order_items` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `ProductId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `ProductNameSnapshot` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `SkuSnapshot` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `Quantity` int NOT NULL,
+  `UnitPrice` decimal(18,2) NOT NULL,
+  `TaxAmount` decimal(18,2) NOT NULL,
+  `DiscountAmount` decimal(18,2) NOT NULL,
+  `LineTotal` decimal(18,2) NOT NULL,
+  `Currency` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `AK_order_items_Id_OrderId_ProductId_Quantity` (`Id`,`OrderId`,`ProductId`,`Quantity`),
+  KEY `IX_order_items_OrderId` (`OrderId`),
+  KEY `IX_order_items_ProductId` (`ProductId`),
+  CONSTRAINT `FK_order_items_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_order_items_products_ProductId` FOREIGN KEY (`ProductId`) REFERENCES `products` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_order_items_quantity_positive` CHECK ((`Quantity` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+[R1] CREATE TABLE `order_status_history` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `FromStatus` int DEFAULT NULL,
+  `ToStatus` int NOT NULL,
+  `Actor` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `Reason` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `CreatedAtUtc` datetime(6) NOT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `IX_order_status_history_OrderId_CreatedAtUtc` (`OrderId`,`CreatedAtUtc`),
+  CONSTRAINT `FK_order_status_history_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+[R1] CREATE TABLE `order_action_requests` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Operation` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `RequestKey` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
+  `RequestFingerprint` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorType` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorUserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `FromStatus` int NOT NULL,
+  `ToStatus` int NOT NULL,
+  `ResultVersion` bigint NOT NULL,
+  `StatusHistoryId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `ReasonCode` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `Note` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `CorrelationId` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `OccurredAtUtc` datetime(6) NOT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_order_action_requests_OrderId_RequestKey` (`OrderId`,`RequestKey`),
+  KEY `IX_order_action_requests_OrderId_OccurredAtUtc` (`OrderId`,`OccurredAtUtc`),
+  KEY `IX_order_action_requests_StatusHistoryId` (`StatusHistoryId`),
+  CONSTRAINT `FK_order_action_requests_order_status_history_StatusHistoryId` FOREIGN KEY (`StatusHistoryId`) REFERENCES `order_status_history` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_order_action_requests_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_order_action_requests_actor` CHECK (((cast(`ActorType` as char charset binary) in (_utf8mb4'Admin',_utf8mb4'Partner',_utf8mb4'Customer',_utf8mb4'System')) and ((`ActorUserId` is null) = (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_history` CHECK (((`StatusHistoryId` is null) = (`FromStatus` = `ToStatus`))),
+  CONSTRAINT `CK_order_action_requests_operation` CHECK (((cast(`Operation` as char charset binary) in (_utf8mb4'confirm',_utf8mb4'start_processing',_utf8mb4'ready',_utf8mb4'dispatch',_utf8mb4'cancel',_utf8mb4'expire')) and ((cast(`Operation` as char charset binary) <> _utf8mb4'expire') or (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_version` CHECK ((`ResultVersion` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+##### Passed R02_AReservation_MustMatchItsOrderLine (00:00:04.89)
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('3f4f1a76-0581-4f6e-a24c-afa8d251a235', 'ab6a4fd6-2765-4ceb-91bf-062246b89549', 'bf6b9f03-a5a9-46f4-845b-7e478ae1b886', 1, UTC_TIMESTAMP(6))
+    expected: 1452 FK_inventory_reservations_order_items_Line | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_7a9b4034054c44e8bb5cfdcd03947749`.`inventory_reservations`, CONSTRAINT `FK_inventory_reservations_order_items_Line` FOREIGN KEY (`OrderItemId`, `OrderId`, `ProductId`, `Quant
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('3f4f1a76-0581-4f6e-a24c-afa8d251a235', '9672d7a3-a826-43ac-bd14-dc42454504dd', '8f094f58-3c20-4a07-a6cc-eb426ef6222f', 1, UTC_TIMESTAMP(6))
+    expected: 1452 FK_inventory_reservations_order_items_Line | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_7a9b4034054c44e8bb5cfdcd03947749`.`inventory_reservations`, CONSTRAINT `FK_inventory_reservations_order_items_Line` FOREIGN KEY (`OrderItemId`, `OrderId`, `ProductId`, `Quant
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('3f4f1a76-0581-4f6e-a24c-afa8d251a235', '9672d7a3-a826-43ac-bd14-dc42454504dd', 'bf6b9f03-a5a9-46f4-845b-7e478ae1b886', 2, UTC_TIMESTAMP(6))
+    expected: 1452 FK_inventory_reservations_order_items_Line | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_7a9b4034054c44e8bb5cfdcd03947749`.`inventory_reservations`, CONSTRAINT `FK_inventory_reservations_order_items_Line` FOREIGN KEY (`OrderItemId`, `OrderId`, `ProductId`, `Quant
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('3f4f1a76-0581-4f6e-a24c-afa8d251a235', '9672d7a3-a826-43ac-bd14-dc42454504dd', 'bf6b9f03-a5a9-46f4-845b-7e478ae1b886', 0, UTC_TIMESTAMP(6))
+    expected: 3819 CK_inventory_reservations_quantity | actual: 3819 Check constraint 'CK_inventory_reservations_quantity' is violated.
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('3f4f1a76-0581-4f6e-a24c-afa8d251a235', '9672d7a3-a826-43ac-bd14-dc42454504dd', 'bf6b9f03-a5a9-46f4-845b-7e478ae1b886', 1, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('3f4f1a76-0581-4f6e-a24c-afa8d251a235', '9672d7a3-a826-43ac-bd14-dc42454504dd', 'bf6b9f03-a5a9-46f4-845b-7e478ae1b886', 1, UTC_TIMESTAMP(6))
+    expected: 1062  | actual: 1062 Duplicate entry '3f4f1a76-0581-4f6e-a24c-afa8d251a235' for key 'inventory_reservations.PRIMARY'
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('f7850a99-b0a1-4c62-bced-835f5364d0d3', '7772ca35-8f66-4a91-826a-66df4ee49ae0', '8f094f58-3c20-4a07-a6cc-eb426ef6222f', 1, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('5d8e85df-75a5-473b-b4d1-cfab23a92b54', '7772ca35-8f66-4a91-826a-66df4ee49ae0', '8f094f58-3c20-4a07-a6cc-eb426ef6222f', 2, UTC_TIMESTAMP(6))
+    expected: 1062 IX_inventory_reservations_OrderId_ProductId | actual: 1062 Duplicate entry '7772ca35-8f66-4a91-826a-66df4ee49ae0-8f094f58-3c20-4a07-a6cc-eb4' for key 'inventory_reservations.IX_inventory_reservations_OrderId_ProductId'
+[R2] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('d51afcc2-48bf-49bf-9021-ae2810790f61', 'f01d5a84-f80d-4897-a4bf-2ed559f6ce12', '34187b45-78de-4788-befb-f4148c2bf5eb', 1, UTC_TIMESTAMP(6))
+    expected: 1452 FK_inventory_reservations_inventory_items_ProductId | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_7a9b4034054c44e8bb5cfdcd03947749`.`inventory_reservations`, CONSTRAINT `FK_inventory_reservations_inventory_items_ProductId` FOREIGN KEY (`ProductId`) REFERENCES `inventory_i
+[R2] UPDATE `order_items` SET `Quantity` = 2 WHERE `Id` = '3f4f1a76-0581-4f6e-a24c-afa8d251a235'
+    expected: 1451 FK_inventory_reservations_order_items_Line | actual: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`dharma_it_resv_7a9b4034054c44e8bb5cfdcd03947749`.`inventory_reservations`, CONSTRAINT `FK_inventory_reservations_order_items_Line` FOREIGN KEY (`OrderItemId`, `OrderId`, `ProductId`, `Quant
+[R2] DELETE FROM `order_items` WHERE `Id` = '3f4f1a76-0581-4f6e-a24c-afa8d251a235'
+    expected: 1451 FK_inventory_reservations_order_items_Line | actual: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`dharma_it_resv_7a9b4034054c44e8bb5cfdcd03947749`.`inventory_reservations`, CONSTRAINT `FK_inventory_reservations_order_items_Line` FOREIGN KEY (`OrderItemId`, `OrderId`, `ProductId`, `Quant
+
+##### Passed R03_AMovement_MustMatchItsReservation_QuantityIncluded (00:00:04.35)
+[R3] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('cde03c82-8209-4f9f-b46e-ebda14b27889', '1e45be57-ddb1-4ae2-a26d-8d90c523af73', 'e9ac20a5-77c7-4052-9359-fdb49befc475', 3, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R3] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('0f55fcba-33ba-4fd6-9da6-b178c69c055e', 'cad13b8b-bc89-42a0-9d08-5255845f49a7', 101, 'a8b449f9-4f4d-4f66-a7c1-9017ea981cae', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), '1e45be57-ddb1-4ae2-a26d-8d90c523af73', 3)
+    expected: 1452 FK_inventory_movements_inventory_reservations_Order | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_b483307eacc14698ad73949c9f9900db`.`inventory_movements`, CONSTRAINT `FK_inventory_movements_inventory_reservations_Order` FOREIGN KEY (`OrderId`, `ProductId`, `OrderQuantity`
+[R3] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('702199db-6827-47a5-916c-294f1bf22ea7', 'e9ac20a5-77c7-4052-9359-fdb49befc475', 102, 'a8b449f9-4f4d-4f66-a7c1-9017ea981cae', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:102', 1, 'f', 'c', UTC_TIMESTAMP(6), 'e3082ad6-ac03-4bce-b138-376a03c6980a', 3)
+    expected: 1452 FK_inventory_movements_inventory_reservations_Order | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_b483307eacc14698ad73949c9f9900db`.`inventory_movements`, CONSTRAINT `FK_inventory_movements_inventory_reservations_Order` FOREIGN KEY (`OrderId`, `ProductId`, `OrderQuantity`
+[R3] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('02dc8557-9236-4606-9901-e8a43a24638e', 'e9ac20a5-77c7-4052-9359-fdb49befc475', 103, 'a8b449f9-4f4d-4f66-a7c1-9017ea981cae', 'Reserved', 20, 0, 20, 2, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), '1e45be57-ddb1-4ae2-a26d-8d90c523af73', 2)
+    expected: 1452 FK_inventory_movements_inventory_reservations_Order | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_b483307eacc14698ad73949c9f9900db`.`inventory_movements`, CONSTRAINT `FK_inventory_movements_inventory_reservations_Order` FOREIGN KEY (`OrderId`, `ProductId`, `OrderQuantity`
+[R3] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('ef43b226-8cca-4573-bb42-47e5ee3aa41f', 'e9ac20a5-77c7-4052-9359-fdb49befc475', 104, 'a8b449f9-4f4d-4f66-a7c1-9017ea981cae', 'Released', 20, 0, 20, -2, 5, 'System', 'proof:104', 1, 'f', 'c', UTC_TIMESTAMP(6), '1e45be57-ddb1-4ae2-a26d-8d90c523af73', 2)
+    expected: 1452 FK_inventory_movements_inventory_reservations_Order | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_b483307eacc14698ad73949c9f9900db`.`inventory_movements`, CONSTRAINT `FK_inventory_movements_inventory_reservations_Order` FOREIGN KEY (`OrderId`, `ProductId`, `OrderQuantity`
+[R3] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('1a005e40-348e-418b-9390-66457c5140bc', 'e9ac20a5-77c7-4052-9359-fdb49befc475', 105, 'a8b449f9-4f4d-4f66-a7c1-9017ea981cae', 'Dispatched', 20, -4, 16, -4, 5, 'System', 'proof:105', 1, 'f', 'c', UTC_TIMESTAMP(6), '1e45be57-ddb1-4ae2-a26d-8d90c523af73', 4)
+    expected: 1452 FK_inventory_movements_inventory_reservations_Order | actual: 1452 Cannot add or update a child row: a foreign key constraint fails (`dharma_it_resv_b483307eacc14698ad73949c9f9900db`.`inventory_movements`, CONSTRAINT `FK_inventory_movements_inventory_reservations_Order` FOREIGN KEY (`OrderId`, `ProductId`, `OrderQuantity`
+[R3] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('02c5f30f-ea25-4e97-a568-d3951187efbe', 'e9ac20a5-77c7-4052-9359-fdb49befc475', 106, 'a8b449f9-4f4d-4f66-a7c1-9017ea981cae', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:106', 1, 'f', 'c', UTC_TIMESTAMP(6), '1e45be57-ddb1-4ae2-a26d-8d90c523af73', 3)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R3] DELETE FROM `inventory_reservations` WHERE `OrderItemId` = 'cde03c82-8209-4f9f-b46e-ebda14b27889'
+    expected: 1451 FK_inventory_movements_inventory_reservations_Order | actual: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`dharma_it_resv_b483307eacc14698ad73949c9f9900db`.`inventory_movements`, CONSTRAINT `FK_inventory_movements_inventory_reservations_Order` FOREIGN KEY (`OrderId`, `ProductId`, `OrderQuantity`
+
+##### Passed R04_AReservation_EndsOnce_AndInOneWay_WhateverTheRequestKeys (00:00:04.72)
+[R4] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('c3f0170e-0657-4738-845e-dbd410c72cd8', '3333a625-bb75-4c91-a950-f443d2ffb579', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 3, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R4] --- released, then dispatched
+[R4] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('8d9b70fe-f806-40ff-99b0-bab3c559f0c8', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 102, 'd5cf815a-c54b-4b09-9948-4488ed2192e7', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:102', 1, 'f', 'c', UTC_TIMESTAMP(6), '3333a625-bb75-4c91-a950-f443d2ffb579', 3)
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry '3333a625-bb75-4c91-a950-f443d2ffb579-f8781a38-ae16-4f0c-8589-9d2' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+[R4] --- dispatched, then released
+[R4] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('4c08ec84-6c30-49bb-a1a3-c052689c39be', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 104, 'd5cf815a-c54b-4b09-9948-4488ed2192e7', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:104', 1, 'f', 'c', UTC_TIMESTAMP(6), '3333a625-bb75-4c91-a950-f443d2ffb579', 3)
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry '3333a625-bb75-4c91-a950-f443d2ffb579-f8781a38-ae16-4f0c-8589-9d2' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+[R4] --- released twice
+[R4] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('e8cf8581-0214-4891-adfb-7bb6fde73952', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 106, 'd5cf815a-c54b-4b09-9948-4488ed2192e7', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:106', 1, 'f', 'c', UTC_TIMESTAMP(6), '3333a625-bb75-4c91-a950-f443d2ffb579', 3)
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry '3333a625-bb75-4c91-a950-f443d2ffb579-f8781a38-ae16-4f0c-8589-9d2' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+[R4] --- dispatched twice
+[R4] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('9c972f1b-b31a-4671-84d4-611c6d1ee6bd', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 108, 'd5cf815a-c54b-4b09-9948-4488ed2192e7', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:108', 1, 'f', 'c', UTC_TIMESTAMP(6), '3333a625-bb75-4c91-a950-f443d2ffb579', 3)
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry '3333a625-bb75-4c91-a950-f443d2ffb579-f8781a38-ae16-4f0c-8589-9d2' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+[R4] --- reserved twice
+[R4] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('7ed42f64-da5e-48e0-a130-2fd5aa68d7c5', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 110, 'd5cf815a-c54b-4b09-9948-4488ed2192e7', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:110', 1, 'f', 'c', UTC_TIMESTAMP(6), '3333a625-bb75-4c91-a950-f443d2ffb579', 3)
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry '3333a625-bb75-4c91-a950-f443d2ffb579-f8781a38-ae16-4f0c-8589-9d2' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+[R4] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('8f62ac03-a2a7-4595-bb64-c9434c273fd2', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 111, 'd5cf815a-c54b-4b09-9948-4488ed2192e7', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:111', 1, 'f', 'c', UTC_TIMESTAMP(6), '3333a625-bb75-4c91-a950-f443d2ffb579', 3)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R4] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('c5794e35-03c6-4c69-987f-d1d3e4efa51a', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 112, 'd5cf815a-c54b-4b09-9948-4488ed2192e7', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:112', 1, 'f', 'c', UTC_TIMESTAMP(6), '3333a625-bb75-4c91-a950-f443d2ffb579', 3)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R4] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('d8495361-6ffa-4334-a47d-a1ecce7210b1', 'f8781a38-ae16-4f0c-8589-9d25f63fa395', 113, 'd5cf815a-c54b-4b09-9948-4488ed2192e7', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:113', 1, 'f', 'c', UTC_TIMESTAMP(6), '3333a625-bb75-4c91-a950-f443d2ffb579', 3)
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry '3333a625-bb75-4c91-a950-f443d2ffb579-f8781a38-ae16-4f0c-8589-9d2' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+
+##### Passed R05_SimultaneousOutcomes_WithoutTheOrderLock_LeaveExactlyOne(winner: "Dispatched", loser: "Released", winnerCommits: False) (00:00:04.33)
+[R5] database dharma_it_resv_827e338cb1c948c2ba194f5f1cbbd556 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[R5] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('97e2650f-e42b-48aa-a54d-bf0be6108564', '69e4222e-9e02-4de3-a645-69fd27656307', 'dc59595b-b736-45db-9101-126d7789ad6e', 3, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('414a4374-16bf-4f86-9c6b-cc70e7ebd8ce', '69e4222e-9e02-4de3-a645-69fd27656307', '7fcaada8-26fb-4395-94e0-14661a12b51d', 2, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] UPDATE `inventory_items` SET `ReservedQuantity` = 2 WHERE `ProductId` = '7fcaada8-26fb-4395-94e0-14661a12b51d'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] A (not committed): INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('0f2f3008-3b79-4fab-beff-b96e7905a69e', 'dc59595b-b736-45db-9101-126d7789ad6e', 101, '7bec4a9b-80fd-4c40-9d04-a50d3040ee98', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), '69e4222e-9e02-4de3-a645-69fd27656307', 3)
+[R5] B waits for inventory_movements IX_inventory_movements_OrderId_ProductId_OrderStockPhase S: INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('029e6f75-ef86-4681-9741-3423708f6b6f', 'dc59595b-b736-45db-9101-126d7789ad6e', 103, '7bec4a9b-80fd-4c40-9d04-a50d3040ee98', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), '69e4222e-9e02-4de3-a645-69fd27656307', 3)
+[R5] A rolls back
+[R5] B continues and commits both lines; nothing of A remains
+
+##### Passed R05_SimultaneousOutcomes_WithoutTheOrderLock_LeaveExactlyOne(winner: "Dispatched", loser: "Released", winnerCommits: True) (00:00:05.21)
+[R5] database dharma_it_resv_63b694821e9245caa5017284b9db1895 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[R5] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('a293fe16-3592-4012-8036-cdc51ffc13f4', '45ef6f33-fb70-4355-b12c-91bbdbb47e22', '60755254-1231-4d57-9a0f-4534d3d41ab0', 3, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('33ef5852-97e3-4a9e-a983-700ae022ddb8', '45ef6f33-fb70-4355-b12c-91bbdbb47e22', '0a6bc3db-fa40-4aec-aa26-ef3aaf1927e1', 2, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] UPDATE `inventory_items` SET `ReservedQuantity` = 2 WHERE `ProductId` = '0a6bc3db-fa40-4aec-aa26-ef3aaf1927e1'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] A (not committed): INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('cedc5f97-a63c-4dce-9f26-149f3400a310', '60755254-1231-4d57-9a0f-4534d3d41ab0', 101, '1312ee32-98ba-4975-a5eb-558c17e4563c', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), '45ef6f33-fb70-4355-b12c-91bbdbb47e22', 3)
+[R5] B waits for inventory_movements IX_inventory_movements_OrderId_ProductId_OrderStockPhase S: INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('991f8a92-c0e8-4ba2-92de-aceb99cddae9', '60755254-1231-4d57-9a0f-4534d3d41ab0', 103, '1312ee32-98ba-4975-a5eb-558c17e4563c', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), '45ef6f33-fb70-4355-b12c-91bbdbb47e22', 3)
+[R5] A commits
+[R5] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('991f8a92-c0e8-4ba2-92de-aceb99cddae9', '60755254-1231-4d57-9a0f-4534d3d41ab0', 103, '1312ee32-98ba-4975-a5eb-558c17e4563c', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), '45ef6f33-fb70-4355-b12c-91bbdbb47e22', 3)
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry '45ef6f33-fb70-4355-b12c-91bbdbb47e22-60755254-1231-4d57-9a0f-453' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+[R5] B rolled back: its movement, balance, order status and version are gone; one outcome remains
+
+##### Passed R05_SimultaneousOutcomes_WithoutTheOrderLock_LeaveExactlyOne(winner: "Released", loser: "Dispatched", winnerCommits: False) (00:00:04.43)
+[R5] database dharma_it_resv_75cbeb2a4f6e446f9e7eff361199a8b4 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[R5] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('98cf70b1-06d2-42ad-b12a-668cd17425e9', 'bbf4b6f0-3e67-49c4-9bc6-e36d4a88e530', '526933b9-8132-4e2c-be1b-6a3d83788854', 3, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('68ec0005-5cc4-4b66-8726-a74fb1bdcf89', 'bbf4b6f0-3e67-49c4-9bc6-e36d4a88e530', '923a4c74-a987-4b7c-84e3-21aff1c22a35', 2, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] UPDATE `inventory_items` SET `ReservedQuantity` = 2 WHERE `ProductId` = '923a4c74-a987-4b7c-84e3-21aff1c22a35'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] A (not committed): INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('2875175a-3965-4572-b856-29c0de93cb07', '526933b9-8132-4e2c-be1b-6a3d83788854', 101, '960b1cf2-1a2a-4b7f-9dd6-894ac5e472cf', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), 'bbf4b6f0-3e67-49c4-9bc6-e36d4a88e530', 3)
+[R5] B waits for inventory_movements IX_inventory_movements_OrderId_ProductId_OrderStockPhase S: INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('d09d4d21-a570-46c4-9391-bc438975c205', '526933b9-8132-4e2c-be1b-6a3d83788854', 103, '960b1cf2-1a2a-4b7f-9dd6-894ac5e472cf', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), 'bbf4b6f0-3e67-49c4-9bc6-e36d4a88e530', 3)
+[R5] A rolls back
+[R5] B continues and commits both lines; nothing of A remains
+
+##### Passed R05_SimultaneousOutcomes_WithoutTheOrderLock_LeaveExactlyOne(winner: "Released", loser: "Dispatched", winnerCommits: True) (00:00:04.42)
+[R5] database dharma_it_resv_60dc4a1491664995850fb9346c1f25ce on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[R5] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('76bc312a-594d-49d9-a406-d6a08d5a8058', 'c8b2f5b4-ff14-49c3-b24d-2e6ee9b52442', 'ded8561b-a80f-4a26-bf05-a49b9b154d8e', 3, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('ed6017b4-1a8b-46de-a2a0-251a31689cc2', 'c8b2f5b4-ff14-49c3-b24d-2e6ee9b52442', '385105a3-9a64-450b-a279-ee0922d8a21a', 2, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] UPDATE `inventory_items` SET `ReservedQuantity` = 2 WHERE `ProductId` = '385105a3-9a64-450b-a279-ee0922d8a21a'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R5] A (not committed): INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('1e3565e4-733a-4342-99b5-2113329a5319', 'ded8561b-a80f-4a26-bf05-a49b9b154d8e', 101, '16d696ec-56f7-4362-b556-b208b01987bc', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), 'c8b2f5b4-ff14-49c3-b24d-2e6ee9b52442', 3)
+[R5] B waits for inventory_movements IX_inventory_movements_OrderId_ProductId_OrderStockPhase S: INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('49e28caa-f38e-41b8-bd1b-1f8fcb953cd7', 'ded8561b-a80f-4a26-bf05-a49b9b154d8e', 103, '16d696ec-56f7-4362-b556-b208b01987bc', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), 'c8b2f5b4-ff14-49c3-b24d-2e6ee9b52442', 3)
+[R5] A commits
+[R5] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('49e28caa-f38e-41b8-bd1b-1f8fcb953cd7', 'ded8561b-a80f-4a26-bf05-a49b9b154d8e', 103, '16d696ec-56f7-4362-b556-b208b01987bc', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), 'c8b2f5b4-ff14-49c3-b24d-2e6ee9b52442', 3)
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry 'c8b2f5b4-ff14-49c3-b24d-2e6ee9b52442-ded8561b-a80f-4a26-bf05-a49' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+[R5] B rolled back: its movement, balance, order status and version are gone; one outcome remains
+
+##### Passed R06_ThePhase_IsCalculatedByMySql_AndCannotBeWritten (00:00:05.12)
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('c3fab138-59eb-4ad4-818e-072c4828d638', '82ed9309-ac3b-4faf-881f-e1f276b5591b', 101, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'OpeningStock', 20, 1, 21, 0, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('6f8c138a-1544-4c6a-a769-fdd8d149f00f', '82ed9309-ac3b-4faf-881f-e1f276b5591b', 102, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'Receipt', 20, 1, 21, 0, 5, 'System', 'proof:102', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('d5123efc-2f9a-424c-a098-784701ff1479', '82ed9309-ac3b-4faf-881f-e1f276b5591b', 103, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'Adjustment', 20, -1, 19, 0, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('8ea71f55-cd74-4ce6-bf34-ce6c0f37e735', '82ed9309-ac3b-4faf-881f-e1f276b5591b', 104, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'Damage', 20, -1, 19, 0, 5, 'System', 'proof:104', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('d66893ea-12ed-4e1f-94e0-b97b7ef988ae', '82ed9309-ac3b-4faf-881f-e1f276b5591b', 105, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'Wastage', 20, -1, 19, 0, 5, 'System', 'proof:105', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('15480b6b-c7ad-49cd-915a-18b591651a8b', '82ed9309-ac3b-4faf-881f-e1f276b5591b', 106, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:106', 1, 'f', 'c', UTC_TIMESTAMP(6), '799e9ac0-b5be-41e4-a738-b839b932aa44', 3)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('c34cd41d-e57d-46e5-9d58-1bd34a4265c3', '82ed9309-ac3b-4faf-881f-e1f276b5591b', 107, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:107', 1, 'f', 'c', UTC_TIMESTAMP(6), '799e9ac0-b5be-41e4-a738-b839b932aa44', 3)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('471dac67-31d5-4955-9490-97170ea09e86', '7930a223-ff40-4d6f-858a-43fca5bd949e', 108, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'Dispatched', 20, -1, 19, -1, 5, 'System', 'proof:108', 1, 'f', 'c', UTC_TIMESTAMP(6), 'e4b632e6-433c-4774-a404-d41f2fdd9576', 1)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R6] OpeningStock -> ␀
+[R6] Receipt -> ␀
+[R6] Adjustment -> ␀
+[R6] Damage -> ␀
+[R6] Wastage -> ␀
+[R6] Reserved -> 1
+[R6] Released -> 2
+[R6] Dispatched -> 2
+[R6] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`, `OrderStockPhase`) VALUES ('8fc9cd0c-13a8-418d-ab51-d7e3319843aa', '82ed9309-ac3b-4faf-881f-e1f276b5591b', 109, '9291b787-7c5c-4014-8791-cb8201b9d52e', 'Receipt', 20, 1, 21, 0, 5, 'System', 'proof:109', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL, 1)
+    expected: 3105 OrderStockPhase | actual: 3105 The value specified for generated column 'OrderStockPhase' in table 'inventory_movements' is not allowed.
+[R6] UPDATE `inventory_movements` SET `OrderStockPhase` = 1 WHERE `Type` = 'Dispatched'
+    expected: 3105 OrderStockPhase | actual: 3105 The value specified for generated column 'OrderStockPhase' in table 'inventory_movements' is not allowed.
+
+##### Passed R07_EveryWrongOrderMovement_IsRefusedByTheCheck_NullsIncluded (00:00:04.71)
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('f78678ee-2e2f-48d8-ad78-b33fe4e8ca58', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 101, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('2a855fd8-7520-4169-bb19-999d6df1874b', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 102, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:102', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('c778a5e1-c5a7-41f2-9bd8-74e8fef148a5', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 103, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:103', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('d17aed52-5dcf-4a58-8f48-317e6429d889', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 104, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Reserved', 20, 0, 20, -3, 5, 'System', 'proof:104', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('d0551ea4-0cae-4200-8402-f338221b8d90', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 105, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Reserved', 20, 0, 20, 2, 5, 'System', 'proof:105', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('35d2c9ba-eff8-42b1-abed-87ff749e70a9', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 106, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Reserved', 20, 1, 21, 3, 5, 'System', 'proof:106', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('b8d1e760-c724-47ea-a94c-d72da2d19ac2', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 107, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Reserved', 20, -3, 17, 3, 5, 'System', 'proof:107', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('ecac0f10-4de1-46c7-93ab-0b7ac2a8b2b2', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 108, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Reserved', 20, 0, 20, -3, 5, 'System', 'proof:108', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', -3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('07bdf45f-c896-413d-bcb1-18dd1a8fea69', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 109, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:109', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('0d71c7c1-9e33-4716-93de-1e9a80b2f2f2', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 110, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:110', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('fd84c4bf-0150-416d-9e77-b2b0efe824b8', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 111, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Released', 20, 0, 20, -3, 5, 'System', 'proof:111', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('e3c449eb-c67a-47d9-901d-ed79344de7e5', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 112, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Released', 20, 0, 20, 3, 5, 'System', 'proof:112', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('2280e4b4-470b-4a4e-8d1a-268c84283103', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 113, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Released', 20, 0, 20, -2, 5, 'System', 'proof:113', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('a4e9513a-93b1-4763-9c9e-b9d76bd6af7f', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 114, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Released', 20, -3, 17, -3, 5, 'System', 'proof:114', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('36fdf4a3-88d6-4298-b559-26075b3d7818', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 115, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Released', 20, 0, 20, 3, 5, 'System', 'proof:115', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', -3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('986130ad-783d-4fe8-9e74-ac0e5cfa3751', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 116, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:116', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('20ee05af-cf42-4273-b0a5-2a9baecee40b', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 117, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:117', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('4c89bf7d-d8f4-40df-a3d3-5965b0a9cda0', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 118, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:118', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('1998ac33-71b2-4900-9d75-28520cc6557f', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 119, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, 0, 20, -3, 5, 'System', 'proof:119', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('57e11e33-c640-4d67-b3aa-bd62c43b1135', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 120, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, -3, 17, 0, 5, 'System', 'proof:120', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('0c234bfe-072f-4274-92b9-f250d8029134', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 121, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, -2, 18, -3, 5, 'System', 'proof:121', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('42c098eb-49fa-494f-a87d-f951c55e6efc', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 122, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, -3, 17, -2, 5, 'System', 'proof:122', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('70dbf44e-57ac-4d67-9e1b-3158594cb286', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 123, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, 3, 23, 3, 5, 'System', 'proof:123', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('d6b991fb-1d64-4fbe-b5f5-a5fb236b4bb7', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 124, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Dispatched', 20, 3, 23, 3, 5, 'System', 'proof:124', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', -3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('947e6397-cf7e-4cbf-9013-14f0b96e190c', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 125, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Receipt', 20, 1, 21, 0, 5, 'System', 'proof:125', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('b3d7c293-c846-4f5c-87dd-de29f0586de4', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 126, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Receipt', 20, 1, 21, 0, 5, 'System', 'proof:126', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('ce8fcd42-9efd-49dd-be08-7d503cc6ebef', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 127, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Receipt', 20, 1, 21, 0, 5, 'System', 'proof:127', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('d042db00-5bb3-4e84-a737-4d2d4512d5d9', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 128, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'OpeningStock', 20, 1, 21, 1, 5, 'System', 'proof:128', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('2d40184e-5d73-4983-8615-bc33e112eed6', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 129, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Receipt', 20, 1, 21, 1, 5, 'System', 'proof:129', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('3de0eead-87cc-4c88-a344-8a4bf1807a45', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 130, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Adjustment', 20, 1, 21, 1, 5, 'System', 'proof:130', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('e6cb0895-3c4e-4faa-ac4b-fb6f2ecadd80', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 131, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Damage', 20, -1, 19, -1, 5, 'System', 'proof:131', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('2677956d-6380-4247-b00b-aaa3eb100ca7', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 132, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'Wastage', 20, -1, 19, -1, 5, 'System', 'proof:132', 1, 'f', 'c', UTC_TIMESTAMP(6), NULL, NULL)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('657f0935-7bdc-4ef1-8ba2-e4e57429f1c8', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 133, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'reserved', 20, 0, 20, 3, 5, 'System', 'proof:133', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('80d9b9c2-75b0-4762-a0e2-c59e45545763', 'f37efaef-00e2-4d53-820c-5b81353be5a3', 134, '30834f99-0a9a-4628-a5d2-dbc761a16ce6', 'DISPATCHED', 20, -3, 17, -3, 5, 'System', 'proof:134', 1, 'f', 'c', UTC_TIMESTAMP(6), 'd54df987-d17c-4c7a-9132-3f0cbf4bc5bb', 3)
+    expected: 3819 CK_inventory_movements_order_stock | actual: 3819 Check constraint 'CK_inventory_movements_order_stock' is violated.
+[R7] 34 wrong combinations refused
+
+##### Passed R08_OnlyAPendingOrder_HasADeadline (00:00:04.35)
+[R8] UPDATE `orders` SET `ReservationExpiresAtUtc` = UTC_TIMESTAMP(6) WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R8] UPDATE `orders` SET `Status` = 2 WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: 3819 CK_orders_reservation_deadline | actual: 3819 Check constraint 'CK_orders_reservation_deadline' is violated.
+[R8] UPDATE `orders` SET `Status` = 3 WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: 3819 CK_orders_reservation_deadline | actual: 3819 Check constraint 'CK_orders_reservation_deadline' is violated.
+[R8] UPDATE `orders` SET `Status` = 4 WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: 3819 CK_orders_reservation_deadline | actual: 3819 Check constraint 'CK_orders_reservation_deadline' is violated.
+[R8] UPDATE `orders` SET `Status` = 5 WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: 3819 CK_orders_reservation_deadline | actual: 3819 Check constraint 'CK_orders_reservation_deadline' is violated.
+[R8] UPDATE `orders` SET `Status` = 6 WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: 3819 CK_orders_reservation_deadline | actual: 3819 Check constraint 'CK_orders_reservation_deadline' is violated.
+[R8] UPDATE `orders` SET `Status` = 7 WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: 3819 CK_orders_reservation_deadline | actual: 3819 Check constraint 'CK_orders_reservation_deadline' is violated.
+[R8] UPDATE `orders` SET `Status` = 2, `ReservationExpiresAtUtc` = NULL WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R8] UPDATE `orders` SET `ReservationExpiresAtUtc` = UTC_TIMESTAMP(6) WHERE `Id` = '4cd12380-f325-4984-9dd7-9d3273385c58'
+    expected: 3819 CK_orders_reservation_deadline | actual: 3819 Check constraint 'CK_orders_reservation_deadline' is violated.
+
+##### Passed R09_OnlyTheSystem_Expires (00:00:04.31)
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('1ba065cb-cd43-462a-abd2-80827d197e92', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'expire', 'k1', 'f', 'Admin', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: 3819 CK_order_action_requests_operation | actual: 3819 Check constraint 'CK_order_action_requests_operation' is violated.
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('c9264173-5fee-40b3-81a7-922513e486c9', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'expire', 'k1', 'f', 'Partner', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: 3819 CK_order_action_requests_operation | actual: 3819 Check constraint 'CK_order_action_requests_operation' is violated.
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('52da92d6-c79e-458b-a717-793fdef06531', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'expire', 'k1', 'f', 'Customer', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: 3819 CK_order_action_requests_operation | actual: 3819 Check constraint 'CK_order_action_requests_operation' is violated.
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('43e099a3-a542-4137-9988-747e76409e48', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'Expire', 'k1', 'f', 'System', NULL, 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: 3819 CK_order_action_requests_operation | actual: 3819 Check constraint 'CK_order_action_requests_operation' is violated.
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('3a4d2812-bb28-4a88-b60f-4a398e0b0bfd', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'EXPIRE', 'k1', 'f', 'System', NULL, 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: 3819 CK_order_action_requests_operation | actual: 3819 Check constraint 'CK_order_action_requests_operation' is violated.
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('39f58c17-4324-4b09-9ce5-1da9f300eb1d', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'Dispatch', 'k1', 'f', 'System', NULL, 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: 3819 CK_order_action_requests_operation | actual: 3819 Check constraint 'CK_order_action_requests_operation' is violated.
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('9fed69ec-9f60-492b-8cac-3c92751188d0', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'release', 'k1', 'f', 'System', NULL, 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: 3819 CK_order_action_requests_operation | actual: 3819 Check constraint 'CK_order_action_requests_operation' is violated.
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('398cf52e-9984-42bb-b61c-20d9524e0bae', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'expire', 'system:expire', 'f', 'System', NULL, 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('66443038-b8f6-4e8e-a8ee-acea3f48133f', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'dispatch', 'client:1', 'f', 'Admin', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('18214791-fb39-4b8a-872f-7f3153d52c87', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'expire', 'system:expire', 'f', 'System', NULL, 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: 1062 IX_order_action_requests_OrderId_RequestKey | actual: 1062 Duplicate entry '7e1af3ea-6eba-420a-b701-0f01217a97e4-system:expire' for key 'order_action_requests.IX_order_action_requests_OrderId_RequestKey'
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('8affa7ef-3a4d-40eb-a158-da3349632915', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'confirm', 'client:confirm', 'f', 'Partner', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('5b0c3760-9cd8-4f0f-ad1f-44d116592784', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'start_processing', 'client:start_processing', 'f', 'Partner', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('0b2ab9b5-5126-43a9-942f-de9de9dc8ec6', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'ready', 'client:ready', 'f', 'Partner', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R9] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('c93b28ab-4289-4568-a1da-0646b50e54ca', '7e1af3ea-6eba-420a-b701-0f01217a97e4', 'cancel', 'client:cancel', 'f', 'Partner', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+
+##### Passed R10_DeletingAnOrder_DeletedItsHistoryBefore_AndIsRefusedNow (00:00:04.68)
+[R10] database dharma_it_resv_c142e7217c46494cb585e6651d0b46e1 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[R10] --- old schema, runtime account without DELETE on the history
+[R10] DELETE FROM `order_status_history` WHERE `OrderId` = '1295aa1e-bdfe-492f-870c-36ab81f5a1b9'
+    expected: 1142 DELETE command denied | actual: 1142 DELETE command denied to user 'dharma_rt_e07316acd5b045768cd8'@'172.19.0.1' for table 'order_status_history'
+[R10] DELETE FROM `orders` WHERE `Id` = '1295aa1e-bdfe-492f-870c-36ab81f5a1b9'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R10] the cascade deleted the history although the account may not: finding F1 is confirmed
+[R10] --- after AddInventoryReservations
+[R10] DELETE FROM `orders` WHERE `Id` = '11bbb99c-5d2c-4612-a7b6-8292b965eb89'
+    expected: 1451 FK_order_status_history_orders_OrderId | actual: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`dharma_it_resv_c142e7217c46494cb585e6651d0b46e1`.`order_status_history`, CONSTRAINT `FK_order_status_history_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RES
+[R10] DELETE FROM `orders` WHERE `Id` = '11bbb99c-5d2c-4612-a7b6-8292b965eb89'
+    expected: 1451 FK_order_status_history_orders_OrderId | actual: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`dharma_it_resv_c142e7217c46494cb585e6651d0b46e1`.`order_status_history`, CONSTRAINT `FK_order_status_history_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RES
+
+##### Passed R11_TheRuntimeAccount_CanOnlyAdd_ToTheThreeTables (00:00:04.60)
+[R11] GRANT INSERT ON `dharma_it_resv_83088cac27d348b9a928fa1b90e81c01`.`inventory_reservations` TO `dharma_rt_f4c20fe560944a2d9802`@`%`
+[R11] GRANT INSERT ON `dharma_it_resv_83088cac27d348b9a928fa1b90e81c01`.`order_action_requests` TO `dharma_rt_f4c20fe560944a2d9802`@`%`
+[R11] GRANT INSERT ON `dharma_it_resv_83088cac27d348b9a928fa1b90e81c01`.`order_status_history` TO `dharma_rt_f4c20fe560944a2d9802`@`%`
+[R11] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('aefa8868-1f38-4bf5-9c13-bc67d2a324cb', '508a7864-cd38-4996-9086-dd5e9f159566', 'a1900c44-717f-460c-900b-f54d049188bd', 3, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R11] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('5c8f7185-2f16-415b-9ce2-ac63c8ed6922', 'a1900c44-717f-460c-900b-f54d049188bd', 101, 'cfdfa0cf-d621-4ca9-b876-52b9ad8aab23', 'Reserved', 20, 0, 20, 3, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), '508a7864-cd38-4996-9086-dd5e9f159566', 3)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R11] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('5c325527-1254-4aae-9e95-9f41cc0faa3e', '508a7864-cd38-4996-9086-dd5e9f159566', 'dispatch', 'client:1', 'f', 'Admin', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R11] INSERT INTO `order_status_history` (`Id`, `OrderId`, `FromStatus`, `ToStatus`, `Actor`, `Reason`, `CreatedAtUtc`) VALUES ('67e89700-51d3-4843-8abd-25694df858ca', '508a7864-cd38-4996-9086-dd5e9f159566', 1, 2, 'customer', NULL, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R11] UPDATE `inventory_reservations` SET `CreatedAtUtc` = NULL
+    expected: 1142 UPDATE command denied | actual: 1142 UPDATE command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'inventory_reservations'
+[R11] DELETE FROM `inventory_reservations`
+    expected: 1142 DELETE command denied | actual: 1142 DELETE command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'inventory_reservations'
+[R11] TRUNCATE TABLE `inventory_reservations`
+    expected: 1142 DROP command denied | actual: 1142 DROP command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'inventory_reservations'
+[R11] UPDATE `order_action_requests` SET `Note` = NULL
+    expected: 1142 UPDATE command denied | actual: 1142 UPDATE command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'order_action_requests'
+[R11] DELETE FROM `order_action_requests`
+    expected: 1142 DELETE command denied | actual: 1142 DELETE command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'order_action_requests'
+[R11] TRUNCATE TABLE `order_action_requests`
+    expected: 1142 DROP command denied | actual: 1142 DROP command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'order_action_requests'
+[R11] UPDATE `order_status_history` SET `Reason` = NULL
+    expected: 1142 UPDATE command denied | actual: 1142 UPDATE command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'order_status_history'
+[R11] DELETE FROM `order_status_history`
+    expected: 1142 DELETE command denied | actual: 1142 DELETE command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'order_status_history'
+[R11] TRUNCATE TABLE `order_status_history`
+    expected: 1142 DROP command denied | actual: 1142 DROP command denied to user 'dharma_rt_f4c20fe560944a2d9802'@'172.19.0.1' for table 'order_status_history'
+[R11] allowed: SELECT `IsActive` FROM `pooja_shops` WHERE `Id` = 'cfdfa0cf-d621-4ca9-b876-52b9ad8aab23' FOR SHARE
+[R11] allowed: SELECT `Status` FROM `orders` WHERE `Id` = '508a7864-cd38-4996-9086-dd5e9f159566' FOR UPDATE
+[R11] allowed: SELECT `Status` FROM `orders` WHERE `Id` = '311e2315-9817-430d-a63d-2a4980ce5863' FOR UPDATE SKIP LOCKED
+[R11] allowed: SELECT `OnHandQuantity` FROM `inventory_items` WHERE `ProductId` = 'a1900c44-717f-460c-900b-f54d049188bd' FOR UPDATE
+
+##### Passed R12_R15_UpDownUp_OnExistingData_KeepsEveryExistingValue_AndGivesTheSameSchema (00:00:05.95)
+[R12] database dharma_it_resv_b6aa72ada3f8484793da6fe5c32d0ff3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[R12] after Up: orders, 11 rows, 14 columns, before F12EFE27DD69243A9D80BB867F51AA01E00CA2A6B040E0B5359B43A0B0CED6FF | now F12EFE27DD69243A9D80BB867F51AA01E00CA2A6B040E0B5359B43A0B0CED6FF
+[R12] after Up: order_items, 11 rows, 11 columns, before 46696E48A41A36F7869E6AE95B4A02A6E8FDE88B9211033F1F5B54EDC2E3415B | now 46696E48A41A36F7869E6AE95B4A02A6E8FDE88B9211033F1F5B54EDC2E3415B
+[R12] after Up: order_status_history, 11 rows, 7 columns, before 5C25ACDE48C9FCFFF9B66280580CB140FD726EFF5C0B0AE23A980EFAFA58783D | now 5C25ACDE48C9FCFFF9B66280580CB140FD726EFF5C0B0AE23A980EFAFA58783D
+[R12] after Up: order_action_requests, 7 rows, 15 columns, before 11CB19E42886F4373D9B34E38CF00D284214B298BA5D6C40D345F6CAC74C1DFD | now 11CB19E42886F4373D9B34E38CF00D284214B298BA5D6C40D345F6CAC74C1DFD
+[R12] after Up: inventory_items, 2 rows, 8 columns, before DDC9DD542D729B2F235008C315E17D5F52987400039A375DBF25F8F6433419BD | now DDC9DD542D729B2F235008C315E17D5F52987400039A375DBF25F8F6433419BD
+[R12] after Up: inventory_movements, 5 rows, 20 columns, before 4BDA28200149C6A80347721CAEF8EE557407B3DA9779655E8B8138ED0E865464 | now 4BDA28200149C6A80347721CAEF8EE557407B3DA9779655E8B8138ED0E865464
+[R12] after Down: orders, 11 rows, 14 columns, before F12EFE27DD69243A9D80BB867F51AA01E00CA2A6B040E0B5359B43A0B0CED6FF | now F12EFE27DD69243A9D80BB867F51AA01E00CA2A6B040E0B5359B43A0B0CED6FF
+[R12] after Down: order_items, 11 rows, 11 columns, before 46696E48A41A36F7869E6AE95B4A02A6E8FDE88B9211033F1F5B54EDC2E3415B | now 46696E48A41A36F7869E6AE95B4A02A6E8FDE88B9211033F1F5B54EDC2E3415B
+[R12] after Down: order_status_history, 11 rows, 7 columns, before 5C25ACDE48C9FCFFF9B66280580CB140FD726EFF5C0B0AE23A980EFAFA58783D | now 5C25ACDE48C9FCFFF9B66280580CB140FD726EFF5C0B0AE23A980EFAFA58783D
+[R12] after Down: order_action_requests, 7 rows, 15 columns, before 11CB19E42886F4373D9B34E38CF00D284214B298BA5D6C40D345F6CAC74C1DFD | now 11CB19E42886F4373D9B34E38CF00D284214B298BA5D6C40D345F6CAC74C1DFD
+[R12] after Down: inventory_items, 2 rows, 8 columns, before DDC9DD542D729B2F235008C315E17D5F52987400039A375DBF25F8F6433419BD | now DDC9DD542D729B2F235008C315E17D5F52987400039A375DBF25F8F6433419BD
+[R12] after Down: inventory_movements, 5 rows, 20 columns, before 4BDA28200149C6A80347721CAEF8EE557407B3DA9779655E8B8138ED0E865464 | now 4BDA28200149C6A80347721CAEF8EE557407B3DA9779655E8B8138ED0E865464
+[R12] after Up again: orders, 11 rows, 14 columns, before F12EFE27DD69243A9D80BB867F51AA01E00CA2A6B040E0B5359B43A0B0CED6FF | now F12EFE27DD69243A9D80BB867F51AA01E00CA2A6B040E0B5359B43A0B0CED6FF
+[R12] after Up again: order_items, 11 rows, 11 columns, before 46696E48A41A36F7869E6AE95B4A02A6E8FDE88B9211033F1F5B54EDC2E3415B | now 46696E48A41A36F7869E6AE95B4A02A6E8FDE88B9211033F1F5B54EDC2E3415B
+[R12] after Up again: order_status_history, 11 rows, 7 columns, before 5C25ACDE48C9FCFFF9B66280580CB140FD726EFF5C0B0AE23A980EFAFA58783D | now 5C25ACDE48C9FCFFF9B66280580CB140FD726EFF5C0B0AE23A980EFAFA58783D
+[R12] after Up again: order_action_requests, 7 rows, 15 columns, before 11CB19E42886F4373D9B34E38CF00D284214B298BA5D6C40D345F6CAC74C1DFD | now 11CB19E42886F4373D9B34E38CF00D284214B298BA5D6C40D345F6CAC74C1DFD
+[R12] after Up again: inventory_items, 2 rows, 8 columns, before DDC9DD542D729B2F235008C315E17D5F52987400039A375DBF25F8F6433419BD | now DDC9DD542D729B2F235008C315E17D5F52987400039A375DBF25F8F6433419BD
+[R12] after Up again: inventory_movements, 5 rows, 20 columns, before 4BDA28200149C6A80347721CAEF8EE557407B3DA9779655E8B8138ED0E865464 | now 4BDA28200149C6A80347721CAEF8EE557407B3DA9779655E8B8138ED0E865464
+[R15] existing data: Down restored all 30 tables; the second Up gave the schema and rows of the first
+[R12] UPDATE `order_status_history` SET `Reason` = NULL WHERE `Id` = '0400ddf3-904b-4bc6-8138-db26dd9ee45b'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R12] control: changing one empty text to NULL changes the SHA-256
+
+##### Passed R13_Up_RefusesUnexplainedReservedStock_AndChangesNothing(where: "balance") (00:00:04.08)
+[R13] UPDATE `inventory_items` SET `ReservedQuantity` = 1 WHERE `ProductId` = 'c570f69f-acec-464a-9fb5-8f25393353cb'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R13] Up with reserved units in the balance
+    expected: 3819 Refused_unexplained_reserved_stock | actual: 3819 Check constraint 'Refused_unexplained_reserved_stock' is violated.
+[R13] all 30 tables unchanged, migration not recorded
+
+##### Passed R13_Up_RefusesUnexplainedReservedStock_AndChangesNothing(where: "ledger") (00:00:04.38)
+[R13] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`) VALUES ('91c0d339-a205-4284-b314-a3268f662ce4', '2d893329-19d6-4268-ba27-db9c3496fba5', 2, '8b7546a3-fbd2-4a4e-a10a-1d5e27254c8b', 'Receipt', 20, 1, 21, 0, 1, 'System', 'old:2', 1, 'f', 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R13] Up with reserved units in the ledger
+    expected: 3819 Refused_unexplained_reserved_stock | actual: 3819 Check constraint 'Refused_unexplained_reserved_stock' is violated.
+[R13] all 30 tables unchanged, migration not recorded
+
+##### Passed R14_Down_RefusesWhenThereIsHistory_AndChangesNothing(history: "deadline") (00:00:05.22)
+[R14] UPDATE `orders` SET `ReservationExpiresAtUtc` = UTC_TIMESTAMP(6) WHERE `Id` = 'c87123fb-2e40-4bd0-9644-02f09d96aa62'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R14] Down with one deadline
+    expected: 3819 Refused_order_stock_history_exists | actual: 3819 Check constraint 'Refused_order_stock_history_exists' is violated.
+[R14] all 31 tables unchanged, migration still recorded
+
+##### Passed R14_Down_RefusesWhenThereIsHistory_AndChangesNothing(history: "dispatch") (00:00:20.76)
+[R14] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('b0c71e11-178d-4227-b394-11d47a4fa087', 'cf3e431b-7ff2-4999-a3e7-7745d1c1a4c9', 'dispatch', 'k', 'f', 'Admin', UUID(), 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R14] Down with one dispatch
+    expected: 3819 Refused_order_stock_history_exists | actual: 3819 Check constraint 'Refused_order_stock_history_exists' is violated.
+[R14] all 31 tables unchanged, migration still recorded
+
+##### Passed R14_Down_RefusesWhenThereIsHistory_AndChangesNothing(history: "expire") (00:00:07.32)
+[R14] INSERT INTO `order_action_requests` (`Id`, `OrderId`, `Operation`, `RequestKey`, `RequestFingerprint`, `ActorType`, `ActorUserId`, `FromStatus`, `ToStatus`, `ResultVersion`, `CorrelationId`, `OccurredAtUtc`) VALUES ('eae4a63c-30ac-493f-a4c9-06b71b136fd5', '035440d8-7c9e-4ff4-9ec6-daaa4f63e4b5', 'expire', 'k', 'f', 'System', NULL, 1, 1, 1, 'c', UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R14] Down with one expire
+    expected: 3819 Refused_order_stock_history_exists | actual: 3819 Check constraint 'Refused_order_stock_history_exists' is violated.
+[R14] all 31 tables unchanged, migration still recorded
+
+##### Passed R14_Down_RefusesWhenThereIsHistory_AndChangesNothing(history: "movement") (00:00:21.57)
+[R14] INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`, `OrderId`, `OrderQuantity`) VALUES ('96868823-12a4-4bef-a82a-2ba85a9fcb78', 'dfa25b70-fb57-4b2a-87a9-14ef29b64d68', 101, 'f1a22224-da86-4606-aab6-077acfc4fc83', 'Dispatched', 20, -3, 17, -3, 5, 'System', 'proof:101', 1, 'f', 'c', UTC_TIMESTAMP(6), '9cea2943-f3fc-4e8e-a162-0dd2f6e6712d', 3)
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R14] Down with one movement
+    expected: 3819 Refused_order_stock_history_exists | actual: 3819 Check constraint 'Refused_order_stock_history_exists' is violated.
+[R14] all 31 tables unchanged, migration still recorded
+
+##### Passed R14_Down_RefusesWhenThereIsHistory_AndChangesNothing(history: "reservation") (00:00:10.09)
+[R14] INSERT INTO `inventory_reservations` (`OrderItemId`, `OrderId`, `ProductId`, `Quantity`, `CreatedAtUtc`) VALUES ('04e79d23-4988-43b4-93b3-f33a45b0f4cf', '23dc4b52-5e51-4f64-a33c-05c48ecbcbc1', '9ef3cb81-f4ce-4085-baa2-fd1958a150ef', 3, UTC_TIMESTAMP(6))
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[R14] Down with one reservation
+    expected: 3819 Refused_order_stock_history_exists | actual: 3819 Check constraint 'Refused_order_stock_history_exists' is violated.
+[R14] all 31 tables unchanged, migration still recorded
+
+##### Passed R15_UpDownUp_OnAnEmptyDatabase_GivesTheSameSchema (00:00:06.26)
+[R15] database dharma_it_resv_ae405cb3c4c84f60b116cacc190caf54 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[R15] empty database: Up, Down, Up; 30 tables before, 31 after
+
+##### Passed R16_EntityFramework_WritesEverythingInOneSave_InAValidOrder (00:00:04.37)
+[R16] one SaveChanges: order, two lines, history, two reservations, two balances, two Reserved movements
+[R16] one SaveChanges: status, version, deadline, history, action, two balances, two Released movements
+[R16] SaveChanges with Dispatched after Released
+    expected: 1062 IX_inventory_movements_OrderId_ProductId_OrderStockPhase | actual: 1062 Duplicate entry 'ac4a941a-e192-471f-8592-233bd15a62ac-1bf69efa-ef04-44c6-bd0f-0f4' for key 'inventory_movements.IX_inventory_movements_OrderId_ProductId_OrderStockPhase'
+
+##### Passed R17_SkipLocked_DoesNotWait (00:00:04.32)
+[R17] A holds the row; B: SELECT `Id` FROM `orders` WHERE `Id` = 'eca8ab40-e1cc-46bd-82d6-6172533a77b2' FOR UPDATE SKIP LOCKED -> no row, without waiting
+[R17] SELECT `Id` FROM `orders` WHERE `Id` = 'eca8ab40-e1cc-46bd-82d6-6172533a77b2' FOR UPDATE NOWAIT
+    expected: 3572  | actual: 3572 Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set.
+[R17] after A has ended, B gets the row
+
+##### Passed R18_TheGuard_CommitsNothing_AndLeavesNothingBehind (00:00:05.48)
+[R18] DROP TEMPORARY TABLE IF EXISTS `stage_b_guard`;
+[R18] CREATE TEMPORARY TABLE `stage_b_guard` (`Found` bigint NOT NULL, CONSTRAINT `Refused_unexplained_reserved_stock` CHECK (`Found` = 0));
+[R18] INSERT INTO `stage_b_guard` SELECT 0;
+[R18] DROP TEMPORARY TABLE `stage_b_guard`;
+[R18] a row inserted before the guard is gone after ROLLBACK: the guard did not commit
+[R18] INSERT INTO `stage_b_guard` SELECT 1;
+    expected: 3819 Refused_unexplained_reserved_stock | actual: 3819 Check constraint 'Refused_unexplained_reserved_stock' is violated.
+[R18] INSERT INTO `stage_b_guard` SELECT 2;
+    expected: 3819 Refused_unexplained_reserved_stock | actual: 3819 Check constraint 'Refused_unexplained_reserved_stock' is violated.
+[R18] Up
+    expected: 3819 Refused_unexplained_reserved_stock | actual: 3819 Check constraint 'Refused_unexplained_reserved_stock' is violated.
+[R18] Down
+    expected: 3819 Refused_order_stock_history_exists | actual: 3819 Check constraint 'Refused_order_stock_history_exists' is violated.
+[R18] Up refused, Up, Down refused, Down: all on the same connection
+

@@ -38,7 +38,7 @@ function concurrencyToken(item: InventoryItem, headers: unknown): string | null 
   return typeof header === "string" && header.length > 0 ? header : `"${item.version}"`;
 }
 
-/** Repository over the inventory endpoints: the reads, opening stock, receipts, adjustments and write-offs. */
+/** Repository over the inventory endpoints: the reads, opening stock, receipts, adjustments, write-offs and counts. */
 export const inventoryApi = {
   async get(
     scope: ProductScope,
@@ -66,6 +66,8 @@ export const inventoryApi = {
           type: query.types.length > 0 ? query.types.join(",") : undefined,
           from: query.from || undefined,
           to: query.to || undefined,
+          // Sent only when wanted: the server's default leaves reservations out.
+          includeReservations: query.includeReservations ? true : undefined,
           page: query.page,
           pageSize: query.pageSize,
         },
@@ -75,11 +77,13 @@ export const inventoryApi = {
     return response.data;
   },
   /**
-   * Sends one stock change with its Idempotency-Key. None of the four operations (opening stock, receipt,
-   * adjustment, write-off) takes If-Match: they add or remove units (doc 28 §10.1, §19.4–§19.7).
-   * The caller owns the key: a repetition of the same logical request must send the same key and the
-   * same body, which the server then answers with the first result. The new concurrency
-   * token is the ETag header, or the body's version where the header cannot be read.
+   * Sends one stock change with its Idempotency-Key. Opening stock, receipts, adjustments and write-offs take no
+   * If-Match: they add or remove units (doc 28 §10.1, §19.4–§19.7). A stock count does: it replaces the quantity,
+   * so it must name the version it was counted against (§19.8), and `ifMatch` is required for it.
+   * The caller owns the key: a repetition of the same logical request must send the same key, the same body and
+   * the same If-Match, which the server then answers with the first result (it looks the key up before it
+   * compares the version). The new concurrency token is the ETag header, or the body's version where the header
+   * cannot be read.
    */
   async sendStockChange<T extends StockOperation>(
     scope: ProductScope,
@@ -87,11 +91,14 @@ export const inventoryApi = {
     operation: T,
     payload: StockOperationPayload<T>,
     idempotencyKey: string,
+    ...ifMatch: T extends "stock-count" ? [ifMatch: string] : []
   ): Promise<{ result: StockChangeResult; etag: string }> {
+    const headers: Record<string, string> = { "Idempotency-Key": idempotencyKey };
+    if (ifMatch[0] !== undefined) headers["If-Match"] = ifMatch[0];
     const response = await apiClient.post<StockChangeResult>(
       inventoryUrl(scope, productId, `/${operation}`),
       payload,
-      { headers: { "Idempotency-Key": idempotencyKey } },
+      { headers },
     );
     const header = AxiosHeaders.from(response.headers as AxiosHeaders).get("etag");
     return {

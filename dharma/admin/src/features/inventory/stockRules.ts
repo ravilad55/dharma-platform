@@ -8,6 +8,7 @@ import {
   increaseReasons,
   type OpeningStockRequest,
   type ReceiptRequest,
+  type StockCountRequest,
   type WriteOffReason,
   type WriteOffRequest,
   type WriteOffType,
@@ -364,6 +365,88 @@ export function toWriteOffRequest(values: WriteOffValues): WriteOffRequest {
     reason: values.reason,
     note: optionalText(values.note),
   };
+}
+
+// ---- Physical stock count (doc 28 §6.5, §19.8) -------------------------------------------------------------
+
+/** The server's message (InventoryAdministrationService.Validate(StockCountInput)): missing is never 0. */
+export const countMissingMessage = "Counted quantity is required. Enter 0 if the shelf is empty.";
+
+/** Why a typed count is refused, or null. 0 is a count (an empty shelf), but only when typed. */
+export function countedQuantityProblem(text: string): string | null {
+  return quantityProblem(text, 0, countMissingMessage);
+}
+
+/** The counted quantity of a valid entry; null while it is missing or invalid. */
+export function countedQuantityOf(text: string): number | null {
+  return countedQuantityProblem(text) === null ? parseWholeNumber(text) : null;
+}
+
+/** The server's note message for a count with a difference (InventoryAdministrationService.RequireNote). */
+export function countDifferenceNoteMessage(expected: number, counted: number): string {
+  return `Explain the difference in a note: ${expected} units were expected and ${counted} were counted.`;
+}
+
+/**
+ * Why the note of a count is refused, or null. A difference must be explained, and an administrator in a
+ * partner-operated shop explains every count, even one without a difference (doc 28 §6.3, §6.5).
+ * `expected` is the on-hand quantity as last read; the server decides with the quantity under its lock.
+ */
+export function countNoteProblem(
+  note: string,
+  countedText: string,
+  expected: number,
+  noteRequired: boolean,
+): string | null {
+  const counted = countedQuantityOf(countedText);
+  const differs = counted !== null && counted !== expected;
+  return noteProblem(
+    note,
+    noteRequired || differs,
+    noteRequired || counted === null
+      ? noteRequiredMessage
+      : countDifferenceNoteMessage(expected, counted),
+  );
+}
+
+export interface StockCountValues {
+  countedQuantity: string;
+  note: string;
+}
+
+/** A count as typed, checked against the expected quantity as last read. */
+export function stockCountSchema(
+  noteRequired: boolean,
+  expected: number,
+  current: StockCountValues,
+) {
+  return z.object({
+    countedQuantity: checkedText(countedQuantityProblem),
+    note: checkedText((note) =>
+      countNoteProblem(note, current.countedQuantity, expected, noteRequired),
+    ),
+  });
+}
+
+/** The exact body of a validated count form. Nothing else is sent: the server knows the unit and the expected quantity. */
+export function toStockCountRequest(values: StockCountValues): StockCountRequest {
+  const countedQuantity = countedQuantityOf(values.countedQuantity);
+  if (countedQuantity === null) throw new Error("The count was not validated.");
+  return { countedQuantity, note: optionalText(values.note) };
+}
+
+/**
+ * Why the stock as last read cannot take this count, or null: units reserved for orders cannot be counted away
+ * (`409 quantity_exceeds_stock`). Counting exactly the reserved units is allowed. The server decides under its lock.
+ */
+export function countReservedProblem(
+  counted: number,
+  reserved: number,
+  units: string,
+): string | null {
+  return counted < reserved
+    ? `The count cannot be lower than the ${formatQuantity(reserved)} ${units} reserved for orders. Check the count, or the orders that hold these units.`
+    : null;
 }
 
 // ---- What the stock as last read allows (InventoryStock.Change) --------------------------------------------

@@ -33,7 +33,12 @@ export interface StockChangeReview {
 export interface FieldProblem<TValues extends FieldValues> {
   field: FieldPath<TValues>;
   message: string;
+  /** Shown above the form instead of the general message when the stock changed before sending. */
+  notice?: string;
 }
+
+/** A refusal that concerns one field. `clear` empties it: the value must be entered again (a recount). */
+export type RefusalField<TValues extends FieldValues> = FieldProblem<TValues> & { clear?: boolean };
 
 /** Outcomes the drawer handles once the dialog is closed. */
 export type SettledOutcome = Extract<
@@ -127,6 +132,7 @@ export function StockChangeDialog<TValues extends FieldValues>({
   toReview,
   stockProblem,
   refusalFields,
+  refusalNotices,
   control,
   onSettled,
   onClose,
@@ -147,7 +153,9 @@ export function StockChangeDialog<TValues extends FieldValues>({
    */
   stockProblem?: (values: TValues, item: InventoryItem) => FieldProblem<TValues> | null;
   /** Refusal codes that concern one field, with the message to show on it (the form-level alert explains). */
-  refusalFields?: Readonly<Partial<Record<string, FieldProblem<TValues>>>>;
+  refusalFields?: Readonly<Partial<Record<string, RefusalField<TValues>>>>;
+  /** Refusal codes explained above the form in words of this operation, instead of the general error message. */
+  refusalNotices?: Readonly<Partial<Record<string, string>>>;
   control: StockOperationControl;
   onSettled: (outcome: SettledOutcome) => void;
   onClose: () => void;
@@ -209,7 +217,8 @@ export function StockChangeDialog<TValues extends FieldValues>({
           if (problem) {
             setReview(null);
             setFormNotice(
-              "The stock of this product changed since you opened this form, for example in another tab, and it no longer allows this change. Nothing was sent.",
+              problem.notice ??
+                "The stock of this product changed since you opened this form, for example in another tab, and it no longer allows this change. Nothing was sent.",
             );
             form.setError(problem.field, { type: "stock", message: problem.message });
             return;
@@ -232,12 +241,15 @@ export function StockChangeDialog<TValues extends FieldValues>({
           onSettled(outcome);
           return;
         }
-        // Back to the form, unchanged, with the server's messages on the fields.
+        // Back to the form with the server's messages on the fields; only a field the refusal names is emptied.
         setReview(null);
-        setFailure(outcome.error);
+        const refusedNotice = code === undefined ? undefined : refusalNotices?.[code];
+        if (refusedNotice !== undefined) setFormNotice(refusedNotice);
+        else setFailure(outcome.error);
         applyServerFieldErrors(outcome.error, form.setError, serverFields);
         const refused = code === undefined ? undefined : refusalFields?.[code];
         if (refused) {
+          if (refused.clear) form.resetField(refused.field);
           form.setError(refused.field, { type: "server", message: refused.message });
         }
         return;

@@ -1,0 +1,15 @@
+One rule broken at a time in the source; OrderStockActionMySqlTests on MySQL. Totals as printed by the test runner.
+
+M1 order_expired raised inside the transaction: 10 failed, 36 passed -> detected
+M2 deadline itself still confirmable: 7 failed, 39 passed -> detected
+M3 second dispatch answered as a no-op: 5 failed, 41 passed -> detected
+M4 confirmation without a reservation: 5 failed, 41 passed -> detected
+M5 dispatch relies on the service's exception: 1 failed, 45 passed -> detected
+M6 cancellation releases nothing: 27 failed, 19 passed -> detected
+M7 deadline not removed: 21 failed, 25 passed -> detected
+M8 later confirmation does not look for the expiry: 5 failed, 41 passed -> detected
+M9 cancellation recorded as an expiry: 6 failed, 40 passed -> detected
+M10 expiry keeps the stock reserved: 23 failed, 23 passed -> detected
+M11 notes not checked for contact details: 1 failed, 45 passed -> detected
+M12 expiry recorded under the staff member's key: 10 failed, 36 passed -> detected
+Sources restored byte for byte: True

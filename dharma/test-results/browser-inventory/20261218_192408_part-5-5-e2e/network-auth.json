@@ -1,0 +1,182 @@
+{
+  "requests": [
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T17:48:08.865Z",
+      "method": "POST",
+      "host": "localhost:5173",
+      "path": "/api/v1/auth/request-otp",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "absent",
+      "status": 202
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T17:48:11.309Z",
+      "method": "POST",
+      "host": "localhost:5173",
+      "path": "/api/v1/auth/verify-otp",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "absent",
+      "status": 200
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T17:48:11.514Z",
+      "method": "GET",
+      "host": "localhost:5173",
+      "path": "/api/v1/auth/me",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "present",
+      "status": 200
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T17:48:12.283Z",
+      "method": "GET",
+      "host": "localhost:5173",
+      "path": "/api/v1/partner/shops",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "present",
+      "status": 200,
+      "etag": null,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T17:48:12.565Z",
+      "method": "GET",
+      "host": "localhost:5173",
+      "path": "/api/v1/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/products?status=all&sort=-updatedAt&page=1&pageSize=20",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "present",
+      "status": 200,
+      "etag": null,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T17:48:12.566Z",
+      "method": "GET",
+      "host": "localhost:5173",
+      "path": "/api/v1/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/product-categories",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "present",
+      "status": 200,
+      "etag": null,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T17:48:13.447Z",
+      "method": "GET",
+      "host": "localhost:5173",
+      "path": "/api/v1/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/6a6f5661-40b5-4186-bd3e-64570cc7c637",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "present",
+      "status": 200,
+      "etag": "\"v1-639331991360205150\"",
+      "contentType": "application/json; charset=utf-8",
+      "bodyVersion": "v1-639331991360205150",
+      "code": null,
+      "traceId": null
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T18:03:26.138Z",
+      "method": "GET",
+      "host": "localhost:5173",
+      "path": "/api/v1/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/6a6f5661-40b5-4186-bd3e-64570cc7c637/movements?page=1&pageSize=20",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "present",
+      "status": 401,
+      "etag": null,
+      "contentType": null
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T18:03:26.159Z",
+      "method": "POST",
+      "host": "localhost:5173",
+      "path": "/api/v1/auth/refresh",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "absent",
+      "status": 200
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T18:03:26.220Z",
+      "method": "GET",
+      "host": "localhost:5173",
+      "path": "/api/v1/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/6a6f5661-40b5-4186-bd3e-64570cc7c637/movements?page=1&pageSize=20",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "present",
+      "status": 200,
+      "etag": null,
+      "contentType": "application/json; charset=utf-8",
+      "bodyVersion": null,
+      "code": null,
+      "traceId": null
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T18:03:28.418Z",
+      "method": "GET",
+      "host": "localhost:5173",
+      "path": "/api/v1/partner/shops/6c8656e8-32ce-4254-934d-cb4de1634be9/inventory/6a6f5661-40b5-4186-bd3e-64570cc7c637/movements?type=receipt&page=1&pageSize=20",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "present",
+      "status": 401,
+      "etag": null,
+      "contentType": null
+    },
+    {
+      "ctx": "auth",
+      "kind": "api",
+      "at": "2026-12-18T18:03:28.441Z",
+      "method": "POST",
+      "host": "localhost:5173",
+      "path": "/api/v1/auth/refresh",
+      "idempotencyKey": null,
+      "ifMatch": null,
+      "bearer": "absent",
+      "status": 401
+    }
+  ],
+  "claims": {
+    "auth": {
+      "aud": "dharma-admin-api",
+      "iss": "dharma-admin-api",
+      "roles": "POOJA_SHOP",
+      "lifetimeSeconds": 600
+    }
+  },
+  "failedLoads": [
+    "auth: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "auth: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "auth: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "consoleProblems": []
+}

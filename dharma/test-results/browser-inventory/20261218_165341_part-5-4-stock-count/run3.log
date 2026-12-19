@@ -1,0 +1,74 @@
+PASS 1. Web Locks present in tab A
+PASS 1. tabs share localStorage
+PASS 1. count offered for configured stock in both tabs
+PASS 2. recorded figures: product, unit, expected, reserved, available, status, version (Recorded in Dharma (as last read) Product Clay diya Unit Pack Expected on hand 100 packs Reserved for orders 20 packs Available 80 packs Stock status In stock Stock version v1)
+PASS 2. explanation of the expected quantity
+PASS 2. only counted quantity and note can be entered
+PASS 2. empty count refused, not read as 0
+PASS 2. fraction refused
+PASS 2. preview: increase in words (Expected 100 packs, counted 103 packs. Difference: +3 packs. Stock will increase by 3 packs.)
+PASS 2. preview: no difference still recorded
+PASS 2. preview: decrease in words (Expected 100 packs, counted 96 packs. Difference: −4 packs. Stock will decrease by 4 packs.)
+PASS 2. a difference needs a note, in the server's words
+PASS 2. confirmation: product, unit, expected, count, difference, reserved, estimate, version, note (Confirm stock count The counted quantity replaces the recorded one. The figures after the count are an estimate from the stock as last read: nothing has been recorded yet. The count is sent with the stock version it was made against; if the stock changes before it arrives, nothing is recorded and you count again. Product Clay diya Unit Pack Expected on hand 100 packs Physical count 96 packs Differ)
+PASS 2. nothing sent before confirmation
+PASS 2. receipt tab refused while the count holds the lock
+PASS 2. other tab shows the count as handled elsewhere
+PASS 2. count POST: admin route, exact body, UUID key, If-Match of the counted version ({"countedQuantity":96,"note":"Four packs missing from the back shelf"} "v1")
+PASS 2. count recorded with count record and new version
+PASS 2. stale receipt confirmation asks again; nothing sent
+PASS 2. receipt recorded after the fresh confirmation
+PASS 2. ledger: a stock_count adjustment and a receipt
+PASS 3. adjustment refused while the count is sent
+PASS 3. count recorded (+2)
+PASS 4. count refused while the write-off is sent
+PASS 4. stale count returns to the form: now differs, note required; nothing sent
+PASS 4. a fresh review against the current stock shows no difference (Confirm stock count The counted quantity replaces the recorded one. The figures after the count are an estimate from the stock as last read: nothing has been recorded yet. The count is sent with the s)
+PASS 5. second count refused while the first is sent
+PASS 5. zero-difference count recorded with no stock change; version kept
+PASS 5. the other tab's zero-difference count is recorded too, without re-confirming
+PASS 5. two counts: different keys, same If-Match, no movement, version kept
+PASS 5. count button still enabled after zero-difference counts
+PASS 6. no count before opening stock
+PASS 6. opening stock in A locks B
+PASS 6. B then offers the count
+PASS 6. count against the new opening stock recorded, If-Match of the new version
+PASS 7. stored count: key, exact payload, operation, product, scope, user, If-Match, time; no token
+PASS 7. the count's success did not remove another request's record
+PASS 8. A shows the count as not confirmed, with support reference and If-Match
+PASS 8. the count was committed: version moved on the server
+PASS 8. B shows the same unresolved count; all five actions locked
+PASS 8. resend: same key, body and the original (now stale) If-Match; answered from the key
+PASS 8. recorded once
+PASS 8. A unlocks too
+PASS 9. B sees A's count as handled elsewhere
+PASS 9. after A closed, B offers Send again
+PASS 9. B resent A's key, body and If-Match; recorded once
+PASS 10. 412 explained; nothing recorded
+PASS 10. counted quantity cleared for a fresh count
+PASS 10. new figures read again (102)
+PASS 10. nothing kept, nothing resent
+PASS 10. the recount is a new request: new key, new If-Match
+PASS 11. conflict needs review; no Send again or Dismiss
+PASS 11. B locked by the conflict too
+PASS 11. review: key, payload, If-Match, time, support reference
+PASS 11. review explains zero-difference counts leave no movement and never says the count failed
+PASS 11. stock count adjustments marked apart from ordinary ones (Latest adjustments in the movement history Adjustments recorded by a stock count are marked "Stock count adjustment"; the others are ordinary adjustments. #9 · Dec 18, 2026, 4:54 PM · Ordinary adjustment +3 packs · on hand after 101 · Found #8 · Dec 18, 2026, 4:54 PM · Stock count adjustment −4 packs · on hand after 98 · Stock count · note: Four packs missing #7 · Dec 18, 2026, 4:54 PM · Stock cou)
+PASS 11. movements read with type=adjustment
+PASS 11. archive needs the acknowledgement
+PASS 11. archived; both tabs unlock
+PASS 11. archive keeps key, payload and If-Match; no token
+PASS 11. no new request after the conflict
+PASS 12. preview warns about reserved units
+PASS 12. refused before sending
+PASS 12. counting exactly the reserved units is recorded
+PASS 12. server's quantity_exceeds_stock on the counted quantity
+PASS 13. owner count goes to the own shop's route with If-Match
+PASS 14. without Web Locks the count is off
+PASS 14. without usable storage the count is off
+PASS all count POSTs carry If-Match; no other POST does
+PASS count bodies are exactly { countedQuantity, note } with integers
+PASS no unmocked request
+PASS no page errors
+
+72/72 checks passed

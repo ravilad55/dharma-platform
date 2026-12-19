@@ -1,0 +1,115 @@
+PASS admin signed in through the real login page
+PASS verify-otp answered 200 through the same-origin proxy ({"ctx":"admin","kind":"api","at":"2026-12-18T14:13:05.683Z","method":"POST","host":"localhost:5173","path":"/api/v1/auth/verify-otp","idempotencyKey":null,"ifMatch":null,"bearer":"absent","status":200})
+--- A
+PASS A. E2E Clay Diya: on hand 104, reserved 20, available 84, In stock (as the API reports) (Stock: E2E Clay Diya SKU E2E-003 · E2E Dharma Store Overview Movement history Receive stock Adjust stock Write off stock Physical stock count Inventory In stock On hand 104packs Units in the shop Reserved 20packs Held for open orders Available 84packs On hand minus reserved Inventory unit Pack Low-s)
+PASS A. E2E Brass Bell Two: not configured, offers opening stock only (Stock: E2E Brass Bell Two SKU E2E-014 · E2E Dharma Store Overview Movement history Set opening stock Inventory Not configured Not configured No opening stock has been set for this product, so its stock is unknown. Opening stock must be configured before the product can take part in inventory-managed)
+PASS A. E2E Camphor Tablets: on hand 8, reserved 0, available 8, Low stock (as the API reports) (Stock: E2E Camphor Tablets SKU E2E-004 · E2E Dharma Store Overview Movement history Receive stock Adjust stock Write off stock Physical stock count Inventory Low stock Low stock Available stock is at or below the warning threshold of 10 packs. On hand 8packs Units in the shop Reserved 0packs Held fo)
+PASS A. E2E Sandal Incense: on hand 6, reserved 6, available 0, Out of stock (as the API reports) (Stock: E2E Sandal Incense SKU E2E-005 · E2E Dharma Store Overview Movement history Receive stock Adjust stock Write off stock Physical stock count Inventory Out of stock Out of stock No packs are available. The 6 on hand are all reserved. On hand 6packs Units in the shop Reserved 6packs Held for ope)
+PASS A. E2E Kumkum Box: on hand 44, reserved 10, available 34, In stock (as the API reports) (Stock: E2E Kumkum Box SKU E2E-006 · E2E Dharma Store Overview Movement history Receive stock Adjust stock Write off stock Physical stock count Inventory In stock On hand 44packs Units in the shop Reserved 10packs Held for open orders Available 34packs On hand minus reserved Inventory unit Pack Low-s)
+--- B
+PASS B. opening stock 25 packs, threshold 5: success shown
+PASS B. opening POST: admin route, exact body, UUID key, no If-Match (/api/v1/admin/inventory/5178a318-e996-414b-a632-e0f95fa62244/opening-stock {"unit":"pack","quantity":25,"lowStockThreshold":5,"note":null})
+PASS B. DB: one opening_stock movement +25 by an admin; item 25 Pack threshold 5 ({"mv":[{"Type":"OpeningStock","ReasonCode":null,"OnHandDelta":25,"OnHandAfter":25,"ReferenceNumber":null,"Note":null,"ActorType":"Admin"}],"it":[{"OnHandQuantity":25,"Unit":"Pack","LowStockThreshold":5}]})
+PASS B. opening stock of zero accepted and recorded (configured, 0 on hand) ({"zit":{"onHand":0,"reserved":0,"UpdatedAtUtc":"2026-12-18T14:13:24.992Z","n":1},"zmv":[{"Type":"OpeningStock","ReasonCode":null,"OnHandDelta":0,"OnHandAfter":0,"ReferenceNumber":null,"Note":null,"ActorType":"Admin"}],"raw":"{\"unit\":\"piece\",\"quantity\":0,\"lowStockThreshold\":null,\"note\":null)
+PASS B. after opening, the drawer offers receipts and counts
+--- C
+PASS C. receipt +24 with bill and note recorded ([{"Type":"Receipt","ReasonCode":null,"OnHandDelta":24,"OnHandAfter":128,"ReferenceNumber":"E2E-RCPT-001","Note":"Supplier delivery, E2E","ActorType":"Admin"}])
+PASS C. lost answer: portal shows the receipt as not confirmed (Not confirmed yet: Receipt of E2E Clay Diya No answer arrived from the server (connection lost, timeout or page closed), so it is not known whether it was saved. Send the same request again: if it was already saved, the server answers with the first result and records nothing twice. Until then the s)
+PASS C. lost answer: DB proves the original transaction committed (server answered 200, one movement under the key) ({"status":200,"committed":[{"Type":"Receipt","ReasonCode":null,"OnHandDelta":6,"OnHandAfter":134,"ReferenceNumber":"E2E-RCPT-002","Note":null,"ActorType":"Admin"}]})
+PASS C. Send again: same key and exact body; answered from the key, nothing recorded twice ({"again":true,"same":true,"n":1})
+--- D
+PASS D. +5 Found recorded ([{"Type":"Adjustment","ReasonCode":"found","OnHandDelta":5,"OnHandAfter":139,"ReferenceNumber":null,"Note":null,"ActorType":"Admin"}])
+PASS D. −3 Lost recorded ([{"Type":"Adjustment","ReasonCode":"lost","OnHandDelta":-3,"OnHandAfter":136,"ReferenceNumber":null,"Note":null,"ActorType":"Admin"}])
+PASS D. stock_count is not offered as an adjustment reason
+PASS D. 'Other' without a note refused in the form
+PASS D. more than the 1,000,000 limit refused in the form (Adjust stock Current stock (as last read) On hand 136 packs Reserved for orders 20 packs Available 116 packs Adjustment (packs) * Adjustment (packs) * Enter a number from -1000000 to 1000000, but not 0. Direction: enter the adjustment first. The reasons depend on the direction: enter the adjustment )
+PASS D. adjustment below the reserved units refused in the form
+PASS D. server refusal (409 quantity_exceeds_stock) shown in the form; other change applied first ({"status":200,"key":"929e0015-73de-4d97-a4a0-550d60f9dc0b","version":"v1-639332000257328070","code":null})
+PASS D. refusal audited as Denied; no movement under the refused key; nothing kept ([{"Action":"inventory.stock.adjust","Outcome":"Denied","Reason":"quantity_exceeds_stock"}])
+--- E
+PASS E. damage write-off (Broken) recorded ([{"Type":"Damage","ReasonCode":"broken","OnHandDelta":-2,"OnHandAfter":119,"ReferenceNumber":null,"Note":null,"ActorType":"Admin"}])
+PASS E. wastage write-off (Spoiled) with note recorded ([{"Type":"Wastage","ReasonCode":"spoiled","OnHandDelta":-1,"OnHandAfter":118,"ReferenceNumber":null,"Note":"Oil spilt, E2E","ActorType":"Admin"}])
+PASS E. write-off above the available units refused in the form
+PASS E. server refusal of a write-off beyond the available stock; audited as Denied; no movement ([{"Action":"inventory.stock.write_off","Outcome":"Denied","Reason":"quantity_exceeds_stock"}])
+PASS E. full unreserved write-off brings on hand to 0
+--- F
+PASS F. positive count: count record linked to a stock_count adjustment +3 ({"c":[{"Id":"1c593967-2ec7-4103-9a69-4261cb085b0d","MovementId":"29465742-e5de-441e-974a-47a84e0cea00","ExpectedQuantity":44,"CountedQuantity":47,"Note":"Three packs found, E2E"}],"mv":[{"Type":"Adjustment","ReasonCode":"stock_count","OnHandDelta":3,"OnHandAfter":47,"ReferenceNumber":null,"Note":"Th)
+PASS F. count POST carries If-Match of the counted version and the exact body ("v1-639331990082062330" {"countedQuantity":47,"note":"Three packs found, E2E"})
+PASS F. negative count: linked movement −5 ({"c":[{"Id":"6155871d-461f-4989-8999-e5ad6afb87c3","MovementId":"28251b06-9070-4e0a-9cc0-87308cca23a1","ExpectedQuantity":47,"CountedQuantity":42,"Note":"Five packs missing, E2E"}],"mv":[{"Type":"Adjustment","ReasonCode":"stock_count","OnHandDelta":-5,"OnHandAfter":42,"ReferenceNumber":null,"Note":")
+PASS F. zero-difference count: record with MovementId NULL, no movement, version (UpdatedAtUtc) unchanged ({"c":[{"Id":"8c29402e-edc9-46ac-9565-8fb5acb176e1","MovementId":null,"ExpectedQuantity":42,"CountedQuantity":42,"Note":null}],"before":"2026-12-18T14:14:05.882Z","after":"2026-12-18T14:14:05.882Z"})
+PASS F. 428 without If-Match: explained, nothing recorded, nothing kept
+PASS F. 412 version_mismatch: explained, counted quantity cleared, nothing recorded
+PASS F. 412: fresh figures shown (expected now includes the other receipt)
+PASS F. 412 audited as Denied ([{"Action":"inventory.stock.count","Outcome":"Denied","Reason":"version_mismatch"}])
+PASS F. recount after 412 is a new request: new key, new If-Match
+PASS F. preview warns that the count cannot be below the reserved units
+PASS F. count below reserved refused before sending
+--- G
+PASS G. empty history explained
+PASS G. newest first, numbers match the ledger (#15 Dec 18, 2026, 7:11 PM Wastage −1 removed 86 → 85 Spoiled E2E Admin Administrator | #14 Dec 18, 2026, 7:11 PM Adjustment −2 removed 88 → 86 Lost E2E Admin Administrator | #13 Dec 18, 2026, 7:11 PM Receipt +12 added 76 → 88 Reference E2E-BILL-12 E2E Admin Administrator)
+PASS G. types, signs and reasons shown (Adjustment −2 Lost, Wastage −1 Spoiled, Receipt +) (#14 Dec 18, 2026, 7:11 PM Adjustment −2 removed 88 → 86 Lost E2E Admin Administrator || #15 Dec 18, 2026, 7:11 PM Wastage −1 removed 86 → 85 Spoiled E2E Admin Administrator || #13 Dec 18, 2026, 7:11 PM Receipt +12 added 76 → 88 Reference E2E-BILL-12 E2E Admin Administrator)
+PASS G. before/after quantities match the ledger (#15 Dec 18, 2026, 7:11 PM Wastage −1 removed 86 → 85 Spoiled E2E Admin Administrator vs 86->85)
+PASS G. admin sees the actor's name (E2E Admin) and role (#15 Dec 18, 2026, 7:11 PM Wastage −1 removed 86 → 85 Spoiled E2E Admin Administrator)
+PASS G. notes shown
+PASS G. pagination: 10 + rest, descending, no duplicates, nothing missing (15,14,13,12,11,10,9,8,7,6 / 5,4,3,2,1)
+PASS G. page 2 requested with page=2&pageSize=10
+PASS G. type filter: only receipts, from the first page (10)
+PASS G. filter with no match explained
+PASS G. date filter sends offset-aware from/to and lists exactly the ledger rows in [from, to) (from=2026-12-18T19:11:00+05:30 to=2026-12-18T19:12:00+05:30 got=15,14,13,12,11,10,9,8,7,6 want=15,14,13,12,11,10,9,8,7,6,5,4,3,2,1)
+PASS G. from is inclusive and to exclusive at exact timestamps (API) (got 4,5,6 want 4,5,6)
+--- X1
+PASS X1. Opening stock in A holds the product: Opening stock in B refused, nothing sent from B, shown as handled elsewhere without Send again
+PASS X1. B's second opening stock not recorded (one opening movement only) ([{"n":1}])
+PASS X1. both recorded once each after B's fresh confirmation (2 keys, DB rows 2) (["opening-stock","receipts"])
+--- X2
+PASS X2. Receipt in A holds the product: Adjustment in B refused, nothing sent from B, shown as handled elsewhere without Send again
+  timeout waiting for Adjustment success
+PASS X2. both recorded once each after B's fresh confirmation (2 keys, DB rows 2) (["receipts","adjustments"])
+--- X3
+PASS X3. Adjustment in A holds the product: Write-off in B refused, nothing sent from B, shown as handled elsewhere without Send again
+  timeout waiting for Write-off success
+PASS X3. both recorded once each after B's fresh confirmation (2 keys, DB rows 2) (["adjustments","write-offs"])
+--- X4
+PASS X4. Write-off in A holds the product: Stock count in B refused, nothing sent from B, shown as handled elsewhere without Send again
+  timeout waiting for Stock count success
+PASS X4. both recorded once each after B's fresh confirmation (2 keys, DB rows 3) (["write-offs","stock-count"])
+--- X5
+PASS X5. Stock count in A holds the product: Receipt in B refused, nothing sent from B, shown as handled elsewhere without Send again
+  timeout waiting for Receipt success
+PASS X5. both recorded once each after B's fresh confirmation (2 keys, DB rows 3) (["stock-count","receipts"])
+--- X6
+PASS X6. Stock count in A holds the product: Stock count in B refused, nothing sent from B, shown as handled elsewhere without Send again
+  timeout waiting for Stock count success
+PASS X6. both recorded once each after B's fresh confirmation (2 keys, DB rows 4) (["stock-count","stock-count"])
+--- X7
+PASS X7. count's answer lost: both tabs show it as not confirmed; all actions locked in B
+PASS X7. DB proves the count committed (one count record + one movement under the key; version moved) ({"status":200,"counts":[{"Id":"47beb7e6-90e9-464c-98bb-a7b09c7cf640","MovementId":"7a41e00a-fff5-49e5-8bbd-dc04bc252a12","ExpectedQuantity":220,"CountedQuantity":217,"Note":"Three packs missing, lost answer E2E"}]})
+PASS X7. B resent the same key, exact body and original If-Match (stale by then); the server replayed it ({"k":true,"b":true,"m":true})
+PASS X7. still one count record and one movement under the key
+PASS X7. A unlocks too
+--- X8
+PASS X8. changed payload under the same key: 409 idempotency_conflict, needs review, no Send again or Dismiss ({"fixture":{"status":200,"key":"5362daab-3c66-413a-9282-d486cd45c281","version":"v1-639332001452015790","code":null},"e409":"idempotency_conflict"})
+PASS X8. B locked by the conflict too
+PASS X8. review shows key, payload and If-Match
+PASS X8. review explains a zero-difference count leaves no movement, so its absence proves nothing
+PASS X8. DB: the key holds the fixture's zero-difference count (MovementId NULL), not the portal's
+PASS X8. archive needs the acknowledgement
+PASS X8. archived; both tabs unlock
+PASS X8. archive keeps the original key, body and If-Match; no replacement key; no new request
+--- X9
+PASS X9. stored record: key, exact payload, operation, product, scope, user; no token
+PASS X9. finishing a request did not remove a record with another key
+PASS network: every API request went to the same-origin /api/v1 proxy
+PASS network: nothing to port 5000 or any other origin ([])
+PASS network: admin inventory requests use /admin/inventory only
+PASS network: every stock-change POST has a UUID Idempotency-Key
+PASS network: If-Match on stock counts only (except the deliberately stripped one)
+PASS network: no duplicate POSTs except the intended Send again of lost answers ({"repeated":2,"intended":2})
+PASS network: ETag equals the body version on every successful inventory read and change ([])
+PASS network: statuses observed (200,202,409,412,428,)
+PASS network: problem responses are application/problem+json ([])
+PASS console: no errors or React warnings
+PASS token claims recorded (audience and roles only) ({"aud":"dharma-admin-api","iss":"dharma-admin-api","roles":"ADMIN","lifetimeSeconds":600})
+PASS auth: access-token renewals observed during the run (informational) (none (run shorter than the 10-minute token))
+
+92/92 admin checks passed

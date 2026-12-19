@@ -1,0 +1,47 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Dharma.Customer.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Customer\Domain\bin\Debug\net8.0\Dharma.Customer.Domain.dll
+  Dharma.Identity.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Identity\Domain\bin\Debug\net8.0\Dharma.Identity.Domain.dll
+  Dharma.Shared -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Shared\bin\Debug\net8.0\Dharma.Shared.dll
+  Dharma.Pandit.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Pandit\Domain\bin\Debug\net8.0\Dharma.Pandit.Domain.dll
+  Dharma.Restaurant.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Restaurant\Domain\bin\Debug\net8.0\Dharma.Restaurant.Domain.dll
+  Dharma.PoojaSamagri.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\PoojaSamagri\Domain\bin\Debug\net8.0\Dharma.PoojaSamagri.Domain.dll
+  Dharma.Architecture.Tests -> C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll
+  Dharma.Delivery.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Delivery\Domain\bin\Debug\net8.0\Dharma.Delivery.Domain.dll
+  Dharma.Notification.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Notification\Domain\bin\Debug\net8.0\Dharma.Notification.Domain.dll
+  Dharma.Customer.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Customer\Application\bin\Debug\net8.0\Dharma.Customer.Application.dll
+  Dharma.Restaurant.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Restaurant\Application\bin\Debug\net8.0\Dharma.Restaurant.Application.dll
+  Dharma.Identity.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Identity\Application\bin\Debug\net8.0\Dharma.Identity.Application.dll
+  Dharma.Order.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Domain\bin\Debug\net8.0\Dharma.Order.Domain.dll
+  Dharma.Pandit.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Pandit\Application\bin\Debug\net8.0\Dharma.Pandit.Application.dll
+  Dharma.Booking.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Booking\Domain\bin\Debug\net8.0\Dharma.Booking.Domain.dll
+  Dharma.Order.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\bin\Debug\net8.0\Dharma.Order.Application.dll
+  Dharma.Notification.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Notification\Application\bin\Debug\net8.0\Dharma.Notification.Application.dll
+  Dharma.Delivery.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Delivery\Application\bin\Debug\net8.0\Dharma.Delivery.Application.dll
+  Dharma.Pandit.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Pandit\Infrastructure\bin\Debug\net8.0\Dharma.Pandit.Infrastructure.dll
+  Dharma.Identity.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Identity\Infrastructure\bin\Debug\net8.0\Dharma.Identity.Infrastructure.dll
+  Dharma.Api.Hosting -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Api.Hosting\bin\Debug\net8.0\Dharma.Api.Hosting.dll
+  Dharma.Booking.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Booking\Application\bin\Debug\net8.0\Dharma.Booking.Application.dll
+  Dharma.Customer.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Customer\Infrastructure\bin\Debug\net8.0\Dharma.Customer.Infrastructure.dll
+  Dharma.Restaurant.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Restaurant\Infrastructure\bin\Debug\net8.0\Dharma.Restaurant.Infrastructure.dll
+  Dharma.Order.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Infrastructure\bin\Debug\net8.0\Dharma.Order.Infrastructure.dll
+  Dharma.Delivery.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Delivery\Infrastructure\bin\Debug\net8.0\Dharma.Delivery.Infrastructure.dll
+  Dharma.Payment.Domain -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Payment\Domain\bin\Debug\net8.0\Dharma.Payment.Domain.dll
+  Dharma.Notification.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Notification\Infrastructure\bin\Debug\net8.0\Dharma.Notification.Infrastructure.dll
+  Dharma.Payment.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Payment\Application\bin\Debug\net8.0\Dharma.Payment.Application.dll
+  Dharma.PoojaSamagri.Application -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\PoojaSamagri\Application\bin\Debug\net8.0\Dharma.PoojaSamagri.Application.dll
+  Dharma.Booking.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Booking\Infrastructure\bin\Debug\net8.0\Dharma.Booking.Infrastructure.dll
+  Dharma.Payment.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Payment\Infrastructure\bin\Debug\net8.0\Dharma.Payment.Infrastructure.dll
+  Dharma.PoojaSamagri.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\PoojaSamagri\Infrastructure\bin\Debug\net8.0\Dharma.PoojaSamagri.Infrastructure.dll
+  Dharma.Infrastructure -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\bin\Debug\net8.0\Dharma.Infrastructure.dll
+  Dharma.Api -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Api\bin\Debug\net8.0\Dharma.Api.dll
+  Dharma.Integration.Tests -> C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Integration.Tests\bin\Debug\net8.0\Dharma.Integration.Tests.dll
+  Dharma.Unit.Tests -> C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Unit.Tests\bin\Debug\net8.0\Dharma.Unit.Tests.dll
+  Dharma.Admin.Api -> C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Admin.Api\bin\Debug\net8.0\Dharma.Admin.Api.dll
+  Dharma.Admin.Api.Tests -> C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:52.60

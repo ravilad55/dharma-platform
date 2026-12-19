@@ -1,0 +1,13 @@
+PASS A1. owner signed in; access-token lifetime from its claims ({"aud":"dharma-admin-api","iss":"dharma-admin-api","roles":"POOJA_SHOP","lifetimeSeconds":600})
+  waiting 608 s until 10 s after exp
+FAIL A2. 10 s after exp the token is still accepted (401): JwtBearer default clock skew of 5 minutes
+  waiting -11422 s until 15 s after exp + skew
+PASS A3. past exp + skew the token is refused (401)
+FAIL auth run completed (locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('dialog', { name: 'Stock: E2E Puja Thali', includeHidden: true }).getByRole('tab', { name: 'Movement history' })[22m
+
+    at C:\Users\RaviLad\AppData\Local\Temp\claude\s\651949750228\scratchpad\e2e\e2e-auth.js:57:74)
+
+2/4 auth checks passed
+exit 1

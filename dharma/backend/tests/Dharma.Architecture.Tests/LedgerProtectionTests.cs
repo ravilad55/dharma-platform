@@ -10,7 +10,11 @@ namespace Dharma.Architecture.Tests;
 /// </summary>
 public sealed class LedgerProtectionTests
 {
-    private static readonly string[] AppendOnlyTables = ["admin_audit_events", "auth_audit_events", "inventory_movements", "inventory_stock_counts"];
+    private static readonly string[] AppendOnlyTables =
+    [
+        "admin_audit_events", "auth_audit_events", "inventory_movements", "inventory_stock_counts",
+        "inventory_reservations", "order_action_requests", "order_status_history"
+    ];
 
     [Fact]
     public void TheGrantsScriptProtectsEveryAppendOnlyTableAndTheMigrationHistory()

@@ -27,7 +27,10 @@ public sealed class AdminInventoryController(IInventoryAdministrationService inv
     public Task<IActionResult> Get(Guid productId, CancellationToken cancellationToken) =>
         InventoryEndpoint.GetAsync(this, () => queries.GetAsync(Access, productId, cancellationToken));
 
-    /// <summary>The ledger, newest first, with the name of the person behind each change.</summary>
+    /// <summary>
+    /// The ledger, newest first, with the name of the administrator or shop owner behind a change. Customers are never named. Units reserved
+    /// for orders and released again are left out unless <c>includeReservations=true</c>; dispatches are always there.
+    /// </summary>
     [HttpGet("movements")]
     [ProducesResponseType(typeof(PagedResult<InventoryMovementHistoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

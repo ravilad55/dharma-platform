@@ -1,0 +1,331 @@
+branch feature/admin-panel-project
+HEAD e79047ca66105d5ae4bcb96ec37276db2a59e0b3
+staged files 0
+
+Changed by B5, already modified or untracked before:
+  dharma/admin/src/features/inventory/ConflictReview.tsx
+  dharma/admin/src/features/inventory/api.ts
+  dharma/admin/src/features/inventory/format.ts
+  dharma/admin/src/features/inventory/types.ts
+  dharma/backend/src/PoojaSamagri/Application/InventoryQueries.cs
+  dharma/backend/src/PoojaSamagri/Domain/InventoryMovement.cs
+  dharma/backend/tests/Dharma.Unit.Tests/InventoryQueryTests.cs
+  dharma/docs/AI_PROJECT_STATUS.md
+  dharma/docs/architecture/28-inventory-management.md
+  dharma/backend/tests/Dharma.Architecture.Tests/OrderActionStoreAccessTests.cs
+  dharma/docs/architecture/28-stage-b-reservation-design.md
+Newly changed or added by B5:
+ M dharma/admin/src/features/inventory/InventoryDrawer.test.tsx
+ M dharma/admin/src/features/inventory/MovementFilters.tsx
+ M dharma/admin/src/features/inventory/MovementHistory.tsx
+ M dharma/admin/src/features/inventory/api.test.ts
+ M dharma/admin/src/features/inventory/format.test.ts
+ M dharma/admin/src/features/inventory/testData.ts
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/AdminInventoryController.cs
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerInventoryController.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfInventoryReadStore.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/InventoryApiMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/InventoryHistoryMySqlTests.cs
+
+Every other file of the baseline has the same SHA-256 as before (baseline-sha256.txt), including the B4 worker and all earlier evidence.
+
+ M dharma/admin/src/features/inventory/ConflictReview.tsx
+ M dharma/admin/src/features/inventory/InventoryDrawer.test.tsx
+ M dharma/admin/src/features/inventory/InventoryDrawer.tsx
+ M dharma/admin/src/features/inventory/MovementFilters.tsx
+ M dharma/admin/src/features/inventory/MovementHistory.tsx
+ M dharma/admin/src/features/inventory/PendingOperationNotice.tsx
+ M dharma/admin/src/features/inventory/StockChangeDialog.tsx
+ M dharma/admin/src/features/inventory/api.test.ts
+ M dharma/admin/src/features/inventory/api.ts
+ M dharma/admin/src/features/inventory/crossOperationTabs.test.ts
+ M dharma/admin/src/features/inventory/format.test.ts
+ M dharma/admin/src/features/inventory/format.ts
+ M dharma/admin/src/features/inventory/pendingOperations.ts
+ M dharma/admin/src/features/inventory/stockRules.ts
+ M dharma/admin/src/features/inventory/testData.ts
+ M dharma/admin/src/features/inventory/types.ts
+ M dharma/admin/src/features/inventory/useStockOperation.ts
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/AdminInventoryController.cs
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerInventoryController.cs
+ M dharma/backend/src/Dharma.Admin.Api/Dharma.Admin.Api.csproj
+ M dharma/backend/src/Dharma.Api/Controllers/OrdersController.cs
+ M dharma/backend/src/Dharma.Api/Program.cs
+ M dharma/backend/src/Dharma.Api/appsettings.Development.json
+ M dharma/backend/src/Dharma.Api/appsettings.json
+ M dharma/backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/DharmaDbContext.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfInventoryReadStore.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/InventoryRecords.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/DharmaDbContextModelSnapshot.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/OrderRecords.cs
+ M dharma/backend/src/Order/Application/Dharma.Order.Application.csproj
+ M dharma/backend/src/Order/Domain/Order.cs
+ M dharma/backend/src/PoojaSamagri/Application/InventoryAdministration.cs
+ M dharma/backend/src/PoojaSamagri/Application/InventoryQueries.cs
+ M dharma/backend/src/PoojaSamagri/Application/ShopAdministration.cs
+ M dharma/backend/src/PoojaSamagri/Application/ShopModel.cs
+ M dharma/backend/src/PoojaSamagri/Domain/InventoryMovement.cs
+ M dharma/backend/src/PoojaSamagri/Domain/InventoryReasons.cs
+ M dharma/backend/src/PoojaSamagri/Domain/InventoryRequest.cs
+ M dharma/backend/src/PoojaSamagri/Domain/InventoryRules.cs
+ M dharma/backend/src/PoojaSamagri/Domain/InventoryStock.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/AdminEndpointPolicyTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/InventoryApiMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/InventoryMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/InventoryStockCountMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/RuntimeGrantsMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/ShopMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Architecture.Tests/InventoryStoreAccessTests.cs
+ M dharma/backend/tests/Dharma.Architecture.Tests/LedgerProtectionTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/AppendOnlyGuardTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/InventoryQueryTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/InventoryRulesTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/OpeningStockTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/OrderStateMachineTests.cs
+ M dharma/docs/AI_PROJECT_STATUS.md
+ M dharma/docs/architecture/28-inventory-management.md
+ M dharma/scripts/db/runtime-user-grants.sql
+?? dharma/admin/src/features/inventory/StockCount.test.tsx
+?? dharma/admin/src/features/inventory/StockCountDialog.tsx
+?? dharma/admin/src/features/inventory/stockCountRules.test.ts
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/AdminOrdersController.cs
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/OrderEndpoint.cs
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerOrdersController.cs
+?? dharma/backend/src/Dharma.Api/Reservations/ReservationExpiryHealth.cs
+?? dharma/backend/src/Dharma.Api/Reservations/ReservationExpiryOptions.cs
+?? dharma/backend/src/Dharma.Api/Reservations/ReservationExpiryRegistration.cs
+?? dharma/backend/src/Dharma.Api/Reservations/ReservationExpiryWorker.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfOrderActionStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfOrderInventoryStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfReservationExpiryStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261218195916_AddOrderActions.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261218195916_AddOrderActions.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261219050736_AddInventoryReservations.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261219050736_AddInventoryReservations.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/MigrationGuard.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/OrderPersistenceRules.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/TransactionLockRegistry.cs
+?? dharma/backend/src/Dharma.Shared/Abstractions/ContactDetails.cs
+?? dharma/backend/src/Dharma.Shared/Abstractions/OrderInventory.cs
+?? dharma/backend/src/Order/Application/OrderActionContracts.cs
+?? dharma/backend/src/Order/Application/OrderActionStore.cs
+?? dharma/backend/src/Order/Application/OrderActions.cs
+?? dharma/backend/src/Order/Application/OrderExpiry.cs
+?? dharma/backend/src/Order/Application/ReservationExpiry.cs
+?? dharma/backend/src/PoojaSamagri/Application/OrderInventoryService.cs
+?? dharma/backend/src/PoojaSamagri/Application/OrderInventoryStore.cs
+?? dharma/backend/src/PoojaSamagri/Application/OrderStockLedger.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/InventoryHistoryMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/OrderActionApiMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/OrderActionMigrationMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/OrderActionMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/OrderInventoryMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/OrderStockActionMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/ReservationExpiryMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/ReservationExpiryTestHost.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/ReservationMigrationMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/ReservationTestKit.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/OrderActionStoreAccessTests.cs
+?? dharma/backend/tests/Dharma.Integration.Tests/CustomerOrderCancellationTests.cs
+?? dharma/backend/tests/Dharma.Integration.Tests/ReservationExpiryHostTests.cs
+?? dharma/backend/tests/Dharma.Integration.Tests/ReservationExpiryWorkerTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/OrderActionContractTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/OrderInventoryTests.cs
+?? dharma/docs/architecture/28-stage-b-reservation-design.md
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/01-count-form.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/02-count-confirm.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/03-other-tab-locked-by-count.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/04-count-success.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/05-count-stale-needs-note.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/06-zero-difference-success.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/07-unconfirmed-count-other-tab.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/08-after-closed-tab-count.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/09-version-mismatch-412.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/10-count-conflict-review.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/11-count-reserved-refusal.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/12-tablet-768-owner-count.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/13-tablet-768-owner-confirm.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/14-no-web-locks-count-disabled.png
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/README.md
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/network-run2.json
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/network-run3.json
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/network.json
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/results-run2.json
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/results-run3.json
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/results.json
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/run1.log
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/run2.log
+?? dharma/test-results/browser-inventory/20261218_165341_part-5-4-stock-count/run3.log
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/01-admin-product-list.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/02-overview-not-configured.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/03-overview-reserved-available.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/04-overview-low-stock.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/05-overview-zero-available.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/06-opening-confirm.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/07-opening-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/08-opening-zero-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/09-receipt-confirm.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/10-receipt-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/11-receipt-lost-answer-not-confirmed.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/12-receipt-resend-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/13-adjustment-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/14-adjustment-note-required.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/15-adjustment-reserved-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/16-adjustment-server-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/17-write-off-damage-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/18-write-off-exceeding-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/19-write-off-server-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/20-write-off-full-unreserved.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/21-count-confirm.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/22-count-positive-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/23-count-zero-difference-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/24-count-428.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/25-count-412.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/26-count-below-reserved.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/27-history-empty.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/28-history-admin.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/29-history-page-2.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/30-history-type-filter.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/31-history-date-filter.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/32-cross-tab-locked-other-tab.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/33-cross-tab-opening-already-set.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/34-count-lost-answer-other-tab.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/35-count-resend-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/36-count-conflict-review.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/37-count-conflict-archived.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/40-owner-my-shop-products.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/41-tablet-768-owner-count-form.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/42-tablet-768-owner-count-confirm.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/43-tablet-768-owner-count-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/44-owner-history-no-names.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/45-tablet-768-owner-history.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/46-owner-after-revoke-cached-drawer-not-a-sign-out.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/47-customer-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/48-session-renewed-after-expiry.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/49-session-revoked-signed-out.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/README.md
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/01-admin-product-list.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/02-overview-not-configured.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/03-overview-reserved-available.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/04-overview-low-stock.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/05-overview-zero-available.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/06-opening-confirm.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/07-opening-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/08-opening-zero-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/09-receipt-confirm.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/10-receipt-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/11-receipt-lost-answer-not-confirmed.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/12-receipt-resend-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/13-adjustment-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/14-adjustment-note-required.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/15-adjustment-reserved-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/16-adjustment-server-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/17-write-off-damage-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/18-write-off-exceeding-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/19-write-off-server-refused.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/20-write-off-full-unreserved.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/21-count-confirm.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/22-count-positive-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/23-count-zero-difference-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/24-count-428.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/25-count-412.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/26-count-below-reserved.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/27-history-empty.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/28-history-admin.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/29-history-page-2.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/30-history-type-filter.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/31-history-date-filter.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/32-cross-tab-locked-other-tab.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/33-cross-tab-opening-already-set.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/34-count-lost-answer-other-tab.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/35-count-resend-success.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/36-count-conflict-review.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/37-count-conflict-archived.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/console.log
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/db-verification.txt
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/network-admin.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-admin/results-admin.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-auth/NOTE.txt
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-auth/console.log
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-auth/network-auth.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-auth/results-auth.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/attempt-1-auth/zz-error-auth.png
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/console-admin.log
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/console-auth.log
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/console-owner.log
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/network-admin.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/network-auth.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/network-owner.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/network.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/results-admin.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/results-api.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/results-auth.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/results-owner.json
+?? dharma/test-results/browser-inventory/20261218_192408_part-5-5-e2e/results.json
+?? dharma/test-results/stage-b1/20261219_104515/down.sql
+?? dharma/test-results/stage-b1/20261219_104515/ef-up-down-up.txt
+?? dharma/test-results/stage-b1/20261219_104515/full-Admin.Api.trx
+?? dharma/test-results/stage-b1/20261219_104515/full-Architecture.trx
+?? dharma/test-results/stage-b1/20261219_104515/full-Integration.trx
+?? dharma/test-results/stage-b1/20261219_104515/full-Unit.trx
+?? dharma/test-results/stage-b1/20261219_104515/proofs.txt
+?? dharma/test-results/stage-b1/20261219_104515/up.sql
+?? dharma/test-results/stage-b2/20261219_121311/build.txt
+?? dharma/test-results/stage-b2/20261219_121311/full-Admin.Api.trx
+?? dharma/test-results/stage-b2/20261219_121311/full-Architecture.trx
+?? dharma/test-results/stage-b2/20261219_121311/full-Integration.trx
+?? dharma/test-results/stage-b2/20261219_121311/full-Unit.trx
+?? dharma/test-results/stage-b2/20261219_121311/mutations.txt
+?? dharma/test-results/stage-b3/20261219_131140/build.txt
+?? dharma/test-results/stage-b3/20261219_131140/full-Admin.Api.trx
+?? dharma/test-results/stage-b3/20261219_131140/full-Architecture.trx
+?? dharma/test-results/stage-b3/20261219_131140/full-Integration.trx
+?? dharma/test-results/stage-b3/20261219_131140/full-Unit.trx
+?? dharma/test-results/stage-b3/20261219_131140/mutations.txt
+?? dharma/test-results/stage-b4/20261219_160109/Admin.Api.trx
+?? dharma/test-results/stage-b4/20261219_160109/Architecture.trx
+?? dharma/test-results/stage-b4/20261219_160109/Integration.trx
+?? dharma/test-results/stage-b4/20261219_160109/Unit.trx
+?? dharma/test-results/stage-b4/20261219_160109/build.txt
+?? dharma/test-results/stage-b4/20261219_160109/mutations-rerun.txt
+?? dharma/test-results/stage-b4/20261219_160109/mutations.txt
+?? dharma/test-results/stage-b5/20261219_164841/Admin.Api.trx
+?? dharma/test-results/stage-b5/20261219_164841/Architecture.trx
+?? dharma/test-results/stage-b5/20261219_164841/Integration.trx
+?? dharma/test-results/stage-b5/20261219_164841/Unit.trx
+?? dharma/test-results/stage-b5/20261219_164841/backend-summary.txt
+?? dharma/test-results/stage-b5/20261219_164841/baseline-git.txt
+?? dharma/test-results/stage-b5/20261219_164841/baseline-sha256.txt
+?? dharma/test-results/stage-b5/20261219_164841/browser-attempt-1-script-error/admin-1-default.png
+?? dharma/test-results/stage-b5/20261219_164841/browser-attempt-1-script-error/admin-2-with-reservations.png
+?? dharma/test-results/stage-b5/20261219_164841/browser-attempt-1-script-error/admin-3-released-filter.png
+?? dharma/test-results/stage-b5/20261219_164841/browser-attempt-1-script-error/api-requests-responses.json
+?? dharma/test-results/stage-b5/20261219_164841/browser/admin-1-default.png
+?? dharma/test-results/stage-b5/20261219_164841/browser/admin-2-with-reservations.png
+?? dharma/test-results/stage-b5/20261219_164841/browser/admin-3-released-filter.png
+?? dharma/test-results/stage-b5/20261219_164841/browser/admin-4-unknown-type.png
+?? dharma/test-results/stage-b5/20261219_164841/browser/api-process.txt
+?? dharma/test-results/stage-b5/20261219_164841/browser/api-requests-responses.json
+?? dharma/test-results/stage-b5/20261219_164841/browser/browser-results.txt
+?? dharma/test-results/stage-b5/20261219_164841/browser/console-messages.txt
+?? dharma/test-results/stage-b5/20261219_164841/browser/network-history.json
+?? dharma/test-results/stage-b5/20261219_164841/browser/owner-1-default.png
+?? dharma/test-results/stage-b5/20261219_164841/browser/owner-2-with-reservations.png
+?? dharma/test-results/stage-b5/20261219_164841/browser/owner-3-released-filter.png
+?? dharma/test-results/stage-b5/20261219_164841/build.txt
+?? dharma/test-results/stage-b5/20261219_164841/databases-and-users-created-and-dropped.txt
+?? dharma/test-results/stage-b5/20261219_164841/environment.txt
+?? dharma/test-results/stage-b5/20261219_164841/final-git.txt
+?? dharma/test-results/stage-b5/20261219_164841/mutations.txt
+?? dharma/test-results/stage-b5/20261219_164841/mysql-after.txt
+?? dharma/test-results/stage-b5/20261219_164841/mysql-before.txt
+?? dharma/test-results/stage-b5/20261219_164841/portal-build.txt
+?? dharma/test-results/stage-b5/20261219_164841/portal-static-checks.txt
+?? dharma/test-results/stage-b5/20261219_164841/portal-tests-run1.txt
+?? dharma/test-results/stage-b5/20261219_164841/portal-tests-run2.txt
+?? dharma/test-results/stage-b5/20261219_164841/run-1/Admin.Api.trx
+?? dharma/test-results/stage-b5/20261219_164841/run-1/Architecture-run1-before-rule-update.trx
+?? dharma/test-results/stage-b5/20261219_164841/run-1/Integration.trx
+?? dharma/test-results/stage-b5/20261219_164841/run-1/Unit.trx
+?? dharma/test-results/stage-b5/20261219_164841/run-1/build.txt

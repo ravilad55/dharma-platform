@@ -488,7 +488,7 @@ public sealed class InventoryAdministrationService(InventoryTransactionRunner ru
     private static string? Note(FieldErrors errors, string? value)
     {
         var note = errors.OptionalText("note", value, InventoryRules.NoteMaxLength, "Note");
-        if (note is not null && ShopAdministrationService.ContainsContactDetails(note))
+        if (note is not null && ContactDetails.AreIn(note))
             errors.Add("note", $"Leave out phone numbers and email addresses: the note is kept permanently. {ShopRules.PhoneLikeDigitCount} or more digits in a row, even with spaces, hyphens or brackets between them, count as a phone number.");
         return note;
     }

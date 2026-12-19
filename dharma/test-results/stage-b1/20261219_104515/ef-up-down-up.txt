@@ -1,0 +1,24 @@
+connection: Server=127.0.0.1;Port=3307;Database=dharma_it_b1_20261219_103709;User=root;Password=***;GuidFormat=Char36;
+Database name: dharma_it_b1_20261219_103709
+Data source: 127.0.0.1
+== database update 20261218195916_AddOrderActions
+Applying migration '20261218195916_AddOrderActions'.
+Done.
+30 20261218195916_AddOrderActions
+a7b2e0a549da43cdc51caf71f9cf23a28be7fd153a85c735111b8727838ab20d *-
+== database update 20261219050736_AddInventoryReservations
+Applying migration '20261219050736_AddInventoryReservations'.
+Done.
+31 20261219050736_AddInventoryReservations
+8756b00dfe5100f46a21cbaba1e8f826857a37ef835154f3e89017394ffbf78b *-
+== database update 20261218195916_AddOrderActions
+Reverting migration '20261219050736_AddInventoryReservations'.
+Done.
+30 20261218195916_AddOrderActions
+a7b2e0a549da43cdc51caf71f9cf23a28be7fd153a85c735111b8727838ab20d *-
+== database update 20261219050736_AddInventoryReservations
+Applying migration '20261219050736_AddInventoryReservations'.
+Done.
+31 20261219050736_AddInventoryReservations
+8756b00dfe5100f46a21cbaba1e8f826857a37ef835154f3e89017394ffbf78b *-
+No changes have been made to the model since the last migration.

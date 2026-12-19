@@ -1,0 +1,56 @@
+[
+  {
+    "run": "auth",
+    "name": "A1. owner signed in; access-token lifetime from its claims",
+    "ok": true,
+    "detail": "{\"aud\":\"dharma-admin-api\",\"iss\":\"dharma-admin-api\",\"roles\":\"POOJA_SHOP\",\"lifetimeSeconds\":600}"
+  },
+  {
+    "run": "auth",
+    "name": "A2. 10 s after exp the token is still accepted (200): JwtBearer default clock skew of 5 minutes",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "auth",
+    "name": "A3. past exp + skew the token is refused (401)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "auth",
+    "name": "A4. expired token: uncached read got 401, the portal renewed once (/auth/refresh 200) and repeated it (200); history shown",
+    "ok": true,
+    "detail": "GET /api/v1/partner/shops/{id}/inventory/{id}/movements 401 | POST /api/v1/auth/refresh 200 | GET /api/v1/partner/shops/{id}/inventory/{id}/movements 200"
+  },
+  {
+    "run": "auth",
+    "name": "A5. fixture: the owner's current session marked Revoked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "auth",
+    "name": "A5. the current access token is refused at once (401)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "auth",
+    "name": "A6. revoked session: uncached read 401, refresh refused, portal signs out to the login page",
+    "ok": true,
+    "detail": "GET /api/v1/partner/shops/{id}/inventory/{id}/movements 401 | POST /api/v1/auth/refresh 401"
+  },
+  {
+    "run": "auth",
+    "name": "console: no errors or React warnings",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "auth",
+    "name": "network: same-origin only",
+    "ok": true,
+    "detail": ""
+  }
+]

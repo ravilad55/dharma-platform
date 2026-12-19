@@ -1,0 +1,1 @@
+Invalid attempt: the computer went to sleep during the token-expiry wait (Windows Kernel-Power event 42 at 23:08:44, resume 23:09; wall clock jumped about 3 hours). A2 was measured hours after expiry, not 10 s after; the run then timed out. Re-run with a suspend detector.

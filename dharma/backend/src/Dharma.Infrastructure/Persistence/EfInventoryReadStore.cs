@@ -1,4 +1,5 @@
 using Dharma.PoojaSamagri.Application;
+using Dharma.PoojaSamagri.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dharma.Infrastructure.Persistence;
@@ -28,25 +29,33 @@ internal sealed class EfInventoryReadStore(DharmaDbContext dbContext) : IInvento
             var types = query.Types.ToArray();
             movements = movements.Where(movement => types.Contains(movement.Type));
         }
+        // Names the two hidden types rather than the visible ones, so a type this version does not know is shown and not lost.
+        if (!query.IncludeReservations)
+            movements = movements.Where(movement => movement.Type != InventoryMovementType.Reserved && movement.Type != InventoryMovementType.Released);
         if (query.From is { } from) movements = movements.Where(movement => movement.OccurredAtUtc >= from);
         if (query.To is { } to) movements = movements.Where(movement => movement.OccurredAtUtc < to);
 
         var totalCount = await movements.CountAsync(cancellationToken);
         // Unique (ProductId, MovementNumber): a total order, so pages never overlap, served by that index.
         var page = movements.OrderByDescending(movement => movement.MovementNumber).Skip(query.Skip).Take(query.PageSize);
-        var items = includeActorNames
-            ? await (from movement in page
-                     join user in dbContext.IdentityUsers.AsNoTracking() on movement.ActorUserId equals (Guid?)user.Id into users
-                     from user in users.DefaultIfEmpty()
-                     orderby movement.MovementNumber descending
-                     select new InventoryMovementView(movement.Id, movement.MovementNumber, movement.Type, movement.ReasonCode,
-                         movement.OnHandBefore, movement.OnHandDelta, movement.OnHandAfter, movement.ReservedDelta, movement.ReservedAfter,
-                         movement.ReferenceNumber, movement.Note, movement.ActorType, user == null ? null : user.DisplayName, movement.OccurredAtUtc))
-                .ToListAsync(cancellationToken)
-            : await page.Select(movement => new InventoryMovementView(movement.Id, movement.MovementNumber, movement.Type, movement.ReasonCode,
-                    movement.OnHandBefore, movement.OnHandDelta, movement.OnHandAfter, movement.ReservedDelta, movement.ReservedAfter,
-                    movement.ReferenceNumber, movement.Note, movement.ActorType, null, movement.OccurredAtUtc))
-                .ToListAsync(cancellationToken);
+        // Type and actor type are read as the stored text: converting to the enum in the query would throw for a value that a later
+        // version wrote, and the whole history would answer 500. Of an order only its number is read, and of a user only the name of staff.
+        var rows = await (from movement in page
+                          from order in dbContext.Orders.AsNoTracking().Where(order => order.Id == movement.OrderId).DefaultIfEmpty()
+                          from user in dbContext.IdentityUsers.AsNoTracking().Where(user => includeActorNames && user.Id == movement.ActorUserId
+                              && (movement.ActorType == InventoryActorType.Admin || movement.ActorType == InventoryActorType.Partner)).DefaultIfEmpty()
+                          orderby movement.MovementNumber descending
+                          select new
+                          {
+                              movement.Id, movement.MovementNumber, Type = (string)(object)movement.Type, movement.ReasonCode,
+                              movement.OnHandBefore, movement.OnHandDelta, movement.OnHandAfter, movement.ReservedDelta, movement.ReservedAfter,
+                              movement.ReferenceNumber, movement.Note, ActorType = (string)(object)movement.ActorType,
+                              ActorName = user == null ? null : user.DisplayName, movement.OccurredAtUtc,
+                              movement.OrderId, OrderNumber = order == null ? null : order.OrderNumber
+                          }).ToListAsync(cancellationToken);
+        var items = rows.Select(row => new InventoryMovementView(row.Id, row.MovementNumber, InventoryMovementTypeCodes.FromStored(row.Type), row.ReasonCode,
+            row.OnHandBefore, row.OnHandDelta, row.OnHandAfter, row.ReservedDelta, row.ReservedAfter, row.ReferenceNumber, row.Note,
+            InventoryActorTypeCodes.FromStored(row.ActorType), row.ActorName, row.OccurredAtUtc, row.OrderId, row.OrderNumber)).ToArray();
         return new PagedResult<InventoryMovementView>(items, query.Page, query.PageSize, totalCount);
     }
 }

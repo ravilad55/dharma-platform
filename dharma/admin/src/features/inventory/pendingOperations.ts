@@ -7,6 +7,7 @@ import {
   type AdjustmentRequest,
   decreaseReasons,
   increaseReasons,
+  type StockCountRequest,
   type StockOperation,
   stockOperations,
   type WriteOffRequest,
@@ -20,7 +21,8 @@ import {
  * only ever repeated with the same Idempotency-Key and exactly the same body).
  *
  * A record holds the key, the exact body, the operation, the product, the scope and the user it belongs to,
- * and the safe facts of the last failure (status, code, trace id). It never holds a token or other secret.
+ * for a stock count the If-Match it was first sent with, and the safe facts of the last failure (status, code,
+ * trace id). It never holds a token or other secret.
  * It is removed only when the server confirms the change, or answers definitively that nothing was saved, or
  * (for a key conflict) after the user reviewed it, and then only into the archive below.
  *
@@ -87,6 +89,25 @@ const writeOffPayload = z
     "The reason does not fit the type of the write-off.",
   ) satisfies z.ZodType<WriteOffRequest>;
 
+/** The quantity physically counted: 0 (an empty shelf) is a count like any other. */
+const stockCountPayload = z
+  .object({
+    countedQuantity: z.number().int().min(0).max(maxQuantity),
+    note: z.string().nullable(),
+  })
+  .strict() satisfies z.ZodType<StockCountRequest>;
+
+/**
+ * The If-Match a count was first sent with: the version it was counted against, quoted as the server's ETag. A
+ * retry sends exactly this value again, never a newer one, so that the server can answer it from the key.
+ */
+const ifMatchValue = z.string().regex(/^(W\/)?"[\x21\x23-\x7e]{1,200}"$/);
+
+/** Whether an If-Match value can be stored with a count (a quoted entity tag, optionally weak). */
+export function isStorableIfMatch(value: string): boolean {
+  return ifMatchValue.safeParse(value).success;
+}
+
 const recordBase = {
   version: z.literal(1),
   key: idempotencyKey,
@@ -122,6 +143,14 @@ const pendingRecord = z.discriminatedUnion("operation", [
     .strict(),
   z
     .object({ ...recordBase, operation: z.literal("write-offs"), payload: writeOffPayload })
+    .strict(),
+  z
+    .object({
+      ...recordBase,
+      operation: z.literal("stock-count"),
+      payload: stockCountPayload,
+      ifMatch: ifMatchValue,
+    })
     .strict(),
 ]);
 
@@ -215,6 +244,8 @@ export type CreateResult = "created" | "occupied" | "storage-failed";
  * that cannot be read as a record is archived as it is before the slot is used, so nothing is lost silently.
  */
 export function createPending(record: PendingOperation): CreateResult {
+  // A record that could not be read back would hide its own request: such a request is never started.
+  if (!pendingRecord.safeParse(record).success) return "storage-failed";
   const storageKey = storageKeyOf(record);
   const raw = readRaw(storageKey);
   if (raw !== null) {

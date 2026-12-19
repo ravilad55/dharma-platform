@@ -43,9 +43,11 @@ public sealed record InventoryItemDto(
 
 /// <summary>
 /// One ledger entry in the history of a product (<c>GET {scope}/inventory/{productId}/movements</c>, doc 28 §10.3 <c>MovementDto</c>).
-/// <c>Actor</c> is <c>admin</c>, <c>partner</c>, <c>customer</c> or <c>system</c>. <c>ActorName</c> is filled for administrators only;
-/// a shop owner sees an administrator's change as made by "Dharma administrator" (doc 28 §12, D5). Batch and order number come with
-/// steps 7 and 9.
+/// <c>Type</c> is a movement type code, or <c>unknown</c> for a type this version does not know. <c>Actor</c> is <c>admin</c>,
+/// <c>partner</c>, <c>customer</c>, <c>system</c> or <c>unknown</c>. <c>ActorName</c> is filled for administrators only, and only when an
+/// administrator or a shop owner made the change: <b>no customer is ever named here</b> (doc 28-B §10.4). A shop owner sees an
+/// administrator's change as made by "Dharma administrator" (doc 28 §12, D5). <c>OrderId</c> and <c>OrderNumber</c> are null except for the
+/// movements of orders. Batches come with step 7.
 /// </summary>
 public sealed record InventoryMovementHistoryDto(
     Guid Id,
@@ -61,12 +63,15 @@ public sealed record InventoryMovementHistoryDto(
     string? Note,
     string Actor,
     string? ActorName,
-    DateTimeOffset OccurredAtUtc);
+    DateTimeOffset OccurredAtUtc,
+    Guid? OrderId,
+    string? OrderNumber);
 
 /// <summary>
 /// Validated filters of the movement history. <c>type</c>: one or more movement type codes, separated by commas or repeated;
-/// <c>from</c> (inclusive) and <c>to</c> (exclusive): ISO 8601 times with <c>Z</c> or an offset; <c>includeReservations</c>: accepted, and
-/// without effect until reservations exist (M4). Newest first. Anything else is <c>400 inventory_query_invalid</c>.
+/// <c>from</c> (inclusive) and <c>to</c> (exclusive): ISO 8601 times with <c>Z</c> or an offset; <c>includeReservations</c>: also the
+/// movements that only hold or free units of an order (<c>reserved</c>, <c>released</c>), which are left out otherwise and cannot be chosen
+/// as a type without it. Dispatches are always included (doc 28-B D4). Newest first. Anything else is <c>400 inventory_query_invalid</c>.
 /// </summary>
 public sealed partial record InventoryMovementQuery
 {
@@ -106,6 +111,9 @@ public sealed partial record InventoryMovementQuery
             else unknownType = true;
         }
         if (unknownType) errors.Add("type", $"Unknown movement type. Choose from: {string.Join(", ", TypesByCode.Values.Select(InventoryMovementTypeCodes.Of))}.");
+        // An empty list would look as if nothing had been reserved (doc 28-B F5).
+        if (!includeReservations && parsedTypes.Any(InventoryMovementTypeCodes.IsReservationOnly))
+            errors.Add("type", "The types reserved and released need includeReservations=true.");
         var fromTime = Time(errors, "from", from);
         var toTime = Time(errors, "to", to);
         if (fromTime is { } start && toTime is { } end && start >= end) errors.Add("to", "The end must be later than the start.");
@@ -141,11 +149,14 @@ public sealed record InventoryItemView(
 /// <summary>The stored balance of a configured product.</summary>
 public sealed record InventoryRecordView(int OnHand, int Reserved, InventoryUnit Unit, int? LowStockThreshold, DateTimeOffset VersionUtc);
 
-/// <summary>A stored movement. <c>ActorName</c> is read only when it was asked for.</summary>
+/// <summary>
+/// A stored movement. <c>Type</c> and <c>ActorType</c> are null when this version does not know the stored value. <c>ActorName</c> is read
+/// only when it was asked for, and only for staff.
+/// </summary>
 public sealed record InventoryMovementView(
     Guid Id,
     int Number,
-    InventoryMovementType Type,
+    InventoryMovementType? Type,
     string? Reason,
     int OnHandBefore,
     int OnHandDelta,
@@ -154,9 +165,11 @@ public sealed record InventoryMovementView(
     int ReservedAfter,
     string? ReferenceNumber,
     string? Note,
-    InventoryActorType ActorType,
+    InventoryActorType? ActorType,
     string? ActorName,
-    DateTimeOffset OccurredAtUtc);
+    DateTimeOffset OccurredAtUtc,
+    Guid? OrderId = null,
+    string? OrderNumber = null);
 
 /// <summary>Reads inventory for the staff endpoints. Never writes, never locks: a read sees the last committed state.</summary>
 public interface IInventoryReadStore
@@ -166,7 +179,8 @@ public interface IInventoryReadStore
 
     /// <summary>
     /// One page of the product's movements, newest first (by movement number, which is unique per product), with the total. A bounded
-    /// number of queries whatever the page size. <paramref name="includeActorNames"/> joins the users once for the whole page.
+    /// number of queries whatever the page size. Reserved and released units are left out, also from the total, unless the query includes
+    /// them. <paramref name="includeActorNames"/> joins the users once for the whole page; a customer's name is never read.
     /// </summary>
     Task<PagedResult<InventoryMovementView>> ListMovementsAsync(Guid productId, InventoryMovementQuery query, bool includeActorNames, CancellationToken cancellationToken = default);
 }
@@ -212,13 +226,15 @@ public sealed class InventoryQueryService(IInventoryReadStore store, IShopStore 
         ArgumentNullException.ThrowIfNull(access);
         ArgumentNullException.ThrowIfNull(query);
         await VisibleItemAsync(access, productId, cancellationToken);
-        // The administrator's identity is shown only to administrators (D5); owners never get a name, not even their own.
+        // The administrator's identity is shown only to administrators (D5); owners never get a name, not even their own. Nobody gets a
+        // customer's: the store does not read it, and it would not pass here either.
         var page = await store.ListMovementsAsync(productId, query, includeActorNames: access.IsAdministrator, cancellationToken);
         return new PagedResult<InventoryMovementHistoryDto>(page.Items.Select(movement => new InventoryMovementHistoryDto(
-                movement.Id, movement.Number, InventoryMovementTypeCodes.Of(movement.Type), movement.Reason,
+                movement.Id, movement.Number, movement.Type is { } type ? InventoryMovementTypeCodes.Of(type) : InventoryMovementTypeCodes.Unknown, movement.Reason,
                 movement.OnHandBefore, movement.OnHandDelta, movement.OnHandAfter, movement.ReservedDelta, movement.ReservedAfter,
-                movement.ReferenceNumber, movement.Note, InventoryActorTypeCodes.Of(movement.ActorType),
-                access.IsAdministrator ? movement.ActorName : null, movement.OccurredAtUtc)).ToArray(),
+                movement.ReferenceNumber, movement.Note, movement.ActorType is { } actor ? InventoryActorTypeCodes.Of(actor) : InventoryActorTypeCodes.Unknown,
+                access.IsAdministrator && InventoryActorTypeCodes.MayBeNamed(movement.ActorType) ? movement.ActorName : null, movement.OccurredAtUtc,
+                movement.OrderId, movement.OrderNumber)).ToArray(),
             query.Page, query.PageSize, page.TotalCount);
     }
 

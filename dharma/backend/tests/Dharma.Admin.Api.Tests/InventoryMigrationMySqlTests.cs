@@ -14,6 +14,9 @@ namespace Dharma.Admin.Api.Tests;
 public sealed class InventoryMigrationMySqlTests(ITestOutputHelper output)
 {
     private const string InventoryMigration = "20261216070847_AddInventoryItemsAndMovements";
+    // The last schema in which staff movements could change reserved units: from AddInventoryReservations on, only movements of an order may
+    // (28-stage-b-reservation-design.md §6.2, proved in ReservationMigrationMySqlTests).
+    private const string BeforeReservations = "20261218195916_AddOrderActions";
     private const int DuplicateEntry = 1062;
     private static readonly string[] NewTables = ["inventory_items", "inventory_movements"];
 
@@ -125,7 +128,7 @@ public sealed class InventoryMigrationMySqlTests(ITestOutputHelper output)
         await using var database = MigrationDatabase.CreateNew();
         await database.MigrateToAsync(ShopMigrationKit.PreviousMigration);
         var seeded = await PreMigrationData.SeedAsync(database, withSeedShop: true);
-        await database.MigrateToAsync(null);
+        await database.MigrateToAsync(BeforeReservations);
         await using var connection = await database.OpenAsync();
         var product = seeded.PartnerProductId;
         var shop = seeded.PartnerShopId;

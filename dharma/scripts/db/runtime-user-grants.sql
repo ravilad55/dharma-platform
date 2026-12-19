@@ -7,17 +7,25 @@
 -- Final correction, 2026-12-16: database-level grants name exactly one database (wildcards are
 -- escaped), and the authentication audit (auth_audit_events) is append-only too.
 -- Inventory step 2, 2026-12-16: the stock counts (inventory_stock_counts) are append-only too.
+-- Phase 6 stage B, 2026-12-19: reservations (inventory_reservations), recorded order actions
+-- (order_action_requests) and the status history of orders (order_status_history) are append-only too.
 -- =====================================================================================
 -- Result for the runtime user:
 --
 --   Table                                      SELECT  INSERT  UPDATE  DELETE
 --   admin_audit_events, auth_audit_events,
 --   inventory_movements,
---   inventory_stock_counts                     yes     yes     no      no
+--   inventory_stock_counts,
+--   inventory_reservations,
+--   order_action_requests,
+--   order_status_history                       yes     yes     no      no
 --   __EFMigrationsHistory                      yes     no      no      no
 --   every other base table                     yes     yes     yes     yes
 --
 -- TRUNCATE and DROP need the DROP privilege, which the runtime user never gets.
+--
+-- A foreign key with ON DELETE CASCADE gets around this table: MySQL checks no privileges on the rows a
+-- cascade deletes. Every foreign key of an append-only table must therefore be ON DELETE RESTRICT.
 --
 -- Why a procedure: MySQL cannot subtract one table from a database-level grant. SELECT is granted
 -- on the database; INSERT, UPDATE and DELETE are granted table by table.
@@ -47,8 +55,7 @@
 --   * INSERT, UPDATE, DELETE on the whole database. The table-level grants replace them.
 --   * SELECT, INSERT, UPDATE, DELETE on the unescaped database name, if it contains "_" or "%" (older
 --     versions of this file granted that). The user loses access to other databases it happened to match.
---   * UPDATE, DELETE on admin_audit_events, auth_audit_events, inventory_movements and
---     inventory_stock_counts, for the table or for columns.
+--   * UPDATE, DELETE on the append-only tables of the list above, for the table or for columns.
 --   * INSERT, UPDATE, DELETE on __EFMigrationsHistory, for the table or for columns.
 --
 -- REFUSED with SQLSTATE 45000 before anything is changed. Somebody granted these on purpose or by
@@ -106,7 +113,7 @@ CREATE PROCEDURE dharma_grant_runtime_privileges(IN p_database VARCHAR(64), IN p
     SQL SECURITY INVOKER
 BEGIN
     -- Protected tables, in lower case. Append-only: SELECT and INSERT. History: SELECT.
-    DECLARE v_append_only VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT 'admin_audit_events,auth_audit_events,inventory_movements,inventory_stock_counts';
+    DECLARE v_append_only VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT 'admin_audit_events,auth_audit_events,inventory_movements,inventory_stock_counts,inventory_reservations,order_action_requests,order_status_history';
     DECLARE v_history VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT '__efmigrationshistory';
 
     -- Binary collation: names are compared exactly, as MySQL compares them.

@@ -25,7 +25,7 @@ public sealed class InventoryApiMySqlTests(AdminMySqlFactory factory) : IClassFi
     private static readonly string[] CountFields = [.. ChangeFields, "count"];
     private static readonly string[] MovementFields =
         ["actor", "id", "note", "number", "onHandAfter", "onHandBefore", "onHandDelta", "reason", "referenceNumber", "reservedAfter", "reservedDelta", "type"];
-    private static readonly string[] HistoryFields = [.. MovementFields, "actorName", "occurredAtUtc"];
+    private static readonly string[] HistoryFields = [.. MovementFields, "actorName", "occurredAtUtc", "orderId", "orderNumber"];
     private static readonly string[] ItemFields =
         ["available", "lowStockThreshold", "onHand", "productId", "productName", "reserved", "shopId", "shopName", "shortage", "sku", "stockStatus", "trackingMode", "unit", "updatedAtUtc", "version"];
     private static readonly string[] PageFields = ["items", "page", "pageSize", "totalCount"];
@@ -380,7 +380,7 @@ public sealed class InventoryApiMySqlTests(AdminMySqlFactory factory) : IClassFi
         Assert.Equal("5,1", await NumbersAsync("type=damage,OPENING_STOCK"));
         Assert.Equal("5,1", await NumbersAsync("type=damage&type=opening_stock"));
         Assert.Equal("5,4,3,2,1", await NumbersAsync("includeReservations=true"));
-        // Without the parameter the answer is the same, and neither invents reservation entries: every entry is a stored movement.
+        // This product was never ordered, so the parameter changes nothing: every entry is a stored movement. InventoryHistoryMySqlTests has orders.
         var withoutParameter = await SendAsync(HttpMethod.Get, $"{scope}/movements", adminToken);
         var withReservations = await SendAsync(HttpMethod.Get, $"{scope}/movements?includeReservations=true", adminToken);
         Assert.Equal(withoutParameter.Body.ToString(), withReservations.Body.ToString());

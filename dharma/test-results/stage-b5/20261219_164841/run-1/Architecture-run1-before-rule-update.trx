@@ -1,0 +1,303 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="1ced0361-effe-48d4-bc9a-644a988a26ee" name="RaviLad@IN-LT-000027 2026-12-19 17:00:32" runUser="AzureAD\RaviLad" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-19T17:00:32.4946083+05:30" queuing="2026-12-19T17:00:32.4946088+05:30" start="2026-12-19T17:00:30.8502023+05:30" finish="2026-12-19T17:00:33.6061892+05:30" />
+  <TestSettings name="default" id="468fca19-9646-4b86-a43c-3a39d67f9089">
+    <Deployment runDeploymentRoot="RaviLad_IN-LT-000027_2026-12-19_17_00_32" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="c3c70f42-d87b-45f7-9daa-4674590c3680" testId="c31cbc34-8b01-a1b7-cd84-aaeef6f53235" testName="Dharma.Architecture.Tests.DependencyRulesTests.ApiHostsAreLimitedToApplicationCompositionInfrastructureAndHostingReferences(host: &quot;Dharma.Api&quot;)" computerName="IN-LT-000027" duration="00:00:00.0010081" startTime="2026-12-19T17:00:32.4159722+05:30" endTime="2026-12-19T17:00:32.4160747+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c3c70f42-d87b-45f7-9daa-4674590c3680" />
+    <UnitTestResult executionId="4e1c9b03-37f7-460e-9b6a-3ec9f6fb97fb" testId="a4a33b73-b568-c94d-9b7c-129e68ab7dc3" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.NoSettingsFileContainsASigningKey(host: &quot;Dharma.Admin.Api&quot;)" computerName="IN-LT-000027" duration="00:00:00.0016308" startTime="2026-12-19T17:00:32.4542146+05:30" endTime="2026-12-19T17:00:32.4545556+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4e1c9b03-37f7-460e-9b6a-3ec9f6fb97fb" />
+    <UnitTestResult executionId="770b835c-61ee-43b4-9726-8366dd5655ec" testId="645fa9f9-8d3a-fcdf-cfca-fcca72a1bbf8" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.HostsDoNotReferenceEachOther" computerName="IN-LT-000027" duration="00:00:00.0017916" startTime="2026-12-19T17:00:32.4602944+05:30" endTime="2026-12-19T17:00:32.4603913+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="770b835c-61ee-43b4-9726-8366dd5655ec" />
+    <UnitTestResult executionId="8200aa66-da2b-4924-b8a6-6a1c54979f36" testId="729f767b-21ee-7ae3-957f-466402191fe0" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.BothHostsShareTheSameInfrastructureAndHostingLibrary(host: &quot;Dharma.Api&quot;)" computerName="IN-LT-000027" duration="00:00:00.0023305" startTime="2026-12-19T17:00:32.4536609+05:30" endTime="2026-12-19T17:00:32.4540191+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8200aa66-da2b-4924-b8a6-6a1c54979f36" />
+    <UnitTestResult executionId="1eab7a11-84c2-44ee-89a8-374e5fbd4efd" testId="aa06bcc2-b1f9-d7a3-48ba-ce69da940db0" testName="Dharma.Architecture.Tests.DependencyRulesTests.InfrastructureProjectsReferenceOnlyTheirModuleLayersAndSharedContracts" computerName="IN-LT-000027" duration="00:00:00.0120889" startTime="2026-12-19T17:00:32.4530588+05:30" endTime="2026-12-19T17:00:32.4596844+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1eab7a11-84c2-44ee-89a8-374e5fbd4efd" />
+    <UnitTestResult executionId="f119b0dd-77fd-4ef1-a345-866cdda0a406" testId="d33d5883-dfa6-6ad6-a40c-e1784d5a9158" testName="Dharma.Architecture.Tests.DependencyRulesTests.DomainProjectsHaveNoOutwardDependencies" computerName="IN-LT-000027" duration="00:00:00.0109513" startTime="2026-12-19T17:00:32.4599464+05:30" endTime="2026-12-19T17:00:32.4607092+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f119b0dd-77fd-4ef1-a345-866cdda0a406" />
+    <UnitTestResult executionId="d65ec6f6-1450-4136-874f-0a64579d218c" testId="f80296c8-c379-ffb6-f0f5-2881e701d6bf" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.NoSettingsFileContainsASigningKey(host: &quot;Dharma.Api&quot;)" computerName="IN-LT-000027" duration="00:00:00.0009702" startTime="2026-12-19T17:00:32.4591584+05:30" endTime="2026-12-19T17:00:32.4593069+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d65ec6f6-1450-4136-874f-0a64579d218c" />
+    <UnitTestResult executionId="92c3e22f-b505-4b46-b400-c01fab278a32" testId="d7c48a22-6fa2-8b6e-fe27-b2e69c0bd562" testName="Dharma.Architecture.Tests.InventoryStoreAccessTests.TheStoreIsInternalAndVisibleOnlyToItsImplementationAndTheTests" computerName="IN-LT-000027" duration="00:00:00.1644621" startTime="2026-12-19T17:00:32.9806382+05:30" endTime="2026-12-19T17:00:33.1450132+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="92c3e22f-b505-4b46-b400-c01fab278a32" />
+    <UnitTestResult executionId="12449312-bf5d-4327-a28b-f76560a1dd36" testId="f052df0e-3c3c-6fae-1a81-2f6a93a911d7" testName="Dharma.Architecture.Tests.OrderActionStoreAccessTests.NoOtherCodeReachesTheOrdersTable" computerName="IN-LT-000027" duration="00:00:00.2339055" startTime="2026-12-19T17:00:33.0476383+05:30" endTime="2026-12-19T17:00:33.2836652+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="12449312-bf5d-4327-a28b-f76560a1dd36">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected FilesMatching(@"\.Orders\b|\bnew OrderRecord\b|`orders`") to be a collection with 4 item(s), but {"Dharma.Infrastructure/Persistence/EfInventoryReadStore.cs", "Dharma.Infrastructure/Persistence/EfOrderActionStore.cs", "Dharma.Infrastructure/Persistence/EfOrderCheckoutStore.cs", "Dharma.Infrastructure/Persistence/EfOrderHistoryStore.cs", "Dharma.Infrastructure/Persistence/EfReservationExpiryStore.cs"}&#xD;
+contains 1 item(s) more than&#xD;
+{"Dharma.Infrastructure/Persistence/EfOrderActionStore.cs", "Dharma.Infrastructure/Persistence/EfOrderCheckoutStore.cs", "Dharma.Infrastructure/Persistence/EfOrderHistoryStore.cs", "Dharma.Infrastructure/Persistence/EfReservationExpiryStore.cs"}.&#xD;
+
+With configuration:
+- Use declared types and members&#xD;
+- Compare enums by value&#xD;
+- Compare tuples by their properties&#xD;
+- Compare anonymous types by their properties&#xD;
+- Compare records by their members&#xD;
+- Include non-browsable members&#xD;
+- Include all non-private properties&#xD;
+- Include all non-private fields&#xD;
+- Match member by name (or throw)&#xD;
+- Be strict about the order of items in byte arrays&#xD;
+- Without automatic conversion.&#xD;
+</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.CollectingAssertionStrategy.ThrowIfAny(IDictionary`2 context)&#xD;
+   at FluentAssertions.Execution.AssertionScope.Dispose()&#xD;
+   at FluentAssertions.Equivalency.EquivalencyValidator.AssertEquality(Comparands comparands, EquivalencyValidationContext context)&#xD;
+   at FluentAssertions.Collections.StringCollectionAssertions`2.BeEquivalentTo(IEnumerable`1 expectation, Func`2 config, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Collections.StringCollectionAssertions`2.BeEquivalentTo(String[] expectation)&#xD;
+   at Dharma.Architecture.Tests.OrderActionStoreAccessTests.NoOtherCodeReachesTheOrdersTable() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\OrderActionStoreAccessTests.cs:line 29&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="881b89e9-03dc-4548-bbf3-2b0cd056f1be" testId="e9483698-001f-d203-2d29-f929bbb97609" testName="Dharma.Architecture.Tests.LedgerProtectionTests.TheGrantsScriptProtectsEveryAppendOnlyTableAndTheMigrationHistory" computerName="IN-LT-000027" duration="00:00:00.1986330" startTime="2026-12-19T17:00:32.2222627+05:30" endTime="2026-12-19T17:00:32.4537520+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="881b89e9-03dc-4548-bbf3-2b0cd056f1be" />
+    <UnitTestResult executionId="1ae4d568-1083-4743-8789-9430ace137a6" testId="228a9659-3b24-4444-1d64-d3f55b28abf3" testName="Dharma.Architecture.Tests.DependencyRulesTests.ApplicationProjectsReferenceOnlyTheirDomain" computerName="IN-LT-000027" duration="00:00:00.1761855" startTime="2026-12-19T17:00:32.2238669+05:30" endTime="2026-12-19T17:00:32.4113326+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1ae4d568-1083-4743-8789-9430ace137a6" />
+    <UnitTestResult executionId="aa87991a-cb98-4ff2-b3e3-c7c40139413d" testId="8014adb1-b11d-7eed-748a-2984a6b8f069" testName="Dharma.Architecture.Tests.InventoryStoreAccessTests.TheReadStoreOnlyReads" computerName="IN-LT-000027" duration="00:00:00.0015848" startTime="2026-12-19T17:00:32.6471688+05:30" endTime="2026-12-19T17:00:32.6484926+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aa87991a-cb98-4ff2-b3e3-c7c40139413d" />
+    <UnitTestResult executionId="6c99c271-5625-4aa3-9e0f-5ab64e5021aa" testId="04ca35a6-d48e-3093-8f3a-876451bdaf6f" testName="Dharma.Architecture.Tests.InventoryStoreAccessTests.TheStockOfOrdersNeverOwnsATransactionAndNeverChangesWhatWasRecorded" computerName="IN-LT-000027" duration="00:00:00.0036018" startTime="2026-12-19T17:00:32.6433758+05:30" endTime="2026-12-19T17:00:32.6468597+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6c99c271-5625-4aa3-9e0f-5ab64e5021aa" />
+    <UnitTestResult executionId="9d14a363-2aa8-4fb1-b643-6c4e4987d49d" testId="1007e499-2a36-3001-62aa-99d48d2a5874" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.HostsDefineNoPersistenceOrBusinessServices(project: &quot;Dharma.Admin.Api&quot;)" computerName="IN-LT-000027" duration="00:00:00.0097835" startTime="2026-12-19T17:00:32.4524130+05:30" endTime="2026-12-19T17:00:32.4531567+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9d14a363-2aa8-4fb1-b643-6c4e4987d49d" />
+    <UnitTestResult executionId="3d3a1610-5e70-48f2-9a80-9ab6d1218430" testId="0c52f1e1-3d49-3c6b-15b0-77a814f25ec4" testName="Dharma.Architecture.Tests.DependencyRulesTests.ApiHostsAreLimitedToApplicationCompositionInfrastructureAndHostingReferences(host: &quot;Dharma.Admin.Api&quot;)" computerName="IN-LT-000027" duration="00:00:00.0014199" startTime="2026-12-19T17:00:32.4155768+05:30" endTime="2026-12-19T17:00:32.4157398+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3d3a1610-5e70-48f2-9a80-9ab6d1218430" />
+    <UnitTestResult executionId="3de40c58-b9c8-4eaf-af62-d7292afa0947" testId="8da9959d-a9fe-2671-9109-4700d9e870f1" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.BothHostsShareTheSameInfrastructureAndHostingLibrary(host: &quot;Dharma.Admin.Api&quot;)" computerName="IN-LT-000027" duration="00:00:00.0060124" startTime="2026-12-19T17:00:32.4534079+05:30" endTime="2026-12-19T17:00:32.4534991+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3de40c58-b9c8-4eaf-af62-d7292afa0947" />
+    <UnitTestResult executionId="7f7ebacc-28f6-4547-8084-a4c3e7a349e9" testId="f2a0244c-ed6a-b375-a302-414d758c553e" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.ExactlyOneDbContextExistsInTheBackend" computerName="IN-LT-000027" duration="00:00:00.0915130" startTime="2026-12-19T17:00:32.4606184+05:30" endTime="2026-12-19T17:00:32.5263277+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7f7ebacc-28f6-4547-8084-a4c3e7a349e9" />
+    <UnitTestResult executionId="49a0d751-7e36-4b1d-add6-cbe3dfd46296" testId="46d0bbb3-eaa9-595b-59b8-1191b8a6fcbd" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.AdminPoliciesDoNotTrustTokenRoleClaims" computerName="IN-LT-000027" duration="00:00:00.0058862" startTime="2026-12-19T17:00:32.5495988+05:30" endTime="2026-12-19T17:00:32.5540554+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="49a0d751-7e36-4b1d-add6-cbe3dfd46296" />
+    <UnitTestResult executionId="93bac3ca-4354-4c4d-9025-9d89e6d35af2" testId="2dd1389b-69c7-ad02-2532-66ad18faa390" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.HostsDefineNoPersistenceOrBusinessServices(project: &quot;Dharma.Api.Hosting&quot;)" computerName="IN-LT-000027" duration="00:00:00.1710471" startTime="2026-12-19T17:00:32.2237614+05:30" endTime="2026-12-19T17:00:32.4001293+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="93bac3ca-4354-4c4d-9025-9d89e6d35af2" />
+    <UnitTestResult executionId="bf0dd2d4-cfd2-46e9-a230-5a2bfd5d4818" testId="b9f0b8a2-4e77-afbd-f109-26d3c146efe4" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.HostsDefineNoPersistenceOrBusinessServices(project: &quot;Dharma.Api&quot;)" computerName="IN-LT-000027" duration="00:00:00.0089612" startTime="2026-12-19T17:00:32.4111941+05:30" endTime="2026-12-19T17:00:32.4164601+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bf0dd2d4-cfd2-46e9-a230-5a2bfd5d4818" />
+    <UnitTestResult executionId="da5581ed-7aa9-4cc1-80d6-719091034e13" testId="27738ee9-3967-62a4-0845-61788c571ea5" testName="Dharma.Architecture.Tests.OrderActionStoreAccessTests.TheExpiryWorkerRunsOnlyInTheCustomerApi" computerName="IN-LT-000027" duration="00:00:00.2133824" startTime="2026-12-19T17:00:32.7619143+05:30" endTime="2026-12-19T17:00:32.9751058+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="da5581ed-7aa9-4cc1-80d6-719091034e13" />
+    <UnitTestResult executionId="c5922fe2-eaf2-4550-aa34-fafdb742d6f5" testId="be2e0de4-500e-a08a-ad68-5ae3c0c2c116" testName="Dharma.Architecture.Tests.InventoryStoreAccessTests.NoOtherCodeTouchesTheInventoryTables" computerName="IN-LT-000027" duration="00:00:00.4159125" startTime="2026-12-19T17:00:32.2238145+05:30" endTime="2026-12-19T17:00:32.6431687+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c5922fe2-eaf2-4550-aa34-fafdb742d6f5" />
+    <UnitTestResult executionId="ae33a16d-b959-4a42-a802-c73f78382778" testId="6f7adad5-786a-971e-0648-17891c469401" testName="Dharma.Architecture.Tests.OrderActionStoreAccessTests.OnlyTheActionStoreTouchesTheRecordedActions" computerName="IN-LT-000027" duration="00:00:00.0765659" startTime="2026-12-19T17:00:32.6853070+05:30" endTime="2026-12-19T17:00:32.7616657+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ae33a16d-b959-4a42-a802-c73f78382778" />
+    <UnitTestResult executionId="04255a62-a520-4d26-bc32-e8440b6bef09" testId="3731caa4-5be9-3f3a-20c5-8e934cf9adc9" testName="Dharma.Architecture.Tests.OrderActionStoreAccessTests.AnExpiryIsDecidedAndRecordedInOnePlace" computerName="IN-LT-000027" duration="00:00:00.4576805" startTime="2026-12-19T17:00:32.2236790+05:30" endTime="2026-12-19T17:00:32.6849601+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="04255a62-a520-4d26-bc32-e8440b6bef09" />
+    <UnitTestResult executionId="1be7edbe-bca3-4e03-a1f4-4f63443d768d" testId="2ac6c56a-7a35-c80d-2269-4affa6a86fbe" testName="Dharma.Architecture.Tests.LedgerProtectionTests.TheDbContextGuardCoversExactlyTheAppendOnlyTablesOfTheGrantsScript" computerName="IN-LT-000027" duration="00:00:00.0024865" startTime="2026-12-19T17:00:32.4539393+05:30" endTime="2026-12-19T17:00:32.4542912+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1be7edbe-bca3-4e03-a1f4-4f63443d768d" />
+    <UnitTestResult executionId="60246da9-7327-4a23-bc57-0a64adb7ff79" testId="1e7f7b09-b4da-76b9-cf7f-956b18f8974e" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.AdminApiExposesNoCustomerRoutes" computerName="IN-LT-000027" duration="00:00:00.0055069" startTime="2026-12-19T17:00:32.5331273+05:30" endTime="2026-12-19T17:00:32.5385677+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="60246da9-7327-4a23-bc57-0a64adb7ff79" />
+    <UnitTestResult executionId="a7bc670e-bd25-4e8f-a934-71cf5ec27a8a" testId="b1d8f3f4-ba4c-8aa0-ee1e-b201e5756a59" testName="Dharma.Architecture.Tests.OrderActionStoreAccessTests.OnlyTheOrderActionsAndTheExpiryUseTheActionStore" computerName="IN-LT-000027" duration="00:00:00.0715085" startTime="2026-12-19T17:00:32.9759624+05:30" endTime="2026-12-19T17:00:33.0467262+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a7bc670e-bd25-4e8f-a934-71cf5ec27a8a" />
+    <UnitTestResult executionId="80a07851-5a71-46f3-9f8e-ff779fc9744c" testId="e8f311ae-d85e-339c-3d4b-cdf6709f1b30" testName="Dharma.Architecture.Tests.OrderActionStoreAccessTests.TheCandidateStoreOnlyReads" computerName="IN-LT-000027" duration="00:00:00.0007182" startTime="2026-12-19T17:00:33.0469269+05:30" endTime="2026-12-19T17:00:33.0474905+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="80a07851-5a71-46f3-9f8e-ff779fc9744c" />
+    <UnitTestResult executionId="5b541af4-70f1-4fca-80c5-8399196b0ddc" testId="fbff0f31-dc53-443c-56c3-2c2bebe06ad2" testName="Dharma.Architecture.Tests.InventoryStoreAccessTests.TheStockOfOrdersIsReachedOnlyThroughItsServiceAndOnlyByTheOrderActions" computerName="IN-LT-000027" duration="00:00:00.4031017" startTime="2026-12-19T17:00:33.1452788+05:30" endTime="2026-12-19T17:00:33.5482406+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5b541af4-70f1-4fca-80c5-8399196b0ddc" />
+    <UnitTestResult executionId="6a580afd-05af-44ef-bd2f-d474b780b818" testId="aad78ac5-382f-6a1c-3f78-4d999072a878" testName="Dharma.Architecture.Tests.LedgerProtectionTests.NoSourceFileChangesAnAppendOnlyTablePastTheGuard" computerName="IN-LT-000027" duration="00:00:00.1317538" startTime="2026-12-19T17:00:32.4544963+05:30" endTime="2026-12-19T17:00:32.5603018+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6a580afd-05af-44ef-bd2f-d474b780b818" />
+    <UnitTestResult executionId="9a6e05d4-ffb1-403b-8bdb-948ee84cec64" testId="ee31489e-791c-b385-7a32-3dcc9769c060" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.EachHostDeclaresItsOwnClientAndTheAdminAudienceDiffers" computerName="IN-LT-000027" duration="00:00:00.0024828" startTime="2026-12-19T17:00:32.4595902+05:30" endTime="2026-12-19T17:00:32.4600394+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9a6e05d4-ffb1-403b-8bdb-948ee84cec64" />
+    <UnitTestResult executionId="d6c7731e-ebe9-42e4-b381-fa2bdec8d136" testId="96b9f69f-30d1-b032-6dc0-dc4cf4a56f88" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.CustomerPoliciesRevalidateAccountAndSessionPerRequest" computerName="IN-LT-000027" duration="00:00:00.0065442" startTime="2026-12-19T17:00:32.5266626+05:30" endTime="2026-12-19T17:00:32.5329328+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d6c7731e-ebe9-42e4-b381-fa2bdec8d136" />
+    <UnitTestResult executionId="cb46c3ca-2da3-4098-af75-e28cae1d1a55" testId="ca89b90a-5660-ccd2-db04-b5211b3dde60" testName="Dharma.Architecture.Tests.ApiHostSeparationTests.CustomerApiExposesNoAdminOrShopOwnerRoutes" computerName="IN-LT-000027" duration="00:00:00.0093370" startTime="2026-12-19T17:00:32.5388628+05:30" endTime="2026-12-19T17:00:32.5480764+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cb46c3ca-2da3-4098-af75-e28cae1d1a55" />
+    <UnitTestResult executionId="217c7d87-a18f-43ce-ad4c-702ce9493b02" testId="c80ddade-cde2-643a-c639-c7b6c6636362" testName="Dharma.Architecture.Tests.InventoryStoreAccessTests.OnlyTheRunnerUsesTheInventoryStore" computerName="IN-LT-000027" duration="00:00:00.3317726" startTime="2026-12-19T17:00:32.6486836+05:30" endTime="2026-12-19T17:00:32.9803904+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="217c7d87-a18f-43ce-ad4c-702ce9493b02" />
+    <UnitTestResult executionId="4cba112c-5024-4bcc-810a-91917749d3c4" testId="c5710844-2072-6d93-153b-045777466175" testName="Dharma.Architecture.Tests.DependencyRulesTests.EveryModuleHasExplicitLayers" computerName="IN-LT-000027" duration="00:00:00.0120599" startTime="2026-12-19T17:00:32.4163701+05:30" endTime="2026-12-19T17:00:32.4525537+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4cba112c-5024-4bcc-810a-91917749d3c4" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.NoSettingsFileContainsASigningKey(host: &quot;Dharma.Api&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="f80296c8-c379-ffb6-f0f5-2881e701d6bf">
+      <Execution id="d65ec6f6-1450-4136-874f-0a64579d218c" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="NoSettingsFileContainsASigningKey" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.DependencyRulesTests.DomainProjectsHaveNoOutwardDependencies" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="d33d5883-dfa6-6ad6-a40c-e1784d5a9158">
+      <Execution id="f119b0dd-77fd-4ef1-a345-866cdda0a406" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.DependencyRulesTests" name="DomainProjectsHaveNoOutwardDependencies" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.OrderActionStoreAccessTests.TheExpiryWorkerRunsOnlyInTheCustomerApi" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="27738ee9-3967-62a4-0845-61788c571ea5">
+      <Execution id="da5581ed-7aa9-4cc1-80d6-719091034e13" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.OrderActionStoreAccessTests" name="TheExpiryWorkerRunsOnlyInTheCustomerApi" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.OrderActionStoreAccessTests.TheCandidateStoreOnlyReads" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="e8f311ae-d85e-339c-3d4b-cdf6709f1b30">
+      <Execution id="80a07851-5a71-46f3-9f8e-ff779fc9744c" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.OrderActionStoreAccessTests" name="TheCandidateStoreOnlyReads" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.OrderActionStoreAccessTests.OnlyTheOrderActionsAndTheExpiryUseTheActionStore" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="b1d8f3f4-ba4c-8aa0-ee1e-b201e5756a59">
+      <Execution id="a7bc670e-bd25-4e8f-a934-71cf5ec27a8a" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.OrderActionStoreAccessTests" name="OnlyTheOrderActionsAndTheExpiryUseTheActionStore" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.InventoryStoreAccessTests.TheStockOfOrdersNeverOwnsATransactionAndNeverChangesWhatWasRecorded" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="04ca35a6-d48e-3093-8f3a-876451bdaf6f">
+      <Execution id="6c99c271-5625-4aa3-9e0f-5ab64e5021aa" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.InventoryStoreAccessTests" name="TheStockOfOrdersNeverOwnsATransactionAndNeverChangesWhatWasRecorded" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.DependencyRulesTests.InfrastructureProjectsReferenceOnlyTheirModuleLayersAndSharedContracts" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="aa06bcc2-b1f9-d7a3-48ba-ce69da940db0">
+      <Execution id="1eab7a11-84c2-44ee-89a8-374e5fbd4efd" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.DependencyRulesTests" name="InfrastructureProjectsReferenceOnlyTheirModuleLayersAndSharedContracts" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.BothHostsShareTheSameInfrastructureAndHostingLibrary(host: &quot;Dharma.Api&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="729f767b-21ee-7ae3-957f-466402191fe0">
+      <Execution id="8200aa66-da2b-4924-b8a6-6a1c54979f36" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="BothHostsShareTheSameInfrastructureAndHostingLibrary" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.InventoryStoreAccessTests.NoOtherCodeTouchesTheInventoryTables" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="be2e0de4-500e-a08a-ad68-5ae3c0c2c116">
+      <Execution id="c5922fe2-eaf2-4550-aa34-fafdb742d6f5" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.InventoryStoreAccessTests" name="NoOtherCodeTouchesTheInventoryTables" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.DependencyRulesTests.ApiHostsAreLimitedToApplicationCompositionInfrastructureAndHostingReferences(host: &quot;Dharma.Admin.Api&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="0c52f1e1-3d49-3c6b-15b0-77a814f25ec4">
+      <Execution id="3d3a1610-5e70-48f2-9a80-9ab6d1218430" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.DependencyRulesTests" name="ApiHostsAreLimitedToApplicationCompositionInfrastructureAndHostingReferences" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.LedgerProtectionTests.TheDbContextGuardCoversExactlyTheAppendOnlyTablesOfTheGrantsScript" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="2ac6c56a-7a35-c80d-2269-4affa6a86fbe">
+      <Execution id="1be7edbe-bca3-4e03-a1f4-4f63443d768d" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.LedgerProtectionTests" name="TheDbContextGuardCoversExactlyTheAppendOnlyTablesOfTheGrantsScript" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.HostsDoNotReferenceEachOther" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="645fa9f9-8d3a-fcdf-cfca-fcca72a1bbf8">
+      <Execution id="770b835c-61ee-43b4-9726-8366dd5655ec" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="HostsDoNotReferenceEachOther" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.HostsDefineNoPersistenceOrBusinessServices(project: &quot;Dharma.Admin.Api&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="1007e499-2a36-3001-62aa-99d48d2a5874">
+      <Execution id="9d14a363-2aa8-4fb1-b643-6c4e4987d49d" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="HostsDefineNoPersistenceOrBusinessServices" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.InventoryStoreAccessTests.TheStockOfOrdersIsReachedOnlyThroughItsServiceAndOnlyByTheOrderActions" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="fbff0f31-dc53-443c-56c3-2c2bebe06ad2">
+      <Execution id="5b541af4-70f1-4fca-80c5-8399196b0ddc" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.InventoryStoreAccessTests" name="TheStockOfOrdersIsReachedOnlyThroughItsServiceAndOnlyByTheOrderActions" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.ExactlyOneDbContextExistsInTheBackend" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="f2a0244c-ed6a-b375-a302-414d758c553e">
+      <Execution id="7f7ebacc-28f6-4547-8084-a4c3e7a349e9" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="ExactlyOneDbContextExistsInTheBackend" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.AdminPoliciesDoNotTrustTokenRoleClaims" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="46d0bbb3-eaa9-595b-59b8-1191b8a6fcbd">
+      <Execution id="49a0d751-7e36-4b1d-add6-cbe3dfd46296" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="AdminPoliciesDoNotTrustTokenRoleClaims" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.OrderActionStoreAccessTests.AnExpiryIsDecidedAndRecordedInOnePlace" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="3731caa4-5be9-3f3a-20c5-8e934cf9adc9">
+      <Execution id="04255a62-a520-4d26-bc32-e8440b6bef09" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.OrderActionStoreAccessTests" name="AnExpiryIsDecidedAndRecordedInOnePlace" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.BothHostsShareTheSameInfrastructureAndHostingLibrary(host: &quot;Dharma.Admin.Api&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="8da9959d-a9fe-2671-9109-4700d9e870f1">
+      <Execution id="3de40c58-b9c8-4eaf-af62-d7292afa0947" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="BothHostsShareTheSameInfrastructureAndHostingLibrary" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.LedgerProtectionTests.TheGrantsScriptProtectsEveryAppendOnlyTableAndTheMigrationHistory" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="e9483698-001f-d203-2d29-f929bbb97609">
+      <Execution id="881b89e9-03dc-4548-bbf3-2b0cd056f1be" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.LedgerProtectionTests" name="TheGrantsScriptProtectsEveryAppendOnlyTableAndTheMigrationHistory" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.HostsDefineNoPersistenceOrBusinessServices(project: &quot;Dharma.Api&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="b9f0b8a2-4e77-afbd-f109-26d3c146efe4">
+      <Execution id="bf0dd2d4-cfd2-46e9-a230-5a2bfd5d4818" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="HostsDefineNoPersistenceOrBusinessServices" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.EachHostDeclaresItsOwnClientAndTheAdminAudienceDiffers" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="ee31489e-791c-b385-7a32-3dcc9769c060">
+      <Execution id="9a6e05d4-ffb1-403b-8bdb-948ee84cec64" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="EachHostDeclaresItsOwnClientAndTheAdminAudienceDiffers" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.HostsDefineNoPersistenceOrBusinessServices(project: &quot;Dharma.Api.Hosting&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="2dd1389b-69c7-ad02-2532-66ad18faa390">
+      <Execution id="93bac3ca-4354-4c4d-9025-9d89e6d35af2" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="HostsDefineNoPersistenceOrBusinessServices" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.DependencyRulesTests.ApplicationProjectsReferenceOnlyTheirDomain" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="228a9659-3b24-4444-1d64-d3f55b28abf3">
+      <Execution id="1ae4d568-1083-4743-8789-9430ace137a6" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.DependencyRulesTests" name="ApplicationProjectsReferenceOnlyTheirDomain" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.DependencyRulesTests.ApiHostsAreLimitedToApplicationCompositionInfrastructureAndHostingReferences(host: &quot;Dharma.Api&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="c31cbc34-8b01-a1b7-cd84-aaeef6f53235">
+      <Execution id="c3c70f42-d87b-45f7-9daa-4674590c3680" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.DependencyRulesTests" name="ApiHostsAreLimitedToApplicationCompositionInfrastructureAndHostingReferences" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.InventoryStoreAccessTests.OnlyTheRunnerUsesTheInventoryStore" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="c80ddade-cde2-643a-c639-c7b6c6636362">
+      <Execution id="217c7d87-a18f-43ce-ad4c-702ce9493b02" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.InventoryStoreAccessTests" name="OnlyTheRunnerUsesTheInventoryStore" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.OrderActionStoreAccessTests.OnlyTheActionStoreTouchesTheRecordedActions" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="6f7adad5-786a-971e-0648-17891c469401">
+      <Execution id="ae33a16d-b959-4a42-a802-c73f78382778" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.OrderActionStoreAccessTests" name="OnlyTheActionStoreTouchesTheRecordedActions" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.InventoryStoreAccessTests.TheStoreIsInternalAndVisibleOnlyToItsImplementationAndTheTests" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="d7c48a22-6fa2-8b6e-fe27-b2e69c0bd562">
+      <Execution id="92c3e22f-b505-4b46-b400-c01fab278a32" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.InventoryStoreAccessTests" name="TheStoreIsInternalAndVisibleOnlyToItsImplementationAndTheTests" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.NoSettingsFileContainsASigningKey(host: &quot;Dharma.Admin.Api&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="a4a33b73-b568-c94d-9b7c-129e68ab7dc3">
+      <Execution id="4e1c9b03-37f7-460e-9b6a-3ec9f6fb97fb" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="NoSettingsFileContainsASigningKey" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.OrderActionStoreAccessTests.NoOtherCodeReachesTheOrdersTable" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="f052df0e-3c3c-6fae-1a81-2f6a93a911d7">
+      <Execution id="12449312-bf5d-4327-a28b-f76560a1dd36" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.OrderActionStoreAccessTests" name="NoOtherCodeReachesTheOrdersTable" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.LedgerProtectionTests.NoSourceFileChangesAnAppendOnlyTablePastTheGuard" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="aad78ac5-382f-6a1c-3f78-4d999072a878">
+      <Execution id="6a580afd-05af-44ef-bd2f-d474b780b818" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.LedgerProtectionTests" name="NoSourceFileChangesAnAppendOnlyTablePastTheGuard" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.CustomerPoliciesRevalidateAccountAndSessionPerRequest" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="96b9f69f-30d1-b032-6dc0-dc4cf4a56f88">
+      <Execution id="d6c7731e-ebe9-42e4-b381-fa2bdec8d136" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="CustomerPoliciesRevalidateAccountAndSessionPerRequest" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.DependencyRulesTests.EveryModuleHasExplicitLayers" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="c5710844-2072-6d93-153b-045777466175">
+      <Execution id="4cba112c-5024-4bcc-810a-91917749d3c4" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.DependencyRulesTests" name="EveryModuleHasExplicitLayers" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.AdminApiExposesNoCustomerRoutes" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="1e7f7b09-b4da-76b9-cf7f-956b18f8974e">
+      <Execution id="60246da9-7327-4a23-bc57-0a64adb7ff79" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="AdminApiExposesNoCustomerRoutes" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.ApiHostSeparationTests.CustomerApiExposesNoAdminOrShopOwnerRoutes" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="ca89b90a-5660-ccd2-db04-b5211b3dde60">
+      <Execution id="cb46c3ca-2da3-4098-af75-e28cae1d1a55" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.ApiHostSeparationTests" name="CustomerApiExposesNoAdminOrShopOwnerRoutes" />
+    </UnitTest>
+    <UnitTest name="Dharma.Architecture.Tests.InventoryStoreAccessTests.TheReadStoreOnlyReads" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.architecture.tests\bin\debug\net8.0\dharma.architecture.tests.dll" id="8014adb1-b11d-7eed-748a-2984a6b8f069">
+      <Execution id="aa87991a-cb98-4ff2-b3e3-c7c40139413d" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\bin\Debug\net8.0\Dharma.Architecture.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Architecture.Tests.InventoryStoreAccessTests" name="TheReadStoreOnlyReads" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="c31cbc34-8b01-a1b7-cd84-aaeef6f53235" executionId="c3c70f42-d87b-45f7-9daa-4674590c3680" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a4a33b73-b568-c94d-9b7c-129e68ab7dc3" executionId="4e1c9b03-37f7-460e-9b6a-3ec9f6fb97fb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="645fa9f9-8d3a-fcdf-cfca-fcca72a1bbf8" executionId="770b835c-61ee-43b4-9726-8366dd5655ec" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="729f767b-21ee-7ae3-957f-466402191fe0" executionId="8200aa66-da2b-4924-b8a6-6a1c54979f36" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aa06bcc2-b1f9-d7a3-48ba-ce69da940db0" executionId="1eab7a11-84c2-44ee-89a8-374e5fbd4efd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d33d5883-dfa6-6ad6-a40c-e1784d5a9158" executionId="f119b0dd-77fd-4ef1-a345-866cdda0a406" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f80296c8-c379-ffb6-f0f5-2881e701d6bf" executionId="d65ec6f6-1450-4136-874f-0a64579d218c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d7c48a22-6fa2-8b6e-fe27-b2e69c0bd562" executionId="92c3e22f-b505-4b46-b400-c01fab278a32" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f052df0e-3c3c-6fae-1a81-2f6a93a911d7" executionId="12449312-bf5d-4327-a28b-f76560a1dd36" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e9483698-001f-d203-2d29-f929bbb97609" executionId="881b89e9-03dc-4548-bbf3-2b0cd056f1be" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="228a9659-3b24-4444-1d64-d3f55b28abf3" executionId="1ae4d568-1083-4743-8789-9430ace137a6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8014adb1-b11d-7eed-748a-2984a6b8f069" executionId="aa87991a-cb98-4ff2-b3e3-c7c40139413d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="04ca35a6-d48e-3093-8f3a-876451bdaf6f" executionId="6c99c271-5625-4aa3-9e0f-5ab64e5021aa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1007e499-2a36-3001-62aa-99d48d2a5874" executionId="9d14a363-2aa8-4fb1-b643-6c4e4987d49d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0c52f1e1-3d49-3c6b-15b0-77a814f25ec4" executionId="3d3a1610-5e70-48f2-9a80-9ab6d1218430" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8da9959d-a9fe-2671-9109-4700d9e870f1" executionId="3de40c58-b9c8-4eaf-af62-d7292afa0947" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f2a0244c-ed6a-b375-a302-414d758c553e" executionId="7f7ebacc-28f6-4547-8084-a4c3e7a349e9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="46d0bbb3-eaa9-595b-59b8-1191b8a6fcbd" executionId="49a0d751-7e36-4b1d-add6-cbe3dfd46296" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2dd1389b-69c7-ad02-2532-66ad18faa390" executionId="93bac3ca-4354-4c4d-9025-9d89e6d35af2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b9f0b8a2-4e77-afbd-f109-26d3c146efe4" executionId="bf0dd2d4-cfd2-46e9-a230-5a2bfd5d4818" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="27738ee9-3967-62a4-0845-61788c571ea5" executionId="da5581ed-7aa9-4cc1-80d6-719091034e13" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="be2e0de4-500e-a08a-ad68-5ae3c0c2c116" executionId="c5922fe2-eaf2-4550-aa34-fafdb742d6f5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6f7adad5-786a-971e-0648-17891c469401" executionId="ae33a16d-b959-4a42-a802-c73f78382778" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3731caa4-5be9-3f3a-20c5-8e934cf9adc9" executionId="04255a62-a520-4d26-bc32-e8440b6bef09" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2ac6c56a-7a35-c80d-2269-4affa6a86fbe" executionId="1be7edbe-bca3-4e03-a1f4-4f63443d768d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1e7f7b09-b4da-76b9-cf7f-956b18f8974e" executionId="60246da9-7327-4a23-bc57-0a64adb7ff79" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b1d8f3f4-ba4c-8aa0-ee1e-b201e5756a59" executionId="a7bc670e-bd25-4e8f-a934-71cf5ec27a8a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e8f311ae-d85e-339c-3d4b-cdf6709f1b30" executionId="80a07851-5a71-46f3-9f8e-ff779fc9744c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fbff0f31-dc53-443c-56c3-2c2bebe06ad2" executionId="5b541af4-70f1-4fca-80c5-8399196b0ddc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aad78ac5-382f-6a1c-3f78-4d999072a878" executionId="6a580afd-05af-44ef-bd2f-d474b780b818" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ee31489e-791c-b385-7a32-3dcc9769c060" executionId="9a6e05d4-ffb1-403b-8bdb-948ee84cec64" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="96b9f69f-30d1-b032-6dc0-dc4cf4a56f88" executionId="d6c7731e-ebe9-42e4-b381-fa2bdec8d136" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ca89b90a-5660-ccd2-db04-b5211b3dde60" executionId="cb46c3ca-2da3-4098-af75-e28cae1d1a55" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c80ddade-cde2-643a-c639-c7b6c6636362" executionId="217c7d87-a18f-43ce-ad4c-702ce9493b02" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c5710844-2072-6d93-153b-045777466175" executionId="4cba112c-5024-4bcc-810a-91917749d3c4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="35" executed="35" passed="34" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.30)&#xD;
+[xUnit.net 00:00:00.46]   Discovering: Dharma.Architecture.Tests&#xD;
+[xUnit.net 00:00:00.52]   Discovered:  Dharma.Architecture.Tests&#xD;
+[xUnit.net 00:00:00.55]   Starting:    Dharma.Architecture.Tests&#xD;
+[xUnit.net 00:00:01.64]       Expected FilesMatching(@"\.Orders\b|\bnew OrderRecord\b|`orders`") to be a collection with 4 item(s), but {"Dharma.Infrastructure/Persistence/EfInventoryReadStore.cs", "Dharma.Infrastructure/Persistence/EfOrderActionStore.cs", "Dharma.Infrastructure/Persistence/EfOrderCheckoutStore.cs", "Dharma.Infrastructure/Persistence/EfOrderHistoryStore.cs", "Dharma.Infrastructure/Persistence/EfReservationExpiryStore.cs"}&#xD;
+[xUnit.net 00:00:01.64]       contains 1 item(s) more than&#xD;
+[xUnit.net 00:00:01.64]       {"Dharma.Infrastructure/Persistence/EfOrderActionStore.cs", "Dharma.Infrastructure/Persistence/EfOrderCheckoutStore.cs", "Dharma.Infrastructure/Persistence/EfOrderHistoryStore.cs", "Dharma.Infrastructure/Persistence/EfReservationExpiryStore.cs"}.&#xD;
+[xUnit.net 00:00:01.64]       
+With configuration:
+- Use declared types and members&#xD;
+[xUnit.net 00:00:01.64]       - Compare enums by value&#xD;
+[xUnit.net 00:00:01.64]       - Compare tuples by their properties&#xD;
+[xUnit.net 00:00:01.64]       - Compare anonymous types by their properties&#xD;
+[xUnit.net 00:00:01.64]       - Compare records by their members&#xD;
+[xUnit.net 00:00:01.64]       - Include non-browsable members&#xD;
+[xUnit.net 00:00:01.64]       - Include all non-private properties&#xD;
+[xUnit.net 00:00:01.64]       - Include all non-private fields&#xD;
+[xUnit.net 00:00:01.64]       - Match member by name (or throw)&#xD;
+[xUnit.net 00:00:01.64]       - Be strict about the order of items in byte arrays&#xD;
+[xUnit.net 00:00:01.64]       - Without automatic conversion.&#xD;
+[xUnit.net 00:00:01.64]       &#xD;
+[xUnit.net 00:00:01.64]       Stack Trace:&#xD;
+[xUnit.net 00:00:01.64]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:01.64]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:01.64]            at FluentAssertions.Execution.CollectingAssertionStrategy.ThrowIfAny(IDictionary`2 context)&#xD;
+[xUnit.net 00:00:01.64]            at FluentAssertions.Execution.AssertionScope.Dispose()&#xD;
+[xUnit.net 00:00:01.64]            at FluentAssertions.Equivalency.EquivalencyValidator.AssertEquality(Comparands comparands, EquivalencyValidationContext context)&#xD;
+[xUnit.net 00:00:01.64]            at FluentAssertions.Collections.StringCollectionAssertions`2.BeEquivalentTo(IEnumerable`1 expectation, Func`2 config, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:01.64]            at FluentAssertions.Collections.StringCollectionAssertions`2.BeEquivalentTo(String[] expectation)&#xD;
+[xUnit.net 00:00:01.64]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Architecture.Tests\OrderActionStoreAccessTests.cs(29,0): at Dharma.Architecture.Tests.OrderActionStoreAccessTests.NoOtherCodeReachesTheOrdersTable()&#xD;
+[xUnit.net 00:00:01.64]            at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+[xUnit.net 00:00:01.64]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:00:01.90]   Finished:    Dharma.Architecture.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="IN-LT-000027" outcome="Error" timestamp="2026-12-19T17:00:33.2862945+05:30">
+        <Text>[xUnit.net 00:00:01.64]     Dharma.Architecture.Tests.OrderActionStoreAccessTests.NoOtherCodeReachesTheOrdersTable [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

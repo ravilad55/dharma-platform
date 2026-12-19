@@ -12,6 +12,7 @@ import {
   beginFlight,
   createPending,
   endFlight,
+  isStorableIfMatch,
   type PendingFailure,
   type PendingOperation,
   type PendingView,
@@ -112,11 +113,22 @@ function sendRecord(record: PendingOperation) {
       return inventoryApi.sendStockChange(scope, productId, "adjustments", record.payload, key);
     case "write-offs":
       return inventoryApi.sendStockChange(scope, productId, "write-offs", record.payload, key);
+    case "stock-count":
+      // The If-Match it was first sent with, never a newer one: the server finds a saved count by its key
+      // before it compares the version, so a repetition still gets the first answer (doc 28 §13.2, §19.8).
+      return inventoryApi.sendStockChange(
+        scope,
+        productId,
+        "stock-count",
+        record.payload,
+        key,
+        record.ifMatch,
+      );
   }
 }
 
 /**
- * Sends a stored record exactly as stored: same key, same body. The caller holds the product lock. Every
+ * Sends a stored record exactly as stored: same key, same body, and for a count the same If-Match. The caller holds the product lock. Every
  * storage change afterwards names the record's key, so it can only ever touch this request's record. It runs
  * outside React's lifecycle, so the record is settled even when the drawer is closed before the answer.
  */
@@ -136,8 +148,10 @@ export async function sendPending(
     const kind = classifyFailure(error);
     if (kind === "rejected") {
       removePending(storageKey, record.key);
-      // The stock may differ from what the form assumed (already configured, not configured, fewer units).
-      if (normalizeApiError(error).status === 409) {
+      // The stock may differ from what the form assumed (already configured, not configured, fewer units, or a
+      // count made against a version that is no longer current).
+      const { status } = normalizeApiError(error);
+      if (status === 409 || status === 412 || status === 428) {
         void refreshInventory(queryClient, record.productId);
       }
     } else {
@@ -188,8 +202,11 @@ function lockFailure(reason: "held" | "unavailable"): StockOperationOutcome {
 
 type RecordBase = Omit<PendingOperation, "operation" | "payload">;
 
-/** The record of a new request: a copy of its exact body, under its operation. */
-function recordOf(base: RecordBase, request: OperationRequest): PendingOperation {
+/**
+ * The record of a new request: a copy of its exact body, under its operation. A count also keeps the If-Match it
+ * is sent with.
+ */
+function recordOf(base: RecordBase, request: OperationRequest, ifMatch: string): PendingOperation {
   switch (request.operation) {
     case "opening-stock":
       return { ...base, operation: "opening-stock", payload: { ...request.payload } };
@@ -199,6 +216,8 @@ function recordOf(base: RecordBase, request: OperationRequest): PendingOperation
       return { ...base, operation: "adjustments", payload: { ...request.payload } };
     case "write-offs":
       return { ...base, operation: "write-offs", payload: { ...request.payload } };
+    case "stock-count":
+      return { ...base, operation: "stock-count", payload: { ...request.payload }, ifMatch };
   }
 }
 
@@ -206,6 +225,10 @@ function recordOf(base: RecordBase, request: OperationRequest): PendingOperation
  * A new request, confirmed by the user against the stock version `reviewedVersion`. Under the product lock:
  * nothing unresolved may exist, the stock is read again and must still be at that version, and only then is a
  * key created, stored with the exact body, and sent. Nothing about a stale or locked attempt is kept.
+ *
+ * A count is sent with the ETag of that same read (the reviewed version), or `"<version>"` where the header
+ * cannot be read. The version check here only guards a new key: a stored request is never checked again before
+ * a retry, so that a count the server already saved can still be answered from its key.
  */
 export async function startStockOperation(
   context: OperationContext,
@@ -222,8 +245,9 @@ export async function startStockOperation(
       }
 
       let fresh: InventoryItem;
+      let etag: string | null;
       try {
-        ({ item: fresh } = await context.queryClient.fetchQuery({
+        ({ item: fresh, etag } = await context.queryClient.fetchQuery({
           queryKey: inventoryKeys.detail(context.scope, context.product.id),
           queryFn: ({ signal }) => inventoryApi.get(context.scope, context.product.id, signal),
           staleTime: 0,
@@ -236,6 +260,7 @@ export async function startStockOperation(
           request.operation === "opening-stock" ? fresh.version === null : fresh.version !== null;
         return { kind: "stale", item: fresh, stillApplies };
       }
+      const ifMatch = etag !== null && isStorableIfMatch(etag) ? etag : `"${fresh.version ?? ""}"`;
 
       const base = {
         version: 1 as const,
@@ -251,7 +276,7 @@ export async function startStockOperation(
         status: "sending" as const,
         createdAtUtc: new Date().toISOString(),
       };
-      const record = recordOf(base, request);
+      const record = recordOf(base, request, ifMatch);
       // Stored before it is sent: a reload during the request must not lose the key.
       const created = createPending(record);
       if (created === "occupied") return { kind: "pending-exists" };

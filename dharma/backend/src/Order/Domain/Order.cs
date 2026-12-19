@@ -65,7 +65,13 @@ public sealed class Order
         statusHistory.Add(new OrderStatusHistory(previousStatus, nextStatus, occurredAtUtc, actor, reason));
     }
 
-    private bool CanTransitionTo(OrderStatus nextStatus) => (Status, nextStatus) switch
+    private bool CanTransitionTo(OrderStatus nextStatus) => IsAllowed(Status, nextStatus);
+
+    /// <summary>
+    /// The order state machine. <c>ReadyForDelivery → Cancelled</c> was approved as T9 (doc 28 §20): staff may cancel before dispatch.
+    /// Nothing is cancelled after <c>OutForDelivery</c>; returns and refused deliveries are separate work.
+    /// </summary>
+    public static bool IsAllowed(OrderStatus currentStatus, OrderStatus nextStatus) => (currentStatus, nextStatus) switch
     {
         (OrderStatus.Pending, OrderStatus.Confirmed) => true,
         (OrderStatus.Pending, OrderStatus.Cancelled) => true,
@@ -74,6 +80,7 @@ public sealed class Order
         (OrderStatus.Processing, OrderStatus.ReadyForDelivery) => true,
         (OrderStatus.Processing, OrderStatus.Cancelled) => true,
         (OrderStatus.ReadyForDelivery, OrderStatus.OutForDelivery) => true,
+        (OrderStatus.ReadyForDelivery, OrderStatus.Cancelled) => true,
         (OrderStatus.OutForDelivery, OrderStatus.Delivered) => true,
         _ => false
     };

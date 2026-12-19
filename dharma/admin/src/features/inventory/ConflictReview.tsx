@@ -24,7 +24,7 @@ import {
   formatDateTime,
   formatQuantity,
   formatSignedQuantity,
-  movementTypeLabels,
+  movementTypeLabel,
   reasonLabel,
   unitPlural,
 } from "./format";
@@ -53,6 +53,9 @@ function movementTypeOf(record: PendingOperation): KnownMovementType {
       return "adjustment";
     case "write-offs":
       return record.payload.type;
+    case "stock-count":
+      // A count with a difference is recorded as an adjustment with the reason `stock_count`; one without writes none.
+      return "adjustment";
   }
 }
 
@@ -62,6 +65,10 @@ const movementHeadings: Record<KnownMovementType, string> = {
   adjustment: "adjustments",
   damage: "damage write-offs",
   wastage: "wastage write-offs",
+  // No request of this portal writes these three; the map names every type so that none is forgotten.
+  reserved: "reservations",
+  released: "releases",
+  dispatched: "dispatches",
 };
 
 /**
@@ -99,6 +106,7 @@ export function ConflictReviewDialog({
   );
   const movements = useInventoryMovements(scope, record.productId, query);
   const units = unitPlural(item?.unit ?? record.unit);
+  const isCount = record.operation === "stock-count";
 
   // The figures must be current: read the stock and the history again when the review opens.
   useEffect(() => {
@@ -141,6 +149,14 @@ export function ConflictReviewDialog({
             different request. That does not show whether the change you confirmed was recorded:
             check the movement history below before entering anything again.
           </Alert>
+          {isCount ? (
+            <Alert severity="info" role="note" aria-label="About stock counts">
+              A stock count that found no difference changes no stock and writes no movement, so a
+              missing stock-count adjustment below does not show that this count failed or was not
+              recorded. A count with a difference appears as an adjustment marked &quot;Stock
+              count&quot;. Compare the current stock with your count before counting again.
+            </Alert>
+          ) : null}
           {problem ? (
             <Alert severity="error" role="alert">
               {problem}
@@ -171,6 +187,12 @@ export function ConflictReviewDialog({
             <Typography variant="subtitle2" component="h3" sx={{ mb: 1 }}>
               Latest {movementHeadings[movementType]} in the movement history
             </Typography>
+            {isCount ? (
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                Adjustments recorded by a stock count are marked &quot;Stock count adjustment&quot;;
+                the others are ordinary adjustments.
+              </Typography>
+            ) : null}
             {movements.data ? (
               movements.data.items.length === 0 ? (
                 <Typography variant="body2">None recorded.</Typography>
@@ -179,7 +201,15 @@ export function ConflictReviewDialog({
                   {movements.data.items.map((movement) => (
                     <Typography component="li" variant="body2" key={movement.id}>
                       #{movement.number} · {formatDateTime(movement.occurredAtUtc)} ·{" "}
-                      {movementTypeLabels[movement.type] ?? movement.type}{" "}
+                      {isCount && movement.type === "adjustment" ? (
+                        movement.reason === "stock_count" ? (
+                          <strong>Stock count adjustment</strong>
+                        ) : (
+                          "Ordinary adjustment"
+                        )
+                      ) : (
+                        movementTypeLabel(movement.type)
+                      )}{" "}
                       {formatSignedQuantity(movement.onHandDelta)} {units} · on hand after{" "}
                       {formatQuantity(movement.onHandAfter)}
                       {movement.reason ? ` · ${reasonLabel(movement.reason)}` : ""}

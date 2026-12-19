@@ -26,26 +26,28 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     public DbSet<InventoryItemRecord> InventoryItems => Set<InventoryItemRecord>();
     public DbSet<InventoryMovementRecord> InventoryMovements => Set<InventoryMovementRecord>();
     public DbSet<InventoryStockCountRecord> InventoryStockCounts => Set<InventoryStockCountRecord>();
+    public DbSet<InventoryReservationRecord> InventoryReservations => Set<InventoryReservationRecord>();
         public DbSet<CartRecord> Carts => Set<CartRecord>();
         public DbSet<CartItemRecord> CartItems => Set<CartItemRecord>();
         public DbSet<OrderRecord> Orders => Set<OrderRecord>();
         public DbSet<OrderItemRecord> OrderItems => Set<OrderItemRecord>();
         public DbSet<OrderAddressRecord> OrderAddresses => Set<OrderAddressRecord>();
         public DbSet<OrderStatusHistoryRecord> OrderStatusHistory => Set<OrderStatusHistoryRecord>();
+        public DbSet<OrderActionRequestRecord> OrderActionRequests => Set<OrderActionRequestRecord>();
         public DbSet<CustomerAddressRecord> CustomerAddresses => Set<CustomerAddressRecord>();
         public DbSet<OrderIdempotencyRecord> OrderIdempotencyRecords => Set<OrderIdempotencyRecord>();
         public DbSet<PanditRecord> Pandits => Set<PanditRecord>();
         public DbSet<PanditServiceRecord> PanditServices => Set<PanditServiceRecord>();
         public DbSet<BookingSlotRecord> BookingSlots => Set<BookingSlotRecord>();
 
-    /// <summary>Saves changes; refuses to modify or delete administrative and authentication audit records, inventory movements and stock counts.</summary>
+    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions and order history.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         GuardAppendOnlyRecords();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    /// <summary>Saves changes; refuses to modify or delete administrative and authentication audit records, inventory movements and stock counts.</summary>
+    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions and order history.</summary>
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         GuardAppendOnlyRecords();
@@ -62,6 +64,12 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             throw new InvalidOperationException("Inventory movements are append-only and cannot be modified or deleted. Correct a mistake with a new movement.");
         if (HasModifiedOrDeleted<InventoryStockCountRecord>())
             throw new InvalidOperationException("Stock counts are append-only and cannot be modified or deleted. Correct a mistake with a new count.");
+        if (HasModifiedOrDeleted<InventoryReservationRecord>())
+            throw new InvalidOperationException("Reservations are append-only and cannot be modified or deleted. Their release or dispatch is a new inventory movement.");
+        if (HasModifiedOrDeleted<OrderActionRequestRecord>())
+            throw new InvalidOperationException("Recorded order actions are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<OrderStatusHistoryRecord>())
+            throw new InvalidOperationException("The status history of orders is append-only and cannot be modified or deleted.");
     }
 
     private bool HasModifiedOrDeleted<TRecord>() where TRecord : class =>
@@ -120,8 +128,15 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
 
         modelBuilder.Entity<OrderRecord>(entity =>
         {
-            entity.ToTable("orders");
+            entity.ToTable("orders", table =>
+            {
+                table.HasCheckConstraint(OrderPersistenceRules.OrderVersionConstraint, "`Version` >= 1");
+                // 1 = Pending. Confirming, cancelling or expiring an order removes its deadline in the same statement.
+                table.HasCheckConstraint(OrderPersistenceRules.ReservationDeadlineConstraint, "`ReservationExpiresAtUtc` IS NULL OR `Status` = 1");
+            });
             entity.HasKey(order => order.Id);
+            // Every order action locks the row first; the token is the second line of defence (doc 28 §20.2).
+            entity.Property(order => order.Version).HasDefaultValue(1L).IsConcurrencyToken();
             entity.Property(order => order.OrderNumber).HasMaxLength(32).IsRequired();
             entity.Property(order => order.Currency).HasMaxLength(3).IsRequired();
             entity.Property(order => order.Subtotal).HasPrecision(18, 2);
@@ -133,8 +148,37 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.HasIndex(order => new { order.CustomerId, order.CreatedAtUtc });
             entity.HasIndex(order => new { order.CustomerId, order.Status, order.CreatedAtUtc });
             entity.HasIndex(order => new { order.ShopId, order.Status, order.CreatedAtUtc });
+            entity.HasIndex(order => order.ReservationExpiresAtUtc);
             entity.HasOne<IdentityUserRecord>().WithMany().HasForeignKey(order => order.CustomerId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<PoojaShopRecord>().WithMany().HasForeignKey(order => order.ShopId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<OrderActionRequestRecord>(entity =>
+        {
+            entity.ToTable("order_action_requests", table =>
+            {
+                table.HasCheckConstraint(OrderPersistenceRules.ActionOperationConstraint,
+                    "CAST(`Operation` AS BINARY) IN ('confirm', 'start_processing', 'ready', 'dispatch', 'cancel', 'expire') " +
+                    "AND (CAST(`Operation` AS BINARY) <> 'expire' OR CAST(`ActorType` AS BINARY) = 'System')");
+                table.HasCheckConstraint(OrderPersistenceRules.ActionActorConstraint,
+                    "CAST(`ActorType` AS BINARY) IN ('Admin', 'Partner', 'Customer', 'System') AND (`ActorUserId` IS NULL) = (CAST(`ActorType` AS BINARY) = 'System')");
+                // A history row exactly when the status changed.
+                table.HasCheckConstraint(OrderPersistenceRules.ActionHistoryConstraint, "(`StatusHistoryId` IS NULL) = (`FromStatus` = `ToStatus`)");
+                table.HasCheckConstraint(OrderPersistenceRules.ActionVersionConstraint, "`ResultVersion` >= 1");
+            });
+            entity.HasKey(action => action.Id);
+            entity.Property(action => action.Operation).HasMaxLength(OrderPersistenceRules.OperationMaxLength).IsRequired();
+            // Keys are compared exactly, as in the ledger (doc 28 §18).
+            entity.Property(action => action.RequestKey).HasMaxLength(OrderPersistenceRules.RequestKeyMaxLength).UseCollation("utf8mb4_0900_bin").IsRequired();
+            entity.Property(action => action.RequestFingerprint).HasMaxLength(OrderPersistenceRules.RequestFingerprintMaxLength).IsRequired();
+            entity.Property(action => action.ActorType).HasMaxLength(OrderPersistenceRules.ActorTypeMaxLength).IsRequired();
+            entity.Property(action => action.ReasonCode).HasMaxLength(OrderPersistenceRules.ReasonCodeMaxLength);
+            entity.Property(action => action.Note).HasMaxLength(OrderPersistenceRules.NoteMaxLength);
+            entity.Property(action => action.CorrelationId).HasMaxLength(OrderPersistenceRules.CorrelationIdMaxLength).IsRequired();
+            entity.HasIndex(action => new { action.OrderId, action.RequestKey }).IsUnique();
+            entity.HasIndex(action => new { action.OrderId, action.OccurredAtUtc });
+            entity.HasOne<OrderRecord>().WithMany().HasForeignKey(action => action.OrderId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<OrderStatusHistoryRecord>().WithMany().HasForeignKey(action => action.StatusHistoryId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<OrderItemRecord>(entity =>
@@ -148,6 +192,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.Property(item => item.TaxAmount).HasPrecision(18, 2);
             entity.Property(item => item.DiscountAmount).HasPrecision(18, 2);
             entity.Property(item => item.LineTotal).HasPrecision(18, 2);
+            // The target of the reservations' foreign key: a reservation has the order, product and quantity of its line.
+            entity.HasAlternateKey(item => new { item.Id, item.OrderId, item.ProductId, item.Quantity });
             entity.HasIndex(item => item.OrderId);
             entity.HasIndex(item => item.ProductId);
             entity.HasOne<OrderRecord>().WithMany().HasForeignKey(item => item.OrderId).OnDelete(DeleteBehavior.Cascade);
@@ -179,7 +225,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.Property(history => history.Actor).HasMaxLength(100).IsRequired();
             entity.Property(history => history.Reason).HasMaxLength(1000);
             entity.HasIndex(history => new { history.OrderId, history.CreatedAtUtc });
-            entity.HasOne<OrderRecord>().WithMany().HasForeignKey(history => history.OrderId).OnDelete(DeleteBehavior.Cascade);
+            // Not a cascade: MySQL checks no privileges on the rows a cascade deletes, so deleting an order would delete its history.
+            entity.HasOne<OrderRecord>().WithMany().HasForeignKey(history => history.OrderId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<CustomerAddressRecord>(entity =>
@@ -380,6 +427,18 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
                     "`OnHandBefore` >= 0 AND `OnHandAfter` >= 0 AND `ReservedAfter` >= 0 AND `ReservedAfter` <= `OnHandAfter`");
                 // Only the opening stock (movement number 1) may change nothing.
                 table.HasCheckConstraint(InventoryRules.MovementNotEmptyConstraint, "`OnHandDelta` <> 0 OR `ReservedDelta` <> 0 OR `MovementNumber` = 1");
+                // What each order movement does, and that no other movement changes reserved units. IS NOT NULL comes first on purpose:
+                // MySQL accepts a check whose result is null.
+                table.HasCheckConstraint(InventoryRules.MovementOrderStockConstraint,
+                    // IS TRUE: MySQL accepts only an expression that is boolean by its syntax (error 3812), and a bare CASE is not.
+                    "(CASE " +
+                    "WHEN CAST(`Type` AS BINARY) = 'Reserved' THEN `OrderId` IS NOT NULL AND `OrderQuantity` IS NOT NULL AND `OrderQuantity` > 0 " +
+                    "AND `OnHandDelta` = 0 AND `ReservedDelta` = `OrderQuantity` " +
+                    "WHEN CAST(`Type` AS BINARY) = 'Released' THEN `OrderId` IS NOT NULL AND `OrderQuantity` IS NOT NULL AND `OrderQuantity` > 0 " +
+                    "AND `OnHandDelta` = 0 AND `ReservedDelta` = -`OrderQuantity` " +
+                    "WHEN CAST(`Type` AS BINARY) = 'Dispatched' THEN `OrderId` IS NOT NULL AND `OrderQuantity` IS NOT NULL AND `OrderQuantity` > 0 " +
+                    "AND `OnHandDelta` = -`OrderQuantity` AND `ReservedDelta` = -`OrderQuantity` " +
+                    "ELSE `OrderId` IS NULL AND `OrderQuantity` IS NULL AND `ReservedDelta` = 0 END) IS TRUE");
             });
             entity.HasKey(movement => movement.Id);
             entity.Property(movement => movement.Type).HasConversion<string>().HasMaxLength(InventoryRules.MovementTypeMaxLength).IsRequired();
@@ -396,6 +455,35 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.HasIndex(movement => new { movement.ShopId, movement.OccurredAtUtc });
             entity.HasOne<InventoryItemRecord>().WithMany().HasForeignKey(movement => movement.ProductId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<PoojaShopRecord>().WithMany().HasForeignKey(movement => movement.ShopId).OnDelete(DeleteBehavior.Restrict);
+            // Release and dispatch have the same phase, so the unique index below lets a reservation end in one way only, whatever
+            // the request keys are (doc 28-B §5).
+            entity.Property(movement => movement.OrderStockPhase).HasColumnType("tinyint").HasComputedColumnSql(
+                "CASE WHEN CAST(`Type` AS BINARY) = 'Reserved' THEN 1 WHEN CAST(`Type` AS BINARY) IN ('Released', 'Dispatched') THEN 2 END", stored: true);
+            entity.HasIndex(movement => new { movement.OrderId, movement.ProductId, movement.OrderStockPhase }).IsUnique();
+            entity.HasIndex(movement => new { movement.OrderId, movement.ProductId, movement.OrderQuantity });
+            // MySQL does not check this key while OrderId is null; the check constraint decides when it may be.
+            entity.HasOne<InventoryReservationRecord>().WithMany()
+                .HasForeignKey(movement => new { movement.OrderId, movement.ProductId, movement.OrderQuantity })
+                .HasPrincipalKey(reservation => new { reservation.OrderId, reservation.ProductId, reservation.Quantity })
+                .HasConstraintName("FK_inventory_movements_inventory_reservations_Order").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<InventoryReservationRecord>(entity =>
+        {
+            entity.ToTable("inventory_reservations", table => table.HasCheckConstraint(InventoryRules.ReservationQuantityConstraint, "`Quantity` > 0"));
+            entity.HasKey(reservation => reservation.OrderItemId);
+            entity.Property(reservation => reservation.OrderItemId).ValueGeneratedNever();
+            entity.HasAlternateKey(reservation => new { reservation.OrderId, reservation.ProductId, reservation.Quantity });
+            entity.HasIndex(reservation => new { reservation.OrderId, reservation.ProductId }).IsUnique();
+            entity.HasIndex(reservation => new { reservation.OrderItemId, reservation.OrderId, reservation.ProductId, reservation.Quantity }).IsUnique()
+                .HasDatabaseName("IX_inventory_reservations_Line");
+            entity.HasIndex(reservation => reservation.ProductId);
+            entity.HasOne<OrderItemRecord>().WithOne()
+                .HasForeignKey<InventoryReservationRecord>(reservation => new { reservation.OrderItemId, reservation.OrderId, reservation.ProductId, reservation.Quantity })
+                .HasPrincipalKey<OrderItemRecord>(item => new { item.Id, item.OrderId, item.ProductId, item.Quantity })
+                .HasConstraintName("FK_inventory_reservations_order_items_Line").OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<OrderRecord>().WithMany().HasForeignKey(reservation => reservation.OrderId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<InventoryItemRecord>().WithMany().HasForeignKey(reservation => reservation.ProductId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<InventoryStockCountRecord>(entity =>

@@ -230,7 +230,7 @@ describe("InventoryDrawer movement history", () => {
     renderDrawer();
     await openHistory(user);
 
-    expect(lastQuery()).toEqual({ page: 1, pageSize: 20, types: [] });
+    expect(lastQuery()).toEqual({ page: 1, pageSize: 20, types: [], includeReservations: false });
     const wastage = within(rowOf(5));
     expect(wastage.getByText("Wastage")).toBeInTheDocument();
     expect(wastage.getByText("Wilted")).toBeInTheDocument();
@@ -283,7 +283,9 @@ describe("InventoryDrawer movement history", () => {
 
     expect(screen.getByText("1–20 of 45")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Go to next page" }));
-    await waitFor(() => expect(lastQuery()).toEqual({ page: 2, pageSize: 20, types: [] }));
+    await waitFor(() =>
+      expect(lastQuery()).toEqual({ page: 2, pageSize: 20, types: [], includeReservations: false }),
+    );
     expect(await screen.findByText("21–40 of 45")).toBeInTheDocument();
   });
 
@@ -299,7 +301,14 @@ describe("InventoryDrawer movement history", () => {
     await user.click(await screen.findByRole("option", { name: "Damage" }));
     await user.click(screen.getByRole("button", { name: "Apply filters" }));
 
-    await waitFor(() => expect(lastQuery()).toEqual({ page: 1, pageSize: 20, types: ["damage"] }));
+    await waitFor(() =>
+      expect(lastQuery()).toEqual({
+        page: 1,
+        pageSize: 20,
+        types: ["damage"],
+        includeReservations: false,
+      }),
+    );
   });
 
   it("sends a time range with the browser's offset", async () => {
@@ -383,5 +392,229 @@ describe("InventoryDrawer movement history", () => {
     await user.click(screen.getByRole("tab", { name: "Movement history" }));
     expect(screen.getByRole("combobox", { name: "Movement type" })).toHaveTextContent("Receipt");
     expect(lastQuery()?.types).toEqual(["receipt"]);
+  });
+});
+
+/** Doc 28-B §10.4: what is shown of the stock of orders, and that no customer can be recognised. */
+describe("InventoryDrawer movement history with orders", () => {
+  const dispatched = movement({
+    id: "m6",
+    number: 6,
+    type: "dispatched",
+    onHandBefore: 62,
+    onHandDelta: -3,
+    onHandAfter: 59,
+    reservedDelta: -3,
+    orderId: "order-2",
+    orderNumber: "DH-2002",
+  });
+  const released = movement({
+    id: "m4",
+    number: 4,
+    type: "released",
+    reason: "order_cancelled",
+    onHandBefore: 62,
+    onHandDelta: 0,
+    onHandAfter: 62,
+    reservedDelta: -2,
+    actor: "customer",
+    // The server never sends this. If it did, the page must not show it.
+    actorName: "Kavya Customer",
+    orderId: "order-1",
+    orderNumber: "DH-1001",
+  });
+  const expired = movement({
+    ...released,
+    id: "m5",
+    number: 5,
+    reason: "reservation_expired",
+    actor: "system",
+    actorName: null,
+  });
+  const reserved = movement({
+    ...released,
+    id: "m3",
+    number: 3,
+    type: "reserved",
+    reason: null,
+    reservedDelta: 2,
+    reservedAfter: 2,
+  });
+  const receipt = movement({ id: "m2", number: 2, type: "receipt", onHandDelta: 50 });
+  const opening = movement({ id: "m1", number: 1 });
+  const isReservation = (type: string) => type === "reserved" || type === "released";
+
+  /** Answers like the server: hides reservations, and refuses their types without the parameter. */
+  function serveHistory() {
+    const all = [dispatched, expired, released, reserved, receipt, opening];
+    vi.mocked(inventoryApi.listMovements).mockImplementation((_scope, _id, query) => {
+      if (!query.includeReservations && query.types.some(isReservation))
+        return Promise.reject(problem(400, "inventory_query_invalid"));
+      const rows = all.filter(
+        (row) =>
+          (query.includeReservations || !isReservation(row.type)) &&
+          (query.types.length === 0 || query.types.some((type) => type === row.type)),
+      );
+      return Promise.resolve(movementPage(rows, query.page, query.pageSize, rows.length + 20));
+    });
+  }
+  const calls = () => vi.mocked(inventoryApi.listMovements).mock.calls.length;
+  const control = () => screen.getByRole("switch", { name: "Show reservations" });
+
+  async function chooseType(user: ReturnType<typeof userEvent.setup>, name: string) {
+    await user.click(screen.getByRole("combobox", { name: "Movement type" }));
+    await user.click(await screen.findByRole("option", { name }));
+    await user.click(screen.getByRole("button", { name: "Apply filters" }));
+  }
+
+  beforeEach(() => {
+    vi.mocked(inventoryApi.get).mockReset().mockResolvedValue(detail(inventoryItem()));
+    vi.mocked(inventoryApi.listMovements).mockReset();
+    serveHistory();
+  });
+
+  it("hides reservations at first, shows dispatches, and loads the rest with one request", async () => {
+    const user = userEvent.setup();
+    renderDrawer();
+    await openHistory(user);
+
+    expect(control()).not.toBeChecked();
+    expect(control()).toHaveAccessibleDescription(/Dispatched units are always shown/);
+    expect(lastQuery()).toEqual({ page: 1, pageSize: 20, types: [], includeReservations: false });
+    expect(calls()).toBe(1);
+    expect(within(rowOf(6)).getByText("Dispatched")).toBeInTheDocument();
+    expect(within(rowOf(6)).getByText("Order DH-2002")).toBeInTheDocument();
+    expect(rowOf(6)).toHaveTextContent("\u22123removedReserved \u22123");
+    expect(screen.queryByText("#3")).toBeNull();
+    expect(screen.queryByText("#4")).toBeNull();
+
+    await user.click(control());
+    expect(await screen.findByText("#3")).toBeInTheDocument();
+    expect(control()).toBeChecked();
+    expect(lastQuery()).toEqual({ page: 1, pageSize: 20, types: [], includeReservations: true });
+    expect(calls()).toBe(2);
+    expect(within(rowOf(3)).getByText("Reserved", { exact: true })).toBeInTheDocument();
+    expect(rowOf(3)).toHaveTextContent("0no changeReserved +2");
+    expect(within(rowOf(4)).getByText("Released")).toBeInTheDocument();
+    expect(within(rowOf(4)).getByText("Order cancelled")).toBeInTheDocument();
+    expect(within(rowOf(4)).getByText("Order DH-1001")).toBeInTheDocument();
+    expect(within(rowOf(5)).getByText("Reservation expired")).toBeInTheDocument();
+    expect(within(rowOf(5)).getByText("System")).toBeInTheDocument();
+
+    await user.click(control());
+    await waitFor(() => expect(screen.queryByText("#3")).toBeNull());
+    expect(control()).not.toBeChecked();
+    expect(lastQuery()).toEqual({ page: 1, pageSize: 20, types: [], includeReservations: false });
+    expect(within(rowOf(6)).getByText("Dispatched")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["an administrator", adminScope],
+    ["a shop owner", ownerScope],
+  ])("never shows a customer's name to %s", async (_who, scope) => {
+    const user = userEvent.setup();
+    renderDrawer(scope);
+    await openHistory(user);
+    await user.click(control());
+    await screen.findByText("#4");
+
+    expect(within(rowOf(4)).getByText("Customer")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("Kavya");
+  });
+
+  it("switches reservations on when one of their types is chosen, and gives the type up when they are switched off", async () => {
+    const user = userEvent.setup();
+    renderDrawer();
+    await openHistory(user);
+
+    await chooseType(user, "Reserved");
+    await waitFor(() =>
+      expect(lastQuery()).toEqual({
+        page: 1,
+        pageSize: 20,
+        types: ["reserved"],
+        includeReservations: true,
+      }),
+    );
+    await waitFor(() => expect(control()).toBeChecked());
+    expect(calls()).toBe(2);
+
+    await user.click(control());
+    await waitFor(() =>
+      expect(lastQuery()).toEqual({
+        page: 1,
+        pageSize: 20,
+        types: [],
+        includeReservations: false,
+      }),
+    );
+    expect(screen.getByRole("combobox", { name: "Movement type" })).not.toHaveTextContent(/\w/);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("keeps reservations while filtering and paging, starts on page 1 when switched, and Clear restores the default", async () => {
+    const user = userEvent.setup();
+    renderDrawer();
+    await openHistory(user);
+    await user.click(screen.getByRole("button", { name: "Go to next page" }));
+    await waitFor(() => expect(lastQuery()?.page).toBe(2));
+
+    await user.click(control());
+    await waitFor(() => expect(lastQuery()).toMatchObject({ page: 1, includeReservations: true }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Go to next page" })).toBeEnabled(),
+    );
+    await user.click(screen.getByRole("button", { name: "Go to next page" }));
+    await waitFor(() => expect(lastQuery()).toMatchObject({ page: 2, includeReservations: true }));
+    await chooseType(user, "Dispatched");
+    await waitFor(() =>
+      expect(lastQuery()).toMatchObject({
+        page: 1,
+        types: ["dispatched"],
+        includeReservations: true,
+      }),
+    );
+
+    // A type that is not a reservation stays when they are switched off.
+    await user.click(control());
+    await waitFor(() =>
+      expect(lastQuery()).toMatchObject({ types: ["dispatched"], includeReservations: false }),
+    );
+
+    await user.click(control());
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await waitFor(() => expect(control()).not.toBeChecked());
+    expect(screen.getByRole("combobox", { name: "Movement type" })).not.toHaveTextContent(/\w/);
+  });
+
+  it("shows types, reasons and actors it does not know without failing", async () => {
+    const user = userEvent.setup();
+    vi.mocked(inventoryApi.listMovements).mockResolvedValue(
+      movementPage([
+        movement({ id: "x3", number: 3, type: "unknown", reason: "unopened_return" }),
+        movement({ id: "x2", number: 2, type: "customer_return", actor: "courier" }),
+        movement({ id: "x1", number: 1, type: "constructor", reason: "toString" }),
+      ]),
+    );
+    renderDrawer();
+    await openHistory(user);
+
+    expect(within(rowOf(3)).getByText("Unknown type")).toBeInTheDocument();
+    expect(within(rowOf(3)).getByText("Unknown reason (unopened_return)")).toBeInTheDocument();
+    expect(within(rowOf(2)).getByText("Unknown type (customer_return)")).toBeInTheDocument();
+    expect(within(rowOf(2)).getByText("Unknown")).toBeInTheDocument();
+    expect(within(rowOf(1)).getByText("Unknown type (constructor)")).toBeInTheDocument();
+  });
+
+  it("explains a failure after switching, and recovers", async () => {
+    const user = userEvent.setup();
+    renderDrawer();
+    await openHistory(user);
+    vi.mocked(inventoryApi.listMovements).mockRejectedValueOnce(problem(500, "boom"));
+    await user.click(control());
+
+    const alert = await screen.findByRole("alert");
+    await user.click(within(alert).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("#3")).toBeInTheDocument();
   });
 });

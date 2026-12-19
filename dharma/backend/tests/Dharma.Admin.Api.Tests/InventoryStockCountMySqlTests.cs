@@ -105,7 +105,11 @@ public sealed class InventoryStockCountMySqlTests(ITestOutputHelper output)
         await database.MigrateToAsync(null);
         await using var db = database.CreateContext();
 
-        Assert.Equal([LedgerMigration, StockCountMigration], (await db.Database.GetAppliedMigrationsAsync()).TakeLast(2));
+        // The two inventory migrations follow each other; later migrations (AddOrderActions, doc 28 §20.2) come after them.
+        var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
+        var ledger = applied.IndexOf(LedgerMigration);
+        Assert.True(ledger >= 0, "The ledger migration was not applied.");
+        Assert.Equal([LedgerMigration, StockCountMigration], applied.Skip(ledger).Take(2));
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.False(db.Database.HasPendingModelChanges());
     }
@@ -278,15 +282,18 @@ public sealed class InventoryStockCountMySqlTests(ITestOutputHelper output)
         var stock = new Stock(seeded.PartnerProductId, seeded.PartnerShopId, seeded.PartnerOwnerId, Guid.NewGuid());
         var now = DateTimeOffset.UtcNow;
 
-        // Works before the count table exists too: only the two older tables are written.
+        // Works before the count table exists too: only the two older tables are written. The movements are written with the columns they
+        // had then: the model has gained columns since (28-stage-b-reservation-design.md §6.1) that the earlier schema does not have.
         await using var db = database.CreateContext();
         db.InventoryItems.Add(new InventoryItemRecord { ProductId = stock.ProductId, Unit = InventoryUnit.Pack, OnHandQuantity = 3, LastMovementNumber = 2, CreatedAtUtc = now, UpdatedAtUtc = now });
         var opening = Movement(stock, 0, 5, now, number: 1);
         (opening.Type, opening.ReasonCode) = (InventoryMovementType.OpeningStock, null);
         var adjustment = Movement(stock, 5, 3, now, number: 2);
         adjustment.Id = stock.AdjustmentId;
-        db.InventoryMovements.AddRange(opening, adjustment);
         await db.SaveChangesAsync();
+        foreach (var row in new[] { opening, adjustment })
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO `inventory_movements` (`Id`, `ProductId`, `MovementNumber`, `ShopId`, `Type`, `ReasonCode`, `OnHandBefore`, `OnHandDelta`, `OnHandAfter`, `ReservedDelta`, `ReservedAfter`, `ActorType`, `ActorUserId`, `RequestKey`, `RequestLine`, `RequestFingerprint`, `CorrelationId`, `OccurredAtUtc`) VALUES ({row.Id}, {row.ProductId}, {row.MovementNumber}, {row.ShopId}, {row.Type.ToString()}, {row.ReasonCode}, {row.OnHandBefore}, {row.OnHandDelta}, {row.OnHandAfter}, {row.ReservedDelta}, {row.ReservedAfter}, {row.ActorType.ToString()}, {row.ActorUserId}, {row.RequestKey}, {row.RequestLine}, {row.RequestFingerprint}, {row.CorrelationId}, {row.OccurredAtUtc})");
         return stock;
     }
 
