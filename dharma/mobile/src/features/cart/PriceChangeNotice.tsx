@@ -1,36 +1,26 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { acceptCartItemPrice, type Cart, type CartItem } from "../../api/cart";
+import type { CartItem } from "../../api/cart";
 import { borderRadius, colors, DharmaButton, spacing } from "../../design-system";
 import { formatMoney } from "../../utils/money";
-import { getCartChangeErrorMessage, isCartOutdated } from "./cartErrors";
+import type { CartChanges } from "./useCartChanges";
+
+/** A product that cannot be ordered has to be removed, whatever it costs. */
+export const needsPriceAcceptance = (item: CartItem) => item.priceChanged && item.available;
 
 /**
  * A changed price of one cart line, and the only way to agree to it (doc 28-C §8.4). Every amount comes from the server.
  * The request names the price on the screen, so a price that changed once more is refused and shown again.
  */
-export function PriceChangeNotice({ item, currency, disabled, onAccepted }: { item: CartItem; currency: string; disabled: boolean; onAccepted?: () => void }) {
-  const queryClient = useQueryClient();
-  const acceptance = useMutation({
-    mutationFn: (unitPrice: number) => acceptCartItemPrice(item.id, unitPrice),
-    onSuccess: (cart: Cart) => {
-      queryClient.setQueryData(["cart"], cart);
-      onAccepted?.();
-    },
-    onError: (error) => {
-      if (isCartOutdated(error)) void queryClient.invalidateQueries({ queryKey: ["cart"] });
-    },
-  });
-  // A product that cannot be ordered has to be removed, whatever it costs.
-  if (!item.priceChanged || !item.available) return null;
+export function PriceChangeNotice({ item, currency, changes, onAccepted }: { item: CartItem; currency: string; changes: CartChanges; onAccepted?: () => void }) {
+  if (!needsPriceAcceptance(item)) return null;
 
   const more = item.unitPriceDifference > 0;
   const newPrice = formatMoney(item.currentUnitPrice, currency);
   return (
     <View style={styles.notice} testID={`price-change-${item.id}`} accessibilityRole="alert">
-      <Text style={styles.title}>The price of this product has changed</Text>
+      <Text style={styles.title}>{more ? "The price of this product has gone up" : "The price of this product has gone down"}</Text>
       <Row label="Previous price" value={formatMoney(item.unitPrice, currency)} />
       <Row label="New price" value={newPrice} strong />
       <Row label={more ? "More per unit" : "Less per unit"} value={formatMoney(Math.abs(item.unitPriceDifference), currency)} />
@@ -39,13 +29,13 @@ export function PriceChangeNotice({ item, currency, disabled, onAccepted }: { it
         title={`Accept ${newPrice}`}
         accessibilityLabel={`Accept the new price ${newPrice} for ${item.name}`}
         testID={`accept-price-${item.id}`}
-        variant="outline"
         size="medium"
-        loading={acceptance.isPending}
-        disabled={disabled || acceptance.isPending}
-        onPress={() => acceptance.mutate(item.currentUnitPrice)}
+        style={styles.accept}
+        loading={changes.acceptingItemId === item.id}
+        disabled={changes.disabled && changes.acceptingItemId !== item.id}
+        onPress={() => changes.acceptPrice(item, onAccepted)}
       />
-      {acceptance.isError ? <Text style={styles.error}>{getCartChangeErrorMessage(acceptance.error)}</Text> : null}
+      {changes.error?.priceOfItemId === item.id ? <Text style={styles.error}>{changes.error.message}</Text> : null}
     </View>
   );
 }
@@ -53,17 +43,19 @@ export function PriceChangeNotice({ item, currency, disabled, onAccepted }: { it
 function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
     <View style={styles.row}>
-      <Text style={styles.text}>{label}</Text>
+      <Text style={[styles.text, styles.label]}>{label}</Text>
       <Text style={[styles.text, strong && styles.strong]}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  notice: { backgroundColor: colors.saffronLight, borderRadius: borderRadius.md, padding: spacing.sm, marginTop: spacing.sm, gap: spacing.xs },
-  title: { color: colors.text, fontSize: 14, fontWeight: "800" },
+  notice: { backgroundColor: colors.saffronLight, borderRadius: borderRadius.md, padding: 12, marginTop: 12, gap: spacing.xs },
+  title: { fontFamily: "Inter", color: colors.saffronText, fontSize: 14, fontWeight: "800", marginBottom: spacing.xs },
   row: { flexDirection: "row", justifyContent: "space-between", gap: spacing.sm },
-  text: { color: colors.text, fontSize: 14 },
+  text: { fontFamily: "Inter", color: colors.text, fontSize: 14 },
+  label: { flexShrink: 1 },
   strong: { fontWeight: "800" },
-  error: { color: colors.error, fontSize: 13, fontWeight: "700" },
+  accept: { marginTop: spacing.sm },
+  error: { fontFamily: "Inter", color: colors.errorText, fontSize: 13, fontWeight: "700", marginTop: spacing.xs },
 });

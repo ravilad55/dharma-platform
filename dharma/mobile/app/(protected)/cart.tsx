@@ -1,54 +1,148 @@
 import React from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useQuery } from "@tanstack/react-query";
 
-import { CartItem, clearCart, getCart, removeCartItem, updateCartItem } from "../../src/api/cart";
-import { borderRadius, colors, shadows, spacing } from "../../src/design-system";
-import { getLocalProductImage } from "../../src/features/samagri/productImages";
-import { getCartChangeErrorMessage, isCartOutdated } from "../../src/features/cart/cartErrors";
-import { PriceChangeNotice } from "../../src/features/cart/PriceChangeNotice";
+import { type Cart, getCart } from "../../src/api/cart";
+import { borderRadius, colors, DharmaButton, ErrorState, Skeleton, spacing } from "../../src/design-system";
+import { CartItemCard } from "../../src/features/cart/CartItemCard";
+import { EmptyCart } from "../../src/features/cart/EmptyCart";
+import { needsPriceAcceptance } from "../../src/features/cart/PriceChangeNotice";
+import { PriceSummary } from "../../src/features/cart/PriceSummary";
+import { useCartChanges } from "../../src/features/cart/useCartChanges";
+import { MarketplaceTabBar } from "../../src/features/marketplace/MarketplaceTabBar";
+import { ScreenHeader } from "../../src/features/marketplace/ScreenHeader";
 import { useCheckout } from "../../src/features/orders/checkoutStore";
 import { getShortageText } from "../../src/features/orders/orderReview";
 import { PendingOrderNotice } from "../../src/features/orders/PendingOrderNotice";
+import { formatPrice } from "../../src/utils/money";
 
-function CartItemRow({ item, currency, shortage, disabled, onChangeQuantity, onRemove }: { item: CartItem; currency: string; shortage: string | null; disabled: boolean; onChangeQuantity: (quantity: number) => void; onRemove: () => void }) {
-  const LocalImage = getLocalProductImage(item.imageUrl);
-  return <View style={styles.itemCard}>
-    <View style={styles.itemImage}>{LocalImage ? <LocalImage width="100%" height="100%" preserveAspectRatio="xMidYMid slice" /> : <Text style={styles.placeholder}>Dharma</Text>}</View>
-    <View style={styles.itemContent}>
-      <View style={styles.itemTitleRow}><Text style={styles.itemName} numberOfLines={2}>{item.name}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} disabled={disabled} onPress={onRemove} hitSlop={8}><Text style={styles.removeIcon}>×</Text></Pressable></View>
-      <Text style={styles.itemPrice}>₹{item.unitPrice.toLocaleString("en-IN")}</Text>
-      {!item.available ? <Text style={styles.unavailable}>Currently unavailable</Text> : shortage ? <Text style={styles.unavailable}>{shortage}</Text> : null}
-      <View style={styles.itemBottom}><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${item.name}`} disabled={disabled} onPress={() => onChangeQuantity(Math.max(1, item.quantity - 1))}><Text style={styles.stepperButton}>−</Text></Pressable><Text style={styles.quantity}>{item.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Increase ${item.name}`} disabled={disabled} onPress={() => onChangeQuantity(item.quantity + 1)}><Text style={styles.stepperButton}>+</Text></Pressable></View><Text style={styles.itemSubtotal}>₹{item.subtotal.toLocaleString("en-IN")}</Text></View>
-      <PriceChangeNotice item={item} currency={currency} disabled={disabled} />
-    </View>
-  </View>;
-}
+const openShop = () => router.replace("/(protected)/samagri");
 
 export default function CartScreen() {
-  const insets = useSafeAreaInsets();
-  const queryClient = useQueryClient();
-  const { locked, shortages } = useCheckout();
   const cart = useQuery({ queryKey: ["cart"], queryFn: getCart });
-  const mutation = useMutation({ mutationFn: ({ action, itemId, quantity }: { action: "update" | "remove" | "clear"; itemId?: string; quantity?: number }) => action === "update" ? updateCartItem(itemId!, quantity!) : action === "remove" ? removeCartItem(itemId!) : clearCart(), onSuccess: (data) => queryClient.setQueryData(["cart"], data), onError: (error) => { if (isCartOutdated(error)) void queryClient.invalidateQueries({ queryKey: ["cart"] }); } });
-  const data = cart.data;
-  const invalidItems = data?.items.some((item) => !item.available) ?? false;
-  const priceChanges = data?.hasPriceChanges ?? false;
+  const count = cart.data?.itemCount ?? 0;
 
-  return <SafeAreaView style={styles.safeArea} edges={["top", "left", "right", "bottom"]}><View style={styles.screen}>
-    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={10}><Text style={styles.back}>‹</Text></Pressable><Text style={styles.title}>My Cart</Text><View style={styles.headerSpace} /></View>
-    <PendingOrderNotice />
-    {cart.isLoading ? <View style={styles.state}><ActivityIndicator color={colors.primary} /><Text style={styles.stateText}>Loading your cart...</Text></View> : cart.isError ? <View style={styles.state}><Text style={styles.stateText}>Unable to load your cart.</Text><Pressable onPress={() => cart.refetch()} style={styles.retryButton}><Text style={styles.retryText}>Try Again</Text></Pressable></View> : data?.items.length === 0 ? <View style={styles.empty}><Text style={styles.emptyIcon}>🛒</Text><Text style={styles.emptyTitle}>Your cart is empty</Text><Text style={styles.emptyText}>Add sacred essentials for your next pooja.</Text><Pressable accessibilityRole="button" accessibilityLabel="Explore Pooja Samagri" onPress={() => router.replace("/(protected)/samagri")} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Explore Pooja Samagri</Text></Pressable></View> : <>
-      <View style={styles.shopRow}><Text style={styles.shopLabel}>Pooja Samagri Shop</Text>{mutation.isPending ? <ActivityIndicator size="small" color={colors.primary} /> : <Pressable accessibilityRole="button" accessibilityLabel="Clear cart" disabled={locked} onPress={() => mutation.mutate({ action: "clear" })}><Text style={styles.clearText}>Clear</Text></Pressable>}</View>
-      <FlatList data={data?.items ?? []} keyExtractor={(item) => item.id} renderItem={({ item }) => <CartItemRow item={item} currency={data?.currency ?? "INR"} shortage={getShortageText(shortages, item.productId, item.quantity)} disabled={locked} onChangeQuantity={(quantity) => mutation.mutate({ action: "update", itemId: item.id, quantity })} onRemove={() => mutation.mutate({ action: "remove", itemId: item.id })} />} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false} />
-      <View style={[styles.summary, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}><SummaryRow label="Subtotal" value={data?.subtotal ?? 0} /><SummaryRow label="Delivery" value={data?.deliveryCharge ?? 0} /><SummaryRow label="Service Charge" value={data?.serviceCharge ?? 0} /><View style={styles.divider} /><SummaryRow label="Total" value={data?.total ?? 0} strong />{priceChanges ? <SummaryRow label="Total with new prices" value={data?.currentTotal ?? 0} strong /> : null}<Pressable accessibilityRole="button" accessibilityLabel="Continue" disabled={invalidItems || priceChanges} onPress={() => router.push("/(protected)/order-review")} style={[styles.continue, (invalidItems || priceChanges) && styles.continueDisabled]}><Text style={styles.continueText}>{invalidItems ? "Remove unavailable items" : priceChanges ? "Accept the new prices first" : "Continue"}</Text></Pressable><Text style={styles.nextStep}>Review your order and choose a delivery address.</Text></View>
-    </>}
-    {mutation.isError ? <Text style={styles.error}>{getCartChangeErrorMessage(mutation.error)}</Text> : null}
-  </View></SafeAreaView>;
+  return (
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <ScreenHeader title="My Cart" subtitle={count > 0 ? `${count} ${count === 1 ? "item" : "items"}` : undefined} onBack={() => router.back()} />
+      <View style={styles.screen}>
+        <View style={styles.notice}><PendingOrderNotice /></View>
+        {cart.data ? (
+          <CartContent cart={cart.data} outdated={cart.isError} onReload={() => void cart.refetch()} />
+        ) : cart.isError ? (
+          <View style={styles.centred}>
+            <ErrorState testID="cart-error" title="Unable to load your cart" message="Please check your connection. The products in your cart are safe." onRetry={() => void cart.refetch()} />
+          </View>
+        ) : (
+          <CartSkeleton />
+        )}
+      </View>
+      <MarketplaceTabBar activeTab="cart" />
+    </SafeAreaView>
+  );
 }
 
-function SummaryRow({ label, value, strong = false }: { label: string; value: number; strong?: boolean }) { return <View style={styles.summaryRow}><Text style={[styles.summaryLabel, strong && styles.summaryStrong]}>{label}</Text><Text style={[styles.summaryValue, strong && styles.summaryStrong]}>₹{value.toLocaleString("en-IN")}</Text></View>; }
+function CartContent({ cart, outdated, onReload }: { cart: Cart; outdated: boolean; onReload: () => void }) {
+  const { shortages } = useCheckout();
+  const changes = useCartChanges();
+  const { currency } = cart;
+  const unavailable = cart.items.some((item) => !item.available);
+  const blocked = unavailable ? "Remove unavailable items" : cart.hasPriceChanges ? "Accept the new prices first" : null;
+  // A refused price is explained at its product, as long as that is still waiting for an answer.
+  const error = changes.error && !cart.items.some((item) => item.id === changes.error?.priceOfItemId && needsPriceAcceptance(item)) ? changes.error.message : null;
 
-const styles = StyleSheet.create({ safeArea: { flex: 1, backgroundColor: colors.warmCream }, screen: { flex: 1, paddingHorizontal: spacing.md, backgroundColor: colors.warmCream }, header: { height: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, back: { color: colors.text, fontSize: 40, lineHeight: 42 }, title: { color: colors.text, fontSize: 22, fontWeight: "800" }, headerSpace: { width: 32 }, shopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: spacing.sm }, shopLabel: { color: colors.text, fontSize: 18, fontWeight: "800" }, clearText: { color: colors.primary, fontWeight: "700" }, list: { gap: spacing.sm, paddingVertical: spacing.sm }, itemCard: { flexDirection: "row", padding: spacing.sm, backgroundColor: colors.white, borderRadius: borderRadius.lg, ...shadows.sm }, itemImage: { width: 96, height: 112, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamDark, alignItems: "center", justifyContent: "center" }, placeholder: { color: colors.primary, fontWeight: "800" }, itemContent: { flex: 1, minWidth: 0, paddingLeft: spacing.md }, itemTitleRow: { flexDirection: "row", alignItems: "flex-start" }, itemName: { flex: 1, color: colors.text, fontSize: 17, fontWeight: "800" }, removeIcon: { color: colors.textMuted, fontSize: 28, lineHeight: 28, paddingLeft: spacing.sm }, itemPrice: { color: colors.primary, fontSize: 18, fontWeight: "800", marginTop: spacing.xs }, unavailable: { color: colors.error, fontSize: 13, fontWeight: "700", marginTop: spacing.xs }, itemBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.md }, stepper: { width: 112, height: 38, flexDirection: "row", alignItems: "center", justifyContent: "space-around", borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.full }, stepperButton: { color: colors.primary, fontSize: 23 }, quantity: { color: colors.text, fontWeight: "700" }, itemSubtotal: { color: colors.text, fontSize: 16, fontWeight: "700" }, state: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.sm }, stateText: { color: colors.textMuted }, retryButton: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm }, retryText: { color: colors.primary, fontWeight: "800" }, empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl }, emptyIcon: { fontSize: 48 }, emptyTitle: { color: colors.text, fontSize: 24, fontWeight: "800", marginTop: spacing.md }, emptyText: { color: colors.textMuted, textAlign: "center", fontSize: 16, marginTop: spacing.sm }, primaryButton: { marginTop: spacing.lg, backgroundColor: colors.primary, borderRadius: borderRadius.full, paddingHorizontal: spacing.lg, paddingVertical: 14 }, primaryButtonText: { color: colors.white, fontWeight: "800" }, summary: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md }, summaryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: spacing.xs }, summaryLabel: { color: colors.textMuted, fontSize: 15 }, summaryValue: { color: colors.text, fontSize: 15, fontWeight: "700" }, summaryStrong: { color: colors.primary, fontSize: 19, fontWeight: "800" }, divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm }, continue: { alignItems: "center", backgroundColor: colors.primary, borderRadius: borderRadius.full, paddingVertical: 14, marginTop: spacing.md }, continueDisabled: { backgroundColor: colors.textSubtle }, continueText: { color: colors.white, fontWeight: "800", fontSize: 16 }, nextStep: { color: colors.textSubtle, textAlign: "center", fontSize: 11, marginTop: spacing.sm }, error: { color: colors.error, paddingVertical: spacing.sm, textAlign: "center" }, });
+  const messages = (
+    <>
+      {outdated ? (
+        <View style={styles.outdated} testID="cart-outdated" accessibilityRole="alert">
+          <Text style={styles.outdatedText}>Your cart could not be updated. It may have changed.</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Try Again" onPress={onReload} style={styles.textButton}><Text style={styles.link}>Try Again</Text></Pressable>
+        </View>
+      ) : null}
+      {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
+    </>
+  );
+
+  if (cart.items.length === 0) return <>{messages}<EmptyCart onShop={openShop} /></>;
+  return (
+    <>
+      <FlatList
+        data={cart.items}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <CartItemCard item={item} currency={currency} shortage={getShortageText(shortages, item.productId, item.quantity)} changes={changes} />}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View style={styles.shopRow}>
+            <Text style={styles.shopName} numberOfLines={2}>{cart.shopName ?? "Pooja Samagri Shop"}</Text>
+            {changes.pending ? (
+              <ActivityIndicator size="small" color={colors.primary} accessibilityLabel="Updating your cart" style={styles.textButton} />
+            ) : (
+              <Pressable accessibilityRole="button" accessibilityLabel="Clear cart" accessibilityState={{ disabled: changes.disabled }} disabled={changes.disabled} onPress={changes.clear} style={styles.textButton}>
+                <Text style={styles.link}>Clear</Text>
+              </Pressable>
+            )}
+          </View>
+        }
+        ListFooterComponent={
+          <View style={styles.footer}>
+            <PriceSummary
+              subtotal={cart.subtotal}
+              delivery={cart.deliveryCharge}
+              serviceCharge={cart.serviceCharge}
+              total={cart.total}
+              newTotal={cart.hasPriceChanges ? cart.currentTotal : null}
+              currency={currency}
+              format={formatPrice}
+            />
+            <DharmaButton title="Continue Shopping" variant="text" size="medium" onPress={openShop} />
+          </View>
+        }
+      />
+      <View style={styles.bottomBar}>
+        {messages}
+        {blocked ? <Text style={styles.blocked} accessibilityRole="alert">{blocked}</Text> : null}
+        <DharmaButton title="Proceed to Checkout" disabled={blocked !== null || changes.pending} onPress={() => router.push("/(protected)/order-review")} />
+      </View>
+    </>
+  );
+}
+
+function CartSkeleton() {
+  return (
+    <View testID="cart-loading" accessibilityLabel="Loading your cart" style={styles.list}>
+      {[0, 1, 2].map((index) => (
+        <View key={index} style={styles.skeletonCard}>
+          <Skeleton width={88} height={88} radius={borderRadius.md} accessibilityLabel="Loading product image" />
+          <View style={styles.skeletonText}>
+            <Skeleton width="80%" height={16} accessibilityLabel="Loading product name" />
+            <Skeleton width="40%" height={14} accessibilityLabel="Loading price" />
+            <Skeleton width="60%" height={30} accessibilityLabel="Loading quantity" />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.white },
+  screen: { flex: 1 },
+  notice: { paddingHorizontal: spacing.md },
+  centred: { flex: 1, justifyContent: "center" },
+  list: { gap: 12, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
+  shopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
+  shopName: { flexShrink: 1, fontFamily: "Inter", color: colors.text, fontSize: 17, fontWeight: "800" },
+  textButton: { minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" },
+  link: { fontFamily: "Inter", color: colors.primary, fontSize: 15, fontWeight: "700" },
+  footer: { gap: spacing.sm },
+  bottomBar: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white },
+  blocked: { fontFamily: "Inter", color: colors.saffronText, fontSize: 14, fontWeight: "700", textAlign: "center" },
+  error: { fontFamily: "Inter", color: colors.errorText, backgroundColor: colors.errorLight, fontSize: 14, fontWeight: "600", textAlign: "center", padding: 12, borderRadius: borderRadius.md, overflow: "hidden" },
+  outdated: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: 12, borderRadius: borderRadius.md, backgroundColor: colors.saffronLight },
+  outdatedText: { flex: 1, fontFamily: "Inter", color: colors.saffronText, fontSize: 14, paddingVertical: spacing.sm },
+  skeletonCard: { flexDirection: "row", padding: 12, gap: 12, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border },
+  skeletonText: { flex: 1, gap: spacing.sm },
+});

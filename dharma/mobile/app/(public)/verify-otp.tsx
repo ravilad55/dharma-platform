@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter",
     fontSize: 13,
     fontWeight: "600",
-    color: colors.saffronDark,
+    color: colors.saffronText,
     marginTop: spacing.xs,
   },
   resendButton: {

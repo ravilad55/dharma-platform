@@ -2,12 +2,22 @@
 
 ## Root navigation
 
-Use Expo Router with a public/auth route group and an authenticated route group. The authenticated root uses four bottom tabs matching the requirements:
+Use Expo Router with a public/auth route group and an authenticated route group. The authenticated root uses five bottom tabs (shopping first, approved 2026-12-20):
 
-- Home
-- Bookings
-- Orders
-- Profile
+- Home: `home`
+- Categories: `categories`, the product categories; a category opens `samagri`
+- Cart: `cart`, with the number of units as a badge
+- Orders: `orders`
+- Profile: `profile`, with orders, delivery address and log out
+
+A product opens `samagri/[productId]` (since 2026-12-20) from every product card: Home, the product list, a category and "More from …" on another product. Only the id is passed on; the screen asks `GET /products/{id}` each time it opens. Back leads to where the customer came from. Opened directly by its id, the screen restores the session first, and Back leads to Home.
+
+Home stays at the bottom of the stack; the other tabs lie on top of it and replace each other, so Back leads to Home (`useTabNavigation`).
+Pandit booking is deferred. Its screens and routes stay in the app, but nothing links to them. Notifications have no backend yet; the bell on Home says so.
+
+Buying: `cart` -> `order-review` (titled Checkout) -> `orders/confirmation/[orderId]` -> `orders/[orderId]` or the shop. The confirmation replaces the checkout, so going back never returns to it. An order that was given up with Cancel This Order opens `orders/[orderId]` instead.
+
+A protected screen that is opened directly first restores the session (`(protected)/_layout.tsx`).
 
 Service discovery and transactional flows are stack routes pushed from Home or a tab. Modal/bottom-sheet routes handle filters, date/time selection, address selection, confirmations, and secondary actions.
 

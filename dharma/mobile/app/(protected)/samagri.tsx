@@ -1,63 +1,38 @@
 import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { router } from "expo-router";
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
-import { addCartItem, Cart, getCart, removeCartItem, updateCartItem } from "../../src/api/cart";
-import { getCategories, getProducts, Product } from "../../src/api/catalog";
-import { getCartChangeErrorMessage, isCartOutdated } from "../../src/features/cart/cartErrors";
-import { borderRadius, colors, DharmaSearchBar, shadows, spacing } from "../../src/design-system";
-import { useCheckout } from "../../src/features/orders/checkoutStore";
+import { getCategories, Product } from "../../src/api/catalog";
+import { borderRadius, colors, DharmaSearchBar, ErrorState, LineIcon, shadows, spacing } from "../../src/design-system";
+import { useCartQuantities } from "../../src/features/cart/useCartQuantities";
+import { QuantityControl } from "../../src/features/marketplace/QuantityControl";
+import { ShopHeader } from "../../src/features/marketplace/ShopHeader";
+import { productRoute } from "../../src/features/marketplace/useCatalogue";
+import { useProductList } from "../../src/features/marketplace/useProductList";
 import { PendingOrderNotice } from "../../src/features/orders/PendingOrderNotice";
-import { getLocalProductImage } from "../../src/features/samagri/productImages";
-import { resolveRemoteProductImageUri } from "../../src/features/samagri/remoteProductImage";
+import { ProductImage } from "../../src/features/samagri/ProductImage";
+import { formatPrice } from "../../src/utils/money";
 
-const CART_BAR_HEIGHT = 74;
-const categoryLabels = ["Kits", "Diyas", "Flowers", "Incense", "More"];
-
-function ProductImage({ imageReference }: { imageReference?: string | null }) {
-  const LocalImage = getLocalProductImage(imageReference);
-  if (LocalImage) return <LocalImage width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />;
-  const remoteUri = resolveRemoteProductImageUri(imageReference);
-  if (remoteUri) return <Image source={{ uri: remoteUri }} style={styles.image} resizeMode="cover" />;
-  return <View style={styles.imagePlaceholder}><Text style={styles.imagePlaceholderText}>Dharma</Text><Text style={styles.imagePlaceholderSubtext}>Pooja Samagri</Text></View>;
-}
-
-function ProductCard({ product, index, quantity, onAdd, onChangeQuantity, disabled }: { product: Product; index: number; quantity: number; onAdd: () => void; onChangeQuantity: (change: number) => void; disabled: boolean }) {
+function ProductRow({ product, quantity, disabled, onChangeQuantity }: { product: Product; quantity: number; disabled: boolean; onChangeQuantity: (change: number) => void }) {
+  const open = () => router.push(productRoute(product.id));
   return (
-    <View style={styles.card}>
-      <View style={styles.imageFrame}>
+    <View style={styles.card} testID={`product-${product.id}`}>
+      {/* Hidden from screen readers: the text next to it is the same button. */}
+      <Pressable testID={`open-image-${product.id}`} onPress={open} accessible={false} tabIndex={-1} aria-hidden importantForAccessibility="no-hide-descendants" style={styles.imageFrame}>
         <ProductImage imageReference={product.imageUrl} />
-        {index === 0 ? <View style={styles.bestseller}><Text style={styles.bestsellerText}>Bestseller</Text></View> : null}
-      </View>
+      </Pressable>
       <View style={styles.productInfo}>
-        <View style={styles.nameRow}>
+        <Pressable testID={`open-product-${product.id}`} accessibilityRole="button" accessibilityLabel={`${product.name}, ${formatPrice(product.price, product.currency)}, view details`} onPress={open} style={({ pressed }) => [styles.open, pressed && styles.pressed]}>
           <Text style={styles.name} numberOfLines={2}>{product.name}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Favorite ${product.name}`} hitSlop={8} style={styles.favorite}>
-            <Text style={styles.favoriteIcon}>♡</Text>
-          </Pressable>
-        </View>
-        <Text style={styles.description} numberOfLines={2}>{product.shortDescription || "Pooja essentials for your sacred rituals."}</Text>
+          {product.shortDescription ? <Text style={styles.description} numberOfLines={2}>{product.shortDescription}</Text> : null}
+        </Pressable>
         <View style={styles.productBottomRow}>
-          <View style={styles.priceStock}>
-            <Text style={styles.price}>{product.currency === "INR" ? "\u20B9" : `${product.currency} `}{product.price}</Text>
-            {product.isAvailable ? <Text style={styles.stock}>In Stock</Text> : <Text style={styles.unavailable}>Out of Stock</Text>}
+          <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
+          <View style={styles.control}>
+            <QuantityControl product={product} quantity={quantity} disabled={disabled} onChangeQuantity={onChangeQuantity} />
           </View>
-          {quantity === 0 ? <Pressable accessibilityRole="button" accessibilityLabel={`Add ${product.name} to cart`} onPress={onAdd} disabled={disabled} style={styles.addButton}><Text style={styles.addButtonText}>Add to Cart</Text></Pressable> : <View style={styles.stepper}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${product.name}`} onPress={() => onChangeQuantity(-1)} disabled={disabled} style={styles.stepperAction}><Text style={styles.stepperButton}>-</Text></Pressable>
-            <Text style={styles.quantity}>{quantity}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Add ${product.name}`} onPress={() => onChangeQuantity(1)} disabled={disabled} style={styles.stepperAction}><Text style={styles.stepperButton}>+</Text></Pressable>
-          </View>}
         </View>
       </View>
     </View>
@@ -66,102 +41,130 @@ function ProductCard({ product, index, quantity, onAdd, onChangeQuantity, disabl
 
 export default function SamagriScreen() {
   const insets = useSafeAreaInsets();
-  const queryClient = useQueryClient();
-  const { locked } = useCheckout();
-  const [search, setSearch] = useState("");
-  const [categoryId, setCategoryId] = useState<string>();
+  // Home and Categories open the list with a category or a search; afterwards the customer changes both here.
+  const params = useLocalSearchParams<{ categoryId?: string; search?: string }>();
+  const [search, setSearch] = useState(params.search ?? "");
+  const [categoryId, setCategoryId] = useState<string | undefined>(params.categoryId);
   const categories = useQuery({ queryKey: ["product-categories"], queryFn: getCategories });
-  const products = useQuery({ queryKey: ["products", categoryId, search], queryFn: () => getProducts({ categoryId, search: search.trim() || undefined }) });
-  const cart = useQuery({ queryKey: ["cart"], queryFn: getCart });
-  const cartMutation = useMutation({ mutationFn: ({ productId, itemId, quantity }: { productId: string; itemId?: string; quantity: number }) => quantity <= 0 ? removeCartItem(itemId!) : itemId ? updateCartItem(itemId, quantity) : addCartItem(productId, quantity), onSuccess: (data: Cart) => queryClient.setQueryData(["cart"], data), onError: (error) => { if (isCartOutdated(error)) void queryClient.invalidateQueries({ queryKey: ["cart"] }); } });
+  const { query, products, totalCount } = useProductList({ categoryId, search });
+  const { cart, disabled, errorMessage, quantityOf, changeQuantity } = useCartQuantities();
   const itemCount = cart.data?.itemCount ?? 0;
-  const cartTotal = cart.data?.total ?? 0;
-  const listBottomPadding = itemCount > 0 ? CART_BAR_HEIGHT + insets.bottom + spacing.lg : spacing.lg;
-  const categoryItems = categories.data?.length ? categories.data.map((category) => ({ id: category.id, name: category.name })) : categoryLabels.map((name) => ({ id: name, name }));
+  const searching = search.trim().length > 0;
+  const filtered = searching || categoryId !== undefined;
+  const selectedCategory = categories.data?.find((category) => category.id === categoryId);
+  const listTitle = searching ? "Search Results" : selectedCategory?.name ?? (categoryId ? "Products" : "All Products");
+
+  const showAll = () => {
+    setSearch("");
+    setCategoryId(undefined);
+  };
+  const loadMore = () => {
+    if (query.hasNextPage && !query.isFetching && !query.isFetchNextPageError) void query.fetchNextPage();
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <View style={styles.screenContainer}>
-        <View style={styles.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={10} style={styles.headerButton}><Text style={styles.back}>‹</Text></Pressable>
-          <Text style={styles.title}>Pooja Samagri</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Cart, ${itemCount} items`} onPress={() => router.push("/(protected)/cart")} hitSlop={8} style={styles.cartButton}><Text style={styles.cartIcon}>🛒</Text>{itemCount > 0 ? <View style={styles.cartBadge}><Text style={styles.cartBadgeText}>{itemCount}</Text></View> : null}</Pressable>
-        </View>
+        <ShopHeader title="Pooja Samagri" itemCount={itemCount} onBack={() => router.back()} />
         <PendingOrderNotice />
-        <DharmaSearchBar value={search} onChangeText={setSearch} placeholder="Search items..." onMicPress={() => {}} style={styles.search} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.categoryScroll}>
-          {categoryItems.map((category) => <Pressable key={category.id} onPress={() => setCategoryId(categoryId === category.id ? undefined : category.id)} style={[styles.chip, categoryId === category.id && styles.chipActive]}><Text style={[styles.chipText, categoryId === category.id && styles.chipTextActive]}>{category.name}</Text></Pressable>)}
+        <DharmaSearchBar value={search} onChangeText={setSearch} placeholder="Search items..." style={styles.search} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.categoryScroll} keyboardShouldPersistTaps="handled">
+          {(categories.data ?? []).map((category) => {
+            const selected = category.id === categoryId;
+            return (
+              <Pressable key={category.id} accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={`${category.name} category`} onPress={() => setCategoryId(selected ? undefined : category.id)} style={[styles.chip, selected && styles.chipActive]}>
+                <Text style={[styles.chipText, selected && styles.chipTextActive]}>{category.name}</Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
-        <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Popular Kits</Text><Pressable accessibilityRole="button" accessibilityLabel="View all kits" hitSlop={8}><Text style={styles.viewAll}>View All  ›</Text></Pressable></View>
-        {products.isLoading ? <View style={styles.state}><ActivityIndicator color={colors.primary} /></View> : products.isError ? <View style={styles.state}><Text style={styles.stateText}>Products could not be loaded.</Text><Pressable onPress={() => products.refetch()}><Text style={styles.retry}>Retry</Text></Pressable></View> : <FlatList
-          data={products.data?.items ?? []}
-          keyExtractor={(product) => product.id}
-          renderItem={({ item, index }) => { const cartItem = cart.data?.items.find((entry) => entry.productId === item.id); const quantity = cartItem?.quantity ?? 0; return <ProductCard product={item} index={index} quantity={quantity} disabled={cartMutation.isPending || locked} onAdd={() => cartMutation.mutate({ productId: item.id, quantity: 1 })} onChangeQuantity={(change) => cartItem && cartMutation.mutate({ productId: item.id, itemId: cartItem.id, quantity: quantity + change })} />; }}
-          contentContainerStyle={[styles.list, { paddingBottom: listBottomPadding }]}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={<View style={styles.state}><Text style={styles.stateText}>No products match your search.</Text></View>}
-        />}
-        {cartMutation.isError ? <Text style={styles.cartError}>{getCartChangeErrorMessage(cartMutation.error)}</Text> : null}
-        {itemCount > 0 ? <View style={[styles.cartBar, { bottom: Math.max(insets.bottom, spacing.sm) }]}><Text style={styles.cartBarIcon}>🛒</Text><Text style={styles.cartSummary}>{itemCount} {itemCount === 1 ? "Item" : "Items"}  •  \u20B9{cartTotal.toLocaleString("en-IN")}</Text><Pressable accessibilityRole="button" accessibilityLabel="View cart" onPress={() => router.push("/(protected)/cart")} style={styles.viewCart}><Text style={styles.viewCartText}>View Cart  →</Text></Pressable></View> : null}
+        <View style={styles.sectionHeader}>
+          <View style={styles.sectionText}>
+            <Text style={styles.sectionTitle} accessibilityRole="header" numberOfLines={1}>{listTitle}</Text>
+            {query.data ? <Text style={styles.count}>{totalCount} {totalCount === 1 ? "product" : "products"}</Text> : null}
+          </View>
+          {filtered ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="View all products" onPress={showAll} style={styles.viewAll}>
+              <Text style={styles.viewAllText}>View All</Text>
+              <LineIcon name="chevron-right" size={16} color={colors.primary} />
+            </Pressable>
+          ) : null}
+        </View>
+        {query.isPending ? (
+          <View style={styles.state}><ActivityIndicator color={colors.primary} accessibilityLabel="Loading products" /></View>
+        ) : !query.data ? (
+          <ErrorState testID="products-error" title="Products could not be loaded" message="Please check your connection." onRetry={() => void query.refetch()} style={styles.state} />
+        ) : (
+          <FlatList
+            testID="product-list"
+            style={styles.products}
+            data={products}
+            keyExtractor={(product) => product.id}
+            renderItem={({ item }) => <ProductRow product={item} quantity={quantityOf(item.id)} disabled={disabled} onChangeQuantity={(change) => changeQuantity(item.id, change)} />}
+            contentContainerStyle={styles.list}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.5}
+            ListEmptyComponent={<View style={styles.state}><Text style={styles.stateText}>{searching ? "No products match your search." : "There are no products here yet."}</Text></View>}
+            ListFooterComponent={
+              query.isFetchingNextPage ? (
+                <ActivityIndicator color={colors.primary} style={styles.footer} accessibilityLabel="Loading more products" />
+              ) : query.isFetchNextPageError ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Load more products again" onPress={() => void query.fetchNextPage()} style={styles.more}><Text style={styles.viewAllText}>More products could not be loaded. Try again</Text></Pressable>
+              ) : null
+            }
+          />
+        )}
+        {errorMessage ? <Text style={styles.cartError} accessibilityRole="alert">{errorMessage}</Text> : null}
+        {itemCount > 0 ? (
+          <View style={[styles.cartBar, { marginBottom: Math.max(insets.bottom, spacing.sm) }]}>
+            <LineIcon name="cart" size={24} color={colors.white} />
+            <Text style={styles.cartSummary}>{itemCount} {itemCount === 1 ? "Item" : "Items"}  •  {formatPrice(cart.data?.total ?? 0, cart.data?.currency)}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="View cart" onPress={() => router.push("/(protected)/cart")} style={styles.viewCart}><Text style={styles.viewCartText}>View Cart</Text></Pressable>
+          </View>
+        ) : null}
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.warmCream },
-  screenContainer: { flex: 1, paddingHorizontal: spacing.md, backgroundColor: colors.warmCream },
-  header: { height: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  headerButton: { width: 40 },
-  back: { color: colors.text, fontSize: 40, fontWeight: "300", lineHeight: 42 },
-  title: { color: colors.text, fontSize: 22, fontWeight: "800" },
-  cartButton: { width: 40, alignItems: "center" },
-  cartIcon: { fontSize: 25 },
-  cartBadge: { position: "absolute", top: -5, right: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
-  cartBadgeText: { color: colors.white, fontSize: 13, fontWeight: "800" },
-  search: { marginBottom: spacing.sm },
-  categoryScroll: { flexGrow: 0 },
-  chips: { gap: spacing.sm, paddingVertical: spacing.md },
-  chip: { minHeight: 44, minWidth: 82, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.full, paddingHorizontal: spacing.md, backgroundColor: colors.warmCreamLight },
+  safeArea: { flex: 1, backgroundColor: colors.white },
+  screenContainer: { flex: 1, paddingHorizontal: spacing.md },
+  search: { marginHorizontal: 0, marginBottom: 0 },
+  // Without flexShrink: 0 a long product list squeezes the chips.
+  categoryScroll: { flexGrow: 0, flexShrink: 0 },
+  chips: { gap: spacing.sm, paddingVertical: 12 },
+  chip: { minHeight: 44, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.full, paddingHorizontal: spacing.md, backgroundColor: colors.warmCreamLight },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { color: colors.text, fontSize: 15, fontWeight: "600" },
+  chipText: { fontFamily: "Inter", color: colors.text, fontSize: 14, fontWeight: "600" },
   chipTextActive: { color: colors.white },
-  sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: spacing.xs, paddingBottom: spacing.sm },
-  sectionTitle: { fontSize: 24, fontWeight: "800", color: colors.text },
-  viewAll: { color: colors.primary, fontSize: 16, fontWeight: "700" },
-  list: { gap: spacing.sm },
-  card: { flexDirection: "row", backgroundColor: colors.cardBackground, borderRadius: borderRadius.lg, padding: spacing.sm, minHeight: 176, ...shadows.sm },
-  imageFrame: { width: 132, height: 156, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.saffronLight },
-  image: { width: "100%", height: "100%" },
-  imagePlaceholder: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.warmCreamDark },
-  imagePlaceholderText: { color: colors.primary, fontSize: 17, fontWeight: "800" },
-  imagePlaceholderSubtext: { color: colors.textMuted, fontSize: 11, marginTop: spacing.xs },
-  bestseller: { position: "absolute", left: 0, top: 0, backgroundColor: colors.primary, paddingHorizontal: 9, paddingVertical: 7, borderBottomRightRadius: borderRadius.sm },
-  bestsellerText: { color: colors.white, fontSize: 13, fontWeight: "800" },
-  productInfo: { flex: 1, minWidth: 0, paddingLeft: spacing.md, justifyContent: "space-between" },
-  nameRow: { flexDirection: "row", alignItems: "flex-start", minHeight: 44 },
-  name: { flex: 1, color: colors.text, fontSize: 18, lineHeight: 23, fontWeight: "800", paddingRight: spacing.xs },
-  favorite: { width: 32, alignItems: "flex-end" },
-  favoriteIcon: { color: colors.textMuted, fontSize: 31, lineHeight: 31 },
-  description: { color: colors.textMuted, fontSize: 15, lineHeight: 20, marginTop: spacing.xs, flexShrink: 1 },
-  productBottomRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: spacing.sm, marginTop: spacing.sm },
-  priceStock: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.xs },
-  price: { color: colors.primary, fontSize: 21, fontWeight: "800" },
-  stock: { color: colors.green, backgroundColor: colors.greenLight, borderRadius: borderRadius.full, paddingHorizontal: 9, paddingVertical: 6, fontSize: 13, fontWeight: "600" },
-  unavailable: { color: colors.error, backgroundColor: colors.errorLight, borderRadius: borderRadius.full, paddingHorizontal: 8, paddingVertical: 6, fontSize: 12, fontWeight: "600" },
-  stepper: { width: 130, height: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.full, backgroundColor: colors.warmCreamLight },
-  stepperAction: { width: 40, height: 42, alignItems: "center", justifyContent: "center" },
-  stepperButton: { color: colors.primary, fontSize: 25, lineHeight: 28 },
-  quantity: { color: colors.text, fontSize: 18, fontWeight: "700" },
-  addButton: { minWidth: 130, height: 44, alignItems: "center", justifyContent: "center", borderRadius: borderRadius.full, backgroundColor: colors.primary, paddingHorizontal: spacing.sm },
-  addButtonText: { color: colors.white, fontSize: 13, fontWeight: "800" },
+  sectionHeader: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: spacing.sm },
+  sectionText: { flexShrink: 1 },
+  sectionTitle: { fontFamily: "Inter", fontSize: 18, fontWeight: "700", color: colors.text },
+  count: { fontFamily: "Inter", fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  viewAll: { minHeight: 44, paddingLeft: spacing.sm, flexDirection: "row", alignItems: "center" },
+  viewAllText: { fontFamily: "Inter", color: colors.primary, fontSize: 13, fontWeight: "700" },
+  products: { flex: 1 },
+  list: { flexGrow: 1, gap: 12, paddingBottom: spacing.lg },
+  card: { flexDirection: "row", padding: 12, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, ...shadows.sm },
+  imageFrame: { width: 112, height: 112, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamLight },
+  productInfo: { flex: 1, minWidth: 0, paddingLeft: 12 },
+  open: { minHeight: 44 },
+  pressed: { opacity: 0.7 },
+  name: { fontFamily: "Inter", color: colors.text, fontSize: 16, lineHeight: 21, fontWeight: "700" },
+  description: { fontFamily: "Inter", color: colors.textMuted, fontSize: 13, lineHeight: 18, marginTop: spacing.xs },
+  productBottomRow: { flexGrow: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", alignContent: "flex-end", justifyContent: "space-between", gap: spacing.sm, marginTop: spacing.sm },
+  price: { fontFamily: "Inter", color: colors.text, fontSize: 18, fontWeight: "800" },
+  control: { minWidth: 124 },
   state: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl },
-  stateText: { color: colors.textMuted },
-  retry: { color: colors.primary, fontWeight: "700", marginTop: spacing.sm },
-  cartBar: { position: "absolute", left: spacing.md, right: spacing.md, minHeight: CART_BAR_HEIGHT, borderRadius: borderRadius.lg, backgroundColor: colors.primary, flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, ...shadows.lg },
-  cartBarIcon: { fontSize: 26, marginRight: spacing.sm },
-  cartSummary: { flex: 1, color: colors.white, fontSize: 17, fontWeight: "800" },
-  viewCart: { borderWidth: 1.5, borderColor: colors.white, borderRadius: borderRadius.full, paddingHorizontal: spacing.md, paddingVertical: 11 },
-  viewCartText: { color: colors.white, fontSize: 15, fontWeight: "800" },
-  cartError: { color: colors.error, textAlign: "center", paddingVertical: spacing.xs },
+  stateText: { fontFamily: "Inter", fontSize: 14, color: colors.textMuted, textAlign: "center" },
+  footer: { paddingVertical: spacing.md },
+  more: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  cartBar: { minHeight: 68, gap: spacing.sm, borderRadius: borderRadius.lg, backgroundColor: colors.primary, flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, marginTop: spacing.sm, ...shadows.lg },
+  cartSummary: { flex: 1, fontFamily: "Inter", color: colors.white, fontSize: 16, fontWeight: "700" },
+  viewCart: { minHeight: 44, justifyContent: "center", borderWidth: 1.5, borderColor: colors.white, borderRadius: borderRadius.full, paddingHorizontal: spacing.md },
+  viewCartText: { fontFamily: "Inter", color: colors.white, fontSize: 14, fontWeight: "700" },
+  cartError: { fontFamily: "Inter", fontSize: 14, color: colors.errorText, backgroundColor: colors.errorLight, textAlign: "center", padding: 12, borderRadius: borderRadius.md },
 });

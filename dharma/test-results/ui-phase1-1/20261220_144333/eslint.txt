@@ -1,0 +1,13 @@
+
+> dharma-mobile@0.1.0 lint
+> eslint . --ext .js,.jsx,.ts,.tsx
+
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\app\(protected)\address-create.tsx
+  14:3  warning  'shadows' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\tests\app\cart.test.tsx
+  65:17  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+✖ 2 problems (0 errors, 2 warnings)
+

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -11,9 +11,9 @@ import {
   colors,
   DharmaButton,
   DharmaCheckbox,
-  shadows,
   spacing,
 } from "../../src/design-system";
+import { ScreenHeader } from "../../src/features/marketplace/ScreenHeader";
 import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
 
 type FormValues = {
@@ -92,6 +92,8 @@ export default function AddressCreateScreen() {
   const [isDefault, setIsDefault] = useState(true);
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
 
+  // Saving twice would create the address twice, and a second tap can come before the button is drawn as disabled.
+  const saving = useRef(false);
   const createAddressMutation = useMutation({
     mutationFn: (payload: FormValues) =>
       createAddress({
@@ -112,6 +114,9 @@ export default function AddressCreateScreen() {
       await queryClient.invalidateQueries({ queryKey: ["addresses"] });
       setSelectedAddressId(address.id);
       router.dismissTo("/(protected)/order-review");
+    },
+    onError: () => {
+      saving.current = false;
     },
   });
 
@@ -139,7 +144,8 @@ export default function AddressCreateScreen() {
   };
 
   const handleSave = () => {
-    if (!validate() || createAddressMutation.isPending) return;
+    if (saving.current || !validate()) return;
+    saving.current = true;
     createAddressMutation.mutate(values);
   };
 
@@ -147,13 +153,7 @@ export default function AddressCreateScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right", "bottom"]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={styles.screen}>
-          <View style={styles.header}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={10} style={styles.headerButton}>
-              <Text style={styles.back}>‹</Text>
-            </Pressable>
-            <Text style={styles.title}>Add Address</Text>
-            <View style={styles.headerSpace} />
-          </View>
+          <ScreenHeader title="Add Address" onBack={() => router.back()} />
 
           <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} testID="address-create-form">
             <FormField label="Address Label" value={values.label} onChangeText={setField("label")} placeholder="Home / Work" error={errors.label} testID="address-label" autoCapitalize="words" textContentType="organizationName" />
@@ -188,15 +188,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   safeArea: { flex: 1, backgroundColor: colors.warmCream },
   screen: { flex: 1, backgroundColor: colors.warmCream },
-  header: { height: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.md },
-  headerButton: { width: 40, minHeight: 44, justifyContent: "center" },
-  back: { color: colors.text, fontSize: 40, fontWeight: "300", lineHeight: 42 },
-  title: { color: colors.text, fontSize: 22, fontWeight: "800", fontFamily: "Inter" },
-  headerSpace: { width: 40 },
   form: { paddingHorizontal: spacing.md, paddingBottom: spacing.xxxl, paddingTop: spacing.sm },
   field: { marginBottom: spacing.md },
   label: { fontFamily: "Inter", fontSize: 14, fontWeight: "600", color: colors.text, marginBottom: spacing.xs + 2 },
-  input: { height: 52, backgroundColor: colors.cardBackground, borderWidth: 1.5, borderColor: colors.border, borderRadius: borderRadius.md, paddingHorizontal: spacing.md, fontFamily: "Inter", fontSize: 15, color: colors.text },
+  input: { minHeight: 52, backgroundColor: colors.cardBackground, borderWidth: 1.5, borderColor: colors.border, borderRadius: borderRadius.md, paddingHorizontal: spacing.md, fontFamily: "Inter", fontSize: 15, color: colors.text },
   inputError: { borderColor: colors.borderError },
   errorText: { fontFamily: "Inter", fontSize: 12, color: colors.error, marginTop: spacing.xs },
   defaultRow: { marginVertical: spacing.sm },

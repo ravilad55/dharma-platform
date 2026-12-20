@@ -17,7 +17,6 @@ import { getOrders, ordersPageSize, OrderSummary } from "../../../src/api/orders
 import { useAuthStore } from "../../../src/auth/store";
 import {
   borderRadius,
-  BottomTabBar,
   ChevronRightIcon,
   colors,
   DharmaStatusBadge,
@@ -28,10 +27,10 @@ import {
   Skeleton,
   spacing,
 } from "../../../src/design-system";
+import { MarketplaceTabBar } from "../../../src/features/marketplace/MarketplaceTabBar";
 import { formatOrderDate } from "../../../src/features/orders/orderFormat";
 import { getNextOrdersPageParam } from "../../../src/features/orders/orderPagination";
 import { getOrderStatusPresentation } from "../../../src/features/orders/orderStatus";
-import { useTabNavigation } from "../../../src/hooks/useTabNavigation";
 import { formatMoney } from "../../../src/utils/money";
 
 function OrderCard({ order, onPress }: { order: OrderSummary; onPress: () => void }) {
@@ -84,7 +83,6 @@ export { getNextOrdersPageParam } from "../../../src/features/orders/orderPagina
 
 export default function OrdersScreen() {
   const status = useAuthStore((state) => state.status);
-  const { onTabPress } = useTabNavigation("orders");
 
   const ordersQuery = useInfiniteQuery({
     queryKey: ["orders"],
@@ -179,8 +177,8 @@ export default function OrdersScreen() {
           <Text style={styles.title}>My Orders</Text>
           <View style={styles.headerSpace} />
         </View>
-        {renderContent()}
-        <BottomTabBar activeTab="orders" onTabPress={onTabPress} />
+        <View style={styles.content}>{renderContent()}</View>
+        <MarketplaceTabBar activeTab="orders" />
       </View>
     </SafeAreaView>
   );
@@ -188,6 +186,7 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.warmCream },
   screen: { flex: 1, backgroundColor: colors.warmCream },
+  content: { flex: 1 },
   header: {
     height: 64,
     flexDirection: "row",

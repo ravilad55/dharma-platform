@@ -1,0 +1,187 @@
+PASS tests/app/home-pandits-nav.test.tsx
+  ● Console
+
+    console.error
+      An update to SamagriScreen inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:16307:19
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2508:13)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:16306:9)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14070:11)
+      at forceStoreRerender (node_modules/react-reconciler/cjs/react-reconciler.development.js:5935:24)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:5920:11
+      at node_modules/@tanstack/query-core/src/notifyManager.ts:83:11
+      at notifyFn (node_modules/@tanstack/query-core/src/notifyManager.ts:25:5)
+      at node_modules/@tanstack/query-core/src/notifyManager.ts:48:13
+          at Array.forEach (<anonymous>)
+      at node_modules/@tanstack/query-core/src/notifyManager.ts:47:25
+      at batchNotifyFn (node_modules/@tanstack/query-core/src/notifyManager.ts:28:5)
+      at Timeout._onTimeout (node_modules/@tanstack/query-core/src/notifyManager.ts:46:9)
+
+PASS tests/features/marketplace-images.test.tsx
+PASS tests/app/home.test.tsx
+PASS tests/app/price-change.test.tsx
+PASS tests/app/samagri.test.tsx
+PASS tests/app/checkout-screens.test.tsx
+PASS tests/app/order-review.test.tsx
+PASS tests/app/cart.test.tsx
+PASS tests/app/pandits.test.tsx
+PASS tests/app/orders-screens.test.tsx
+PASS tests/app/login.test.tsx
+PASS tests/app/verify-otp.test.tsx
+PASS tests/app/pandit-detail.test.tsx
+PASS tests/design-system/components.test.tsx
+PASS tests/app/onboarding.test.tsx
+PASS tests/app/available-times.test.tsx
+PASS tests/app/index.test.tsx
+PASS tests/api/client.test.ts
+  ● Console
+
+    console.warn
+      [Dharma auth] refresh material { accessTokenPresent: false, refreshTokenPresent: false }
+
+    [0m [90m 66 |[39m
+     [90m 67 |[39m [36mfunction[39m logDevelopment(message[33m:[39m string[33m,[39m details[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m unknown[33m>[39m) {
+    [31m[1m>[22m[39m[90m 68 |[39m   [36mif[39m ([36mtypeof[39m __DEV__ [33m!==[39m [32m"undefined"[39m [33m&&[39m __DEV__) console[33m.[39mwarn([32m`[Dharma auth] ${message}`[39m[33m,[39m details)[33m;[39m
+     [90m    |[39m                                                          [31m[1m^[22m[39m
+     [90m 69 |[39m }
+     [90m 70 |[39m
+     [90m 71 |[39m api[33m.[39minterceptors[33m.[39mrequest[33m.[39muse((config) [33m=>[39m {[0m
+
+      at warn (src/api/client.ts:68:58)
+      at logDevelopment (src/api/client.ts:39:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      [Dharma auth] refresh material { accessTokenPresent: false, refreshTokenPresent: true }
+
+    [0m [90m 66 |[39m
+     [90m 67 |[39m [36mfunction[39m logDevelopment(message[33m:[39m string[33m,[39m details[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m unknown[33m>[39m) {
+    [31m[1m>[22m[39m[90m 68 |[39m   [36mif[39m ([36mtypeof[39m __DEV__ [33m!==[39m [32m"undefined"[39m [33m&&[39m __DEV__) console[33m.[39mwarn([32m`[Dharma auth] ${message}`[39m[33m,[39m details)[33m;[39m
+     [90m    |[39m                                                          [31m[1m^[22m[39m
+     [90m 69 |[39m }
+     [90m 70 |[39m
+     [90m 71 |[39m api[33m.[39minterceptors[33m.[39mrequest[33m.[39muse((config) [33m=>[39m {[0m
+
+      at warn (src/api/client.ts:68:58)
+      at logDevelopment (src/api/client.ts:39:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      [Dharma auth] refresh response { status: undefined }
+
+    [0m [90m 66 |[39m
+     [90m 67 |[39m [36mfunction[39m logDevelopment(message[33m:[39m string[33m,[39m details[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m unknown[33m>[39m) {
+    [31m[1m>[22m[39m[90m 68 |[39m   [36mif[39m ([36mtypeof[39m __DEV__ [33m!==[39m [32m"undefined"[39m [33m&&[39m __DEV__) console[33m.[39mwarn([32m`[Dharma auth] ${message}`[39m[33m,[39m details)[33m;[39m
+     [90m    |[39m                                                          [31m[1m^[22m[39m
+     [90m 69 |[39m }
+     [90m 70 |[39m
+     [90m 71 |[39m api[33m.[39minterceptors[33m.[39mrequest[33m.[39muse((config) [33m=>[39m {[0m
+
+      at warn (src/api/client.ts:68:58)
+      at logDevelopment (src/api/client.ts:53:5)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      [Dharma auth] refresh material { accessTokenPresent: false, refreshTokenPresent: true }
+
+    [0m [90m 66 |[39m
+     [90m 67 |[39m [36mfunction[39m logDevelopment(message[33m:[39m string[33m,[39m details[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m unknown[33m>[39m) {
+    [31m[1m>[22m[39m[90m 68 |[39m   [36mif[39m ([36mtypeof[39m __DEV__ [33m!==[39m [32m"undefined"[39m [33m&&[39m __DEV__) console[33m.[39mwarn([32m`[Dharma auth] ${message}`[39m[33m,[39m details)[33m;[39m
+     [90m    |[39m                                                          [31m[1m^[22m[39m
+     [90m 69 |[39m }
+     [90m 70 |[39m
+     [90m 71 |[39m api[33m.[39minterceptors[33m.[39mrequest[33m.[39muse((config) [33m=>[39m {[0m
+
+      at warn (src/api/client.ts:68:58)
+      at logDevelopment (src/api/client.ts:39:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      [Dharma auth] refresh failure {
+        status: undefined,
+        type: undefined,
+        title: undefined,
+        detail: undefined,
+        code: undefined
+      }
+
+    [0m [90m 66 |[39m
+     [90m 67 |[39m [36mfunction[39m logDevelopment(message[33m:[39m string[33m,[39m details[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m unknown[33m>[39m) {
+    [31m[1m>[22m[39m[90m 68 |[39m   [36mif[39m ([36mtypeof[39m __DEV__ [33m!==[39m [32m"undefined"[39m [33m&&[39m __DEV__) console[33m.[39mwarn([32m`[Dharma auth] ${message}`[39m[33m,[39m details)[33m;[39m
+     [90m    |[39m                                                          [31m[1m^[22m[39m
+     [90m 69 |[39m }
+     [90m 70 |[39m
+     [90m 71 |[39m api[33m.[39minterceptors[33m.[39mrequest[33m.[39muse((config) [33m=>[39m {[0m
+
+      at warn (src/api/client.ts:68:58)
+      at logDevelopment (src/api/client.ts:59:5)
+          at Generator.throw (<anonymous>)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _throw (node_modules/@babel/runtime/helpers/asyncToGenerator.js:20:9)
+
+    console.warn
+      [Dharma auth] refresh material { accessTokenPresent: false, refreshTokenPresent: true }
+
+    [0m [90m 66 |[39m
+     [90m 67 |[39m [36mfunction[39m logDevelopment(message[33m:[39m string[33m,[39m details[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m unknown[33m>[39m) {
+    [31m[1m>[22m[39m[90m 68 |[39m   [36mif[39m ([36mtypeof[39m __DEV__ [33m!==[39m [32m"undefined"[39m [33m&&[39m __DEV__) console[33m.[39mwarn([32m`[Dharma auth] ${message}`[39m[33m,[39m details)[33m;[39m
+     [90m    |[39m                                                          [31m[1m^[22m[39m
+     [90m 69 |[39m }
+     [90m 70 |[39m
+     [90m 71 |[39m api[33m.[39minterceptors[33m.[39mrequest[33m.[39muse((config) [33m=>[39m {[0m
+
+      at warn (src/api/client.ts:68:58)
+      at logDevelopment (src/api/client.ts:39:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      [Dharma auth] refresh response { status: undefined }
+
+    [0m [90m 66 |[39m
+     [90m 67 |[39m [36mfunction[39m logDevelopment(message[33m:[39m string[33m,[39m details[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m unknown[33m>[39m) {
+    [31m[1m>[22m[39m[90m 68 |[39m   [36mif[39m ([36mtypeof[39m __DEV__ [33m!==[39m [32m"undefined"[39m [33m&&[39m __DEV__) console[33m.[39mwarn([32m`[Dharma auth] ${message}`[39m[33m,[39m details)[33m;[39m
+     [90m    |[39m                                                          [31m[1m^[22m[39m
+     [90m 69 |[39m }
+     [90m 70 |[39m
+     [90m 71 |[39m api[33m.[39minterceptors[33m.[39mrequest[33m.[39muse((config) [33m=>[39m {[0m
+
+      at warn (src/api/client.ts:68:58)
+      at logDevelopment (src/api/client.ts:53:5)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+PASS tests/app/checkout-store.test.ts
+PASS tests/app/remote-product-image.test.ts
+PASS tests/api/config.test.ts
+PASS src/auth/__tests__/store.test.ts
+PASS tests/design-system/contrast.test.ts
+PASS tests/api/addresses.test.ts
+PASS tests/app/service-selection.test.ts
+PASS tests/app/availability.test.ts
+PASS tests/api/orders.test.ts
+PASS tests/app/pandit-images.test.ts
+PASS tests/app/order-review-helpers.test.ts
+PASS tests/api/cart.test.ts
+PASS tests/app/orders-helpers.test.ts
+
+Test Suites: 31 passed, 31 total
+Tests:       311 passed, 311 total
+Snapshots:   0 total
+Time:        24.676 s, estimated 25 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

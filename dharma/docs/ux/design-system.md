@@ -8,14 +8,22 @@ Use the requirements tokens as the visual baseline:
 |---|---|---|
 | Primary | `#7A1F3D` | Primary CTA, active navigation, important headings |
 | Saffron | `#F59E0B` | Spiritual accents, highlights, ratings |
-| Warm cream | `#FFF9F0` | Main app background |
+| White | `#FFFFFF` | Main app background of the customer app (since 2026-12-20; before: warm cream `#FFF9F0`) |
+| Soft background | `#F8F8F8` | Chips, icon circles, image placeholders |
 | Green | `#3F8F4F` | Success, pure-veg, verified states |
-| Text | `#292524` | Primary text |
-| Border | `#E7DED2` | Inputs, cards, separators |
+| Text | `#222222` | Primary text |
+| Secondary text | `#666666` | Captions, inactive tabs. 5.74:1 on white (before 2026-12-20: `#777777`, 4.48:1) |
+| Placeholder text | `#707070` | Hints in input fields. 4.95:1 on white (before: `#9E9E9E`, 2.68:1) |
+| Green text | `#2C6437` | Text of positive states. 6.31:1 on its light green |
+| Saffron text | `#92400E` | Text on light saffron, 6.37:1 |
+| Error text | `#B91C1C` | Error text on a tinted background, 5.91:1 on light red |
+| Border | `#EAEAEA` | Inputs, cards, separators |
 
-**Green as text (2026-12-15).** On white, `#3F8F4F` has a contrast of 3.99:1, and small text needs 4.5:1 (WCAG 2.2, criterion 1.4.3). The admin portal keeps the token for outlines and fills, but writes the text of status chips and outlined buttons in a darker shade of it, `#2C6437` (7.03:1). The token itself is unchanged. The customer app still uses the token for small text; that is an open item ([27 Shop Management](../architecture/27-shop-management.md), section 9.5).
+**Green as text (2026-12-15).** On white, `#3F8F4F` has a contrast of 3.99:1, and small text needs 4.5:1 (WCAG 2.2, criterion 1.4.3). The admin portal keeps the token for outlines and fills, but writes the text of status chips and outlined buttons in a darker shade of it, `#2C6437` (7.03:1). The token itself is unchanged. Since 2026-12-20 the customer app does the same, for green and for saffron (`mobile/tests/design-system/contrast.test.ts` checks the text colours against their backgrounds).
 
-Typography is Inter per the requirements, with Poppins as the stated alternative. The project should confirm font licensing/assets before implementation. Use an 8-point spacing scale, 12-16px card radius, restrained shadows, and large thumb-friendly CTAs.
+The table describes the customer app (`mobile/src/design-system/tokens.ts`). The names `warmCream…` in the code are older than the white theme.
+
+Typography is Inter per the requirements. The weights 400, 500, 600, 700 and 800 are in `mobile/assets/fonts/` (SIL Open Font License, `OFL.txt`) and are linked by the `expo-font` plugin in `mobile/app.json`, for Android as one family with weights and for iOS by the family name in the files. Styles therefore keep `fontFamily: "Inter"` and `fontWeight`. The font is part of a native build (`expo prebuild` or EAS); Expo Go shows the system font. Images: [image-assets.md](image-assets.md). Use an 8-point spacing scale, 12-16px card radius, restrained shadows, and large thumb-friendly CTAs.
 
 ## Component inventory
 
@@ -31,7 +39,8 @@ Use plain customer language and localize all user-visible strings. Map API Probl
 
 ## Accessibility
 
-- Minimum touch target and contrast must meet the mobile accessibility target selected for the app.
+- Touch targets are at least 44 x 44 points, text has at least 4.5:1 contrast (WCAG 2.2, 1.4.3).
+- Text grows with the system font size. Only the tab names (up to 120 %) and the numbers in badges (fixed) are limited, because their space is.
 - Every icon-only action has a semantic label and tooltip/help where needed.
 - Do not communicate status by color alone; combine label/icon/state.
 - Support dynamic text sizing without clipping or changing control meaning.

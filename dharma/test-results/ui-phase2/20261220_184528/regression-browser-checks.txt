@@ -1,0 +1,45 @@
+ok    home: controls at least 44 x 44 and named
+ok    the bundled Inter font is in use
+ok    bell says that there are no notifications yet
+ok    Shop Now opens the complete list
+ok    product list: controls at least 44 x 44 and named
+ok    list: no Bestseller, In Stock or heart
+ok    empty cart: controls at least 44 x 44 and named
+ok    empty cart leads to the products
+ok    location opens the saved addresses
+ok    home: greeting falls back to Devotee
+ok    home: location is the saved address
+ok    home: no festival section without festival products
+ok    add to cart on home: badge 1
+ok    plus on home: badge 2
+ok    categories: controls at least 44 x 44 and named
+ok    categories tab is selected
+ok    View All in a category shows the complete list
+ok    category request uses the id of the backend
+ok    filled cart: controls at least 44 x 44 and named
+ok    cart tab is selected
+ok    orders tab is selected
+ok    profile: controls at least 44 x 44 and named
+ok    profile opens without logging out
+ok    home is selected again
+ok    home kept its scroll position
+ok    search suggests the category
+ok    search reaches the API
+ok    log out from the profile leads to login
+ok    retry after an error loads the products
+ok    festival section appears with a festival product
+ok    320x568: no sideways overflow, tabs on screen
+ok    360x740: no sideways overflow, tabs on screen
+ok    430x932: no sideways overflow, tabs on screen
+ok    820x1180: no sideways overflow, tabs on screen
+ok    360: large text stays inside its buttons on home
+ok    360: tab names are complete with large text
+ok    390: large text stays inside its buttons on home
+ok    390: tab names are complete with large text
+ok    320: category chips are not cut off
+ok    820: category chips are not cut off
+ok    45 products: the last one can be reached
+ok    45 products: three requests
+
+console errors:
+none

@@ -66,8 +66,8 @@ describe("a changed price in the cart", () => {
     for (const text of ["Previous price", "₹100.00", "New price", "₹120.07", "More per unit", "₹20.07", "New total for 3", "₹361.22", "Accept ₹120.07", "Total with new prices", "₹371.33"])
       expect(screen.getByText(text)).toBeTruthy();
     expect(screen.getByText("Accept the new prices first")).toBeTruthy();
-    expect(screen.getByLabelText("Continue")).toBeDisabled();
-    await fireEvent.press(screen.getByLabelText("Continue"));
+    expect(screen.getByLabelText("Proceed to Checkout")).toBeDisabled();
+    await fireEvent.press(screen.getByLabelText("Proceed to Checkout"));
     expect(mockPush).not.toHaveBeenCalled();
     expect(mockApi.acceptCartItemPrice).not.toHaveBeenCalled();
   });
@@ -77,7 +77,7 @@ describe("a changed price in the cart", () => {
     const screen = await show(<CartScreen />);
     expect(await screen.findByText("Less per unit")).toBeTruthy();
     expect(screen.getByText("₹20.07")).toBeTruthy();
-    expect(screen.getByLabelText("Continue")).toBeDisabled();
+    expect(screen.getByLabelText("Proceed to Checkout")).toBeDisabled();
   });
 
   it("shows nothing when the price is the same", async () => {
@@ -86,7 +86,7 @@ describe("a changed price in the cart", () => {
     expect(await screen.findByText("Diya a")).toBeTruthy();
     expect(screen.queryByTestId("price-change-a")).toBeNull();
     expect(screen.queryByText("Total with new prices")).toBeNull();
-    expect(screen.getByLabelText("Continue")).not.toBeDisabled();
+    expect(screen.getByLabelText("Proceed to Checkout")).not.toBeDisabled();
   });
 
   it("accepts exactly the price on the screen, once, and then allows checkout", async () => {
@@ -102,7 +102,7 @@ describe("a changed price in the cart", () => {
 
     await act(async () => answer(cart(line("a", 120.07, 120.07))));
     await waitFor(() => expect(screen.queryByTestId("price-change-a")).toBeNull());
-    expect(screen.getByLabelText("Continue")).not.toBeDisabled();
+    expect(screen.getByLabelText("Proceed to Checkout")).not.toBeDisabled();
   });
 
   it("needs an acceptance for every product", async () => {
@@ -114,7 +114,7 @@ describe("a changed price in the cart", () => {
     await fireEvent.press(button);
     await waitFor(() => expect(screen.queryByTestId("price-change-a")).toBeNull());
     expect(screen.getByTestId("price-change-b")).toBeTruthy();
-    expect(screen.getByLabelText("Continue")).toBeDisabled();
+    expect(screen.getByLabelText("Proceed to Checkout")).toBeDisabled();
   });
 
   it("loads and shows the newest price if it has changed once more, and accepts nothing by itself", async () => {
@@ -127,7 +127,7 @@ describe("a changed price in the cart", () => {
     expect(await screen.findByText("Accept ₹140.00")).toBeTruthy();
     expect(screen.getByText("The price has changed again. Please check the new price.")).toBeTruthy();
     expect(mockApi.acceptCartItemPrice).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText("Continue")).toBeDisabled();
+    expect(screen.getByLabelText("Proceed to Checkout")).toBeDisabled();
   });
 
   it("keeps the old price and can repeat when there is no connection", async () => {
@@ -184,7 +184,7 @@ describe("a changed price on the review screen", () => {
     expect(mockApi.createOrder).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(screen.getByTestId("place-order"));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/order-1"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/confirmation/order-1"));
   });
 
   it("does not stop the repetition of an order that may exist already", async () => {
@@ -193,7 +193,7 @@ describe("a changed price on the review screen", () => {
     const screen = await show(<OrderReviewScreen />);
     expect(await screen.findByTestId("pending-order-notice")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("place-order"));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/order-1"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/confirmation/order-1"));
     expect(mockApi.createOrder.mock.calls).toEqual([[{ addressId: "home" }, "stored-key"]]);
   });
 });

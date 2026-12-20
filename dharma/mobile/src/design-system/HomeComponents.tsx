@@ -7,24 +7,18 @@ import {
   View,
   ViewStyle,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { LineIcon, type LineIconName } from "./LineIcon";
 import { borderRadius, colors, shadows, spacing } from "./tokens";
 import {
-  BellIcon,
-  BookingsTabIcon,
   CalendarIcon,
-  ChevronDownIcon,
   ChevronRightIcon,
   DeliveryIcon,
-  HomeTabIcon,
-  MapPinIcon,
   MicIcon,
-  NotificationsTabIcon,
-  OrdersTabIcon,
   PanditIcon,
-  ProfileTabIcon,
   RestaurantIcon,
   SamagriIcon,
-  SearchIcon,
 } from "./icons";
 import { TempleIllustration } from "./OnboardingComponents";
 
@@ -34,26 +28,30 @@ import { TempleIllustration } from "./OnboardingComponents";
 export interface LocationSelectorProps {
   location?: string;
   onPress?: () => void;
+  disabled?: boolean;
   style?: ViewStyle;
 }
 
 export function LocationSelector({
-  location = "Thane, Maharashtra",
+  location = "Select location",
   onPress,
+  disabled = false,
   style,
 }: LocationSelectorProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Current location: ${location}. Tap to change location.`}
+      accessibilityLabel={disabled ? `Current location: ${location}` : `Current location: ${location}. Tap to change location.`}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={[styles.locationContainer, style]}
     >
-      <MapPinIcon size={16} color={colors.primary} />
+      <LineIcon name="pin" size={18} color={colors.primary} style={styles.locationIcon} />
       <Text style={styles.locationText} numberOfLines={1}>
         {location}
       </Text>
-      <ChevronDownIcon size={12} color={colors.primary} />
+      <LineIcon name="chevron-down" size={16} color={colors.textMuted} style={styles.locationIcon} />
     </Pressable>
   );
 }
@@ -68,18 +66,18 @@ export interface NotificationButtonProps {
 }
 
 export function NotificationButton({
-  unreadCount = 2,
+  unreadCount = 0,
   onPress,
   style,
 }: NotificationButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Notifications, ${unreadCount} unread`}
+      accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
       onPress={onPress}
       style={[styles.notificationButton, style]}
     >
-      <BellIcon size={20} color={colors.text} />
+      <LineIcon name="bell" size={22} color={colors.text} />
       {unreadCount > 0 ? (
         <View style={styles.notificationBadge}>
           <Text style={styles.notificationBadgeText}>
@@ -95,8 +93,8 @@ export function NotificationButton({
  * Top Home Header row containing Location and Notifications
  */
 export function HomeHeader({
-  location = "Thane, Maharashtra",
-  unreadCount = 2,
+  location = "Select location",
+  unreadCount = 0,
   onLocationPress,
   onNotificationPress,
 }: {
@@ -158,6 +156,7 @@ export interface DharmaSearchBarProps {
   value?: string;
   onChangeText?: (text: string) => void;
   placeholder?: string;
+  /** Voice search. Without it no microphone is shown. */
   onMicPress?: () => void;
   onSubmit?: () => void;
   style?: ViewStyle;
@@ -173,7 +172,7 @@ export function DharmaSearchBar({
 }: DharmaSearchBarProps) {
   return (
     <View style={[styles.searchBarContainer, style]}>
-      <SearchIcon size={18} color={colors.textMuted} style={styles.searchIcon} />
+      <LineIcon name="search" size={20} color={colors.textMuted} style={styles.searchIcon} />
       <TextInput
         style={styles.searchInput}
         value={value}
@@ -184,15 +183,16 @@ export function DharmaSearchBar({
         returnKeyType="search"
         accessibilityLabel="Search Dharma services and products"
       />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Voice search"
-        onPress={onMicPress}
-        style={styles.micButton}
-        hitSlop={8}
-      >
-        <MicIcon size={18} color={colors.primary} />
-      </Pressable>
+      {value ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChangeText?.("")} style={styles.micButton}>
+          <LineIcon name="close" size={18} color={colors.textMuted} />
+        </Pressable>
+      ) : null}
+      {onMicPress ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Voice search" onPress={onMicPress} style={styles.micButton}>
+          <MicIcon size={18} color={colors.primary} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -352,84 +352,60 @@ export function UpcomingBooking({
 }
 
 /**
- * 5-Tab Bottom Navigation Bar matching Screen #8
+ * 5-Tab Bottom Navigation Bar. It keeps clear of the system's gesture area itself, so screens must not add a bottom inset.
  */
-export type TabName = "home" | "bookings" | "orders" | "notifications" | "profile";
+export type TabName = "home" | "categories" | "cart" | "orders" | "profile";
 
 export interface BottomTabBarProps {
   activeTab?: TabName;
+  /** Units in the cart; nothing is shown for 0. */
+  cartCount?: number;
   onTabPress?: (tab: TabName) => void;
   style?: ViewStyle;
 }
 
-export function BottomTabBar({
-  activeTab = "home",
-  onTabPress,
-  style,
-}: BottomTabBarProps) {
-  const tabs: { id: TabName; label: string; icon: (active: boolean) => React.ReactNode }[] = [
-    {
-      id: "home",
-      label: "Home",
-      icon: (active) => (
-        <HomeTabIcon size={22} color={active ? colors.primary : colors.textMuted} />
-      ),
-    },
-    {
-      id: "bookings",
-      label: "Bookings",
-      icon: (active) => (
-        <BookingsTabIcon size={22} color={active ? colors.primary : colors.textMuted} />
-      ),
-    },
-    {
-      id: "orders",
-      label: "Orders",
-      icon: (active) => (
-        <OrdersTabIcon size={22} color={active ? colors.primary : colors.textMuted} />
-      ),
-    },
-    {
-      id: "notifications",
-      label: "Notifications",
-      icon: (active) => (
-        <NotificationsTabIcon size={22} color={active ? colors.primary : colors.textMuted} />
-      ),
-    },
-    {
-      id: "profile",
-      label: "Profile",
-      icon: (active) => (
-        <ProfileTabIcon size={22} color={active ? colors.primary : colors.textMuted} />
-      ),
-    },
-  ];
+const tabs: { id: TabName; label: string; icon: LineIconName }[] = [
+  { id: "home", label: "Home", icon: "home" },
+  { id: "categories", label: "Categories", icon: "grid" },
+  { id: "cart", label: "Cart", icon: "cart" },
+  { id: "orders", label: "Orders", icon: "orders" },
+  { id: "profile", label: "Profile", icon: "profile" },
+];
 
+export function BottomTabBar({ activeTab = "home", cartCount = 0, onTabPress, style }: BottomTabBarProps) {
   return (
-    <View style={[styles.bottomTabBarContainer, style]} accessibilityRole="tablist">
-      {tabs.map((tab) => {
-        const isActive = tab.id === activeTab;
-        return (
-          <Pressable
-            key={tab.id}
-            testID={`tab-${tab.id}`}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            accessibilityLabel={tab.label}
-            onPress={() => onTabPress?.(tab.id)}
-            style={styles.tabItem}
-          >
-            <View style={styles.tabIconWrapper}>
-              {tab.icon(isActive)}
-            </View>
-            <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>
-              {tab.label}
-            </Text>
-            {isActive ? <View style={styles.activeTabIndicator} /> : null}
-          </Pressable>
-        );
-      })}
-    </View>
+    <SafeAreaView edges={["bottom"]} style={[styles.bottomTabBar, style]}>
+      <View style={styles.bottomTabBarRow} accessibilityRole="tablist">
+        {tabs.map((tab) => {
+          const isActive = tab.id === activeTab;
+          const badge = tab.id === "cart" && cartCount > 0 ? cartCount : 0;
+          return (
+            <Pressable
+              key={tab.id}
+              testID={`tab-${tab.id}`}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              aria-selected={isActive}
+              accessibilityLabel={badge ? `${tab.label}, ${badge} ${badge === 1 ? "item" : "items"}` : tab.label}
+              onPress={() => onTabPress?.(tab.id)}
+              style={styles.tabItem}
+            >
+              <View>
+                <LineIcon name={tab.icon} size={24} filled={isActive} color={isActive ? colors.primary : colors.textMuted} />
+                {badge ? (
+                  <View style={styles.tabBadge}>
+                    <Text style={styles.tabBadgeText} maxFontSizeMultiplier={1}>{badge > 99 ? "99+" : badge}</Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -454,7 +430,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     ...shadows.sm,
   },
+  locationIcon: { flexShrink: 0 },
   locationText: {
+    flexShrink: 1,
     fontFamily: "Inter",
     fontSize: 13,
     fontWeight: "700",
@@ -462,9 +440,9 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xs,
   },
   notificationButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.cardBackground,
     alignItems: "center",
     justifyContent: "center",
@@ -545,7 +523,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.md,
-    height: 50,
+    minHeight: 50,
     marginHorizontal: spacing.md,
     marginBottom: spacing.lg,
     ...shadows.sm,
@@ -555,13 +533,14 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    minHeight: 48,
     fontFamily: "Inter",
     fontSize: 14,
     color: colors.text,
-    height: "100%",
   },
   micButton: {
-    padding: spacing.xs,
+    width: 44,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -689,7 +668,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter",
     fontSize: 11,
     fontWeight: "700",
-    color: colors.green,
+    color: colors.greenText,
   },
   bookingChevron: {
     marginLeft: spacing.sm,
@@ -742,45 +721,52 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.primary,
   },
-  bottomTabBarContainer: {
-    flexDirection: "row",
+  bottomTabBar: {
+    width: "100%",
     backgroundColor: colors.white,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    paddingVertical: spacing.xs + 2,
-    paddingBottom: spacing.sm + 2,
-    width: "100%",
-    justifyContent: "space-around",
-    alignItems: "center",
-    ...shadows.md,
   },
-  tabItem: {
-    alignItems: "center",
-    justifyContent: "center",
-    flex: 1,
+  bottomTabBarRow: {
+    flexDirection: "row",
     paddingVertical: spacing.xs,
   },
-  tabIconWrapper: {
-    height: 24,
+  tabItem: {
+    flex: 1,
+    minHeight: 52,
     alignItems: "center",
     justifyContent: "center",
+  },
+  tabBadge: {
+    position: "absolute",
+    top: -5,
+    right: -11,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+    borderWidth: 1.5,
+    borderColor: colors.white,
+  },
+  tabBadgeText: {
+    fontFamily: "Inter",
+    fontSize: 10,
+    lineHeight: 13,
+    fontWeight: "800",
+    color: colors.white,
   },
   tabLabel: {
     fontFamily: "Inter",
     fontSize: 11,
     fontWeight: "500",
     color: colors.textMuted,
-    marginTop: 2,
+    marginTop: 3,
   },
   tabLabelActive: {
     fontWeight: "700",
     color: colors.primary,
-  },
-  activeTabIndicator: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.primary,
-    marginTop: 2,
   },
 });

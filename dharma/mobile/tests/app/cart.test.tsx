@@ -45,23 +45,23 @@ describe("Cart screen", () => {
     const screen = await render(<CartScreen />);
 
     expect(screen.getByText("My Cart")).toBeTruthy();
-    expect(screen.getByText("Pooja Samagri Shop")).toBeTruthy();
+    expect(screen.getByText("Dharma Store")).toBeTruthy();
     expect(screen.getByText("Griha Pravesh Kit")).toBeTruthy();
     expect(screen.getAllByText("₹1,398").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByLabelText("Increase Griha Pravesh Kit")).toBeTruthy();
     expect(screen.getByLabelText("Remove Griha Pravesh Kit")).toBeTruthy();
-    expect(screen.getByLabelText("Continue")).toBeTruthy();
+    expect(screen.getByLabelText("Proceed to Checkout")).toBeTruthy();
   });
 
-  it("navigates to order review when Continue is pressed", async () => {
+  it("navigates to order review when Proceed to Checkout is pressed", async () => {
     const screen = await render(<CartScreen />);
 
-    await fireEvent.press(screen.getByLabelText("Continue"));
+    await fireEvent.press(screen.getByLabelText("Proceed to Checkout"));
 
     expect(mockPush).toHaveBeenCalledWith("/(protected)/order-review");
   });
 
-  it("blocks Continue while the cart contains unavailable items", async () => {
+  it("blocks checkout while the cart contains unavailable items", async () => {
     jest.mocked(require("@tanstack/react-query").useQuery).mockReturnValueOnce({
       data: {
         id: "cart-1",
@@ -82,7 +82,7 @@ describe("Cart screen", () => {
 
     const screen = await render(<CartScreen />);
 
-    const continueButton = screen.getByLabelText("Continue");
+    const continueButton = screen.getByLabelText("Proceed to Checkout");
     expect(continueButton).toBeDisabled();
     await fireEvent.press(continueButton);
     expect(mockPush).not.toHaveBeenCalled();

@@ -1,0 +1,24 @@
+ok    home: greeting falls back to Devotee
+ok    home: location is the saved address
+ok    home: no festival section without festival products
+ok    add to cart on home: badge 1
+ok    plus on home: badge 2
+ok    categories tab is selected
+ok    category request uses the id of the backend
+ok    cart tab is selected
+ok    orders tab is selected
+ok    profile opens without logging out
+ok    home is selected again
+ok    home kept its scroll position
+ok    search suggests the category
+ok    search reaches the API
+ok    log out from the profile leads to login
+ok    retry after an error loads the products
+ok    festival section appears with a festival product
+ok    320x568: no sideways overflow, tabs on screen
+ok    360x740: no sideways overflow, tabs on screen
+ok    430x932: no sideways overflow, tabs on screen
+ok    820x1180: no sideways overflow, tabs on screen
+
+console errors:
+none

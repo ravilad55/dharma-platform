@@ -50,6 +50,6 @@ export function PendingOrderNotice({ onReviewScreen = false, onGiveUp }: { onRev
 
 const styles = StyleSheet.create({
   notice: { backgroundColor: colors.saffronLight, borderRadius: borderRadius.md, padding: spacing.md, marginVertical: spacing.sm, gap: spacing.sm },
-  title: { color: colors.text, fontSize: 16, fontWeight: "800" },
-  text: { color: colors.text, fontSize: 14, lineHeight: 20 },
+  title: { fontFamily: "Inter", color: colors.text, fontSize: 16, fontWeight: "800" },
+  text: { fontFamily: "Inter", color: colors.text, fontSize: 14, lineHeight: 20 },
 });

@@ -319,13 +319,28 @@ describe("Dharma Design System Components", () => {
       );
 
       expect(screen.getByText("Home")).toBeTruthy();
-      expect(screen.getByText("Bookings")).toBeTruthy();
+      expect(screen.getByText("Categories")).toBeTruthy();
+      expect(screen.getByText("Cart")).toBeTruthy();
       expect(screen.getByText("Orders")).toBeTruthy();
-      expect(screen.getByText("Notifications")).toBeTruthy();
       expect(screen.getByText("Profile")).toBeTruthy();
+      expect(screen.queryByText("Bookings")).toBeNull();
+      expect(screen.queryByText("Notifications")).toBeNull();
 
-      await fireEvent.press(screen.getByTestId("tab-bookings"));
-      expect(onTabPress).toHaveBeenCalledWith("bookings");
+      await fireEvent.press(screen.getByTestId("tab-categories"));
+      expect(onTabPress).toHaveBeenCalledWith("categories");
+    });
+
+    it.each([[0, "Cart", null], [1, "Cart, 1 item", "1"], [12, "Cart, 12 items", "12"], [120, "Cart, 120 items", "99+"]])("shows %i units in the cart", async (cartCount, label, badge) => {
+      const screen = await render(<BottomTabBar activeTab="home" cartCount={cartCount} />);
+      expect(screen.getByTestId("tab-cart").props.accessibilityLabel).toBe(label);
+      if (badge) expect(screen.getByText(badge)).toBeTruthy();
+    });
+
+    it("shows a microphone only where voice search exists", async () => {
+      const screen = await render(<DharmaSearchBar value="" />);
+      expect(screen.queryByLabelText("Voice search")).toBeNull();
+      await screen.rerender(<DharmaSearchBar value="" onMicPress={jest.fn()} />);
+      expect(screen.getByLabelText("Voice search")).toBeTruthy();
     });
   });
 });

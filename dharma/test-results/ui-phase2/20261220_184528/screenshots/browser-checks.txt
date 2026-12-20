@@ -1,0 +1,31 @@
+ok    details: controls at least 44 x 44 and named
+ok    Home card opens the product with its id
+ok    nothing unsupported is claimed
+ok    the purchase bar covers no content
+ok    price for two units
+ok    double click sends one request
+ok    badge and cart quantity follow the server
+ok    refusal is explained
+ok    cart shows the product
+ok    system back from the cart leads to the product
+ok    system back from the product leads to Home
+ok    Home shows the same quantity and badge
+ok    Categories, list, product
+ok    back from a product leads to the same category list
+ok    the image in the list opens the product too
+ok    opened by id without the start page: session is restored once, cart is loaded
+ok    and the product can be added
+ok    back without a history leads to Home
+ok    Try Again loads the product
+ok    no description section without a description
+ok    out of stock cannot be added
+ok    320x568: no sideways overflow, Add to Cart on screen
+ok    360x740: no sideways overflow, Add to Cart on screen
+ok    430x932: no sideways overflow, Add to Cart on screen
+ok    820x1180: no sideways overflow, Add to Cart on screen
+ok    844x390: no sideways overflow, Add to Cart on screen
+ok    large text stays inside its buttons
+
+console errors:
+Failed to load resource: the server responded with a status of 409 (Conflict)
+Failed to load resource: the server responded with a status of 404 (Not Found)

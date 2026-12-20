@@ -1,54 +1,28 @@
-import { useCallback, useState } from "react";
-import { Alert, Platform } from "react-native";
+import { useCallback } from "react";
 import { router } from "expo-router";
 
-import { useAuthStore } from "../auth/store";
 import type { TabName } from "../design-system";
 
-const tabRoutes: Partial<Record<TabName, string>> = {
+const tabRoutes = {
   home: "/(protected)/home",
+  categories: "/(protected)/categories",
+  cart: "/(protected)/cart",
   orders: "/(protected)/orders",
-};
-
-const tabTitles: Record<TabName, string> = {
-  home: "Home",
-  bookings: "Bookings",
-  orders: "Orders",
-  notifications: "Notifications",
-  profile: "Profile",
-};
+  profile: "/(protected)/profile",
+} as const satisfies Record<TabName, string>;
 
 /**
- * Shared behaviour for the existing BottomTabBar so each tab screen renders one navigation
- * implementation. Home and Orders are real routes; Bookings and Notifications are not built yet,
- * and Profile keeps the existing logout behaviour.
+ * The bottom tabs. Home stays at the bottom of the stack and keeps its scroll position; another tab lies on top of it and is replaced by the
+ * next one, so the system's back button always leads to Home and never through every tab that was opened.
  */
-export function useTabNavigation(initialTab: TabName) {
-  const logout = useAuthStore((state) => state.logout);
-  const [activeTab, setActiveTab] = useState<TabName>(initialTab);
-
-  const onTabPress = useCallback(
+export function useTabNavigation(currentTab: TabName) {
+  return useCallback(
     (tab: TabName) => {
-      setActiveTab(tab);
-      if (tab === initialTab) return;
-
-      if (tab === "profile") {
-        void logout().finally(() => router.replace("/(public)/login"));
-        return;
-      }
-
-      const route = tabRoutes[tab];
-      if (route) {
-        router.replace(route);
-        return;
-      }
-
-      if (Platform.OS !== "web") {
-        Alert.alert(tabTitles[tab], `${tabTitles[tab]} will be available in an upcoming Dharma slice.`);
-      }
+      if (tab === currentTab) return;
+      if (tab === "home") router.dismissTo(tabRoutes.home);
+      else if (currentTab === "home") router.navigate(tabRoutes[tab]);
+      else router.replace(tabRoutes[tab]);
     },
-    [initialTab, logout]
+    [currentTab]
   );
-
-  return { activeTab, onTabPress };
 }

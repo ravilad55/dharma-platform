@@ -151,7 +151,7 @@ describe("Order review screen", () => {
 
   afterEach(() => queryClient.clear());
 
-  it("places the order for the default address and opens the created order", async () => {
+  it("places the order for the default address and opens its confirmation", async () => {
     mockCreateOrder.mockResolvedValue(createdOrder);
     const screen = await renderReadyReview();
     expect(screen.getByText("Brass Diya Set")).toBeTruthy();
@@ -159,7 +159,7 @@ describe("Order review screen", () => {
 
     await fireEvent.press(screen.getByTestId("place-order"));
 
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/order-created-123"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/confirmation/order-created-123"));
     expect(mockCreateOrder).toHaveBeenCalledTimes(1);
     expect(mockCreateOrder).toHaveBeenCalledWith({ addressId: "addr-home" }, "idem-key-1");
     expect(screen.queryByTestId("review-order-error")).toBeNull();

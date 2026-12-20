@@ -12,6 +12,7 @@ import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore"
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
+  useLocalSearchParams: () => ({}),
   router: { push: (...args: unknown[]) => mockPush(...args), replace: (...args: unknown[]) => mockReplace(...args), back: jest.fn(), dismissTo: jest.fn() },
 }));
 jest.mock("react-native-safe-area-context", () => ({
@@ -92,7 +93,7 @@ describe("review screen with an open order", () => {
     expect(mockApi.createOrder).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByTestId("place-order"));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/order-1"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/confirmation/order-1"));
     expect(mockApi.createOrder.mock.calls).toEqual([[{ addressId: "work" }, "stored-key"]]);
     expect(mockStorage.size).toBe(0);
   });
@@ -106,7 +107,7 @@ describe("review screen with an open order", () => {
     expect(await screen.findByText("Try Again")).toBeTruthy();
     expect(screen.getByTestId("pending-order-notice")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("place-order"));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/order-1"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(protected)/orders/confirmation/order-1"));
   });
 
   it("locks the address as soon as the outcome is unknown", async () => {

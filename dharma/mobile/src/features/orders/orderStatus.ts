@@ -25,6 +25,8 @@ const orderStatusPresentations: Record<number, OrderStatusPresentation> = {
  */
 const unknownOrderStatus: OrderStatusPresentation = { label: "Status unavailable", tone: "neutral" };
 
+export const isCancelledOrder = (status: number) => status === 7;
+
 export function getOrderStatusPresentation(status: number | null | undefined): OrderStatusPresentation {
   if (typeof status !== "number" || !Number.isFinite(status)) return unknownOrderStatus;
   return orderStatusPresentations[status] ?? unknownOrderStatus;

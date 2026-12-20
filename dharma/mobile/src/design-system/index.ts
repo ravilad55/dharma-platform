@@ -9,5 +9,6 @@ export * from "./PasswordInput";
 export * from "./DharmaCheckbox";
 export * from "./OtpInput";
 export * from "./icons";
+export * from "./LineIcon";
 export * from "./OnboardingComponents";
 export * from "./HomeComponents";

@@ -1,0 +1,59 @@
+
+> dharma-mobile@0.1.0 lint
+> eslint . --ext .js,.jsx,.ts,.tsx
+
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\app\(protected)\address-create.tsx
+  14:3  warning  'shadows' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\app\(protected)\cart.tsx
+  20:51  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\app\(protected)\cart.tsx:20:51
+  18 |   const LocalImage = getLocalProductImage(item.imageUrl);
+  19 |   return <View style={styles.itemCard}>
+> 20 |     <View style={styles.itemImage}>{LocalImage ? <LocalImage width="100%" height="100%" preserveAspectRatio="xMidYMid slice" /> : <Text style={styles.placeholder}>Dharma</Text>}</View>
+     |                                                   ^^^^^^^^^^ This component is created during render
+  21 |     <View style={styles.itemContent}>
+  22 |       <View style={styles.itemTitleRow}><Text style={styles.itemName} numberOfLines={2}>{item.name}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} disabled={disabled} onPress={onRemove} hitSlop={8}><Text style={styles.removeIcon}>×</Text></Pressable></View>
+  23 |       <Text style={styles.itemPrice}>₹{item.unitPrice.toLocaleString("en-IN")}</Text>
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\app\(protected)\cart.tsx:18:22
+  16 |
+  17 | function CartItemRow({ item, currency, shortage, disabled, onChangeQuantity, onRemove }: { item: CartItem; currency: string; shortage: string | null; disabled: boolean; onChangeQuantity: (quantity: number) => void; onRemove: () => void }) {
+> 18 |   const LocalImage = getLocalProductImage(item.imageUrl);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ The component is created during render here
+  19 |   return <View style={styles.itemCard}>
+  20 |     <View style={styles.itemImage}>{LocalImage ? <LocalImage width="100%" height="100%" preserveAspectRatio="xMidYMid slice" /> : <Text style={styles.placeholder}>Dharma</Text>}</View>
+  21 |     <View style={styles.itemContent}>  react-hooks/static-components
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\app\(protected)\order-review.tsx
+  39:12  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\app\(protected)\order-review.tsx:39:12
+  37 |       <View style={styles.itemImage}>
+  38 |         {LocalImage ? (
+> 39 |           <LocalImage width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
+     |            ^^^^^^^^^^ This component is created during render
+  40 |         ) : remoteUri ? (
+  41 |           <Image source={{ uri: remoteUri }} style={styles.itemImageUri} resizeMode="cover" />
+  42 |         ) : (
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\app\(protected)\order-review.tsx:33:22
+  31 |
+  32 | function ReviewItemRow({ item, currency, shortage, locked, onAccepted }: { item: CartItem; currency: string; shortage: string | null; locked: boolean; onAccepted: () => void }) {
+> 33 |   const LocalImage = getLocalProductImage(item.imageUrl);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ The component is created during render here
+  34 |   const remoteUri = resolveRemoteProductImageUri(item.imageUrl);
+  35 |   return (
+  36 |     <View style={styles.itemCard} testID={`review-item-${item.id}`}>  react-hooks/static-components
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\tests\app\cart.test.tsx
+  65:17  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+✖ 4 problems (2 errors, 2 warnings)
+

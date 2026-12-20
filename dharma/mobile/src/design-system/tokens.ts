@@ -1,6 +1,6 @@
 /**
  * Dharma Customer Design System Tokens
- * Source: docs/ux/design-system.md and AGENTS.md
+ * Source: docs/ux/design-system.md (white marketplace theme)
  */
 
 export const colors = {
@@ -10,21 +10,31 @@ export const colors = {
   primaryLight: "#FBF2F4",
   saffron: "#F59E0B",
   saffronLight: "#FEF3C7",
+  /** Drawings only. As text it is too light, also on saffronLight. */
   saffronDark: "#D97706",
-  warmCream: "#FFF9F0",
-  warmCreamLight: "#FFFCF7",
-  warmCreamDark: "#F7EFE4",
+  /** Text on saffronLight or white. */
+  saffronText: "#92400E",
+  /** Background of every screen. The names are older than the white theme. */
+  warmCream: "#FFFFFF",
+  /** Soft background of chips and icon circles. */
+  warmCreamLight: "#F8F8F8",
+  /** Skeletons and image placeholders. */
+  warmCreamDark: "#F1F1F1",
   green: "#3F8F4F",
   greenLight: "#EBF5EE",
-  text: "#292524",
-  textMuted: "#78716C",
-  textSubtle: "#A8A29E",
-  border: "#E7DED2",
-  borderHover: "#D6C7B7",
+  /** Text on greenLight or white; green itself is for outlines and fills. */
+  greenText: "#2C6437",
+  text: "#222222",
+  textMuted: "#666666",
+  textSubtle: "#707070",
+  border: "#EAEAEA",
+  borderHover: "#D4D4D4",
   borderFocus: "#7A1F3D",
   borderError: "#DC2626",
   error: "#DC2626",
   errorLight: "#FEF2F2",
+  /** Error text on a tinted background. */
+  errorText: "#B91C1C",
   white: "#FFFFFF",
   cardBackground: "#FFFFFF",
   transparent: "transparent",
@@ -51,14 +61,14 @@ export const borderRadius = {
 
 export const shadows = {
   sm: {
-    shadowColor: "#292524",
+    shadowColor: "#222222",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
     elevation: 1,
   },
   md: {
-    shadowColor: "#292524",
+    shadowColor: "#222222",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 8,

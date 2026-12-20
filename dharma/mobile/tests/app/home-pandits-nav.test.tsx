@@ -1,43 +1,136 @@
 import React from "react";
-import { fireEvent, render } from "@testing-library/react-native";
+import { existsSync } from "fs";
+import { join } from "path";
+import { act, fireEvent, render, renderHook, waitFor } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import HomeScreen from "../../app/(protected)/home";
+import ProtectedLayout from "../../app/(protected)/_layout";
+import CategoriesScreen from "../../app/(protected)/categories";
+import ProfileScreen from "../../app/(protected)/profile";
+import SamagriScreen from "../../app/(protected)/samagri";
 import { useAuthStore } from "../../src/auth/store";
+import { useCheckoutStore } from "../../src/features/orders/checkoutStore";
+import { useTabNavigation } from "../../src/hooks/useTabNavigation";
 
-const mockPush = jest.fn();
+const mockRouter = { push: jest.fn(), replace: jest.fn(), navigate: jest.fn(), dismissTo: jest.fn() };
+let mockParams: object = {};
+jest.mock("expo-router", () => {
+  function Stack() {
+    return null;
+  }
+  Stack.Screen = function Screen() {
+    return null;
+  };
+  return {
+    Redirect: () => null,
+    Stack,
+    useLocalSearchParams: () => mockParams,
+    router: {
+      push: (...args: unknown[]) => mockRouter.push(...args),
+      replace: (...args: unknown[]) => mockRouter.replace(...args),
+      navigate: (...args: unknown[]) => mockRouter.navigate(...args),
+      dismissTo: (...args: unknown[]) => mockRouter.dismissTo(...args),
+    },
+  };
+});
+jest.mock("react-native-safe-area-context", () => ({ SafeAreaView: ({ children }: { children: React.ReactNode }) => children, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }) }));
+jest.mock("expo-secure-store", () => ({ isAvailableAsync: async () => true, getItemAsync: async () => null, setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
-jest.mock("expo-router", () => ({
-  router: { push: (...args: unknown[]) => mockPush(...args), replace: jest.fn() },
-  Redirect: () => null,
-}));
+const mockApi = { getCategories: jest.fn(), getProducts: jest.fn() };
+jest.mock("../../src/api/catalog", () => ({ getCategories: () => mockApi.getCategories(), getProducts: (...args: unknown[]) => mockApi.getProducts(...args) }));
+jest.mock("../../src/api/cart", () => ({ getCart: async () => ({ id: "c", currency: "INR", items: [], total: 0, itemCount: 3 }) }));
 
-jest.mock("expo-secure-store", () => ({
-  isAvailableAsync: jest.fn().mockResolvedValue(true),
-  getItemAsync: jest.fn(),
-  setItemAsync: jest.fn(),
-  deleteItemAsync: jest.fn(),
-}));
+let queryClient: QueryClient;
+const show = (node: React.ReactElement) => {
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={queryClient}>{node}</QueryClientProvider>);
+};
 
-describe("Home Pandits navigation", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    useAuthStore.setState({
-      status: "authenticated",
-      user: { id: "usr-1", displayName: "Ravi", scope: "CUSTOMER", sessionId: "sess-1" },
-      challenge: null,
-      phoneNumber: "+919876543210",
-    });
+beforeEach(() => {
+  jest.resetAllMocks();
+  mockParams = {};
+  useCheckoutStore.setState(useCheckoutStore.getInitialState(), true);
+  useAuthStore.setState({ status: "authenticated", user: { id: "usr-1", displayName: "Ravi", scope: "CUSTOMER", sessionId: "sess-1" }, challenge: null, phoneNumber: "" });
+  mockApi.getCategories.mockResolvedValue([{ id: "cat-flowers", name: "Flowers", sortOrder: 1 }]);
+  mockApi.getProducts.mockResolvedValue({ items: [], page: 1, pageSize: 20, totalCount: 0 });
+});
+afterEach(() => queryClient?.clear());
+
+describe("bottom tabs", () => {
+  it("keep Home below the other tabs", async () => {
+    const home = (await renderHook(() => useTabNavigation("home"))).result.current;
+    home("home");
+    expect(mockRouter.navigate).not.toHaveBeenCalled();
+    for (const tab of ["categories", "cart", "orders", "profile"] as const) {
+      home(tab);
+      expect(mockRouter.navigate).toHaveBeenLastCalledWith(`/(protected)/${tab}`);
+    }
+    const cart = (await renderHook(() => useTabNavigation("cart"))).result.current;
+    cart("orders");
+    expect(mockRouter.replace).toHaveBeenCalledWith("/(protected)/orders");
+    cart("home");
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/(protected)/home");
   });
 
-  it("navigates to the Pandit discovery screen when the Pandits card is pressed", async () => {
-    const screen = await render(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("service-card-pandits"));
-    expect(mockPush).toHaveBeenCalledWith("/(protected)/pandits");
+  // Deferred, not removed: the screens stay for the day the feature is switched on.
+  it.each(["index", "[panditId]", "select-date", "available-times", "service-selected", "time-selected"])("the pandit route %s still exists", (route) => {
+    expect(existsSync(join(__dirname, "../../app/(protected)/pandits", `${route}.tsx`))).toBe(true);
+  });
+});
+
+describe("Categories", () => {
+  it("shows the categories of the backend and opens one", async () => {
+    const screen = await show(<CategoriesScreen />);
+    await fireEvent.press(await screen.findByTestId("category-cat-flowers"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/(protected)/samagri", params: { categoryId: "cat-flowers" } });
+    await waitFor(() => expect(screen.getByTestId("tab-cart").props.accessibilityLabel).toBe("Cart, 3 items"));
+    expect(screen.getByTestId("tab-categories").props.accessibilityState.selected).toBe(true);
   });
 
-  it("still navigates to Pooja Samagri (existing behaviour is preserved)", async () => {
-    const screen = await render(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("service-card-samagri"));
-    expect(mockPush).toHaveBeenCalledWith("/(protected)/samagri");
+  it("can be loaded again after an error, and says when there are none", async () => {
+    mockApi.getCategories.mockRejectedValueOnce(new Error("offline")).mockResolvedValue([]);
+    const screen = await show(<CategoriesScreen />);
+    await screen.findByTestId("categories-error");
+    await fireEvent.press(screen.getByLabelText("Try Again"));
+    expect(await screen.findByTestId("categories-empty")).toBeTruthy();
+  });
+});
+
+describe("product list", () => {
+  it("starts with the category or the search it was opened with", async () => {
+    mockParams = { categoryId: "cat-flowers" };
+    await show(<SamagriScreen />);
+    await waitFor(() => expect(mockApi.getProducts).toHaveBeenCalledWith({ categoryId: "cat-flowers", search: undefined, page: 1 }));
+    mockParams = { search: "camphor" };
+    const screen = await show(<SamagriScreen />);
+    await waitFor(() => expect(mockApi.getProducts).toHaveBeenLastCalledWith({ categoryId: undefined, search: "camphor", page: 1 }));
+    expect(screen.getByText("Search Results")).toBeTruthy();
+  });
+
+  it("offers no made-up categories if the real ones cannot be loaded", async () => {
+    mockApi.getCategories.mockRejectedValue(new Error("offline"));
+    const screen = await show(<SamagriScreen />);
+    await screen.findByText("There are no products here yet.");
+    expect(screen.queryByText("Diyas")).toBeNull();
+  });
+});
+
+describe("Profile", () => {
+  it("does not log out until asked to", async () => {
+    const logout = jest.fn().mockResolvedValue(undefined);
+    useAuthStore.setState({ logout });
+    const screen = await show(<ProfileScreen />);
+    expect(screen.getByText("Ravi")).toBeTruthy();
+    expect(logout).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("logout"));
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/(public)/login"));
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves nothing of the customer for the next one", async () => {
+    await show(<ProtectedLayout />);
+    queryClient.setQueryData(["cart"], { itemCount: 3 });
+    await act(async () => useAuthStore.setState({ status: "unauthenticated", user: null }));
+    await waitFor(() => expect(queryClient.getQueryData(["cart"])).toBeUndefined());
   });
 });

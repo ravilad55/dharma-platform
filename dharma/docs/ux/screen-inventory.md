@@ -196,6 +196,14 @@ The requirements name these additional customer screens without full wireframes.
 - States: Cart loading; empty cart; changed/unavailable item error; success creates pending/paid order according to payment state.
 - Auth: Required. Authorization: customer-owned cart/order.
 
+Mobile, as built in UI phase 3:
+
+- Every amount comes from the cart or order API; the app adds nothing up. There is no payment and no delivery date yet, and no screen claims one.
+- One cart change at a time. After an unclear answer the cart is loaded again. The checkout is closed while a product is unavailable or a new price is not accepted.
+- A changed price shows the previous price, the new price, the difference per unit and the new totals. Only the button with the new price accepts it, and only that price.
+- While the outcome of an order is unknown, cart and address are locked, also after a restart. Try Again repeats the same request with the same key; Cancel This Order ends it.
+- The confirmation loads the order by its id and shows its present status. A cancelled order is shown as cancelled, not as a success.
+
 ### Product Detail and Restaurant Detail/Menu
 
 - Purpose: Provide the catalog detail required before adding a product or restaurant item.
@@ -205,6 +213,12 @@ The requirements name these additional customer screens without full wireframes.
 - Actions/validation: quantity and availability; server validates merchant and current price.
 - States: Skeleton; unavailable/not found; retry; add-to-cart confirmation/error.
 - Auth: Browse policy for detail; authentication required for cart mutation. Authorization: published records/customer cart.
+
+Product Detail is implemented (2026-12-20) with what the API has: name, description, price, one image, category, shop and availability. It has no ratings, original price, discount, stock level, specifications or delivery date, because the API has none.
+
+- The API answers 404 for a product that does not exist, is hidden or is marked as not available. The app cannot tell these apart and says "This product is not available".
+- The chosen quantity is added to the cart line. There is no upper limit in the app (decision C9 is open). The stock is checked when the order is placed, not when a product is added.
+- If the price changed, the cart asks for the acceptance as before; the product screen only points to it.
 
 ### Reviews
 
