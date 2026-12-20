@@ -1,0 +1,11 @@
+ok    back from a category
+ok    search field
+ok    search finds the product
+ok    product details
+ok    a double tap adds once
+ok    cart has quantity 2  [2]
+ok    quantity 3
+ok    quantity 2 again
+ok    cart is in MySQL
+
+9 passed, 0 failed

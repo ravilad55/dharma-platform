@@ -80,7 +80,8 @@ describe("Axios API Client & Refresh Coordinator", () => {
       });
       const clearSpy = jest.spyOn(storage, "clearRefreshMaterial").mockResolvedValueOnce();
 
-      (axios.post as jest.Mock).mockRejectedValueOnce(new Error("401 Unauthorized"));
+      // What the server answers. An error without an answer does not end the session; see tests/auth/offline-session.test.tsx.
+      (axios.post as jest.Mock).mockRejectedValueOnce(Object.assign(new Error("401"), { isAxiosError: true, response: { status: 401, data: { code: "session_revoked" } } }));
 
       const token = await refreshAccessToken();
 

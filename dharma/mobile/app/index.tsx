@@ -4,6 +4,7 @@ import { Redirect } from "expo-router";
 
 import { useAuthStore } from "../src/auth/store";
 import { colors, DharmaLogo, spacing } from "../src/design-system";
+import { SessionPending } from "../src/features/session/SessionPending";
 
 export default function Index() {
   const status = useAuthStore((state) => state.status);
@@ -28,6 +29,9 @@ export default function Index() {
       </View>
     );
   }
+
+  // A stored session that the server could not be asked about. Neither Home nor Login would be right.
+  if (status === "sessionPending") return <SessionPending />;
 
   // Case C: Authenticated user goes directly to Home
   if (status === "authenticated") {

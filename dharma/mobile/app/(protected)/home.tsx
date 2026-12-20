@@ -84,10 +84,10 @@ export default function HomeScreen() {
             location={location}
             // The address of an order that may exist must not change.
             locationDisabled={cart.locked}
-            onLocationPress={() => router.push("/(protected)/address-select")}
+            onLocationPress={() => router.push("/(protected)/address-select?from=home")}
             onNotificationPress={showNotifications}
           />
-          <DharmaSearchBar value={search} onChangeText={setSearch} onSubmit={submitSearch} placeholder="Search pooja samagri, products and essentials..." style={styles.search} />
+          <DharmaSearchBar value={search} onChangeText={setSearch} onSubmit={submitSearch} placeholder="Search pooja samagri..." style={styles.search} />
           {search.trim() ? (
             <View style={styles.suggestions} testID="search-suggestions">
               <Suggestion label={`Search for “${search.trim()}”`} icon="search" onPress={submitSearch} />

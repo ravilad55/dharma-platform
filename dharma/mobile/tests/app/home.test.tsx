@@ -84,7 +84,7 @@ describe("Home: header", () => {
     expect(await screen.findByText("Pune, Maharashtra")).toBeTruthy();
     await waitFor(() => expect(screen.getByLabelText(/Tap to change location/)).toBeTruthy());
     await fireEvent.press(screen.getByLabelText(/Tap to change location/));
-    expect(mockRouter.push).toHaveBeenCalledWith("/(protected)/address-select");
+    expect(mockRouter.push).toHaveBeenCalledWith("/(protected)/address-select?from=home");
   });
 
   it("falls back to Devotee, and asks for an address if there is none", async () => {
@@ -119,7 +119,7 @@ describe("Home: finding products", () => {
 
   it("searches products, and does nothing for an empty text", async () => {
     const screen = await show();
-    const input = screen.getByPlaceholderText("Search pooja samagri, products and essentials...");
+    const input = screen.getByPlaceholderText("Search pooja samagri...");
     await fireEvent.changeText(input, "   ");
     await fireEvent(input, "submitEditing");
     expect(mockRouter.push).not.toHaveBeenCalled();

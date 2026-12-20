@@ -1,0 +1,60 @@
+ok    empty cart: controls at least 44 x 44 and named
+ok    Shop Now opens the shop
+ok    cart: controls at least 44 x 44 and named
+ok    title counts the units
+ok    checkout waits for the change
+ok    double click sends one change
+ok    remove
+ok    quantity one cannot be lowered
+ok    an unavailable product blocks the checkout
+ok    cart error can be retried
+ok    price change: controls at least 44 x 44 and named
+ok    checkout is blocked by a price change
+ok    both prices, the difference, line and cart total
+ok    a price that changed again is not accepted
+ok    acceptance is sent once and stored
+ok    the other change still blocks
+ok    then the checkout is open
+ok    checkout: controls at least 44 x 44 and named
+ok    address selection: controls at least 44 x 44 and named
+ok    the address in use is marked
+ok    new address: controls at least 44 x 44 and named
+ok    the new address is used for the order
+ok    the server refuses the old price and the checkout stops
+ok    a settled refusal frees the checkout
+ok    the recovery notice is on the screen
+ok    double click sends one order request
+ok    no way to change the address meanwhile
+ok    after a restart the attempt is still there and nothing is sent by itself
+ok    confirmation: controls at least 44 x 44 and named
+ok    same key and address, one order
+ok    real number and amount
+ok    no payment or delivery date is claimed
+ok    the confirmation survives a restart and orders nothing
+ok    View Order twice opens one screen; back leads to the confirmation
+ok    Continue Shopping
+ok    the confirmation loads the rest with Try Again
+ok    back from the confirmation does not lead to the checkout
+ok    the cart is empty then
+ok    Cancel This Order shows the cancelled order, not a success
+ok    no order without an address
+ok    320x568 cart: nothing outside the screen
+ok    320x568 checkout: nothing outside the screen
+ok    320x568 confirmation: nothing outside the screen
+ok    360x740 cart: nothing outside the screen
+ok    360x740 checkout: nothing outside the screen
+ok    360x740 confirmation: nothing outside the screen
+ok    430x932 cart: nothing outside the screen
+ok    430x932 checkout: nothing outside the screen
+ok    430x932 confirmation: nothing outside the screen
+ok    820x1180 cart: nothing outside the screen
+ok    820x1180 checkout: nothing outside the screen
+ok    820x1180 confirmation: nothing outside the screen
+ok    844x390 cart: nothing outside the screen
+ok    844x390 checkout: nothing outside the screen
+ok    844x390 confirmation: nothing outside the screen
+ok    large text cart: inside buttons and screen
+ok    large text checkout: inside buttons and screen
+ok    large text addresses: inside buttons and screen
+ok    large text confirmation: inside buttons and screen
+[]

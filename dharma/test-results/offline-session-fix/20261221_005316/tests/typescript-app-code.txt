@@ -1,0 +1,1 @@
+src/design-system/OnboardingComponents.tsx(272,19): error TS2551: Property 'absoluteFillObject' does not exist on type 'typeof StyleSheet'. Did you mean 'absoluteFill'?

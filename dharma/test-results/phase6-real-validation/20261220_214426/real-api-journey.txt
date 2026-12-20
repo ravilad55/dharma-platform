@@ -1,0 +1,99 @@
+Real Dharma.Api and Dharma.Admin.Api (environment Test), MySQL database dharma_it_p6e2e_20261220_214811
+
+## Preparation through the real Admin API
+ok    stock exists already: KIT-GP-001
+ok    stock exists already: KIT-SP-001
+ok    stock exists already: DIY-BR-001
+ok    stock exists already: FLW-MG-001
+ok    stock exists already: INC-SW-001
+
+## 1-2. Registration, login, session
+ok    wrong code refused  [401]
+ok    new customer registered with the code
+ok    customer is in MySQL
+ok    request without a token refused
+ok    session restored with the refresh token, token rotated
+ok    /auth/me
+
+## 3-4. Catalogue and product
+ok    catalogue pages
+ok    search
+ok    category filter
+ok    product details
+ok    unknown product 404
+
+## 5-6. Cart
+ok    add  [200]
+ok    second product
+ok    change quantity
+ok    quantity 0 refused  [422 invalid_quantity]
+ok    quantity -1 refused  [422 invalid_quantity]
+ok    remove
+ok    5 concurrent additions: no update lost  [1 accepted, others 409 cart_concurrent,409 cart_concurrent,409 cart_concurrent,409 cart_concurrent]
+ok    another customer cannot change this cart  [404]
+
+## 8. Addresses
+ok    no addresses at first
+ok    two addresses, one default
+ok    incomplete address refused
+ok    another customer cannot change it
+ok    another customer cannot delete it
+
+## 7. Price acknowledgement
+ok    the cart reports the new price and keeps the accepted one
+ok    checkout refused until accepted  [cart_price_changed]
+ok    a wrong price is not accepted  [cart_price_changed]
+ok    the shown price is accepted  [1196]
+
+## 9-10. Checkout, idempotency, confirmation
+ok    without a key refused, nothing ordered  [422 idempotency_key_invalid]
+ok    with the address of somebody else refused
+ok    6 concurrent requests with one key: one order  [201, 409 cart_concurrent, 409 cart_concurrent, 409 cart_concurrent, 409 cart_concurrent, 409 cart_concurrent]
+ok    a later repetition gives the same order
+ok    the same key with another address refused  [409 idempotency_conflict]
+ok    stock reserved exactly once  [500/2]
+ok    cart is empty
+ok    empty cart refused  [cart_empty]
+ok    status Pending, total of the accepted prices  [DRM-e6fdba18415b4122a1f8f6fe0336]
+
+## 11-12. Order list and details
+ok    details: items, amounts, address copy
+ok    another customer gets 404
+ok    list has the order
+ok    page size above 100 refused or limited
+
+## 13. Cancellation
+ok    another customer cannot cancel
+ok    3 concurrent cancellations with one key  [200, 200, 200]
+ok    cancelled in MySQL, stock released once  [500/0]
+ok    status history has one cancellation
+ok    a repetition answers the same
+ok    the administrator confirms another order  [200 ]
+ok    a confirmed order cannot be cancelled  [order_state_conflict]
+ok    the customer sees Confirmed
+ok    12 races between cancel and confirm: always exactly one wins  [0 cancelled, 12 confirmed ]
+
+## Stock limit under concurrency
+ok    4 customers want 2 each, 3 are free: never oversold  [201, 409 insufficient_stock, 409 insufficient_stock, 409 insufficient_stock; stock 5/4]
+ok    the refusal names the product and what is available  [[{"productId":"f4f37a35-7230-4804-9ef0-00d1f597c2e9","requestedQuantity":2,"availableQuantity":1}]]
+
+## 14. Address edit and delete
+ok    edit
+ok    delete
+ok    one is left, in MySQL too
+ok    the order keeps its address
+ok    deleting again 404
+
+## 15-17. Logout and login again
+ok    logout
+ok    the old refresh token is rejected  [session_revoked]
+ok    the old access token is rejected too  [401]
+ok    login again gives a new session of the same customer
+ok    the old session is closed in MySQL, the new one open  [State 1 and 0]
+ok    orders are still there
+ok    a refresh token works once  [refresh_reuse_detected]
+
+## Consistency
+ok    no negative or excessive reservation
+
+70 passed, 0 failed

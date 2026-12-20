@@ -1,6 +1,6 @@
 import React from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 
@@ -76,6 +76,8 @@ export default function AddressSelectScreen() {
   const setSelectedAddressId = useOrderReviewStore((state) => state.setSelectedAddressId);
 
   const { attempt, locked } = useCheckout();
+  const fromHome = useLocalSearchParams<{ from?: string }>().from === "home";
+  const addAddress = () => router.push(fromHome ? "/(protected)/address-create?from=home" : "/(protected)/address-create");
 
   const addressesQuery = useQuery({ queryKey: ["addresses"], queryFn: getAddresses, enabled: status === "authenticated" });
 
@@ -112,7 +114,7 @@ export default function AddressSelectScreen() {
           message="Add a delivery address so your pooja samagri can reach you."
           icon={<MapPinIcon size={24} color={colors.primary} />}
           actionLabel="Add Address"
-          onAction={() => router.push("/(protected)/address-create")}
+          onAction={addAddress}
         />
       );
     }
@@ -141,7 +143,7 @@ export default function AddressSelectScreen() {
         {renderContent()}
         {addressesQuery.data && addressesQuery.data.length > 0 && !locked ? (
           <View style={styles.bottomBar}>
-            <DharmaButton title="Add New Address" variant="secondary" onPress={() => router.push("/(protected)/address-create")} />
+            <DharmaButton title="Add New Address" variant="secondary" onPress={addAddress} />
           </View>
         ) : null}
       </View>

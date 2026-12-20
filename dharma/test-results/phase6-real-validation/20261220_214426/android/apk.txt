@@ -1,0 +1,4 @@
+3821942c7e801b6eef2d577a9e018a21092e9e39e3c4ecdc2fb34a4c365663e9 */c/dharma-android/app/android/app/build/outputs/apk/release/app-release.apk
+package: name='com.ravilad.dharmamobile' versionCode='1' versionName='0.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+native-code: 'arm64-v8a' 'x86_64'

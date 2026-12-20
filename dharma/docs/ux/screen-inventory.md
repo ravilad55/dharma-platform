@@ -144,6 +144,7 @@ The requirements name these additional customer screens without full wireframes.
 - API/data: Identity endpoints, session state, safe profile summary.
 - Actions/validation: Required approved credentials/verification; client schema plus server validation; rate-limit errors are safe.
 - States: Form loading/submission; invalid credentials; locked/rate-limited; success persists secure session; network retry preserves safe input.
+- Waiting for the session (implemented 2026-12-21, `mobile/src/features/session/SessionPending.tsx`): shown instead of Login when a stored session exists but the server cannot be reached. Try Again, automatic retries for about ten minutes, again when the app returns to the foreground, and Log Out. Login opens only when the server refuses the session.
 - Auth: Public. Authorization: registration creates customer only; login returns authorized subject.
 
 ### Addresses
@@ -239,3 +240,13 @@ Product Detail is implemented (2026-12-20) with what the API has: name, descript
 - Actions/validation: read, remove, preference updates; support submission and account actions require explicit policy.
 - States: Skeleton; per-section empty; retry; success confirmation without exposing technical errors.
 - Auth: Required. Authorization: own data; admin/support access is separate and server-policy controlled.
+
+## Orders, Profile and Saved Addresses as built (phases 4 and 5)
+
+- My Orders shows number, date, status and total. The order list of the API has no products and no status filter, so the cards name no products, and a chosen status makes the app load the remaining pages and filter them itself.
+- Order Details shows the status, when the order last changed, items, amounts and address. There is no timeline: the API does not return the status history. Photos come from the product catalogue; a product that no longer exists gets the placeholder.
+- Cancelling is offered only while an order is Pending, after a confirmation. The server decides; a refusal loads the real status. A status the app does not know is shown as "Status unavailable".
+- Profile shows only the name, because the API returns no phone number and no e-mail address. There are no settings, notifications or help.
+- Saved Addresses: list, add, edit, delete after a confirmation. All changes are blocked while the outcome of an order is open. Adding an address here does not change the address chosen for the checkout.
+- The default address has no switch to remove the default, because the customer would then have none.
+- Log out asks first, ends the session on the server and clears everything cached about the customer.

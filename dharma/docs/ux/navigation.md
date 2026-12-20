@@ -8,7 +8,7 @@ Use Expo Router with a public/auth route group and an authenticated route group.
 - Categories: `categories`, the product categories; a category opens `samagri`
 - Cart: `cart`, with the number of units as a badge
 - Orders: `orders`
-- Profile: `profile`, with orders, delivery address and log out
+- Profile: `profile`, with My Orders, Saved Addresses (`addresses/index`, `addresses/[addressId]` to edit, `address-create?from=addresses` to add), the account name and log out (after a confirmation)
 
 A product opens `samagri/[productId]` (since 2026-12-20) from every product card: Home, the product list, a category and "More from …" on another product. Only the id is passed on; the screen asks `GET /products/{id}` each time it opens. Back leads to where the customer came from. Opened directly by its id, the screen restores the session first, and Back leads to Home.
 

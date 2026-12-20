@@ -1,3 +1,5 @@
+import axios from "axios";
+
 import { useAuthStore } from "../store";
 import api, { clearAccessToken, setAccessToken } from "../../api/client";
 import * as storage from "../storage";
@@ -185,16 +187,17 @@ describe("Auth Store & Lifecycle", () => {
         sessionId: "session-456",
       });
 
-      (api.post as jest.Mock).mockResolvedValueOnce({ data: mockSession });
+      const refresh = jest.spyOn(axios, "post").mockResolvedValueOnce({ data: mockSession });
       (api.get as jest.Mock).mockResolvedValueOnce({ data: mockUser });
 
       const store = useAuthStore.getState();
       await store.bootstrap();
 
-      expect(api.post).toHaveBeenCalledWith("/auth/refresh", {
-        refreshToken: "valid-stored-refresh-token",
-        deviceId: "customer-mobile-device",
-      });
+      expect(refresh).toHaveBeenCalledWith(
+        expect.stringContaining("/auth/refresh"),
+        { refreshToken: "valid-stored-refresh-token", deviceId: "customer-mobile-device" },
+        expect.any(Object),
+      );
       expect(api.get).toHaveBeenCalledWith("/auth/me");
 
       const state = useAuthStore.getState();
@@ -203,14 +206,14 @@ describe("Auth Store & Lifecycle", () => {
       expect(state.user).toEqual(mockUser);
     });
 
-    it("clears storage and sets unauthenticated if bootstrap refresh fails", async () => {
+    it("clears storage and sets unauthenticated if the server refuses the refresh token", async () => {
       jest.spyOn(storage, "readRefreshMaterial").mockResolvedValueOnce({
         refreshToken: "expired-refresh-token",
         sessionId: "session-456",
       });
       const clearSpy = jest.spyOn(storage, "clearRefreshMaterial");
 
-      (api.post as jest.Mock).mockRejectedValueOnce(new Error("401 Unauthorized"));
+      jest.spyOn(axios, "post").mockRejectedValueOnce(Object.assign(new Error("401"), { isAxiosError: true, response: { status: 401, data: { code: "refresh_invalid" } } }));
 
       const store = useAuthStore.getState();
       await store.bootstrap();
@@ -239,7 +242,7 @@ describe("Auth Store & Lifecycle", () => {
       const store = useAuthStore.getState();
       await store.logout();
 
-      expect(api.post).toHaveBeenCalledWith("/auth/logout", { allSessions: false });
+      expect(api.post).toHaveBeenCalledWith("/auth/logout", { sessionId: mockUser.sessionId, allSessions: false });
       expect(clearAccessToken).toHaveBeenCalled();
       expect(clearSpy).toHaveBeenCalled();
 

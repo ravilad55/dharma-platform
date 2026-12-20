@@ -9,8 +9,8 @@ import { Platform } from "react-native";
  * 3. Default to http://localhost:5000/api/v1 for Web/Desktop
  */
 export function getApiBaseUrl(overrideUrl?: string): string {
-  const env = typeof process !== "undefined" ? process.env : undefined;
-  const envUrl = overrideUrl || env?.EXPO_PUBLIC_API_URL;
+  // Written out in full: Expo puts the value into a release build only where it finds exactly this expression.
+  const envUrl = overrideUrl || process.env.EXPO_PUBLIC_API_URL;
   if (envUrl) {
     return envUrl;
   }

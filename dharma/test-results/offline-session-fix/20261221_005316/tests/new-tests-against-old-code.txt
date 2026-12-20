@@ -1,0 +1,868 @@
+FAIL tests/auth/offline-session.test.tsx (7.38 s)
+  Restoring the session at the start of the app
+    √ online with a valid refresh token: signed in, and the new token is stored (22 ms)
+    × offline: the session stays stored and pending, and is restored when the server answers (36 ms)
+    × timeout: the session stays stored and pending, and is restored when the server answers (10 ms)
+    × server 503: the session stays stored and pending, and is restored when the server answers (6 ms)
+    × server 500: the session stays stored and pending, and is restored when the server answers (4 ms)
+    × too many requests: the session stays stored and pending, and is restored when the server answers (4 ms)
+    × another renewal is running: the session stays stored and pending, and is restored when the server answers (5 ms)
+    × 401 that does not come from the auth service: the session stays stored and pending, and is restored when the server answers (3 ms)
+    × page of a Wi-Fi login: the session stays stored and pending, and is restored when the server answers (4 ms)
+    × does not wait for an answer for ever (6 ms)
+    × restarts while offline keep the session every time (5 ms)
+    √ a refresh token that the server calls invalid ends the session (refresh_invalid) (3 ms)
+    √ a refresh token that the server calls revoked ends the session (session_revoked) (2 ms)
+    √ a refresh token that the server calls expired ends the session (session_revoked) (2 ms)
+    √ a refresh token that the server calls already used ends the session (refresh_reuse_detected) (4 ms)
+    × a token that is revoked while the app is offline ends the session after the reconnect, not before (2 ms)
+    × a failed request for the profile does not end the renewed session (2 ms)
+    × device storage that cannot be read for a moment does not end the session
+    × a renewed session keeps working if the new token cannot be stored (3 ms)
+  Renewal while the app is in use
+    × offline: the customer stays signed in, the request fails like any other without connection, and the next one works (8 ms)
+    × timeout: the customer stays signed in, the request fails like any other without connection, and the next one works (9 ms)
+    × 503: the customer stays signed in, the request fails like any other without connection, and the next one works (6 ms)
+    × 409: the customer stays signed in, the request fails like any other without connection, and the next one works (8 ms)
+    × many interruptions in a row: no request repeats itself, and the session survives (13 ms)
+    × simultaneous requests share one renewal, also when it fails (7 ms)
+    × the start page, a screen and a request at the same time share one renewal (7 ms)
+    × a 401 for the previous token that arrives after the renewal does not start another one (8 ms)
+    √ a revoked session still signs the customer out (5 ms)
+    × the server renewed the token but its answer was lost: the server ends the session at the next try, not the app (7 ms)
+  Logging out
+    √ online: the server ends the session (3 ms)
+    √ offline: the device forgets the session at once and stays signed out after the reconnect. The server was not told (4 ms)
+    × while the session is pending: forgets it, and ends it on the server if that can be reached by then (4 ms)
+    × a renewal that is still running cannot bring the session back (5 ms)
+    × a refusal of the previous session does not end the new one (4 ms)
+  An order whose outcome is open
+    × stays open while offline, also after a restart, and is finished with the same key after the reconnect (5 ms)
+    × the renewal fails during the repetition (offline): the attempt stays open (5 ms)
+    × the renewal fails during the repetition (409 refresh_concurrent): the attempt stays open (4 ms)
+    × the renewal fails during the repetition (400): the attempt stays open (4 ms)
+  What the customer sees
+    × offline start: no login page, and Home opens by itself soon after the connection is back (106 ms)
+    × a directly opened screen waits in the same way (13 ms)
+    √ a session that is refused after the reconnect leads to the login (15 ms)
+    × stops trying by itself after about ten minutes. Try Again still works (26 ms)
+    × does not try in the background, and tries at once when the customer comes back (22 ms)
+    × offers to log out, so that a session that never comes back does not block the app (12 ms)
+
+  ● Restoring the session at the start of the app › offline: the session stays stored and pending, and is restored when the server answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "onboardingCompleted": true,
+    -   "status": "sessionPending",
+    +   "status": "unauthenticated",
+        "user": null,
+      }
+
+      166 |     server.connection = connection;
+      167 |     await auth().bootstrap();
+    > 168 |     expect(auth()).toMatchObject({ status: "sessionPending", user: null, onboardingCompleted: true });
+          |                    ^
+      169 |     expectSessionKept();
+      170 |
+      171 |     server.connection = "online";
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:168:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › timeout: the session stays stored and pending, and is restored when the server answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "onboardingCompleted": true,
+    -   "status": "sessionPending",
+    +   "status": "unauthenticated",
+        "user": null,
+      }
+
+      166 |     server.connection = connection;
+      167 |     await auth().bootstrap();
+    > 168 |     expect(auth()).toMatchObject({ status: "sessionPending", user: null, onboardingCompleted: true });
+          |                    ^
+      169 |     expectSessionKept();
+      170 |
+      171 |     server.connection = "online";
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:168:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › server 503: the session stays stored and pending, and is restored when the server answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "onboardingCompleted": true,
+    -   "status": "sessionPending",
+    +   "status": "unauthenticated",
+        "user": null,
+      }
+
+      166 |     server.connection = connection;
+      167 |     await auth().bootstrap();
+    > 168 |     expect(auth()).toMatchObject({ status: "sessionPending", user: null, onboardingCompleted: true });
+          |                    ^
+      169 |     expectSessionKept();
+      170 |
+      171 |     server.connection = "online";
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:168:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › server 500: the session stays stored and pending, and is restored when the server answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "onboardingCompleted": true,
+    -   "status": "sessionPending",
+    +   "status": "unauthenticated",
+        "user": null,
+      }
+
+      166 |     server.connection = connection;
+      167 |     await auth().bootstrap();
+    > 168 |     expect(auth()).toMatchObject({ status: "sessionPending", user: null, onboardingCompleted: true });
+          |                    ^
+      169 |     expectSessionKept();
+      170 |
+      171 |     server.connection = "online";
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:168:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › too many requests: the session stays stored and pending, and is restored when the server answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "onboardingCompleted": true,
+    -   "status": "sessionPending",
+    +   "status": "unauthenticated",
+        "user": null,
+      }
+
+      166 |     server.connection = connection;
+      167 |     await auth().bootstrap();
+    > 168 |     expect(auth()).toMatchObject({ status: "sessionPending", user: null, onboardingCompleted: true });
+          |                    ^
+      169 |     expectSessionKept();
+      170 |
+      171 |     server.connection = "online";
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:168:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › another renewal is running: the session stays stored and pending, and is restored when the server answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "onboardingCompleted": true,
+    -   "status": "sessionPending",
+    +   "status": "unauthenticated",
+        "user": null,
+      }
+
+      166 |     server.connection = connection;
+      167 |     await auth().bootstrap();
+    > 168 |     expect(auth()).toMatchObject({ status: "sessionPending", user: null, onboardingCompleted: true });
+          |                    ^
+      169 |     expectSessionKept();
+      170 |
+      171 |     server.connection = "online";
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:168:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › 401 that does not come from the auth service: the session stays stored and pending, and is restored when the server answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "onboardingCompleted": true,
+    -   "status": "sessionPending",
+    +   "status": "unauthenticated",
+        "user": null,
+      }
+
+      166 |     server.connection = connection;
+      167 |     await auth().bootstrap();
+    > 168 |     expect(auth()).toMatchObject({ status: "sessionPending", user: null, onboardingCompleted: true });
+          |                    ^
+      169 |     expectSessionKept();
+      170 |
+      171 |     server.connection = "online";
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:168:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › page of a Wi-Fi login: the session stays stored and pending, and is restored when the server answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "onboardingCompleted": true,
+    -   "status": "sessionPending",
+    -   "user": null,
+    +   "status": "authenticated",
+    +   "user": "<html>",
+      }
+
+      166 |     server.connection = connection;
+      167 |     await auth().bootstrap();
+    > 168 |     expect(auth()).toMatchObject({ status: "sessionPending", user: null, onboardingCompleted: true });
+          |                    ^
+      169 |     expectSessionKept();
+      170 |
+      171 |     server.connection = "online";
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:168:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › does not wait for an answer for ever
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 30000
+    Received: 0
+
+      177 |   it("does not wait for an answer for ever", async () => {
+      178 |     await auth().bootstrap();
+    > 179 |     expect(sentTo("/auth/refresh")[0].timeout).toBe(30_000);
+          |                                                ^
+      180 |   });
+      181 |
+      182 |   it("restarts while offline keep the session every time", async () => {
+
+      at Object.toBe (tests/auth/offline-session.test.tsx:179:48)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › restarts while offline keep the session every time
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "sessionPending"
+    Received: "unauthenticated"
+
+      185 |       restartApp();
+      186 |       await auth().bootstrap();
+    > 187 |       expect(auth().status).toBe("sessionPending");
+          |                             ^
+      188 |     }
+      189 |     expectSessionKept();
+      190 |     server.connection = "online";
+
+      at Object.toBe (tests/auth/offline-session.test.tsx:187:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › a token that is revoked while the app is offline ends the session after the reconnect, not before
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "refresh-1"
+    Received: undefined
+
+      210 |     await auth().bootstrap();
+      211 |     server.session.active = false;
+    > 212 |     expect(stored()).toBe("refresh-1");
+          |                      ^
+      213 |     server.connection = "online";
+      214 |     await auth().bootstrap();
+      215 |     expectSignedOut();
+
+      at Object.toBe (tests/auth/offline-session.test.tsx:212:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › a failed request for the profile does not end the renewed session
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 7
+    + Received  + 2
+
+      Object {
+    -   "status": "authenticated",
+    -   "user": Object {
+    -     "displayName": "Asha",
+    -     "id": "customer-1",
+    -     "scope": "CUSTOMER",
+    -     "sessionId": "s-1",
+    -   },
+    +   "status": "unauthenticated",
+    +   "user": null,
+      }
+
+      220 |     server.connection = "offline";
+      221 |     await auth().bootstrap();
+    > 222 |     expect(auth()).toMatchObject({ status: "authenticated", user });
+          |                    ^
+      223 |     expectSessionKept("refresh-2");
+      224 |   });
+      225 |
+
+      at Object.toMatchObject (tests/auth/offline-session.test.tsx:222:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › device storage that cannot be read for a moment does not end the session
+
+    cannot read
+
+      17 |   isAvailableAsync: async () => true,
+      18 |   getItemAsync: async (key: string) => {
+    > 19 |     if (mockFault.read) throw new Error("cannot read");
+         |                               ^
+      20 |     return mockStorage.get(key) ?? null;
+      21 |   },
+      22 |   setItemAsync: async (key: string, value: string) => {
+
+      at Object.<anonymous> (tests/auth/offline-session.test.tsx:19:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as getItemAsync] (tests/auth/offline-session.test.tsx:18:15)
+      at getItemAsync (src/auth/storage.ts:71:35)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › a renewed session keeps working if the new token cannot be stored
+
+    cannot write
+
+      21 |   },
+      22 |   setItemAsync: async (key: string, value: string) => {
+    > 23 |     if (mockFault.write) throw new Error("cannot write");
+         |                                ^
+      24 |     mockStorage.set(key, value);
+      25 |   },
+      26 |   deleteItemAsync: async (key: string) => void mockStorage.delete(key),
+
+      at Object.<anonymous> (tests/auth/offline-session.test.tsx:23:32)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as setItemAsync] (tests/auth/offline-session.test.tsx:22:15)
+      at setItemAsync (src/auth/storage.ts:84:21)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Restoring the session at the start of the app › a renewed session keeps working if the new token cannot be stored
+
+    cannot write
+
+      21 |   },
+      22 |   setItemAsync: async (key: string, value: string) => {
+    > 23 |     if (mockFault.write) throw new Error("cannot write");
+         |                                ^
+      24 |     mockStorage.set(key, value);
+      25 |   },
+      26 |   deleteItemAsync: async (key: string) => void mockStorage.delete(key),
+
+      at Object.<anonymous> (tests/auth/offline-session.test.tsx:23:32)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as setItemAsync] (tests/auth/offline-session.test.tsx:22:15)
+      at setItemAsync (src/auth/storage.ts:43:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › offline: the customer stays signed in, the request fails like any other without connection, and the next one works
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "code": "ERR_NETWORK",
+    -   "message": "Network Error",
+    +   "code": "ERR_BAD_REQUEST",
+    +   "message": "Request failed with status code 401",
+      }
+
+      249 |       server.refreshFaults = [fault];
+      250 |       const error = await errorOf(api.get("/cart"));
+    > 251 |       expect(error).toMatchObject({ code: "ERR_NETWORK", message: "Network Error" });
+          |                     ^
+      252 |       expect(error?.response).toBeUndefined();
+      253 |       expect(auth()).toMatchObject({ status: "authenticated", user });
+      254 |       expectSessionKept("refresh-2");
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:251:21)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › timeout: the customer stays signed in, the request fails like any other without connection, and the next one works
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "code": "ERR_NETWORK",
+    -   "message": "Network Error",
+    +   "code": "ERR_BAD_REQUEST",
+    +   "message": "Request failed with status code 401",
+      }
+
+      249 |       server.refreshFaults = [fault];
+      250 |       const error = await errorOf(api.get("/cart"));
+    > 251 |       expect(error).toMatchObject({ code: "ERR_NETWORK", message: "Network Error" });
+          |                     ^
+      252 |       expect(error?.response).toBeUndefined();
+      253 |       expect(auth()).toMatchObject({ status: "authenticated", user });
+      254 |       expectSessionKept("refresh-2");
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:251:21)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › 503: the customer stays signed in, the request fails like any other without connection, and the next one works
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "code": "ERR_NETWORK",
+    -   "message": "Network Error",
+    +   "code": "ERR_BAD_REQUEST",
+    +   "message": "Request failed with status code 401",
+      }
+
+      249 |       server.refreshFaults = [fault];
+      250 |       const error = await errorOf(api.get("/cart"));
+    > 251 |       expect(error).toMatchObject({ code: "ERR_NETWORK", message: "Network Error" });
+          |                     ^
+      252 |       expect(error?.response).toBeUndefined();
+      253 |       expect(auth()).toMatchObject({ status: "authenticated", user });
+      254 |       expectSessionKept("refresh-2");
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:251:21)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › 409: the customer stays signed in, the request fails like any other without connection, and the next one works
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "code": "ERR_NETWORK",
+    -   "message": "Network Error",
+    +   "code": "ERR_BAD_REQUEST",
+    +   "message": "Request failed with status code 401",
+      }
+
+      249 |       server.refreshFaults = [fault];
+      250 |       const error = await errorOf(api.get("/cart"));
+    > 251 |       expect(error).toMatchObject({ code: "ERR_NETWORK", message: "Network Error" });
+          |                     ^
+      252 |       expect(error?.response).toBeUndefined();
+      253 |       expect(auth()).toMatchObject({ status: "authenticated", user });
+      254 |       expectSessionKept("refresh-2");
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:251:21)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › many interruptions in a row: no request repeats itself, and the session survives
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 6
+    Received length: 1
+    Received array:  [{"authorization": undefined, "body": {"deviceId": "customer-mobile-device", "refreshToken": "refresh-2"}, "key": undefined, "path": "/auth/refresh", "reached": false, "timeout": 0}]
+
+      265 |     server.refreshFaults = [...faults];
+      266 |     for (let i = 0; i < faults.length; i++) expect(await errorOf(api.get("/cart"))).not.toBeNull();
+    > 267 |     expect(sentTo("/auth/refresh")).toHaveLength(faults.length);
+          |                                     ^
+      268 |     expect(sentTo("/cart")).toHaveLength(faults.length);
+      269 |     expectSessionKept("refresh-2");
+      270 |     expect((await api.get("/cart")).status).toBe(200);
+
+      at Object.toHaveLength (tests/auth/offline-session.test.tsx:267:37)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › simultaneous requests share one renewal, also when it fails
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      277 |     server.refreshFaults = ["offline"];
+      278 |     const failed = await Promise.all(["/cart", "/orders/1", "/addresses"].map((path) => errorOf(api.get(path))));
+    > 279 |     expect(failed.every((error) => error?.code === "ERR_NETWORK")).toBe(true);
+          |                                                                    ^
+      280 |     expect(sentTo("/auth/refresh")).toHaveLength(1);
+      281 |
+      282 |     const ok = await Promise.all(["/cart", "/orders/1", "/addresses"].map((path) => api.get(path)));
+
+      at Object.toBe (tests/auth/offline-session.test.tsx:279:68)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › the start page, a screen and a request at the same time share one renewal
+
+    AxiosError: Request failed with status code 401
+
+       96 |   if (connection === "answerLost") throw new AxiosError("Network Error", "ERR_NETWORK", config);
+       97 |   const response = { data: result.data, status: result.status, statusText: "", headers: {}, config };
+    >  98 |   if (result.status >= 400) throw new AxiosError(`Request failed with status code ${result.status}`, "ERR_BAD_REQUEST", config, null, response);
+          |                                   ^
+       99 |   return response;
+      100 | }
+      101 |
+
+      at tests/auth/offline-session.test.tsx:98:35
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › a 401 for the previous token that arrives after the renewal does not start another one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"authorization": undefined, "body": {"deviceId": "customer-mobile-device", "refreshToken": "refresh-2"}, "key": undefined, "path": "/auth/refresh", "reached": true, "timeout": 0}, {"authorization": undefined, "body": {"deviceId": "customer-mobile-device", "refreshToken": "refresh-3"}, "key": undefined, "path": "/auth/refresh", "reached": true, "timeout": 0}]
+
+      308 |     });
+      309 |     expect((await late).status).toBe(200);
+    > 310 |     expect(sentTo("/auth/refresh")).toHaveLength(1);
+          |                                     ^
+      311 |   });
+      312 |
+      313 |   it("a revoked session still signs the customer out", async () => {
+
+      at Object.toHaveLength (tests/auth/offline-session.test.tsx:310:37)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Renewal while the app is in use › the server renewed the token but its answer was lost: the server ends the session at the next try, not the app
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "authenticated"
+    Received: "unauthenticated"
+
+      323 |     server.refreshFaults = ["answerLost"];
+      324 |     await errorOf(api.get("/cart"));
+    > 325 |     expect(auth().status).toBe("authenticated");
+          |                           ^
+      326 |     expect(stored()).toBe("refresh-2");
+      327 |     await errorOf(api.get("/cart"));
+      328 |     expectSignedOut();
+
+      at Object.toBe (tests/auth/offline-session.test.tsx:325:27)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Logging out › while the session is pending: forgets it, and ends it on the server if that can be reached by then
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+        "allSessions": false,
+    -   "sessionId": "s-1",
+      }
+
+      357 |     await auth().logout();
+      358 |     expectSignedOut();
+    > 359 |     expect(sentTo("/auth/logout").at(-1)?.body).toEqual({ sessionId: "s-1", allSessions: false });
+          |                                                 ^
+      360 |     expect(server.session.active).toBe(false);
+      361 |   });
+      362 |
+
+      at Object.toEqual (tests/auth/offline-session.test.tsx:359:49)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Logging out › a renewal that is still running cannot bring the session back
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      373 |     server.session.active = true;
+      374 |     release();
+    > 375 |     expect(await request).not.toBeNull();
+          |                               ^
+      376 |     expectSignedOut();
+      377 |   });
+      378 |
+
+      at Object.toBeNull (tests/auth/offline-session.test.tsx:375:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Logging out › a refusal of the previous session does not end the new one
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "authenticated"
+    Received: "unauthenticated"
+
+      390 |     release();
+      391 |     await request;
+    > 392 |     expect(auth().status).toBe("authenticated");
+          |                           ^
+      393 |     expect(stored()).toBe("refresh-new");
+      394 |   });
+      395 | });
+
+      at Object.toBe (tests/auth/offline-session.test.tsx:392:27)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● An order whose outcome is open › stays open while offline, also after a restart, and is finished with the same key after the reconnect
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "sessionPending"
+    Received: "unauthenticated"
+
+      412 |     restartApp();
+      413 |     await auth().bootstrap();
+    > 414 |     expect(auth().status).toBe("sessionPending");
+          |                           ^
+      415 |     expect(record()).toBeDefined();
+      416 |
+      417 |     server.connection = "online";
+
+      at Object.toBe (tests/auth/offline-session.test.tsx:414:27)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● An order whose outcome is open › the renewal fails during the repetition (offline): the attempt stays open
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "kind": "failed",
+    +   "kind": "ignored",
+      }
+
+      434 |     expireAccessToken();
+      435 |     server.refreshFaults = [fault];
+    > 436 |     expect(await checkout().submit(user.id, null)).toMatchObject({ kind: "failed" });
+          |                                                    ^
+      437 |     expect(checkout().attempt?.idempotencyKey).toBe("key-1");
+      438 |     expect(record()).toContain("key-1");
+      439 |     expect(auth().status).toBe("authenticated");
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:436:52)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● An order whose outcome is open › the renewal fails during the repetition (409 refresh_concurrent): the attempt stays open
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "kind": "failed",
+    +   "kind": "ignored",
+      }
+
+      434 |     expireAccessToken();
+      435 |     server.refreshFaults = [fault];
+    > 436 |     expect(await checkout().submit(user.id, null)).toMatchObject({ kind: "failed" });
+          |                                                    ^
+      437 |     expect(checkout().attempt?.idempotencyKey).toBe("key-1");
+      438 |     expect(record()).toContain("key-1");
+      439 |     expect(auth().status).toBe("authenticated");
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:436:52)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● An order whose outcome is open › the renewal fails during the repetition (400): the attempt stays open
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "kind": "failed",
+    +   "kind": "ignored",
+      }
+
+      434 |     expireAccessToken();
+      435 |     server.refreshFaults = [fault];
+    > 436 |     expect(await checkout().submit(user.id, null)).toMatchObject({ kind: "failed" });
+          |                                                    ^
+      437 |     expect(checkout().attempt?.idempotencyKey).toBe("key-1");
+      438 |     expect(record()).toContain("key-1");
+      439 |     expect(auth().status).toBe("authenticated");
+
+      at toMatchObject (tests/auth/offline-session.test.tsx:436:52)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● What the customer sees › offline start: no login page, and Home opens by itself soon after the connection is back
+
+    Unable to find an element with testID: session-pending
+
+    [36m<Text>[39m
+      [0mredirect /(public)/login[0m
+    [36m</Text>[39m
+
+      462 |     const screen = await render(<Index />);
+      463 |     await pass(0);
+    > 464 |     expect(screen.getByTestId("session-pending")).toBeTruthy();
+          |                   ^
+      465 |     expect(screen.queryByText(/redirect/)).toBeNull();
+      466 |     server.connection = "online";
+      467 |     await pass(3_000);
+
+      at Object.getByTestId (tests/auth/offline-session.test.tsx:464:19)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● What the customer sees › a directly opened screen waits in the same way
+
+    Unable to find an element with testID: session-pending
+
+    [36m<Text>[39m
+      [0mredirect /(public)/login[0m
+    [36m</Text>[39m
+
+      473 |     const screen = await render(<QueryClientProvider client={new QueryClient()}><ProtectedLayout /></QueryClientProvider>);
+      474 |     await pass(0);
+    > 475 |     expect(screen.getByTestId("session-pending")).toBeTruthy();
+          |                   ^
+      476 |     server.connection = "online";
+      477 |     await fireEvent.press(screen.getByTestId("session-retry"));
+      478 |     await pass(0);
+
+      at Object.getByTestId (tests/auth/offline-session.test.tsx:475:19)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● What the customer sees › stops trying by itself after about ten minutes. Try Again still works
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 25
+    Received: 1
+
+      496 |     for (let i = 0; i < 15 * 12; i++) await pass(5_000);
+      497 |     const total = sentTo("/auth/refresh").length;
+    > 498 |     expect(total).toBe(25);
+          |                   ^
+      499 |     for (let i = 0; i < 60; i++) await pass(60_000);
+      500 |     expect(sentTo("/auth/refresh")).toHaveLength(total);
+      501 |     expectSessionKept();
+
+      at Object.toBe (tests/auth/offline-session.test.tsx:498:19)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● What the customer sees › does not try in the background, and tries at once when the customer comes back
+
+    Unable to find an element with text: redirect /(protected)/home
+
+    [36m<Text>[39m
+      [0mredirect /(public)/login[0m
+    [36m</Text>[39m
+
+      518 |     server.connection = "online";
+      519 |     await change("active");
+    > 520 |     expect(screen.getByText("redirect /(protected)/home")).toBeTruthy();
+          |                   ^
+      521 |     expect(sentTo("/auth/refresh")).toHaveLength(before + 1);
+      522 |   });
+      523 |
+
+      at Object.getByText (tests/auth/offline-session.test.tsx:520:19)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● What the customer sees › offers to log out, so that a session that never comes back does not block the app
+
+    Unable to find an element with testID: logout
+
+    [36m<Text>[39m
+      [0mredirect /(public)/login[0m
+    [36m</Text>[39m
+
+      526 |     const screen = await render(<Index />);
+      527 |     await pass(0);
+    > 528 |     await fireEvent.press(screen.getByTestId("logout"));
+          |                                  ^
+      529 |     expect(stored()).toBe("refresh-1");
+      530 |     await fireEvent.press(screen.getByTestId("logout-confirm"));
+      531 |     await pass(0);
+
+      at Object.getByTestId (tests/auth/offline-session.test.tsx:528:34)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       35 failed, 9 passed, 44 total
+Snapshots:   0 total
+Time:        8.17 s, estimated 10 s
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

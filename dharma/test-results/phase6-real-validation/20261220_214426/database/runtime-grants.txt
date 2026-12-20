@@ -1,0 +1,37 @@
++------------------------------------------+---------+
+| runtime_user                             | removed |
++------------------------------------------+---------+
+| 'dharma_p6_20261220_214811'@'172.19.0.1' | nothing |
++------------------------------------------+---------+
+GRANT USAGE ON *.* TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT SELECT ON `dharma\\_it\\_p6e2e\\_20261220\\_214811`.* TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_p6e2e_20261220_214811`.`admin_audit_events` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_p6e2e_20261220_214811`.`auth_audit_events` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`booking_slots` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`cart_items` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`carts` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`customer_addresses` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`customer_profiles` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`inbox_messages` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`inventory_items` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_p6e2e_20261220_214811`.`inventory_movements` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_p6e2e_20261220_214811`.`inventory_reservations` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_p6e2e_20261220_214811`.`inventory_stock_counts` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_p6e2e_20261220_214811`.`order_action_requests` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`order_addresses` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_p6e2e_20261220_214811`.`order_idempotency_records` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`order_items` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_p6e2e_20261220_214811`.`order_status_history` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`orders` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`otp_challenges` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`outbox_messages` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`pandit_services` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`pandits` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`pooja_shops` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`product_categories` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`products` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`refresh_token_nodes` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`roles` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`sessions` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`user_roles` TO `dharma_p6_20261220_214811`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_p6e2e_20261220_214811`.`users` TO `dharma_p6_20261220_214811`@`172.19.0.1`

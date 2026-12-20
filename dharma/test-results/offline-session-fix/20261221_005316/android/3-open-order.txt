@@ -1,0 +1,7 @@
+ok    answer of the order lost: one order on the server, outcome open in the app
+ok    offline restart with an open order: waiting page
+ok    after the reconnect the open order is still known, nothing was sent by itself
+ok    the renewal fails during the repetition: the order stays open, no login
+ok    finished with the same key: one order  [4 requests, 1 key]
+
+5 passed, 0 failed

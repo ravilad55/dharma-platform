@@ -1,0 +1,8 @@
+Cleanup 2026-12-21 00:25:19
+server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+before: database 1, account 1, connections 0
+dropped database dharma_it_p6e2e_20261220_214811
+dropped account dharma_p6_20261220_214811@172.19.0.1
+after: database 0, account 0, routines 0, leftover grants 0
+protected state before and after: identical
+test Redis 6380 after the run: 0 keys; own APIs (5095, 5096) and proxy (5097) stopped; emulator and adb stopped; Docker containers left running

@@ -1,0 +1,5 @@
+ok    adding without a connection reports an error and adds nothing  [Unable to connect to Dharma server. Please check your network connection.]
+ok    a lost answer is not repeated by itself: one request, one unit  [3 -> 4]
+ok    the cart shows the state of the server  [4]
+
+3 passed, 0 failed

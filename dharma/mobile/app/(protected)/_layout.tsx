@@ -5,6 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useAuthStore } from "../../src/auth/store";
 import { colors } from "../../src/design-system";
+import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
+import { SessionPending } from "../../src/features/session/SessionPending";
 
 /** Tabs change without the sliding animation of a deeper screen. */
 const tabScreens = ["home", "categories", "orders/index", "profile"];
@@ -18,7 +20,9 @@ export default function ProtectedLayout() {
 
   // Cart, addresses and orders belong to the customer who signed out. The next one must not see them, not even for a moment.
   useEffect(() => {
-    if (signedOut) queryClient.clear();
+    if (!signedOut) return;
+    queryClient.clear();
+    useOrderReviewStore.getState().setSelectedAddressId(null);
   }, [signedOut, queryClient]);
 
   // A screen that was opened directly, without the start page that normally restores the session. Its requests must wait for it.
@@ -33,6 +37,7 @@ export default function ProtectedLayout() {
       </View>
     );
   }
+  if (status === "sessionPending") return <SessionPending />;
   if (signedOut) return <Redirect href="/(public)/login" />;
   return (
     <Stack screenOptions={{ headerShown: false }}>

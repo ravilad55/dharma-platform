@@ -1,0 +1,17 @@
+Android toolchain used in Phase 6 (all in C:\dharma-android, outside the repository)
+No system or user environment variable was changed; no administrator rights were used.
+
+JDK: IMPLEMENTOR="Eclipse Adoptium" JAVA_RUNTIME_VERSION="17.0.21.1+2" 
+sdk/platforms/android-36 revision 2
+sdk/build-tools/36.0.0 revision 36.0.0
+sdk/build-tools/35.0.0 revision 35.0.0
+sdk/ndk/27.1.12297006 revision 27.1.12297006
+sdk/cmake/3.22.1 revision 3.22.1
+sdk/platform-tools revision 37.0.3
+sdk/emulator revision 37.3.10
+sdk/system-images/android-36/google_apis/x86_64 revision 7
+Licence files present: android-googletv-license android-googlexr-license android-sdk-arm-dbt-license android-sdk-license android-sdk-preview-license google-gdk-license microxr-sysimage-license mips-android-sysimage-license 
+Approved were the licences for required components. The install step accepted all licences the SDK manager offered, so some for components that were not installed (Google TV, XR, MIPS, Glass) are included.
+Gradle 9.3.1 (cache in gradle), Node v24.21.0, AVD user/avd/dharma_p6
+Build copy of the mobile app: app (native project generated there, not in the repository)
+The older Android SDK in Program Files was not changed.

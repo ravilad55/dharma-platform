@@ -11,7 +11,9 @@ import { createdOrderKey } from "../../src/features/orders/createdOrder";
 import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
+let mockParams: object = {};
 jest.mock("expo-router", () => ({
+  useLocalSearchParams: () => mockParams,
   router: {
     push: (...args: unknown[]) => mockRouter.push(...args),
     replace: (...args: unknown[]) => mockRouter.replace(...args),
@@ -68,6 +70,7 @@ beforeEach(() => {
   jest.resetAllMocks();
   mockStorage.clear();
   mockKeys = 0;
+  mockParams = {};
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   restart();
   useAuthStore.setState({ status: "authenticated", user: { id: "customer-1", scope: "CUSTOMER", sessionId: "s" } });

@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import OrdersScreen from "../../app/(protected)/orders/index";
@@ -127,7 +127,7 @@ describe("Orders screens", () => {
 
     expect(screen.getByText("Order #DHM-20260915-0001")).toBeTruthy();
     expect(screen.getByText("15 Sep 2026")).toBeTruthy();
-    expect(screen.getByText("Pending")).toBeTruthy();
+    expect(within(screen.getByTestId("order-card-order-1")).getByText("Pending")).toBeTruthy();
     expect(screen.getByText("₹798.00")).toBeTruthy();
   });
 

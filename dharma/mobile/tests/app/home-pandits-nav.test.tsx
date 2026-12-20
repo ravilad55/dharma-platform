@@ -1,7 +1,7 @@
 import React from "react";
 import { existsSync } from "fs";
 import { join } from "path";
-import { act, fireEvent, render, renderHook, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, renderHook, waitFor, within } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import ProtectedLayout from "../../app/(protected)/_layout";
@@ -10,6 +10,7 @@ import ProfileScreen from "../../app/(protected)/profile";
 import SamagriScreen from "../../app/(protected)/samagri";
 import { useAuthStore } from "../../src/auth/store";
 import { useCheckoutStore } from "../../src/features/orders/checkoutStore";
+import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
 import { useTabNavigation } from "../../src/hooks/useTabNavigation";
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), navigate: jest.fn(), dismissTo: jest.fn() };
@@ -120,9 +121,18 @@ describe("Profile", () => {
     const logout = jest.fn().mockResolvedValue(undefined);
     useAuthStore.setState({ logout });
     const screen = await show(<ProfileScreen />);
-    expect(screen.getByText("Ravi")).toBeTruthy();
-    expect(logout).not.toHaveBeenCalled();
+    expect(within(screen.getByTestId("profile-name")).getByText("Ravi")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("logout"));
+    await fireEvent.press(screen.getByTestId("logout-stay"));
+    expect(screen.queryByTestId("logout-question")).toBeNull();
+    await fireEvent.press(screen.getByTestId("logout"));
+    expect(logout).not.toHaveBeenCalled();
+    // Two taps before the button is drawn as busy.
+    const confirm = screen.getByTestId("logout-confirm");
+    await act(async () => {
+      confirm.props.onClick({ stopPropagation: jest.fn() });
+      confirm.props.onClick({ stopPropagation: jest.fn() });
+    });
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/(public)/login"));
     expect(logout).toHaveBeenCalledTimes(1);
   });
@@ -130,7 +140,20 @@ describe("Profile", () => {
   it("leaves nothing of the customer for the next one", async () => {
     await show(<ProtectedLayout />);
     queryClient.setQueryData(["cart"], { itemCount: 3 });
+    useOrderReviewStore.getState().setSelectedAddressId("home");
     await act(async () => useAuthStore.setState({ status: "unauthenticated", user: null }));
     await waitFor(() => expect(queryClient.getQueryData(["cart"])).toBeUndefined());
+    expect(useOrderReviewStore.getState().selectedAddressId).toBeNull();
+  });
+
+  it("leads to the orders and the saved addresses, and invents no details", async () => {
+    useAuthStore.setState({ user: { id: "customer-1", scope: "CUSTOMER", sessionId: "s" } });
+    const screen = await show(<ProfileScreen />);
+    expect(screen.getByTestId("profile-name").props.accessibilityLabel).toBe("Name: Not provided");
+    for (const absent of [/phone/i, /e-?mail/i, /notification/i]) expect(screen.queryByText(absent)).toBeNull();
+    await fireEvent.press(screen.getByLabelText("My Orders"));
+    expect(mockRouter.replace).toHaveBeenCalledWith("/(protected)/orders");
+    await fireEvent.press(screen.getByLabelText("Saved Addresses"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/(protected)/addresses");
   });
 });

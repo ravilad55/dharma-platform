@@ -1,0 +1,9 @@
+ok    keyboard open on login
+ok    a wrong code does not log in
+ok    a tap on the boxes opens the keyboard again
+ok    login with the code of the server
+ok    tab bar is above the system bar  [[0, 2191, 216, 2328]]
+ok    content starts below the status bar  [172 >= 136]
+ok    the session survives closing and starting the app
+
+7 passed, 0 failed

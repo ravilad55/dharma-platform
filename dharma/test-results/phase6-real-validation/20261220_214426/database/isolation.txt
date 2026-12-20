@@ -1,0 +1,12 @@
+ALLOWED  SELECT @@server_uuid  ->  d6dc0ba2-f774-11f1-8877-26da3485ed0e
+ALLOWED  SELECT DATABASE()  ->  dharma_it_p6e2e_20261220_214811
+ALLOWED  SELECT CURRENT_USER()  ->  dharma_p6_20261220_214811@172.19.0.1
+ALLOWED  SHOW DATABASES  ->  dharma_it_p6e2e_20261220_214811, information_schema, performance_schema
+ALLOWED  SELECT COUNT(*) FROM products  ->  5
+REFUSED  SELECT COUNT(*) FROM dharma_it_devcopy_20261216_153521.users  ->  1142 SELECT command denied to user 'dharma_p6_20261220_214811'@'172.19.0.1' for table 'users'
+REFUSED  SELECT COUNT(*) FROM mysql.user  ->  1142 SELECT command denied to user 'dharma_p6_20261220_214811'@'172.19.0.1' for table 'user'
+REFUSED  CREATE TABLE p6_probe (id INT)  ->  1142 CREATE command denied to user 'dharma_p6_20261220_214811'@'172.19.0.1' for table 'p6_probe'
+REFUSED  ALTER TABLE products ADD p6_probe INT  ->  1142 ALTER command denied to user 'dharma_p6_20261220_214811'@'172.19.0.1' for table 'products'
+REFUSED  UPDATE order_status_history SET order_id = order_id  ->  1142 UPDATE command denied to user 'dharma_p6_20261220_214811'@'172.19.0.1' for table 'order_status_history'
+REFUSED  DELETE FROM inventory_movements  ->  1142 DELETE command denied to user 'dharma_p6_20261220_214811'@'172.19.0.1' for table 'inventory_movements'
+REFUSED  CREATE DATABASE dharma_p6_probe  ->  1044 Access denied for user 'dharma_p6_20261220_214811'@'172.19.0.1' to database 'dharma_p6_probe'

@@ -1,0 +1,60 @@
+ok    no orders: controls at least 44 x 44 and named
+ok    orders can be loaded again after an error
+ok    orders: controls at least 44 x 44 and named
+ok    an unknown status is shown without a claim
+ok    the filter finds an order on the last page
+ok    order details: controls at least 44 x 44 and named
+ok    no tracking, payment or delivery date is claimed
+ok    cancel question: controls at least 44 x 44 and named
+ok    Keep Order sends nothing
+ok    a double click cancels once
+ok    the list shows the new status
+ok    confirmed meanwhile: the new status is shown and cancelling is over
+ok    a lost answer ends with the real status
+ok    15-details-completed: cannot be cancelled
+ok    16-details-ready: cannot be cancelled
+ok    17-details-unknown-status: cannot be cancelled
+ok    18-details-product-gone: cannot be cancelled
+ok    profile: controls at least 44 x 44 and named
+ok    saved addresses: controls at least 44 x 44 and named
+ok    a lost answer and a double click add one address
+ok    edit address: controls at least 44 x 44 and named
+ok    editing changes the one address
+ok    delete question: controls at least 44 x 44 and named
+ok    deleting removes the one address
+ok    addresses cannot be changed while an order is open
+ok    log out question: controls at least 44 x 44 and named
+ok    Stay Logged In sends nothing
+ok    log out is sent once and the session is gone
+ok    back after log out shows nothing of the customer
+ok    320x568 orders: nothing outside the screen
+ok    320x568 order-details: nothing outside the screen
+ok    320x568 profile: nothing outside the screen
+ok    320x568 addresses: nothing outside the screen
+ok    320x568 address-edit: nothing outside the screen
+ok    360x740 orders: nothing outside the screen
+ok    360x740 order-details: nothing outside the screen
+ok    360x740 profile: nothing outside the screen
+ok    360x740 addresses: nothing outside the screen
+ok    360x740 address-edit: nothing outside the screen
+ok    430x932 orders: nothing outside the screen
+ok    430x932 order-details: nothing outside the screen
+ok    430x932 profile: nothing outside the screen
+ok    430x932 addresses: nothing outside the screen
+ok    430x932 address-edit: nothing outside the screen
+ok    820x1180 orders: nothing outside the screen
+ok    820x1180 order-details: nothing outside the screen
+ok    820x1180 profile: nothing outside the screen
+ok    820x1180 addresses: nothing outside the screen
+ok    820x1180 address-edit: nothing outside the screen
+ok    844x390 orders: nothing outside the screen
+ok    844x390 order-details: nothing outside the screen
+ok    844x390 profile: nothing outside the screen
+ok    844x390 addresses: nothing outside the screen
+ok    844x390 address-edit: nothing outside the screen
+ok    large text orders: inside buttons and screen
+ok    large text order-details: inside buttons and screen
+ok    large text profile: inside buttons and screen
+ok    large text addresses: inside buttons and screen
+ok    large text address-edit: inside buttons and screen
+[]

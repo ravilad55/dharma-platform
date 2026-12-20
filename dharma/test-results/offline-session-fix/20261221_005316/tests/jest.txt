@@ -1,0 +1,651 @@
+PASS tests/app/home-pandits-nav.test.tsx
+  bottom tabs
+    √ keep Home below the other tabs (11 ms)
+    √ the pandit route index still exists (1 ms)
+    √ the pandit route [panditId] still exists (1 ms)
+    √ the pandit route select-date still exists
+    √ the pandit route available-times still exists (1 ms)
+    √ the pandit route service-selected still exists
+    √ the pandit route time-selected still exists (1 ms)
+  Categories
+    √ shows the categories of the backend and opens one (552 ms)
+    √ can be loaded again after an error, and says when there are none (115 ms)
+  product list
+    √ starts with the category or the search it was opened with (151 ms)
+    √ offers no made-up categories if the real ones cannot be loaded (16 ms)
+  Profile
+    √ does not log out until asked to (21 ms)
+    √ leaves nothing of the customer for the next one (1 ms)
+    √ leads to the orders and the saved addresses, and invents no details (17 ms)
+
+PASS tests/auth/offline-session.test.tsx
+  Restoring the session at the start of the app
+    √ online with a valid refresh token: signed in, and the new token is stored (4 ms)
+    √ offline: the session stays stored and pending, and is restored when the server answers (3 ms)
+    √ timeout: the session stays stored and pending, and is restored when the server answers (2 ms)
+    √ server 503: the session stays stored and pending, and is restored when the server answers (2 ms)
+    √ server 500: the session stays stored and pending, and is restored when the server answers (2 ms)
+    √ too many requests: the session stays stored and pending, and is restored when the server answers (1 ms)
+    √ another renewal is running: the session stays stored and pending, and is restored when the server answers (2 ms)
+    √ 401 that does not come from the auth service: the session stays stored and pending, and is restored when the server answers (1 ms)
+    √ page of a Wi-Fi login: the session stays stored and pending, and is restored when the server answers (1 ms)
+    √ does not wait for an answer for ever (1 ms)
+    √ restarts while offline keep the session every time (2 ms)
+    √ a refresh token that the server calls invalid ends the session (refresh_invalid) (1 ms)
+    √ a refresh token that the server calls revoked ends the session (session_revoked)
+    √ a refresh token that the server calls expired ends the session (session_revoked) (1 ms)
+    √ a refresh token that the server calls already used ends the session (refresh_reuse_detected) (1 ms)
+    √ a token that is revoked while the app is offline ends the session after the reconnect, not before (1 ms)
+    √ a failed request for the profile does not end the renewed session (1 ms)
+    √ device storage that cannot be read for a moment does not end the session (1 ms)
+    √ a renewed session keeps working if the new token cannot be stored (1 ms)
+  Renewal while the app is in use
+    √ offline: the customer stays signed in, the request fails like any other without connection, and the next one works (2 ms)
+    √ timeout: the customer stays signed in, the request fails like any other without connection, and the next one works (2 ms)
+    √ 503: the customer stays signed in, the request fails like any other without connection, and the next one works (2 ms)
+    √ 409: the customer stays signed in, the request fails like any other without connection, and the next one works (2 ms)
+    √ many interruptions in a row: no request repeats itself, and the session survives (3 ms)
+    √ simultaneous requests share one renewal, also when it fails (3 ms)
+    √ the start page, a screen and a request at the same time share one renewal (2 ms)
+    √ a 401 for the previous token that arrives after the renewal does not start another one (1 ms)
+    √ a revoked session still signs the customer out (2 ms)
+    √ the server renewed the token but its answer was lost: the server ends the session at the next try, not the app (1 ms)
+  Logging out
+    √ online: the server ends the session (1 ms)
+    √ offline: the device forgets the session at once and stays signed out after the reconnect. The server was not told (1 ms)
+    √ while the session is pending: forgets it, and ends it on the server if that can be reached by then (2 ms)
+    √ a renewal that is still running cannot bring the session back (1 ms)
+    √ a refusal of the previous session does not end the new one (1 ms)
+  An order whose outcome is open
+    √ stays open while offline, also after a restart, and is finished with the same key after the reconnect (3 ms)
+    √ the renewal fails during the repetition (offline): the attempt stays open (8 ms)
+    √ the renewal fails during the repetition (409 refresh_concurrent): the attempt stays open (2 ms)
+    √ the renewal fails during the repetition (400): the attempt stays open (2 ms)
+  What the customer sees
+    √ offline start: no login page, and Home opens by itself soon after the connection is back (91 ms)
+    √ a directly opened screen waits in the same way (8 ms)
+    √ a session that is refused after the reconnect leads to the login (5 ms)
+    √ stops trying by itself after about ten minutes. Try Again still works (65 ms)
+    √ does not try in the background, and tries at once when the customer comes back (8 ms)
+    √ offers to log out, so that a session that never comes back does not block the app (7 ms)
+
+PASS tests/app/cart-changes.test.tsx
+  what the cart shows
+    √ has the server's shop, count, line totals, fees and total, and calculates nothing (136 ms)
+    √ leads to the checkout and back to the shop (57 ms)
+    √ offers the shop, and no checkout, while it is empty (75 ms)
+    √ shows that it is loading, and can be loaded again after a failure (148 ms)
+    √ keeps the products on the screen, and says so, if only the update failed (83 ms)
+  changing the cart
+    √ sends the new quantity and shows the cart that the server answers (134 ms)
+    √ does not go below one; a product is taken out with its own button (130 ms)
+    √ has no upper limit of its own (86 ms)
+    √ blocks every other change and the checkout until the server has answered (197 ms)
+    √ sends one request for changes in the same moment, whichever buttons they come from (3 ms)
+    √ loads the cart again if it is not known whether the change was saved (131 ms)
+    √ does not let an older cart replace the answer to a change (167 ms)
+    √ explains the rule of one shop if the server refuses because of it (135 ms)
+  accepting a price
+    √ loads the cart again after an unclear answer, and does not repeat the acceptance by itself (131 ms)
+    √ is needed again if the price changes after it was accepted (202 ms)
+
+PASS tests/app/checkout-screens.test.tsx
+  review screen with an open order
+    √ after a restart, shows its address without a way to change it and repeats it (129 ms)
+    √ can finish it although the cart is already empty (26 ms)
+    √ locks the address as soon as the outcome is unknown (35 ms)
+    √ offers to check again if the device cannot read it, and does not order before (24 ms)
+  giving up on the review screen
+    √ asks first, then cancels the order and opens it (25 ms)
+    √ frees cart and address if there was no order (26 ms)
+    √ keeps everything locked while the server cannot be reached (34 ms)
+  refusals on the review screen
+    √ names the reason and marks the product that is short (49 ms)
+    √ opens the orders when the key was already used (32 ms)
+    √ loads the addresses again when the address is gone (37 ms)
+  cart changes
+    √ are not possible on the cart screen while an order is open (36 ms)
+    √ are not possible on the shop screen while an order is open (17 ms)
+    √ work without an open order, and a shortage mark goes away once the quantity fits (140 ms)
+    √ that the server refuses show the reason and load the cart again (135 ms)
+
+PASS tests/app/home.test.tsx
+  Home: header
+    √ greets the customer and shows the city of the delivery address (173 ms)
+    √ falls back to Devotee, and asks for an address if there is none (44 ms)
+    √ invents no notifications (56 ms)
+    √ does NOT display internal debug details (Account Scope, User ID, Session ID) (40 ms)
+    √ redirects to login when user is unauthenticated (2 ms)
+  Home: finding products
+    √ searches products, and does nothing for an empty text (84 ms)
+    √ suggests the matching category of the backend (65 ms)
+    √ opens the list from the banner, a category and View All (41 ms)
+    √ shows daily products by their category, and a festival section only for festival products (93 ms)
+  Home: cart
+    √ adds, changes and removes a product through the cart API and shows the server's count (166 ms)
+    √ explains a refusal (83 ms)
+    √ offers no purchase of an unavailable product (15 ms)
+    √ changes neither cart nor address while an order is open (17 ms)
+  Home: states
+    √ shows placeholders while loading (11 ms)
+    √ recovers from an error without hiding what did load (89 ms)
+    √ says when the shop is empty (12 ms)
+
+PASS tests/app/checkout-flow.test.tsx
+  placing the order
+    √ shows the server's amounts and keeps the answer for the confirmation (135 ms)
+    √ stores the key before it sends the request (34 ms)
+    √ cannot be repeated between the answer and the next screen, also if the new cart does not load (33 ms)
+    √ after a timeout and a restart, repeats with the same key and address and creates no second order (64 ms)
+    √ after a lost connection and a restart, repeats with the same key and address and creates no second order (71 ms)
+    √ after a server error and a restart, repeats with the same key and address and creates no second order (60 ms)
+    √ keeps the open attempt when the customer leaves the screen before the answer (23 ms)
+    √ opens the cancelled order, never the confirmation, after Cancel This Order (30 ms)
+  choosing the address
+    √ marks the address that would be used, and takes another one (27 ms)
+    √ is not possible while the outcome of an order is open; its address stays marked (4 ms)
+    √ can be tried again if the addresses do not load (59 ms)
+  a new address
+    √ is not sent while something is missing (12 ms)
+    √ is created once, and can be saved again after a failure (75 ms)
+
+PASS tests/app/product-details.test.tsx
+  product details: what is shown
+    √ shows the product that the API returns for the id (164 ms)
+    √ claims nothing that the API does not say (23 ms)
+    √ leaves out the description if there is none (148 ms)
+    √ shows no amount and sells nothing without a price or a currency (149 ms)
+    √ says Out of Stock only if the API says that the product is not available, and then does not sell it (13 ms)
+    √ lists other products of the category without the product itself, and nothing if there are none (136 ms)
+  product details: states
+    √ explains a product that does not exist (any more), without asking again (9 ms)
+    √ does not keep showing a product from the cache that is gone in the meantime (73 ms)
+    √ keeps the product if only asking again fails (18 ms)
+    √ offers another try after a failure of the network or the server (133 ms)
+    √ leads to the login without a session (2 ms)
+    √ restores the session first if it is opened directly (13 ms)
+  product details: quantity
+    √ goes up and down in whole units, never below one, and has no upper limit of its own (104 ms)
+    √ has no rounding error in the price for several units (19 ms)
+  product details: cart
+    √ adds the chosen quantity to what is in the cart, confirms it and updates the badge (25 ms)
+    √ sends one request for quick taps and shows that it is busy (44 ms)
+    √ sends one request even if the second tap comes before the button is drawn again (59 ms)
+    √ explains a refusal: 409 cart_shop_conflict (47 ms)
+    √ explains a refusal: 409 cart_concurrent (26 ms)
+    √ explains a refusal: 422 invalid_quantity (15 ms)
+    √ notices that the product became unavailable (20 ms)
+    √ shows the real cart if the answer got lost, so that nobody adds twice by mistake (15 ms)
+    √ says that the price changed while the screen was open, and shows the new one (13 ms)
+    √ leaves the acceptance of a changed price to the cart (10 ms)
+    √ changes nothing while an order is open (6 ms)
+  product details: ways in and out
+    √ opens from a product on Home (28 ms)
+    √ opens from the product list by the image and by the text (7 ms)
+    √ opens from Categories through the list of the category (80 ms)
+    √ goes back to where the customer came from, or to Home if the product was opened directly (7 ms)
+
+PASS tests/app/orders-flow.test.tsx
+  My Orders
+    √ offers a filter for exactly the statuses of the server (132 ms)
+    √ finds an order with the chosen status on a later page, and leaves the others out (115 ms)
+    √ says that there is none only after it has seen every page (139 ms)
+    √ stops after a failed page and goes on when asked to (205 ms)
+    √ shows an order with a status that the app does not know (65 ms)
+  Order details
+    √ shows the amounts, the address and the items as the server stored them (68 ms)
+    √ uses the photo of the catalogue if it still has the product (66 ms)
+    √ with status 2 it is Confirmed and offers no cancellation (66 ms)
+    √ with status 3 it is Processing and offers no cancellation (67 ms)
+    √ with status 4 it is Ready for Delivery and offers no cancellation (63 ms)
+    √ with status 5 it is Out for Delivery and offers no cancellation (69 ms)
+    √ with status 6 it is Delivered and offers no cancellation (68 ms)
+    √ with status 7 it is Cancelled and offers no cancellation (65 ms)
+    √ with status 99 it is Status unavailable and offers no cancellation (67 ms)
+    √ goes back to the list when it was opened directly (4 ms)
+  cancelling
+    √ asks first, then cancels once and shows the new status (75 ms)
+    √ believes the cancellation although the order cannot be loaded again (120 ms)
+    √ explains that the shop was faster, and shows its status (80 ms)
+    √ repeats with the same key after an unclear answer (74 ms)
+    √ is sent once for two taps in the same moment (63 ms)
+
+PASS tests/app/samagri.test.tsx
+  Pooja Samagri screen
+    √ resolves seeded catalog image references to bundled artwork (11 ms)
+    √ keeps the catalog structure and local cart visible (121 ms)
+    √ claims nothing that the catalogue does not know (15 ms)
+    √ says that a product is out of stock only if the API does, and then does not sell it (14 ms)
+    √ View All leaves the category and the search and shows the complete list (25 ms)
+    √ loads the pages one after another until the list is complete (155 ms)
+    √ keeps what is loaded if the next page fails, does not repeat it by itself, and offers another try (122 ms)
+    √ offers another try if the list cannot be loaded (75 ms)
+    √ adds to the cart, shows the total of the server and leads to the cart and back (26 ms)
+
+PASS tests/app/login.test.tsx
+  Dharma Login Screen (Screen #4)
+    √ renders all visual elements from the Dharma design reference (97 ms)
+    √ toggles password visibility when eye icon is pressed (8 ms)
+    √ toggles the Remember me checkbox (11 ms)
+    √ validates empty phone number when attempting Continue with OTP (10 ms)
+    √ validates invalid 5-digit phone number (12 ms)
+    √ successfully requests OTP and navigates to verify-otp with valid phone (10 ms)
+    √ shows error banner when OTP request fails (13 ms)
+    √ handles password login button by validating fields and advising OTP flow (24 ms)
+    √ handles Forgot Password action safely (13 ms)
+    √ handles Sign Up link click (18 ms)
+
+PASS tests/app/order-review.test.tsx
+  Order review screen
+    √ places the order for the default address and opens its confirmation (145 ms)
+    √ places the order for the address the customer selected (44 ms)
+    √ shows a generic message for a server failure without internal details (42 ms)
+    √ reuses the idempotency key when retrying after a network failure (52 ms)
+    √ reloads the cart when the server reports that it changed (32 ms)
+    √ submits only once when Place Order is pressed again while in progress (24 ms)
+    √ does not allow ordering while the cart has unavailable items (18 ms)
+    √ shows the empty cart state and keeps ordering disabled (26 ms)
+
+PASS tests/app/verify-otp.test.tsx
+  Verify OTP Screen
+    √ renders the verification screen with masked phone number and 6-digit input (122 ms)
+    √ disables the Verify button when fewer than 6 digits are entered (15 ms)
+    √ successfully verifies OTP and navigates to protected home (11 ms)
+    √ displays error banner when verification fails with invalid OTP (11 ms)
+    √ navigates back to login when change mobile number link is pressed (5 ms)
+
+PASS tests/app/price-change.test.tsx
+  a changed price in the cart
+    √ shows both prices, the difference and the new totals as the server calculated them, and blocks checkout (130 ms)
+    √ says so when the product became cheaper (66 ms)
+    √ shows nothing when the price is the same (66 ms)
+    √ accepts exactly the price on the screen, once, and then allows checkout (202 ms)
+    √ needs an acceptance for every product (97 ms)
+    √ loads and shows the newest price if it has changed once more, and accepts nothing by itself (91 ms)
+    √ keeps the old price and can repeat when there is no connection (125 ms)
+    √ does not offer it for a product that cannot be ordered (66 ms)
+    √ stays locked while the outcome of an order is open (23 ms)
+  a changed price on the review screen
+    √ is refused by the server, shown, accepted, and only then ordered (78 ms)
+    √ does not stop the repetition of an order that may exist already (37 ms)
+
+PASS tests/app/order-confirmation.test.tsx
+  Order confirmation
+    √ shows number, date, total, status and address of the real order, and claims neither a payment nor a delivery date (147 ms)
+    √ opens the order and leads back to the shop, without ordering anything (66 ms)
+    √ shows the state of now after a repeated checkout, not the one in its first answer (63 ms)
+    √ does not call a cancelled order a success (65 ms)
+    √ claims nothing while the order loads (5 ms)
+    √ still shows what the checkout answered if the order cannot be loaded, without a status, and can try again (124 ms)
+    √ after a restart, with nothing but the id, reports a failure as a failure (122 ms)
+    √ says that an order which is not this customer's was not found (65 ms)
+    √ needs a signed-in customer (2 ms)
+
+PASS tests/app/addresses-flow.test.tsx
+  Saved Addresses
+    √ shows the addresses, marks the default one and leads to adding and editing (105 ms)
+    √ deletes only after a confirmation, and forgets the address that was chosen for the order (38 ms)
+    √ keeps the address and says so when it could not be deleted (25 ms)
+    √ changes nothing while the outcome of an order is open (62 ms)
+    √ says when there are none, and can be loaded again after an error (64 ms)
+  editing an address
+    √ starts with the saved values and keeps the position while the place stays the same (52 ms)
+    √ drops the position of the old place (43 ms)
+    √ does not offer to leave the customer without a default address (10 ms)
+    √ says when the address is gone (5 ms)
+    √ is closed while the outcome of an order is open (3 ms)
+  adding an address
+    √ goes back to the saved addresses without touching the address of the order (50 ms)
+    √ with {}, chooses the address and returns to /(protected)/order-review (36 ms)
+    √ with {"from":"home"}, chooses the address and returns to /(protected)/home (33 ms)
+    √ is reached from the selection with the same way back (5 ms)
+  a change that is sent twice or gets no answer
+    √ sends two taps once (1 ms)
+    √ finds the address that was created although the answer was lost (1 ms)
+    √ looks again before it repeats, if the connection was gone completely (59 ms)
+    √ does not take an address without the wanted default for the saved one, and can be sent again after a refusal (3 ms)
+    √ counts an address that is already gone as deleted (2 ms)
+
+PASS tests/app/pandit-detail.test.tsx
+  Pandit detail screen
+    √ shows a loading skeleton while the profile loads (22 ms)
+    √ renders the pandit profile and services on success (85 ms)
+    √ shows the next-slice note and NO booking/payment action (6 ms)
+    √ has no Continue button until a service is selected (6 ms)
+    √ selects a service, keeps only one selected, and retains it in the store (21 ms)
+    √ shows Continue after selecting and navigates to the confirmation, retaining selection (12 ms)
+    √ renders a not-found state for an unknown pandit (404) (3 ms)
+    √ renders an error state with retry on a non-404 failure (3 ms)
+
+PASS tests/app/orders-screens.test.tsx
+  Orders screens
+    √ shows skeleton cards while orders load (28 ms)
+    √ displays server orders with status and totals (86 ms)
+    √ navigates to order details when an order card is pressed (20 ms)
+    √ shows the empty state with the samagri CTA (7 ms)
+    √ shows the error state with retry (5 ms)
+    √ shows skeleton rows while order details load (4 ms)
+    √ displays snapshots and server totals without recalculating (9 ms)
+    √ renders an unknown future status safely (6 ms)
+    √ shows a user-friendly 404 for missing orders (2 ms)
+
+PASS tests/app/onboarding.test.tsx
+  Dharma Onboarding Experience (Screens 1, 2, 3)
+    Screen 1 — Splash / Onboarding 1
+      √ renders headline, logo, and all 4 horizontal service badges (94 ms)
+      √ navigates to Screen 2 when Get Started is pressed (5 ms)
+      √ navigates directly to Login when Login link is pressed (5 ms)
+    Screen 2 — Splash / Onboarding 2
+      √ renders heading, 4 feature rows, temple illustration, and pagination dot 2 (6 ms)
+      √ navigates to Screen 3 when Next is pressed (5 ms)
+    Screen 3 — Splash / Onboarding 3
+      √ renders spiritual journey heading, 4 trust pillars, and pagination dot 3 (6 ms)
+      √ persists onboarding completion and navigates to Login when Get Started is pressed (4 ms)
+    Onboarding Storage Persistence
+      √ reads and writes onboarding completion in secure storage (1 ms)
+
+PASS tests/app/available-times.test.tsx
+  Available Times screen
+    √ shows a loading skeleton while times load (19 ms)
+    √ renders slots with the timezone and status labels (65 ms)
+    √ only allows selecting Available slots and retains the chosen slot (10 ms)
+    √ shows an empty state when there are no available slots (2 ms)
+    √ shows an error state with retry on failure (2 ms)
+    √ does not render any booking or payment action (2 ms)
+
+PASS src/auth/__tests__/store.test.ts
+  Auth Store & Lifecycle
+    requestOtp
+      √ successfully requests OTP and stores challenge (1 ms)
+      √ propagates API errors when OTP request fails (3 ms)
+    verifyOtp
+      √ successfully verifies OTP and establishes authenticated session (1 ms)
+      √ throws error if OTP challenge is missing (1 ms)
+    resendOtp
+      √ resends OTP using stored phone number
+      √ throws error if phone number is missing on resend
+    setOnboardingCompleted
+      √ updates store and writes completion flag to SecureStore (1 ms)
+    bootstrap
+      √ remains unauthenticated if no refresh material in SecureStore
+      √ restores session and fetches current user if refresh material exists (1 ms)
+      √ clears storage and sets unauthenticated if the server refuses the refresh token
+    logout
+      √ calls API logout and clears all session material and local state (1 ms)
+
+PASS tests/app/cart.test.tsx
+  Cart screen
+    √ renders server-derived item and price summary (127 ms)
+    √ navigates to order review when Proceed to Checkout is pressed (19 ms)
+    √ blocks checkout while the cart contains unavailable items (30 ms)
+
+PASS tests/app/protected-layout.test.tsx
+  Protected layout
+    √ restores the session once before a directly opened screen is shown (15 ms)
+    √ does not restore it again after the normal start, and sends a signed-out customer to the login (2 ms)
+
+PASS tests/features/product-gallery.test.tsx
+  product gallery
+    √ one image: square, no indicators, and a sign while it is loading (50 ms)
+    √ no image, or one that cannot be loaded: placeholder (4 ms)
+    √ several images: one page each, and the indicator follows the swipe (90 ms)
+    √ many images: a counter instead of dots (16 ms)
+
+PASS tests/features/marketplace-images.test.tsx
+  image order
+    √ product: the uploaded photo fills the frame without distortion; a photo that fails gives the placeholder (45 ms)
+    √ product without an image: placeholder (1 ms)
+    √ category: bundled photo, else the product image, else the placeholder (16 ms)
+    √ banner: shows the bundled photo once there is one (3 ms)
+
+PASS tests/design-system/components.test.tsx
+  Dharma Design System Components
+    DharmaLogo
+      √ renders DHARMA text in default size (23 ms)
+      √ renders in small and large size (5 ms)
+    DharmaButton
+      √ renders title and handles onPress (6 ms)
+      √ displays loading indicator when loading is true (5 ms)
+      √ does not call onPress when disabled (1 ms)
+    PhoneInput
+      √ renders label, country code, and handles text input (19 ms)
+      √ renders error message when error prop is provided (2 ms)
+    PasswordInput
+      √ renders password input and handles show/hide toggle (2 ms)
+      √ renders error message when error is present (2 ms)
+    DharmaCheckbox
+      √ renders label and toggles on press (1 ms)
+    OtpInput
+      √ renders 6 digit cells and handles input (2 ms)
+      √ displays error message when error is provided (1 ms)
+    Onboarding Components
+      √ renders ServiceBadge with accessible label (1 ms)
+      √ renders FeatureRow with title and subtitle (2 ms)
+      √ renders TrustItem with label
+      √ renders OnboardingPagination with active and inactive indicators (1 ms)
+      √ renders TempleIllustration, PrayingPersonIllustration, and MandalaBackground without errors (3 ms)
+    Home Components
+      √ renders HomeHeader with location and notification badge (4 ms)
+      √ renders HomeGreeting with user name and fallback (3 ms)
+      √ renders DharmaSearchBar and responds to input (2 ms)
+      √ renders ExploreServices with all 4 services (4 ms)
+      √ renders UpcomingBooking with active booking data (4 ms)
+      √ renders UpcomingBooking empty state (2 ms)
+      √ renders BottomTabBar and handles tab clicks (5 ms)
+      √ shows 0 units in the cart (4 ms)
+      √ shows 1 units in the cart (7 ms)
+      √ shows 12 units in the cart (4 ms)
+      √ shows 120 units in the cart (5 ms)
+      √ shows a microphone only where voice search exists (3 ms)
+
+PASS tests/app/pandits.test.tsx
+  Pandit list screen
+    √ shows a loading skeleton while pandits load (96 ms)
+    √ renders a pandit card on success with discovery details (35 ms)
+    √ does NOT render a Book Now action (booking is a later slice) (7 ms)
+    √ navigates to the pandit profile when View Profile is pressed (8 ms)
+    √ renders the empty state with Clear Filters when a search yields nothing (22 ms)
+    √ renders an error state with retry when loading fails (7 ms)
+    √ supports search input and filter chips (21 ms)
+  Pandit discovery helpers
+    √ derives the next page only when more pandits remain
+    √ maps filter chips to server service parameters without hard-coding results (1 ms)
+
+PASS tests/app/index.test.tsx
+  App Root Index & Bootstrap
+    √ renders the Dharma splash and loading indicator during bootstrapping (20 ms)
+    √ Case A: redirects to Onboarding Screen 1 on first install (unauthenticated & onboarding incomplete) (1 ms)
+    √ Case B: redirects to Login when unauthenticated with completed onboarding (1 ms)
+    √ Case C: redirects to Protected Home when authenticated (regardless of onboarding flag) (1 ms)
+
+PASS tests/api/client.test.ts
+  Axios API Client & Refresh Coordinator
+    √ sets, gets, and clears access token in memory only (1 ms)
+    refreshAccessToken
+      √ returns null if no refresh material in SecureStore
+      √ rotates refresh token and stores new access token on successful refresh (1 ms)
+      √ clears storage and access token if refresh fails (e.g. 401 revoked) (1 ms)
+    concurrent 401 coordination
+      √ executes only one refresh operation for multiple concurrent refresh requests (61 ms)
+
+PASS tests/app/checkout-store.test.ts
+  √ never writes the key to the log (1 ms)
+  before sending
+    √ stores customer, address, key and state, and only then sends (2 ms)
+    √ sends nothing when the device cannot keep the attempt (write) (1 ms)
+    √ sends nothing when the device cannot keep the attempt (drop) (1 ms)
+    √ sends nothing until the stored attempt could be read (1 ms)
+    √ sends nothing if the customer signs out while the attempt is being stored
+  while the outcome is open
+    √ repeats with the same key and address after a lost connection (4 ms)
+    √ repeats with the same key and address after a timeout (2 ms)
+    √ repeats with the same key and address after 500 (1 ms)
+    √ repeats with the same key and address after 502 from a proxy (2 ms)
+    √ repeats with the same key and address after 503 order_outcome_unknown (1 ms)
+    √ repeats with the same key and address after 409 order_busy (2 ms)
+    √ repeats with the same key and address after 409 cart_concurrent (1 ms)
+    √ repeats with the same key and address after 429 (1 ms)
+    √ repeats with the same key and address after 403 (2 ms)
+    √ repeats with the same key and address after a 404 that is not from the order service (1 ms)
+    √ repeats with the same key and address after a 200 that is not from the order service (1 ms)
+    √ keeps key and address through a restart, also if the app ended while sending (1 ms)
+    √ keeps the key when the access token is renewed in between (1 ms)
+    √ keeps the attempt when the session ends, for when the customer signs in again (1 ms)
+  after a conclusive answer
+    √ 400 undefined ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ 404 address_not_found ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ 409 cart_empty ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ 409 cart_not_found ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ 409 cart_price_changed ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ 409 product_unavailable ends the attempt, and the next order gets a new key and the new address
+    √ 409 insufficient_stock ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ 409 inventory_not_configured ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ 409 idempotency_conflict ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ 422 order_validation ends the attempt, and the next order gets a new key and the new address (1 ms)
+    √ keeps the products that were refused until the next submission (1 ms)
+    √ reports the order even if the record cannot be deleted, and the next order still gets a new key (1 ms)
+  one submission at a time
+    √ sends one request for several calls in the same moment
+    √ sends one request for several repetitions in the same moment (1 ms)
+  several customers on one device
+    √ never shows or sends the attempt of another customer (1 ms)
+    √ does not give an answer to the next customer, but settles the record it belongs to
+    √ ignores a late answer once a newer attempt exists (2 ms)
+    √ does not use a record that is damaged or of someone else: not json
+    √ does not use a record that is damaged or of someone else: null (1 ms)
+    √ does not use a record that is damaged or of someone else: {}
+    √ does not use a record that is damaged or of someone else: {"customerId":"customer-2","addressId":"a","idempotencyKey":"k","state":"sending"}
+  giving up an open order
+    √ repeats the stored request, cancels the order it stands for, and only then forgets the attempt (1 ms)
+    √ keeps key and address if it fails while the order is looked up, and repeats the same after a restart (2 ms)
+    √ keeps key and address if it fails while it is cancelled, and repeats the same after a restart (1 ms)
+    √ keeps key and address if it fails because the order is busy, and repeats the same after a restart (2 ms)
+    √ cancels nothing if the server has settled that there is no order (1 ms)
+    √ shows the order if the shop was faster (1 ms)
+    √ does nothing without an open attempt, or while a request is under way (1 ms)
+
+PASS tests/api/config.test.ts
+  getApiBaseUrl
+    √ returns override URL or EXPO_PUBLIC_API_URL when provided
+    √ reads the variable in the one form that Expo replaces in a release build
+    √ defaults to localhost on web/default environment when env var is omitted
+
+PASS tests/app/remote-product-image.test.ts
+  resolveRemoteProductImageUri
+    √ resolves uploaded image paths against the API origin (1 ms)
+    √ keeps absolute URLs and ignores bundled or missing references (1 ms)
+
+PASS tests/api/addresses.test.ts
+  Addresses API client
+    √ lists the authenticated customer's addresses (2 ms)
+    √ creates an address through the existing address API (1 ms)
+    √ changes and deletes one address (1 ms)
+
+PASS tests/design-system/contrast.test.ts
+  text contrast
+    √ text on white is at least 4.5:1 (1 ms)
+    √ text on warmCreamLight is at least 4.5:1
+    √ text on warmCreamDark is at least 4.5:1
+    √ text on saffronLight is at least 4.5:1
+    √ textMuted on white is at least 4.5:1
+    √ textMuted on warmCreamLight is at least 4.5:1
+    √ textMuted on warmCreamDark is at least 4.5:1
+    √ textMuted on primaryLight is at least 4.5:1
+    √ textSubtle on white is at least 4.5:1
+    √ textSubtle on warmCreamLight is at least 4.5:1 (1 ms)
+    √ primary on white is at least 4.5:1
+    √ primary on warmCreamLight is at least 4.5:1
+    √ primary on primaryLight is at least 4.5:1
+    √ white on primary is at least 4.5:1
+    √ white on textSubtle is at least 4.5:1
+    √ white on error is at least 4.5:1
+    √ greenText on white is at least 4.5:1
+    √ greenText on greenLight is at least 4.5:1
+    √ saffronText on white is at least 4.5:1
+    √ saffronText on saffronLight is at least 4.5:1
+    √ error on white is at least 4.5:1
+    √ error on warmCreamLight is at least 4.5:1
+    √ errorText on white is at least 4.5:1
+    √ errorText on warmCreamLight is at least 4.5:1
+    √ errorText on errorLight is at least 4.5:1 (1 ms)
+    √ errorText on saffronLight is at least 4.5:1
+
+PASS tests/app/order-review-helpers.test.ts
+  selectPreferredAddress
+    √ preselects the default address when the customer has multiple addresses (1 ms)
+    √ uses the single saved address automatically
+    √ honours the address chosen on the selection screen
+    √ falls back to the default when the chosen address no longer exists
+    √ returns null when the customer has no saved addresses (1 ms)
+  getOrderCreateErrorMessage
+    √ guides the user back to the cart on a 409 stale-cart conflict
+    √ explains a missing delivery address on 404
+    √ asks the user to sign in again on 401 (1 ms)
+    √ shows a retryable network message without exposing internals
+    √ shows the generic fallback for 5xx responses without leaking details (1 ms)
+    √ never shows the server title or detail for 500
+    √ never shows the server title or detail for 502
+    √ never shows the server title or detail for 503
+    √ explains cart_empty
+    √ explains insufficient_stock (1 ms)
+    √ explains inventory_not_configured
+    √ explains product_unavailable
+    √ explains cart_price_changed
+    √ explains order_busy
+    √ explains order_outcome_unknown
+    √ explains order_validation
+    √ explains a_code_of_a_later_server
+    √ does not show the raw client message for a 5xx without a body
+  buildAddressLines
+    √ renders every delivery-address field in order and formats the country
+    √ skips empty optional lines
+  generateIdempotencyKey
+    √ returns the cryptographically generated identifier (1 ms)
+
+PASS tests/app/availability.test.ts
+  availability date helpers
+    √ builds the requested number of sequential selectable dates starting from the given day (1 ms)
+    √ formats a date value into a weekday heading
+    √ derives yyyy-MM-dd from a Date
+    √ formats ISO slot times to a 12-hour label using the wall-clock fields
+  selection store - date & slot retention
+    √ retains the selected date and slot
+    √ clears the chosen slot when the date changes
+    √ clears date and slot when a different service is selected
+    √ keeps date and slot when the same service is re-selected
+
+PASS tests/api/cart.test.ts
+  √ sends exactly the price that the customer accepts, and returns the cart (1 ms)
+
+PASS tests/app/orders-helpers.test.ts
+  Orders presentation helpers
+    √ formats INR totals with Indian digit grouping (1 ms)
+    √ maps Pending and unknown statuses safely
+    √ formats dates and countries from snapshots
+    √ continues only while orders remain (1 ms)
+
+PASS tests/app/service-selection.test.ts
+  service selection store
+    √ starts with no selection (1 ms)
+    √ retains a selected service
+    √ keeps only one service selected at a time (selecting replaces) (1 ms)
+    √ clears the selection
+  service duration formatting
+    √ formats hours and minutes
+
+PASS tests/app/pandit-images.test.ts
+  Pandit image resolver
+    √ resolves seeded pandit image references to bundled artwork
+    √ returns undefined for unknown or missing references (1 ms)
+
+PASS tests/api/orders.test.ts
+  Orders API client
+    √ requests the paged customer orders endpoint (1 ms)
+    √ requests a single customer order without extra parameters
+    √ sends only the selected addressId with an Idempotency-Key header when creating an order (1 ms)
+
+Test Suites: 40 passed, 40 total
+Tests:       469 passed, 469 total
+Snapshots:   0 total
+Time:        39.12 s, estimated 168 s
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

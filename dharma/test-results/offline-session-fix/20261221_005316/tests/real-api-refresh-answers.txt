@@ -1,0 +1,9 @@
+Answers of the real Dharma.Api (environment Test, in memory)
+refresh with a valid token: 200 (no code)
+cart with the new access token: 200 (no code)
+cart without a token: 401 (no code)
+unknown token: 401 refresh_invalid
+empty token: 422 validation_error
+body without a token: 400 (no code)
+old token used again: 401 refresh_reuse_detected
+new token after the reuse: 401 session_revoked

@@ -1,0 +1,21 @@
+ok    no phone or e-mail is invented
+ok    the default address has no switch
+ok    edited in MySQL, still one  [Nashik]
+ok    the last field is above the keyboard  [([42, 1496, 1038, 1633], ['1633'])]
+ok    the save button can be reached with the keyboard open
+ok    back in Saved Addresses with two
+ok    deleted in MySQL
+ok    without a connection the app says so or shows what it has  [‹; Product Details; The product could not be loaded; Please check your connection.; Try Again]
+ok    it works again after the connection is back
+ok    coming back from the background keeps the screen
+ok    a process that Android ended starts signed in
+ok    Stay Logged In
+ok    log out is sent once and the session is closed on the server  [1]
+ok    back after log out shows nothing of the customer
+ok    login again gives a new session
+ok    the orders are there again
+ok    a session that the server ended leads to the login
+KNOWN  offline start: login shown=True; still signed out after the connection is back=True; the session on the server is still active=True
+ok    no crash of the app in the crash log
+
+18 passed, 0 failed

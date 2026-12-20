@@ -1,0 +1,12 @@
+ok    log out while offline: login page at once
+ok    the server was not told, its session is still active (as before this fix)
+ok    after the reconnect and a restart: still logged out
+ok    log out online: the session is closed on the server
+ok    log out on the waiting page: login page
+ok    and it stays logged out
+ok    revoked on the server while the app is offline: still waiting
+ok    after the reconnect the server refuses the session and the login opens
+ok    no crash of the app
+ok    no token in the device log
+
+10 passed, 0 failed

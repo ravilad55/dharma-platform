@@ -1,224 +1,140 @@
-import React, { useCallback } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import React, { useState } from "react";
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Redirect, router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { getErrorMessage } from "../../../src/api/errors";
-import { getOrders, ordersPageSize, OrderSummary } from "../../../src/api/orders";
 import { useAuthStore } from "../../../src/auth/store";
-import {
-  borderRadius,
-  ChevronRightIcon,
-  colors,
-  DharmaStatusBadge,
-  EmptyState,
-  ErrorState,
-  OrdersTabIcon,
-  shadows,
-  Skeleton,
-  spacing,
-} from "../../../src/design-system";
+import { borderRadius, colors, EmptyState, ErrorState, LineIcon, Skeleton, spacing } from "../../../src/design-system";
 import { MarketplaceTabBar } from "../../../src/features/marketplace/MarketplaceTabBar";
-import { formatOrderDate } from "../../../src/features/orders/orderFormat";
-import { getNextOrdersPageParam } from "../../../src/features/orders/orderPagination";
+import { OrderCard } from "../../../src/features/orders/OrderCard";
+import { OrderStatusFilter } from "../../../src/features/orders/OrderStatusFilter";
 import { getOrderStatusPresentation } from "../../../src/features/orders/orderStatus";
-import { formatMoney } from "../../../src/utils/money";
+import { useOrders } from "../../../src/features/orders/useOrders";
 
-function OrderCard({ order, onPress }: { order: OrderSummary; onPress: () => void }) {
-  const status = getOrderStatusPresentation(order.status);
-
-  return (
-    <Pressable
-      testID={`order-card-${order.id}`}
-      accessibilityRole="button"
-      accessibilityLabel={`Order ${order.orderNumber}, ${status.label}, ${formatOrderDate(order.createdAtUtc)}, total ${formatMoney(order.total, order.currency)}`}
-      onPress={onPress}
-      style={styles.card}
-    >
-      <View style={styles.cardTopRow}>
-        <Text style={styles.orderNumber} numberOfLines={1}>
-          Order #{order.orderNumber}
-        </Text>
-        <DharmaStatusBadge label={status.label} tone={status.tone} />
-      </View>
-      <Text style={styles.orderDate}>{formatOrderDate(order.createdAtUtc)}</Text>
-      <View style={styles.cardBottomRow}>
-        <Text style={styles.subtotal}>Subtotal {formatMoney(order.subtotal, order.currency)}</Text>
-        <View style={styles.totalGroup}>
-          <Text style={styles.total}>{formatMoney(order.total, order.currency)}</Text>
-          <ChevronRightIcon size={16} color={colors.textMuted} />
-        </View>
-      </View>
-    </Pressable>
-  );
-}
-
-function OrdersSkeleton() {
-  return (
-    <View testID="orders-loading" accessibilityLabel="Loading your orders" style={styles.skeletonList}>
-      {[0, 1, 2].map((index) => (
-        <View key={index} style={styles.card}>
-          <View style={styles.cardTopRow}>
-            <Skeleton width="52%" height={16} accessibilityLabel="Loading order number" />
-            <Skeleton width={88} height={26} radius={borderRadius.full} accessibilityLabel="Loading order status" />
-          </View>
-          <Skeleton width="34%" height={13} style={styles.skeletonLine} accessibilityLabel="Loading order date" />
-          <Skeleton width="46%" height={18} style={styles.skeletonLine} accessibilityLabel="Loading order total" />
-        </View>
-      ))}
-    </View>
-  );
-}
 /** Pagination helper lives in a route-free module for testability. */
 export { getNextOrdersPageParam } from "../../../src/features/orders/orderPagination";
 
 export default function OrdersScreen() {
-  const status = useAuthStore((state) => state.status);
+  const signedOut = useAuthStore((state) => state.status === "unauthenticated");
+  const [status, setStatus] = useState<number | null>(null);
+  const { query, orders, searching } = useOrders(status);
 
-  const ordersQuery = useInfiniteQuery({
-    queryKey: ["orders"],
-    queryFn: ({ pageParam = 1 }) => getOrders({ page: pageParam, pageSize: ordersPageSize }),
-    initialPageParam: 1,
-    getNextPageParam: getNextOrdersPageParam,
-    enabled: status === "authenticated",
-  });
+  if (signedOut) return <Redirect href="/(public)/login" />;
 
-  const handleOpenOrder = useCallback(
-    (orderId: string) => {
-      router.push(`/(protected)/orders/${orderId}`);
-    },
-    []
-  );
+  const totalCount = query.data?.pages[0]?.totalCount ?? 0;
 
-  const handleExploreSamagri = useCallback(() => {
-    router.replace("/(protected)/samagri");
-  }, []);
-
-  if (status === "unauthenticated") {
-    return <Redirect href="/(public)/login" />;
-  }
-
-  const pages = ordersQuery.data?.pages ?? [];
-  const orders = pages.flatMap((page) => page.items);
-  const totalCount = pages[0]?.totalCount ?? 0;
-  const isRefreshing = ordersQuery.isRefetching && !ordersQuery.isPending;
+  const renderFooter = () => {
+    if (query.isError) {
+      return (
+        <View style={styles.footer} testID="orders-more-error" accessibilityRole="alert">
+          <Text style={styles.footerText}>Not all orders could be loaded.</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Try Again" onPress={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())} style={styles.retry}>
+            <Text style={styles.retryText}>Try Again</Text>
+          </Pressable>
+        </View>
+      );
+    }
+    if (query.isFetchingNextPage || searching) {
+      return (
+        <View testID="orders-loading-more" style={styles.footer}>
+          <ActivityIndicator color={colors.primary} accessibilityLabel="Loading more orders" />
+        </View>
+      );
+    }
+    return null;
+  };
 
   const renderContent = () => {
-    if (ordersQuery.isPending) {
-      return <OrdersSkeleton />;
-    }
-
-    if (ordersQuery.isError) {
+    if (query.isPending) return <OrdersSkeleton />;
+    if (query.isError && !query.data) {
       return (
-        <ErrorState
-          testID="orders-error"
-          title="Unable to load your orders"
-          message={getErrorMessage(ordersQuery.error, "Your orders could not be loaded.")}
-          onRetry={() => ordersQuery.refetch()}
-        />
+        <View style={styles.centred}>
+          <ErrorState testID="orders-error" title="Unable to load your orders" message={getErrorMessage(query.error, "Your orders could not be loaded.")} onRetry={() => void query.refetch()} />
+        </View>
       );
     }
-
     if (totalCount === 0) {
       return (
-        <EmptyState
-          testID="orders-empty"
-          title="No orders yet"
-          message="Your completed and upcoming orders will appear here."
-          actionLabel="Explore Pooja Samagri"
-          onAction={handleExploreSamagri}
-          icon={<OrdersTabIcon size={26} color={colors.primary} />}
-        />
+        <View style={styles.centred}>
+          <EmptyState
+            testID="orders-empty"
+            title="No orders yet"
+            message="Your orders will appear here as soon as you have placed one."
+            actionLabel="Explore Pooja Samagri"
+            onAction={() => router.replace("/(protected)/samagri")}
+            icon={<LineIcon name="orders" size={28} color={colors.primary} />}
+          />
+        </View>
       );
     }
-
     return (
-      <FlatList
-        testID="orders-list"
-        data={orders}
-        keyExtractor={(order) => order.id}
-        renderItem={({ item }) => <OrderCard order={item} onPress={() => handleOpenOrder(item.id)} />}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
-        onEndReached={() => {
-          if (ordersQuery.hasNextPage && !ordersQuery.isFetchingNextPage) {
-            void ordersQuery.fetchNextPage();
+      <>
+        <OrderStatusFilter selected={status} onSelect={setStatus} />
+        <FlatList
+          // Another filter starts at the top.
+          key={status ?? "all"}
+          testID="orders-list"
+          data={orders}
+          keyExtractor={(order) => order.id}
+          renderItem={({ item }) => <OrderCard order={item} onPress={() => router.push(`/(protected)/orders/${item.id}`)} />}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
+          onEndReached={() => {
+            if (query.hasNextPage && !query.isFetching && !query.isError) void query.fetchNextPage();
+          }}
+          onEndReachedThreshold={0.5}
+          refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} colors={[colors.primary]} tintColor={colors.primary} />}
+          ListEmptyComponent={
+            searching || query.isError || status === null ? null : (
+              <EmptyState testID="orders-filter-empty" title={`No ${getOrderStatusPresentation(status).label} orders`} message="None of your orders has this status right now." actionLabel="Show All Orders" onAction={() => setStatus(null)} />
+            )
           }
-        }}
-        onEndReachedThreshold={0.5}
-        refreshControl={
-          <RefreshControl refreshing={isRefreshing} onRefresh={() => ordersQuery.refetch()} colors={[colors.primary]} />
-        }
-        ListFooterComponent={
-          ordersQuery.isFetchingNextPage ? (
-            <View testID="orders-loading-more" style={styles.footerLoader}>
-              <ActivityIndicator color={colors.primary} />
-            </View>
-          ) : null
-        }
-      />
+          ListFooterComponent={renderFooter()}
+        />
+      </>
     );
   };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      <View style={styles.screen}>
-        <View style={styles.header}>
-          <View style={styles.headerSpace} />
-          <Text style={styles.title}>My Orders</Text>
-          <View style={styles.headerSpace} />
-        </View>
-        <View style={styles.content}>{renderContent()}</View>
-        <MarketplaceTabBar activeTab="orders" />
-      </View>
+      <Text style={styles.title} accessibilityRole="header">My Orders</Text>
+      <View style={styles.content}>{renderContent()}</View>
+      <MarketplaceTabBar activeTab="orders" />
     </SafeAreaView>
   );
 }
+
+function OrdersSkeleton() {
+  return (
+    <View testID="orders-loading" accessibilityLabel="Loading your orders" style={styles.list}>
+      {[0, 1, 2].map((index) => (
+        <View key={index} style={styles.skeletonCard}>
+          <View style={styles.skeletonRow}>
+            <Skeleton width="50%" height={18} accessibilityLabel="Loading order number" />
+            <Skeleton width={88} height={28} radius={borderRadius.full} accessibilityLabel="Loading order status" />
+          </View>
+          <View style={styles.skeletonRow}>
+            <Skeleton width="30%" height={14} accessibilityLabel="Loading order date" />
+            <Skeleton width="24%" height={18} accessibilityLabel="Loading order total" />
+          </View>
+          <Skeleton width="36%" height={16} accessibilityLabel="Loading order" />
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.warmCream },
-  screen: { flex: 1, backgroundColor: colors.warmCream },
+  safeArea: { flex: 1, backgroundColor: colors.white },
   content: { flex: 1 },
-  header: {
-    height: 64,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.md,
-  },
-  headerSpace: { width: 32 },
-  title: { color: colors.text, fontSize: 22, fontWeight: "800", fontFamily: "Inter" },
-  list: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, paddingBottom: spacing.lg },
-  skeletonList: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  skeletonLine: { marginTop: spacing.sm },
-  card: {
-    backgroundColor: colors.cardBackground,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.sm,
-  },
-  cardTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  orderNumber: { flex: 1, color: colors.text, fontSize: 16, fontWeight: "800", fontFamily: "Inter" },
-  orderDate: { color: colors.textMuted, fontSize: 13, marginTop: spacing.xs, fontFamily: "Inter" },
-  cardBottomRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: spacing.sm,
-    minHeight: 44,
-  },
-  subtotal: { color: colors.textMuted, fontSize: 14, fontFamily: "Inter" },
-  totalGroup: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  total: { color: colors.primary, fontSize: 19, fontWeight: "800", fontFamily: "Inter" },
-  footerLoader: { paddingVertical: spacing.md, alignItems: "center" },
+  centred: { flex: 1, justifyContent: "center" },
+  title: { fontFamily: "Inter", fontSize: 22, fontWeight: "800", color: colors.text, padding: spacing.md },
+  list: { gap: 12, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.lg },
+  footer: { minHeight: 60, alignItems: "center", justifyContent: "center", gap: spacing.xs },
+  footerText: { fontFamily: "Inter", color: colors.textMuted, fontSize: 14, textAlign: "center" },
+  retry: { minWidth: 44, minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.md },
+  retryText: { fontFamily: "Inter", color: colors.primary, fontSize: 15, fontWeight: "700" },
+  skeletonCard: { gap: 14, padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border },
+  skeletonRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 });

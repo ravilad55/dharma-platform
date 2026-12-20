@@ -31,3 +31,22 @@ export function getOrderStatusPresentation(status: number | null | undefined): O
   if (typeof status !== "number" || !Number.isFinite(status)) return unknownOrderStatus;
   return orderStatusPresentations[status] ?? unknownOrderStatus;
 }
+
+/** What a status means, without a promise about when the next one comes. */
+const orderStatusDescriptions: Record<number, string> = {
+  1: "Waiting for the shop to confirm your order.",
+  2: "The shop has confirmed your order.",
+  3: "The shop is preparing your order.",
+  4: "Your order is ready for delivery.",
+  5: "Your order has left the shop.",
+  6: "Your order was delivered.",
+  7: "This order was cancelled.",
+};
+
+export const getOrderStatusDescription = (status: number): string => orderStatusDescriptions[status] ?? "Please check again later.";
+
+/** Every status that the server knows, in the order in which an order passes through them. */
+export const orderStatusFilters = Object.entries(orderStatusPresentations).map(([status, { label }]) => ({ status: Number(status), label }));
+
+/** The server lets customers cancel only before the shop has confirmed. It decides again on every request. */
+export const canCustomerCancel = (status: number) => status === 1;

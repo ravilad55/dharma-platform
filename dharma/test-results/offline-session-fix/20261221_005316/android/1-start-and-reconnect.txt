@@ -1,0 +1,17 @@
+ok    login with the real API
+ok    online restart: signed in again
+ok    offline start: waiting page, no login page
+ok    still waiting after 20 s offline
+ok    nothing reached the server
+ok    the connection comes back: signed in without a touch  [10 s after switching it on]
+ok    one renewal was enough, no login
+ok    API calls work after the reconnect
+ok    three offline restarts: still waiting, never the login
+ok    Try Again while offline keeps waiting
+ok    switched on outside the app: signed in when coming back  [4 s, 0 requests while in the background]
+ok    server 503 at the start: waiting, no login page
+ok    Try Again after the server is back: renewed at once
+ok    and signed in
+ok    with large text both buttons can be reached
+
+15 passed, 0 failed

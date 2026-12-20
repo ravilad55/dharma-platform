@@ -41,3 +41,13 @@ export async function getAddresses(): Promise<CustomerAddress[]> {
 export async function createAddress(request: CreateAddressRequest): Promise<CustomerAddress> {
   return (await api.post<CustomerAddress>("/addresses", request)).data;
 }
+
+/** Replaces every field. The server keeps at most one default address. */
+export async function updateAddress(addressId: string, request: CreateAddressRequest): Promise<CustomerAddress> {
+  return (await api.put<CustomerAddress>(`/addresses/${addressId}`, request)).data;
+}
+
+/** Orders keep their own copy of the address. */
+export async function deleteAddress(addressId: string): Promise<void> {
+  await api.delete(`/addresses/${addressId}`);
+}

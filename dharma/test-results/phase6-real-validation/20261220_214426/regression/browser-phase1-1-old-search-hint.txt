@@ -1,0 +1,36 @@
+ok    home: controls at least 44 x 44 and named
+ok    the bundled Inter font is in use
+ok    bell says that there are no notifications yet
+ok    Shop Now opens the complete list
+ok    product list: controls at least 44 x 44 and named
+ok    list: no Bestseller, In Stock or heart
+ok    empty cart: controls at least 44 x 44 and named
+ok    empty cart leads to the products
+ok    location opens the saved addresses
+ok    home: greeting falls back to Devotee
+ok    home: location is the saved address
+ok    home: no festival section without festival products
+ok    add to cart on home: badge 1
+ok    plus on home: badge 2
+ok    categories: controls at least 44 x 44 and named
+ok    categories tab is selected
+ok    View All in a category shows the complete list
+ok    category request uses the id of the backend
+ok    filled cart: controls at least 44 x 44 and named
+ok    cart tab is selected
+ok    orders tab is selected
+ok    profile: controls at least 44 x 44 and named
+ok    profile opens without logging out
+ok    home is selected again
+ok    home kept its scroll position
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByPlaceholder('Search pooja samagri, products and essentials...')[22m
+
+    at C:\Users\RaviLad\AppData\Local\Temp\claude\s\699062342606\scratchpad\uishots11c.js:121:16 {
+  log: [
+    "  - waiting for getByPlaceholder('Search pooja samagri, products and essentials...')"
+  ],
+  name: 'TimeoutError'
+}
+[]

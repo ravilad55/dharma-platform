@@ -1,0 +1,20 @@
+ok    a wrong code is refused by the server and does not log in (401)
+ok    login with the code of the server
+ok    a restart restores the session (refresh 200, me 200)
+ok    /auth/me has only: id, displayName, scope, sessionId, roles
+ok    log out: the server answers 204 once
+ok    the session that logged out cannot be refreshed any more (401)
+ok    after a restart the customer is still logged out
+ok    login again
+
+Calls:
+202 POST /api/v1/auth/request-otp
+401 POST /api/v1/auth/verify-otp
+200 POST /api/v1/auth/verify-otp
+500 GET /api/v1/addresses
+500 GET /api/v1/products
+500 GET /api/v1/cart
+500 GET /api/v1/product-categories
+200 POST /api/v1/auth/refresh
+200 GET /api/v1/auth/me
+204 POST /api/v1/auth/logout

@@ -1,0 +1,76 @@
+server: d6dc0ba2-f774-11f1-8877-26da3485ed0e	49a79c8ff135	8.4.11
+databases:
+dharma_it_devcopy_20261216_153521
+information_schema
+mysql
+performance_schema
+sys
+accounts:
+dharma_rt_20261216_153521	172.19.0.1	caching_sha2_password	eb8215a9f75e18c6acd08087f3b47cd92a751f619e7dc6840e4bdcbbce3551db	2026-12-16 10:08:36
+dharma_rt_f4802de113364d92919a	%	caching_sha2_password	f816871fd534b5de1e6a41df504db87377b97e42402d0eee766d6c516f6d6362	2026-12-18 04:43:03
+dharma_rt_feae3703ebef4958bc18	%	caching_sha2_password	c0dafe08dcd99bd587f8d45a36e21a821cc93bf4a04228b7a4854476dd8b9fe8	2026-12-18 04:49:54
+mysql.infoschema	localhost	caching_sha2_password	8b2e1790d8b72909712be4675eb9069d542623df5e7f222a19aedbcf6458eec4	2026-12-14 04:14:24
+mysql.session	localhost	caching_sha2_password	8b2e1790d8b72909712be4675eb9069d542623df5e7f222a19aedbcf6458eec4	2026-12-14 04:14:24
+mysql.sys	localhost	caching_sha2_password	8b2e1790d8b72909712be4675eb9069d542623df5e7f222a19aedbcf6458eec4	2026-12-14 04:14:24
+root	%	caching_sha2_password	767782826286818389a6f60e844aea21e9b74ec7653e6afaa31054c2e7321aff	2026-12-14 04:14:29
+root	localhost	caching_sha2_password	fd5395ad1683fe9057dd0951d7166596b4994499a014d7a64713396832d66e74	2026-12-14 04:14:29
+GRANT USAGE ON *.* TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT SELECT ON `dharma\\_it\\_devcopy\\_20261216\\_153521`.* TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_devcopy_20261216_153521`.`admin_audit_events` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_devcopy_20261216_153521`.`auth_audit_events` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`booking_slots` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`cart_items` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`carts` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`customer_addresses` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`customer_profiles` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`inbox_messages` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`inventory_items` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT ON `dharma_it_devcopy_20261216_153521`.`inventory_movements` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`order_addresses` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`order_idempotency_records` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`order_items` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`order_status_history` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`orders` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`otp_challenges` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`outbox_messages` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`pandit_services` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`pandits` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`pooja_shops` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`product_categories` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`products` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`refresh_token_nodes` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`roles` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`sessions` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`user_roles` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_devcopy_20261216_153521`.`users` TO `dharma_rt_20261216_153521`@`172.19.0.1`
+GRANT USAGE ON *.* TO `dharma_rt_f4802de113364d92919a`@`%`
+GRANT USAGE ON *.* TO `dharma_rt_feae3703ebef4958bc18`@`%`
+protected database, rows and checksums:
+dharma_it_devcopy_20261216_153521.__EFMigrationsHistory	825978910
+dharma_it_devcopy_20261216_153521.admin_audit_events	3265469275
+dharma_it_devcopy_20261216_153521.auth_audit_events	3263914047
+dharma_it_devcopy_20261216_153521.booking_slots	3877760980
+dharma_it_devcopy_20261216_153521.cart_items	0
+dharma_it_devcopy_20261216_153521.carts	3695589145
+dharma_it_devcopy_20261216_153521.customer_addresses	1213377241
+dharma_it_devcopy_20261216_153521.customer_profiles	3596039959
+dharma_it_devcopy_20261216_153521.inbox_messages	0
+dharma_it_devcopy_20261216_153521.inventory_items	0
+dharma_it_devcopy_20261216_153521.inventory_movements	0
+dharma_it_devcopy_20261216_153521.order_addresses	450841228
+dharma_it_devcopy_20261216_153521.order_idempotency_records	2857904375
+dharma_it_devcopy_20261216_153521.order_items	1589734732
+dharma_it_devcopy_20261216_153521.order_status_history	136351063
+dharma_it_devcopy_20261216_153521.orders	1197458736
+dharma_it_devcopy_20261216_153521.otp_challenges	3032501704
+dharma_it_devcopy_20261216_153521.outbox_messages	0
+dharma_it_devcopy_20261216_153521.pandit_services	3352949790
+dharma_it_devcopy_20261216_153521.pandits	385106589
+dharma_it_devcopy_20261216_153521.pooja_shops	1837246246
+dharma_it_devcopy_20261216_153521.product_categories	4252631044
+dharma_it_devcopy_20261216_153521.products	2195452320
+dharma_it_devcopy_20261216_153521.refresh_token_nodes	2751008761
+dharma_it_devcopy_20261216_153521.roles	1969989298
+dharma_it_devcopy_20261216_153521.sessions	2950870618
+dharma_it_devcopy_20261216_153521.user_roles	2117372279
+dharma_it_devcopy_20261216_153521.users	3997924251

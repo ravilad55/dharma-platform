@@ -1,0 +1,20 @@
+ok    checkout is blocked by the new price
+ok    the accepted price frees the checkout
+ok    accepted price in MySQL
+ok    no order without an address
+ok    the field stays visible above the keyboard
+FAIL  the last field is above the keyboard  [([42, 1552, 1038, 1689], ['1633'])]
+ok    a double tap saves one address
+ok    the order exists on the server although the app got no answer
+ok    a double tap sent one order request, the restart sent none  [1]
+ok    same key, one order
+ok    the confirmation shows the number of the server  [DRM-5772d566c0ec4e6383c3b281a90e]
+ok    hardware back does not return to the checkout
+ok    My Orders shows the order
+ok    status Pending
+ok    Keep Order keeps it
+ok    a double tap cancels once
+ok    the list shows Cancelled
+ok    the filter Pending is empty
+
+17 passed, 1 failed
