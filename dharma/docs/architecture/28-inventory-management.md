@@ -99,7 +99,7 @@ The modular monolith stays as it is. No new service, message queue or module is 
 |---|---|---|---|
 | G1 | No order transition is ever saved | Nothing can release or deduct stock | 6 |
 | G2 | `orders` has no concurrency token | Two opposite transitions could both succeed | 6 |
-| G3 | An emptied cart stays tied to its first shop | Separate defect, see §2.4 | 5 |
+| G3 | An emptied cart stays tied to its first shop | Separate defect, see §2.4; settled in stage C7 | 5 |
 | G4 | `EfTransactionBoundary` translates database errors only for its own last save. Earlier saves inside the operation are not covered | Two simultaneous checkouts with one key can answer `500` | 2 |
 | G5 | Deadlocks and lock timeouts are neither translated nor retried | Stock rows are shared by all customers, so these errors will occur | 2 |
 | G6 | There is no background worker | Expiry needs one | 8 |
@@ -112,8 +112,10 @@ The modular monolith stays as it is. No new service, message queue or module is 
 
 ### 2.4 Separate defect: an emptied cart blocks other shops
 
-This is not an inventory defect. It is described here because it was found during discovery. **It is not fixed
-by this task, and no cart data was changed.**
+This is not an inventory defect. It is described here because it was found during discovery. **Settled in stage C7
+(2026-12-20, uncommitted, awaits review): an empty cart belongs to no shop; see [28-C §8.2](28-stage-c-checkout-design.md).**
+The text below describes the state before that and the recommendation of that time. Stage C7 does set `ShopId` to null:
+since stage C4 a cart without a shop no longer counts as missing, and adding a product gives it a shop again.
 
 **Confirmed.** A scratch program outside the repository ran the compiled `CartService`, `EfCartStore` and
 `EfOrderCheckoutStore` on EF Core's in-memory provider. No database was used.
@@ -1144,8 +1146,8 @@ shop should not be opened to real customers before that.**
 both APIs are updated, and the shops are activated again. After step 9, going back to an older version needs the same pause. The check in
 §5.5 must show no differences before selling starts.
 
-The development seeder must create opening stock when it creates a **new** catalogue. Otherwise the existing checkout tests would fail from
-step 9 on. It must not change an existing catalogue.
+Opening stock is never created automatically, not by the development seeder either (28-C, decision C8). A new development catalogue cannot be
+ordered until staff have entered its stock; tests enter their own.
 
 ## 15. Implementation phases
 
@@ -1273,7 +1275,7 @@ Still to be changed:
 | SB-D1 to SB-D5 | Phase 6, stage B | Immutable reservations, inactive shops, dispatch, stock history, append-only order history (§20.7) | **Approved** (2026-12-19) |
 | M4a | Migration `AddInventoryReservations` | §20.7 | **Approved** (2026-12-19); step B1 implemented and accepted |
 | T15 | First migration | M1: two new tables, nothing else | **Approved** with step 1 (2026-12-16) |
-| T16 | Cart defect | Separate step: an empty cart takes the new product's shop | Technical, to approve |
+| T16 | Cart defect | Separate step: an empty cart takes the new product's shop | Approved; implemented in stage C7 (28-C §8.2) |
 | T17 | Storage of the unit | On the inventory record, fixed from the second movement **or the first count** on | **Approved** with step 2 (2026-12-16) |
 | B1–B7, B9–B11 | Business questions | §16.2. Needed before step 6, 8 or 9 | **Open** |
 | L1–L7 | Legal questions | §16.3. L1 is needed before step 7, all before production | **Open** |

@@ -1,0 +1,39 @@
+branch: feature/admin-panel-project
+HEAD: 794ea479913c39b1c20568188160d1fef421401c
+stashes: 2
+staged files: 0
+status:
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/TransactionLockRegistry.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/NewOrderLockMySqlTests.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/TransactionLockRegistryTests.cs
+?? dharma/docs/architecture/28-stage-c-checkout-design.md
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/NewOrderLockProofMySqlTests.cs.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/README.md
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/baseline-git.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/baseline-sha256.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/build.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/databases-created-and-dropped.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/final-git.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/final-sha256.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/mysql-after.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/mysql-before.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/proofs.trx
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/test-output.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/Admin.Api.trx
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/Architecture.trx
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/Integration.trx
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/README.md
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/Unit.trx
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/backend-summary.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/baseline-git.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/baseline-sha256.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/build.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/containers-after.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/containers-before.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/databases-and-users-created-and-dropped.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/final-git.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/final-sha256.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/mutations.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/mysql-after.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/mysql-before.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/baseline-git.txt

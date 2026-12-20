@@ -1,0 +1,74 @@
+SHOW GRANTS for a throwaway runtime account after CALL dharma_grant_runtime_privileges, on d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Names of database and account replaced.
+
+--- BEFORE: script of commit 794ea47 (32 grants)
+GRANT INSERT ON `<database>`.`admin_audit_events` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`auth_audit_events` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`inventory_movements` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`inventory_reservations` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`inventory_stock_counts` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`order_action_requests` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`order_status_history` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`booking_slots` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`cart_items` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`carts` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`customer_addresses` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`customer_profiles` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`inbox_messages` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`inventory_items` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`order_addresses` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`order_idempotency_records` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`order_items` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`orders` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`otp_challenges` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`outbox_messages` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`pandit_services` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`pandits` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`pooja_shops` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`product_categories` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`products` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`refresh_token_nodes` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`roles` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`sessions` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`user_roles` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`users` TO `<runtime user>`@`%`
+GRANT SELECT ON `<database, _ escaped>`.* TO `<runtime user>`@`%`
+GRANT USAGE ON *.* TO `<runtime user>`@`%`
+
+--- AFTER: changed script (32 grants)
+GRANT INSERT ON `<database>`.`admin_audit_events` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`auth_audit_events` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`inventory_movements` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`inventory_reservations` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`inventory_stock_counts` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`order_action_requests` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`order_idempotency_records` TO `<runtime user>`@`%`
+GRANT INSERT ON `<database>`.`order_status_history` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`booking_slots` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`cart_items` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`carts` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`customer_addresses` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`customer_profiles` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`inbox_messages` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`inventory_items` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`order_addresses` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`order_items` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`orders` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`otp_challenges` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`outbox_messages` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`pandit_services` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`pandits` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`pooja_shops` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`product_categories` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`products` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`refresh_token_nodes` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`roles` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`sessions` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`user_roles` TO `<runtime user>`@`%`
+GRANT INSERT, UPDATE, DELETE ON `<database>`.`users` TO `<runtime user>`@`%`
+GRANT SELECT ON `<database, _ escaped>`.* TO `<runtime user>`@`%`
+GRANT USAGE ON *.* TO `<runtime user>`@`%`
+
+--- DIFFERENCE
+- GRANT INSERT, UPDATE, DELETE ON `<database>`.`order_idempotency_records` TO `<runtime user>`@`%`
++ GRANT INSERT ON `<database>`.`order_idempotency_records` TO `<runtime user>`@`%`

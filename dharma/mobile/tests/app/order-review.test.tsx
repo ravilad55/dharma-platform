@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import OrderReviewScreen from "../../app/(protected)/order-review";
 import { useAuthStore } from "../../src/auth/store";
+import { useCheckoutStore } from "../../src/features/orders/checkoutStore";
 import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
 
 const mockPush = jest.fn();
@@ -33,6 +34,13 @@ const mockRandomUUID = jest.fn();
 jest.mock("../../src/api/cart", () => ({ getCart: (...args: unknown[]) => mockGetCart(...args) }));
 jest.mock("../../src/api/addresses", () => ({ getAddresses: (...args: unknown[]) => mockGetAddresses(...args) }));
 jest.mock("../../src/api/orders", () => ({ createOrder: (...args: unknown[]) => mockCreateOrder(...args) }));
+const mockDeviceStorage = new Map<string, string>();
+jest.mock("expo-secure-store", () => ({
+  isAvailableAsync: async () => true,
+  getItemAsync: async (key: string) => mockDeviceStorage.get(key) ?? null,
+  setItemAsync: async (key: string, value: string) => void mockDeviceStorage.set(key, value),
+  deleteItemAsync: async (key: string) => void mockDeviceStorage.delete(key),
+}));
 jest.mock("expo-crypto", () => ({ randomUUID: (...args: unknown[]) => mockRandomUUID(...args) }));
 
 let queryClient: QueryClient;
@@ -134,7 +142,9 @@ async function renderReadyReview() {
 describe("Order review screen", () => {
   beforeEach(() => {
     jest.resetAllMocks();
-    useAuthStore.setState({ status: "authenticated" });
+    mockDeviceStorage.clear();
+    useCheckoutStore.setState(useCheckoutStore.getInitialState(), true);
+    useAuthStore.setState({ status: "authenticated", user: { id: "customer-1", displayName: "Ravi", scope: "CUSTOMER", sessionId: "session-1" } });
     useOrderReviewStore.getState().setSelectedAddressId(null);
     seed();
   });

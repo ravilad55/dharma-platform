@@ -1,0 +1,23 @@
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.ACustomerCancelsTheirPendingOrder_AndTheStockIsReleasedOnce
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.AnOrderFromBeforeReservations_IsLeftAlone_CannotBeConfirmed_AndCanBeCancelled
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.AnOrderThatIsNotConfirmedInTime_IsClosedByTheWorker_OnceAndForAll
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.DeactivatingTheShop_StopsCheckout_ClosesPendingOrders_AndLetsConfirmedOnesFinish
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.FromCartToDispatch_EveryStepIsVisibleToTheCustomer_AndRepetitionsChangeNothing(admin: False)
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.FromCartToDispatch_EveryStepIsVisibleToTheCustomer_AndRepetitionsChangeNothing(admin: True)
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.OrdersAndStock_AreOnlyReachedByTheirOwners_AndTheStockHistoryNamesNoCustomer
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.StaffCancelAnOrderBeforeDispatch_AndTheStockIsReleasedOnce(steps: 0)
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.StaffCancelAnOrderBeforeDispatch_AndTheStockIsReleasedOnce(steps: 1)
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.StaffCancelAnOrderBeforeDispatch_AndTheStockIsReleasedOnce(steps: 2)
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.OrderLifecycleTests.StaffCancelAnOrderBeforeDispatch_AndTheStockIsReleasedOnce(steps: 3)
+Reconciliation of dharma_it_admin_42a2a1c01e8a420f9465f3d4590778d9: 13 checks, 0 difference(s).

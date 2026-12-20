@@ -1,0 +1,302 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="0ce94588-f4cb-4755-86d9-0712b2bc15f6" name="RaviLad@IN-LT-000027 2026-12-19 17:54:37" runUser="AzureAD\RaviLad" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-19T17:54:37.8830994+05:30" queuing="2026-12-19T17:54:37.8831003+05:30" start="2026-12-19T17:54:24.1617203+05:30" finish="2026-12-19T17:54:58.0386385+05:30" />
+  <TestSettings name="default" id="b9a426a5-45a0-4c8d-aeeb-d08be60a933a">
+    <Deployment runDeploymentRoot="RaviLad_IN-LT-000027_2026-12-19_17_54_37" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="41c1222b-527c-4c26-98d4-01c14f71fd97" testId="630eef25-b29a-1da8-14bc-72a836ff2aca" testName="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T22_TheInsertAlone_HoldsTheOrder(first: &quot;NOWAIT&quot;, second: &quot;SKIP LOCKED&quot;)" computerName="IN-LT-000027" duration="00:00:04.8740015" startTime="2026-12-19T17:54:43.3406872+05:30" endTime="2026-12-19T17:54:48.2128355+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="41c1222b-527c-4c26-98d4-01c14f71fd97">
+      <Output>
+        <StdOut>1. 12:24:47.750027 writer: connection 103988, database dharma_it_c1t22_50eaa4f6ddc3446eb9e5f455b4f4eb74, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  2. 12:24:47.758416 observer: connection 103989, database dharma_it_c1t22_50eaa4f6ddc3446eb9e5f455b4f4eb74, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  3. 12:24:47.766653 inspector: connection 103990, database dharma_it_c1t22_50eaa4f6ddc3446eb9e5f455b4f4eb74, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  4. 12:24:47.769182 observer: SELECT `Id` FROM `orders` WHERE `Id` = '9f9dcce3-4bd1-435d-b81f-20f9cf23f3dc' FOR UPDATE NOWAIT
+      -&gt; row 9f9dcce3-4bd1-435d-b81f-20f9cf23f3dc | expected: Row&#xD;
+  5. 12:24:47.771878 observer: SELECT `Id` FROM `orders` WHERE `Id` = '9f9dcce3-4bd1-435d-b81f-20f9cf23f3dc' FOR UPDATE SKIP LOCKED
+      -&gt; row 9f9dcce3-4bd1-435d-b81f-20f9cf23f3dc | expected: Row&#xD;
+  6. 12:24:47.773994 writer: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('b61040aa-4a03-4518-9215-0509df06efd4', 'DH-73e9a72ba22f43a0', 'ee8f70c3-2de2-4b47-8c95-3f2a6b303671', 'd8df09cd-d422-4d53-a188-4a9dfa4c27b4', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+  7. 12:24:47.775410 inspector: connection 103988 (writer) runs transaction 4041698&#xD;
+  8. 12:24:47.776353 inspector: data_locks of transaction 4041698, after the insert, before any probe: 5 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4041698 | 103988 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4041698 | 103988 | pooja_shops | - | TABLE | IS | GRANTED | -&#xD;
+      4041698 | 103988 | users | - | TABLE | IS | GRANTED | -&#xD;
+      4041698 | 103988 | pooja_shops | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'd8df09cd-d422-4d53-a188-4a9dfa4c27b4'&#xD;
+      4041698 | 103988 | users | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'ee8f70c3-2de2-4b47-8c95-3f2a6b303671'&#xD;
+  9. 12:24:47.779233 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'b61040aa-4a03-4518-9215-0509df06efd4' FOR UPDATE NOWAIT
+      -&gt; error 3572 (HY000) Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set. | expected: Conflict&#xD;
+ 10. 12:24:47.780261 inspector: data_locks of transaction 4041698, after the probe NOWAIT: 6 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4041698 | 103988 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4041698 | 103988 | pooja_shops | - | TABLE | IS | GRANTED | -&#xD;
+      4041698 | 103988 | users | - | TABLE | IS | GRANTED | -&#xD;
+      4041698 | 103989 | orders | PRIMARY | RECORD | X,REC_NOT_GAP | GRANTED | 'b61040aa-4a03-4518-9215-0509df06efd4'&#xD;
+      4041698 | 103988 | pooja_shops | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'd8df09cd-d422-4d53-a188-4a9dfa4c27b4'&#xD;
+      4041698 | 103988 | users | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'ee8f70c3-2de2-4b47-8c95-3f2a6b303671'&#xD;
+ 11. 12:24:47.782553 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'b61040aa-4a03-4518-9215-0509df06efd4' FOR UPDATE SKIP LOCKED
+      -&gt; no row | expected: Nothing&#xD;
+ 12. 12:24:47.783490 inspector: connection 103988 (writer) runs transaction 4041698&#xD;
+ 13. 12:24:47.784290 inspector: INNODB_TRX trx_id=4041698 state=RUNNING connection=103988 isolation=READ COMMITTED rows_modified=1&#xD;
+ 14. 12:24:47.785342 inspector: statements of connection 103988 (writer) recorded by the server:&#xD;
+      errno 0: SET NAMES utf8mb4&#xD;
+      errno 0: SET SESSION innodb_lock_wait_timeout = 2&#xD;
+      errno 0: SELECT CONNECTION_ID(), DATABASE(), @@server_uuid, @@version, @@innodb_lock_wait_timeout&#xD;
+      errno 0: set session transaction isolation level read committed&#xD;
+      errno 0: start transaction&#xD;
+      errno 0: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('b61040aa-4a03-4518-9215-0509df06efd4', 'DH-73e9a72ba22f43a0', 'ee8f70c3-2de2-4b47-8c95-3f2a6b303671', 'd8df09cd-d422-4d53-a188-4a9dfa4c27b4', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))&#xD;
+ 15. 12:24:47.787539 writer: ROLLBACK&#xD;
+ 16. 12:24:47.790347 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'b61040aa-4a03-4518-9215-0509df06efd4' FOR UPDATE NOWAIT
+      -&gt; no row | expected: Nothing&#xD;
+ 17. 12:24:47.792745 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'b61040aa-4a03-4518-9215-0509df06efd4' FOR UPDATE SKIP LOCKED
+      -&gt; no row | expected: Nothing&#xD;
+ 18. 12:24:47.793549 inspector: committed rows of order b61040aa-4a03-4518-9215-0509df06efd4: 0&#xD;
+ 19. 12:24:47.795545 writer: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('b61040aa-4a03-4518-9215-0509df06efd4', 'DH-356461d85f404ece', 'ee8f70c3-2de2-4b47-8c95-3f2a6b303671', 'd8df09cd-d422-4d53-a188-4a9dfa4c27b4', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+ 20. 12:24:47.797979 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'b61040aa-4a03-4518-9215-0509df06efd4' FOR UPDATE NOWAIT
+      -&gt; error 3572 (HY000) Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set. | expected: Conflict&#xD;
+ 21. 12:24:47.802032 writer: COMMIT&#xD;
+ 22. 12:24:47.804662 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'b61040aa-4a03-4518-9215-0509df06efd4' FOR UPDATE NOWAIT
+      -&gt; row b61040aa-4a03-4518-9215-0509df06efd4 | expected: Row&#xD;
+ 23. 12:24:47.807404 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'b61040aa-4a03-4518-9215-0509df06efd4' FOR UPDATE SKIP LOCKED
+      -&gt; row b61040aa-4a03-4518-9215-0509df06efd4 | expected: Row</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7a2ab46f-8ef6-48a6-b19f-7f04a6870bdb" testId="988537f1-b957-4305-dc7d-bf4148131352" testName="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T23_TheLockingRead_HoldsExactlyTheOrderRecord_UntilCommit" computerName="IN-LT-000027" duration="00:00:09.1334587" startTime="2026-12-19T17:54:28.7223925+05:30" endTime="2026-12-19T17:54:37.8404429+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a2ab46f-8ef6-48a6-b19f-7f04a6870bdb">
+      <Output>
+        <StdOut>1. 12:24:37.251897 writer: connection 103948, database dharma_it_c1t23_32f26c4fa15b4a7abb8ebff9f7221c80, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  2. 12:24:37.266307 observer: connection 103949, database dharma_it_c1t23_32f26c4fa15b4a7abb8ebff9f7221c80, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  3. 12:24:37.277799 inspector: connection 103950, database dharma_it_c1t23_32f26c4fa15b4a7abb8ebff9f7221c80, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  4. 12:24:37.286968 writer: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('9aca06fc-341f-45cc-b5f8-1ef808b0cc28', 'DH-268d257c7de64e9a', 'bac36d0f-6285-4127-998d-d6beb5832cff', '8db498b3-8cfb-4e4b-9852-517e1c7121e2', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+  5. 12:24:37.293672 inspector: connection 103948 (writer) runs transaction 4038445&#xD;
+  6. 12:24:37.296494 inspector: data_locks of transaction 4038445, after the insert, before the locking read: 5 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4038445 | 103948 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4038445 | 103948 | pooja_shops | - | TABLE | IS | GRANTED | -&#xD;
+      4038445 | 103948 | users | - | TABLE | IS | GRANTED | -&#xD;
+      4038445 | 103948 | pooja_shops | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | '8db498b3-8cfb-4e4b-9852-517e1c7121e2'&#xD;
+      4038445 | 103948 | users | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'bac36d0f-6285-4127-998d-d6beb5832cff'&#xD;
+  7. 12:24:37.301012 writer: SELECT `Id`, `ShopId`, `Status` FROM `orders` WHERE `Id` = '9aca06fc-341f-45cc-b5f8-1ef808b0cc28' FOR UPDATE
+      -&gt; 1 row(s) 9aca06fc-341f-45cc-b5f8-1ef808b0cc28 | 8db498b3-8cfb-4e4b-9852-517e1c7121e2 | 1&#xD;
+  8. 12:24:37.303202 inspector: connection 103948 (writer) runs transaction 4038445&#xD;
+  9. 12:24:37.305025 inspector: INNODB_TRX trx_id=4038445 state=RUNNING connection=103948 isolation=READ COMMITTED rows_modified=1&#xD;
+ 10. 12:24:37.306350 inspector: data_locks of transaction 4038445, after the locking read: 6 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4038445 | 103948 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4038445 | 103948 | pooja_shops | - | TABLE | IS | GRANTED | -&#xD;
+      4038445 | 103948 | users | - | TABLE | IS | GRANTED | -&#xD;
+      4038445 | 103948 | orders | PRIMARY | RECORD | X,REC_NOT_GAP | GRANTED | '9aca06fc-341f-45cc-b5f8-1ef808b0cc28'&#xD;
+      4038445 | 103948 | pooja_shops | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | '8db498b3-8cfb-4e4b-9852-517e1c7121e2'&#xD;
+      4038445 | 103948 | users | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'bac36d0f-6285-4127-998d-d6beb5832cff'&#xD;
+ 11. 12:24:37.316775 observer: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('9aca06fc-341f-45cc-b5f8-1ef808b0cc27', 'DH-f24cd8db75f54fb8', 'bac36d0f-6285-4127-998d-d6beb5832cff', '8db498b3-8cfb-4e4b-9852-517e1c7121e2', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+ 12. 12:24:37.324351 observer: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('9aca06fc-341f-45cc-b5f8-1ef808b0cc29', 'DH-5343538b22ea453f', 'bac36d0f-6285-4127-998d-d6beb5832cff', '8db498b3-8cfb-4e4b-9852-517e1c7121e2', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+ 13. 12:24:37.334103 observer: SELECT `Id` FROM `orders` WHERE `Id` = '9aca06fc-341f-45cc-b5f8-1ef808b0cc28' FOR UPDATE NOWAIT
+      -&gt; error 3572 (HY000) Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set. | expected: Conflict&#xD;
+ 14. 12:24:37.341769 writer: COMMIT&#xD;
+ 15. 12:24:37.343628 inspector: data_locks of transaction 4038445, after the commit: 0 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+ 16. 12:24:37.350674 observer: SELECT `Id` FROM `orders` WHERE `Id` = '9aca06fc-341f-45cc-b5f8-1ef808b0cc28' FOR UPDATE NOWAIT
+      -&gt; row 9aca06fc-341f-45cc-b5f8-1ef808b0cc28 | expected: Row&#xD;
+ 17. 12:24:37.353440 writer: SELECT `Id` FROM `orders` WHERE `Id` = 'f337fe9c-7d09-481e-988c-801219b1d98b' FOR UPDATE
+      -&gt; 0 row(s) &#xD;
+ 18. 12:24:37.354993 inspector: connection 103948 (writer) runs transaction 4038450&#xD;
+ 19. 12:24:37.356265 inspector: data_locks of transaction 4038450, CONTROL, REPEATABLE READ with a missing id: 2 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4038450 | 103948 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4038450 | 103948 | orders | PRIMARY | RECORD | X | GRANTED | supremum pseudo-record</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9d13060a-2b05-4aee-949d-5e1f4ec0eb88" testId="439386b8-d95c-d335-c295-a5f030e3de48" testName="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T24_AfterReturningToASavepoint_TheOrderIsNeitherFoundNorRegistered(kind: &quot;explicit&quot;)" computerName="IN-LT-000027" duration="00:00:04.9039146" startTime="2026-12-19T17:54:48.2134867+05:30" endTime="2026-12-19T17:54:53.1172336+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9d13060a-2b05-4aee-949d-5e1f4ec0eb88">
+      <Output>
+        <StdOut>1. 12:24:52.504383 observer: connection 104008, database dharma_it_c1t24_f2454a1227454114afa8246f1478eb94, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  2. 12:24:52.513164 inspector: connection 104009, database dharma_it_c1t24_f2454a1227454114afa8246f1478eb94, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  3. 12:24:52.523999 checkout: connection 104010, database dharma_it_c1t24_f2454a1227454114afa8246f1478eb94, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  4. 12:24:52.649067 checkout: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('050170d1-2f98-4d13-a603-e3d291cdfc53', 'DH-1ca50b3642ce4450', '574b0947-e66c-475a-afed-7e17d0d8e387', 'bae5764a-e02b-4ae6-8668-3f2006d8ce9a', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+  5. 12:24:52.650817 inspector: connection 104010 (checkout) runs transaction 4043324&#xD;
+  6. 12:24:52.655217 checkout: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('de19a6e7-db23-4a80-910e-6ee69ca3d7f0', 'DH-7a4e68c114184a4e', '574b0947-e66c-475a-afed-7e17d0d8e387', 'bae5764a-e02b-4ae6-8668-3f2006d8ce9a', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+  7. 12:24:52.656269 checkout: SELECT COUNT(*) FROM `orders` WHERE `Id` = 'de19a6e7-db23-4a80-910e-6ee69ca3d7f0'
+      -&gt; 1 row(s) 1&#xD;
+  8. 12:24:52.659216 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'de19a6e7-db23-4a80-910e-6ee69ca3d7f0' FOR UPDATE NOWAIT
+      -&gt; error 3572 (HY000) Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set. | expected: Conflict&#xD;
+  9. 12:24:52.662065 checkout: ROLLBACK TO SAVEPOINT before_order&#xD;
+ 10. 12:24:52.663111 inspector: statements of connection 104010 (checkout) recorded by the server:&#xD;
+      errno 0: SET SESSION innodb_lock_wait_timeout = 2&#xD;
+      errno 0: SELECT CONNECTION_ID(), DATABASE(), @@server_uuid, @@version, @@innodb_lock_wait_timeout&#xD;
+      errno 0: set session transaction isolation level read committed&#xD;
+      errno 0: start transaction&#xD;
+      errno 0: SELECT `OwnerUserId`, `IsActive` FROM `pooja_shops` WHERE `Id` = 'bae5764a-e02b-4ae6-8668-3f2006d8ce9a' FOR SHARE&#xD;
+      errno 0: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('050170d1-2f98-4d13-a603-e3d291cdfc53', 'DH-1ca50b3642ce4450', '574b0947-e66c-475a-afed-7e17d0d8e387', 'bae5764a-e02b-4ae6-8668-3f2006d8ce9a', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))&#xD;
+      errno 0: SAVEPOINT `before_order`&#xD;
+      errno 0: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('de19a6e7-db23-4a80-910e-6ee69ca3d7f0', 'DH-7a4e68c114184a4e', '574b0947-e66c-475a-afed-7e17d0d8e387', 'bae5764a-e02b-4ae6-8668-3f2006d8ce9a', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))&#xD;
+      errno 0: SELECT COUNT(*) FROM `orders` WHERE `Id` = 'de19a6e7-db23-4a80-910e-6ee69ca3d7f0'&#xD;
+      errno 0: ROLLBACK TO `before_order`&#xD;
+ 11. 12:24:52.664499 inspector: connection 104010 (checkout) runs transaction 4043324&#xD;
+ 12. 12:24:52.665354 inspector: INNODB_TRX trx_id=4043324 state=RUNNING connection=104010 isolation=READ COMMITTED rows_modified=1&#xD;
+ 13. 12:24:52.666110 checkout: SELECT `Id`, `ShopId`, `Status` FROM `orders` WHERE `Id` = 'de19a6e7-db23-4a80-910e-6ee69ca3d7f0' FOR UPDATE
+      -&gt; 0 row(s) &#xD;
+ 14. 12:24:52.667547 inspector: data_locks of transaction 4043324, after the locking read that found nothing: 5 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4043324 | 104010 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4043324 | 104010 | pooja_shops | - | TABLE | IS | GRANTED | -&#xD;
+      4043324 | 104010 | users | - | TABLE | IS | GRANTED | -&#xD;
+      4043324 | 104010 | pooja_shops | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'bae5764a-e02b-4ae6-8668-3f2006d8ce9a'&#xD;
+      4043324 | 104010 | users | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | '574b0947-e66c-475a-afed-7e17d0d8e387'&#xD;
+ 15. 12:24:52.670798 observer: SELECT `Id` FROM `orders` WHERE `Id` = 'de19a6e7-db23-4a80-910e-6ee69ca3d7f0' FOR UPDATE NOWAIT
+      -&gt; no row | expected: Nothing&#xD;
+ 16. 12:24:52.681424 registry: shop held = True, registered orders = 0, HoldsOrder = false, RequireOrderWithShop refused: The order must be locked in this transaction before its stock is read or changed.&#xD;
+ 17. 12:24:52.707311 registry CONTROL: the order written before the savepoint is found and registered&#xD;
+ 18. 12:24:52.712798 checkout: COMMIT&#xD;
+ 19. 12:24:52.714131 inspector: committed rows of order de19a6e7-db23-4a80-910e-6ee69ca3d7f0: 0&#xD;
+ 20. 12:24:52.715127 inspector: committed rows of order 050170d1-2f98-4d13-a603-e3d291cdfc53: 1</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="463ec8b4-7b88-4191-ab83-67e4b956f980" testId="98adaf84-bcd2-ae51-0bb6-34d3f2158151" testName="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T22_TheInsertAlone_HoldsTheOrder(first: &quot;SKIP LOCKED&quot;, second: &quot;NOWAIT&quot;)" computerName="IN-LT-000027" duration="00:00:05.4953097" startTime="2026-12-19T17:54:37.8640884+05:30" endTime="2026-12-19T17:54:43.3383696+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="463ec8b4-7b88-4191-ab83-67e4b956f980">
+      <Output>
+        <StdOut>1. 12:24:42.762028 writer: connection 103968, database dharma_it_c1t22_6cbc1730fd9d4b3f9605aa3f6a874968, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  2. 12:24:42.774021 observer: connection 103969, database dharma_it_c1t22_6cbc1730fd9d4b3f9605aa3f6a874968, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  3. 12:24:42.789023 inspector: connection 103970, database dharma_it_c1t22_6cbc1730fd9d4b3f9605aa3f6a874968, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  4. 12:24:42.794989 observer: SELECT `Id` FROM `orders` WHERE `Id` = '2cee042c-9c70-4719-982d-fba47f6cbb4a' FOR UPDATE NOWAIT
+      -&gt; row 2cee042c-9c70-4719-982d-fba47f6cbb4a | expected: Row&#xD;
+  5. 12:24:42.800007 observer: SELECT `Id` FROM `orders` WHERE `Id` = '2cee042c-9c70-4719-982d-fba47f6cbb4a' FOR UPDATE SKIP LOCKED
+      -&gt; row 2cee042c-9c70-4719-982d-fba47f6cbb4a | expected: Row&#xD;
+  6. 12:24:42.803371 writer: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('07162f68-4c54-429c-9c04-a804e8839dbf', 'DH-42fdf00552ba4840', '12693682-af24-4cb0-b21c-26ceda60654f', '58ee9150-734a-4539-9911-12dceaea3ba8', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+  7. 12:24:42.805742 inspector: connection 103968 (writer) runs transaction 4040071&#xD;
+  8. 12:24:42.808105 inspector: data_locks of transaction 4040071, after the insert, before any probe: 5 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4040071 | 103968 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4040071 | 103968 | pooja_shops | - | TABLE | IS | GRANTED | -&#xD;
+      4040071 | 103968 | users | - | TABLE | IS | GRANTED | -&#xD;
+      4040071 | 103968 | pooja_shops | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | '58ee9150-734a-4539-9911-12dceaea3ba8'&#xD;
+      4040071 | 103968 | users | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | '12693682-af24-4cb0-b21c-26ceda60654f'&#xD;
+  9. 12:24:42.812747 observer: SELECT `Id` FROM `orders` WHERE `Id` = '07162f68-4c54-429c-9c04-a804e8839dbf' FOR UPDATE SKIP LOCKED
+      -&gt; no row | expected: Nothing&#xD;
+ 10. 12:24:42.814706 inspector: data_locks of transaction 4040071, after the probe SKIP LOCKED: 6 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4040071 | 103968 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4040071 | 103968 | pooja_shops | - | TABLE | IS | GRANTED | -&#xD;
+      4040071 | 103968 | users | - | TABLE | IS | GRANTED | -&#xD;
+      4040071 | 103969 | orders | PRIMARY | RECORD | X,REC_NOT_GAP | GRANTED | '07162f68-4c54-429c-9c04-a804e8839dbf'&#xD;
+      4040071 | 103968 | pooja_shops | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | '58ee9150-734a-4539-9911-12dceaea3ba8'&#xD;
+      4040071 | 103968 | users | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | '12693682-af24-4cb0-b21c-26ceda60654f'&#xD;
+ 11. 12:24:42.819391 observer: SELECT `Id` FROM `orders` WHERE `Id` = '07162f68-4c54-429c-9c04-a804e8839dbf' FOR UPDATE NOWAIT
+      -&gt; error 3572 (HY000) Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set. | expected: Conflict&#xD;
+ 12. 12:24:42.821161 inspector: connection 103968 (writer) runs transaction 4040071&#xD;
+ 13. 12:24:42.822535 inspector: INNODB_TRX trx_id=4040071 state=RUNNING connection=103968 isolation=READ COMMITTED rows_modified=1&#xD;
+ 14. 12:24:42.829070 inspector: statements of connection 103968 (writer) recorded by the server:&#xD;
+      errno 0: SET NAMES utf8mb4&#xD;
+      errno 0: SET SESSION innodb_lock_wait_timeout = 2&#xD;
+      errno 0: SELECT CONNECTION_ID(), DATABASE(), @@server_uuid, @@version, @@innodb_lock_wait_timeout&#xD;
+      errno 0: set session transaction isolation level read committed&#xD;
+      errno 0: start transaction&#xD;
+      errno 0: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('07162f68-4c54-429c-9c04-a804e8839dbf', 'DH-42fdf00552ba4840', '12693682-af24-4cb0-b21c-26ceda60654f', '58ee9150-734a-4539-9911-12dceaea3ba8', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))&#xD;
+ 15. 12:24:42.833906 writer: ROLLBACK&#xD;
+ 16. 12:24:42.837677 observer: SELECT `Id` FROM `orders` WHERE `Id` = '07162f68-4c54-429c-9c04-a804e8839dbf' FOR UPDATE NOWAIT
+      -&gt; no row | expected: Nothing&#xD;
+ 17. 12:24:42.840632 observer: SELECT `Id` FROM `orders` WHERE `Id` = '07162f68-4c54-429c-9c04-a804e8839dbf' FOR UPDATE SKIP LOCKED
+      -&gt; no row | expected: Nothing&#xD;
+ 18. 12:24:42.842577 inspector: committed rows of order 07162f68-4c54-429c-9c04-a804e8839dbf: 0&#xD;
+ 19. 12:24:42.845072 writer: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('07162f68-4c54-429c-9c04-a804e8839dbf', 'DH-ffc82f0efee24961', '12693682-af24-4cb0-b21c-26ceda60654f', '58ee9150-734a-4539-9911-12dceaea3ba8', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+ 20. 12:24:42.848136 observer: SELECT `Id` FROM `orders` WHERE `Id` = '07162f68-4c54-429c-9c04-a804e8839dbf' FOR UPDATE NOWAIT
+      -&gt; error 3572 (HY000) Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set. | expected: Conflict&#xD;
+ 21. 12:24:42.852487 writer: COMMIT&#xD;
+ 22. 12:24:42.855487 observer: SELECT `Id` FROM `orders` WHERE `Id` = '07162f68-4c54-429c-9c04-a804e8839dbf' FOR UPDATE NOWAIT
+      -&gt; row 07162f68-4c54-429c-9c04-a804e8839dbf | expected: Row&#xD;
+ 23. 12:24:42.858545 observer: SELECT `Id` FROM `orders` WHERE `Id` = '07162f68-4c54-429c-9c04-a804e8839dbf' FOR UPDATE SKIP LOCKED
+      -&gt; row 07162f68-4c54-429c-9c04-a804e8839dbf | expected: Row</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="76ffc90e-2cf0-4fd2-841f-dff27b24aeae" testId="c3e3546a-9782-9907-18a1-bb0d531e0ed0" testName="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T24_AfterReturningToASavepoint_TheOrderIsNeitherFoundNorRegistered(kind: &quot;ef-automatic&quot;)" computerName="IN-LT-000027" duration="00:00:04.8314359" startTime="2026-12-19T17:54:53.1178555+05:30" endTime="2026-12-19T17:54:57.9491236+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="76ffc90e-2cf0-4fd2-841f-dff27b24aeae">
+      <Output>
+        <StdOut>1. 12:24:57.452196 observer: connection 104029, database dharma_it_c1t24_63bc299fb3994b3ea64cc11009b1c6c1, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  2. 12:24:57.461014 inspector: connection 104030, database dharma_it_c1t24_63bc299fb3994b3ea64cc11009b1c6c1, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  3. 12:24:57.470102 checkout: connection 104031, database dharma_it_c1t24_63bc299fb3994b3ea64cc11009b1c6c1, server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11, lock wait limit 2 s&#xD;
+  4. 12:24:57.483299 checkout: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('694bc869-dbe0-4640-af05-b85bf05e46f5', 'DH-d444c6b141f74e8f', 'e907d00c-9e3e-40ad-b3b8-93c6ce79b8d0', 'b2d98e79-de23-48ed-9053-bbf4f098af72', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+      -&gt; 1 row(s)&#xD;
+  5. 12:24:57.484891 inspector: connection 104031 (checkout) runs transaction 4044945&#xD;
+  6. 12:24:57.508162 checkout: SaveChanges failed: 1062 Duplicate entry 'a13c5ca4-697b-4fb4-abbb-2927c596e045' for key 'order_status_history.PRIMARY'&#xD;
+  7. 12:24:57.510603 inspector: statements of connection 104031 (checkout) recorded by the server:&#xD;
+      errno 0: SELECT CONNECTION_ID(), DATABASE(), @@server_uuid, @@version, @@innodb_lock_wait_timeout&#xD;
+      errno 0: set session transaction isolation level read committed&#xD;
+      errno 0: start transaction&#xD;
+      errno 0: SELECT `OwnerUserId`, `IsActive` FROM `pooja_shops` WHERE `Id` = 'b2d98e79-de23-48ed-9053-bbf4f098af72' FOR SHARE&#xD;
+      errno 0: INSERT INTO `orders` (`Id`, `OrderNumber`, `CustomerId`, `ShopId`, `Status`, `Currency`, `Subtotal`, `TaxAmount`, `DiscountAmount`, `DeliveryFee`, `TotalAmount`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('694bc869-dbe0-4640-af05-b85bf05e46f5', 'DH-d444c6b141f74e8f', 'e907d00c-9e3e-40ad-b3b8-93c6ce79b8d0', 'b2d98e79-de23-48ed-9053-bbf4f098af72', 1, 'INR', 100.50, 0, 0, 0, 100.50, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))&#xD;
+      errno 0: SAVEPOINT `__EFSavePoint`&#xD;
+      errno 0: INSERT INTO `orders` (`Id`, `CreatedAtUtc`, `Currency`, `CustomerId`, `DeliveryFee`, `DiscountAmount`, `OrderNumber`, `ReservationExpiresAtUtc`, `ShopId`, `Status`, `Subtotal`, `TaxAmount`, `TotalAmount`, `UpdatedAtUtc`, `Version`) VALUES ('5cee765c-1e96-4173-bd89-03002f83d0c9', timestamp('2026-12-19 12:24:57.484992'), 'INR', 'e907d00c-9e3e-40ad-b3b8-93c6ce79b8d0', 0, 0, 'DH-a68b48f05f1b42ff', NULL, 'b2d98e79-de23-48ed-9053-bbf4f098af72', 1, 100.50, 0, 100.50, timestamp('2026-12-19 12:24:57.484992'), 1)&#xD;
+      errno 1062: INSERT INTO `order_status_history` (`Id`, `Actor`, `CreatedAtUtc`, `FromStatus`, `OrderId`, `Reason`, `ToStatus`) VALUES ('a13c5ca4-697b-4fb4-abbb-2927c596e045', 'customer', timestamp('2026-12-19 12:24:57.484992'), NULL, '5cee765c-1e96-4173-bd89-03002f83d0c9', NULL, 1)&#xD;
+      errno 0: ROLLBACK TO `__EFSavePoint`&#xD;
+      errno 0: RELEASE SAVEPOINT `__EFSavePoint`&#xD;
+  8. 12:24:57.511872 inspector: connection 104031 (checkout) runs transaction 4044945&#xD;
+  9. 12:24:57.512650 inspector: INNODB_TRX trx_id=4044945 state=RUNNING connection=104031 isolation=READ COMMITTED rows_modified=1&#xD;
+ 10. 12:24:57.513431 checkout: SELECT `Id`, `ShopId`, `Status` FROM `orders` WHERE `Id` = '5cee765c-1e96-4173-bd89-03002f83d0c9' FOR UPDATE
+      -&gt; 0 row(s) &#xD;
+ 11. 12:24:57.514460 inspector: data_locks of transaction 4044945, after the locking read that found nothing: 7 row(s)&#xD;
+      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA&#xD;
+      4044945 | 104031 | order_status_history | - | TABLE | IX | GRANTED | -&#xD;
+      4044945 | 104031 | orders | - | TABLE | IX | GRANTED | -&#xD;
+      4044945 | 104031 | pooja_shops | - | TABLE | IS | GRANTED | -&#xD;
+      4044945 | 104031 | users | - | TABLE | IS | GRANTED | -&#xD;
+      4044945 | 104031 | order_status_history | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'a13c5ca4-697b-4fb4-abbb-2927c596e045'&#xD;
+      4044945 | 104031 | pooja_shops | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'b2d98e79-de23-48ed-9053-bbf4f098af72'&#xD;
+      4044945 | 104031 | users | PRIMARY | RECORD | S,REC_NOT_GAP | GRANTED | 'e907d00c-9e3e-40ad-b3b8-93c6ce79b8d0'&#xD;
+ 12. 12:24:57.517798 observer: SELECT `Id` FROM `orders` WHERE `Id` = '5cee765c-1e96-4173-bd89-03002f83d0c9' FOR UPDATE NOWAIT
+      -&gt; no row | expected: Nothing&#xD;
+ 13. 12:24:57.519110 registry: shop held = True, registered orders = 0, HoldsOrder = false, RequireOrderWithShop refused: The order must be locked in this transaction before its stock is read or changed.&#xD;
+ 14. 12:24:57.520796 registry CONTROL: the order written before the savepoint is found and registered&#xD;
+ 15. 12:24:57.524983 checkout: COMMIT&#xD;
+ 16. 12:24:57.525902 inspector: committed rows of order 5cee765c-1e96-4173-bd89-03002f83d0c9: 0&#xD;
+ 17. 12:24:57.526592 inspector: committed rows of order 694bc869-dbe0-4640-af05-b85bf05e46f5: 1</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T22_TheInsertAlone_HoldsTheOrder(first: &quot;NOWAIT&quot;, second: &quot;SKIP LOCKED&quot;)" storage="c:\users\ravilad\appdata\local\temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="630eef25-b29a-1da8-14bc-72a836ff2aca">
+      <Execution id="41c1222b-527c-4c26-98d4-01c14f71fd97" />
+      <TestMethod codeBase="C:\Users\RaviLad\AppData\Local\Temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests" name="T22_TheInsertAlone_HoldsTheOrder" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T24_AfterReturningToASavepoint_TheOrderIsNeitherFoundNorRegistered(kind: &quot;ef-automatic&quot;)" storage="c:\users\ravilad\appdata\local\temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="c3e3546a-9782-9907-18a1-bb0d531e0ed0">
+      <Execution id="76ffc90e-2cf0-4fd2-841f-dff27b24aeae" />
+      <TestMethod codeBase="C:\Users\RaviLad\AppData\Local\Temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests" name="T24_AfterReturningToASavepoint_TheOrderIsNeitherFoundNorRegistered" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T24_AfterReturningToASavepoint_TheOrderIsNeitherFoundNorRegistered(kind: &quot;explicit&quot;)" storage="c:\users\ravilad\appdata\local\temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="439386b8-d95c-d335-c295-a5f030e3de48">
+      <Execution id="9d13060a-2b05-4aee-949d-5e1f4ec0eb88" />
+      <TestMethod codeBase="C:\Users\RaviLad\AppData\Local\Temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests" name="T24_AfterReturningToASavepoint_TheOrderIsNeitherFoundNorRegistered" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T22_TheInsertAlone_HoldsTheOrder(first: &quot;SKIP LOCKED&quot;, second: &quot;NOWAIT&quot;)" storage="c:\users\ravilad\appdata\local\temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="98adaf84-bcd2-ae51-0bb6-34d3f2158151">
+      <Execution id="463ec8b4-7b88-4191-ab83-67e4b956f980" />
+      <TestMethod codeBase="C:\Users\RaviLad\AppData\Local\Temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests" name="T22_TheInsertAlone_HoldsTheOrder" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests.T23_TheLockingRead_HoldsExactlyTheOrderRecord_UntilCommit" storage="c:\users\ravilad\appdata\local\temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="988537f1-b957-4305-dc7d-bf4148131352">
+      <Execution id="7a2ab46f-8ef6-48a6-b19f-7f04a6870bdb" />
+      <TestMethod codeBase="C:\Users\RaviLad\AppData\Local\Temp\claude\s\699062342606\scratchpad\head\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.NewOrderLockProofMySqlTests" name="T23_TheLockingRead_HoldsExactlyTheOrderRecord_UntilCommit" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="630eef25-b29a-1da8-14bc-72a836ff2aca" executionId="41c1222b-527c-4c26-98d4-01c14f71fd97" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="988537f1-b957-4305-dc7d-bf4148131352" executionId="7a2ab46f-8ef6-48a6-b19f-7f04a6870bdb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="439386b8-d95c-d335-c295-a5f030e3de48" executionId="9d13060a-2b05-4aee-949d-5e1f4ec0eb88" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="98adaf84-bcd2-ae51-0bb6-34d3f2158151" executionId="463ec8b4-7b88-4191-ab83-67e4b956f980" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c3e3546a-9782-9907-18a1-bb0d531e0ed0" executionId="76ffc90e-2cf0-4fd2-841f-dff27b24aeae" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="5" executed="5" passed="5" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.30)&#xD;
+[xUnit.net 00:00:02.45]   Discovering: Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:02.61]   Discovered:  Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:02.64]   Starting:    Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:31.91]   Finished:    Dharma.Admin.Api.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

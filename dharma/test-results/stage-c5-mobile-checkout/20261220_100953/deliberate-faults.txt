@@ -1,0 +1,36 @@
+CAUGHT stored record is not read back | Tests:       1 failed, 59 passed, 60 total
+    before sending › sends nothing when the device cannot keep the attempt (drop)
+CAUGHT request sent without storing first | Tests:       6 failed, 54 passed, 60 total
+    before sending › sends nothing if the customer signs out while the attempt is being stored
+    before sending › sends nothing when the device cannot keep the attempt (drop)
+    before sending › sends nothing when the device cannot keep the attempt (write)
+CAUGHT new key for every repetition | Tests:       30 failed, 30 passed, 60 total
+    Order review screen › reuses the idempotency key when retrying after a network failure
+    after a conclusive answer › 400 undefined ends the attempt, and the next order gets a new key and the new address
+    after a conclusive answer › 404 address_not_found ends the attempt, and the next order gets a new key and the new address
+CAUGHT repetition uses the newly selected address | Tests:       13 failed, 47 passed, 60 total
+    while the outcome is open › keeps key and address through a restart, also if the app ended while sending
+    while the outcome is open › keeps the attempt when the session ends, for when the customer signs in again
+    while the outcome is open › repeats with the same key and address after 403
+CAUGHT no guard against a second tap | Tests:       2 failed, 58 passed, 60 total
+    one submission at a time › sends one request for several calls in the same moment
+    one submission at a time › sends one request for several repetitions in the same moment
+CAUGHT attempt dropped after any error | Tests:       16 failed, 44 passed, 60 total
+    Order review screen › reuses the idempotency key when retrying after a network failure
+    review screen with an open order › locks the address as soon as the outcome is unknown
+    several customers on one device › ignores a late answer once a newer attempt exists
+CAUGHT order_busy treated as conclusive | Tests:       1 failed, 59 passed, 60 total
+    while the outcome is open › repeats with the same key and address after 409 order_busy
+CAUGHT customer not checked after storing | Tests:       1 failed, 59 passed, 60 total
+    before sending › sends nothing if the customer signs out while the attempt is being stored
+CAUGHT late answers not ignored | Tests:       1 failed, 59 passed, 60 total
+    several customers on one device › ignores a late answer once a newer attempt exists
+CAUGHT sends although the record could not be read | Tests:       1 failed, 59 passed, 60 total
+    before sending › sends nothing until the stored attempt could be read
+CAUGHT address can be changed while open | Tests:       2 failed, 58 passed, 60 total
+    review screen with an open order › after a restart, shows its address without a way to change it and repeats it
+    review screen with an open order › locks the address as soon as the outcome is unknown
+CAUGHT cart screen not locked | Tests:       1 failed, 59 passed, 60 total
+    cart changes › are not possible on the cart screen while an order is open
+CAUGHT shop screen not locked | Tests:       1 failed, 59 passed, 60 total
+    cart changes › are not possible on the shop screen while an order is open

@@ -1,0 +1,10 @@
+CREATE DATABASE `dharma_it_c1t23_32f26c4fa15b4a7abb8ebff9f7221c80` /* xid=2042457 */
+DROP DATABASE `dharma_it_c1t23_32f26c4fa15b4a7abb8ebff9f7221c80` /* xid=2042839 */
+CREATE DATABASE `dharma_it_c1t22_6cbc1730fd9d4b3f9605aa3f6a874968` /* xid=2042853 */
+DROP DATABASE `dharma_it_c1t22_6cbc1730fd9d4b3f9605aa3f6a874968` /* xid=2043255 */
+CREATE DATABASE `dharma_it_c1t22_50eaa4f6ddc3446eb9e5f455b4f4eb74` /* xid=2043269 */
+DROP DATABASE `dharma_it_c1t22_50eaa4f6ddc3446eb9e5f455b4f4eb74` /* xid=2043671 */
+CREATE DATABASE `dharma_it_c1t24_f2454a1227454114afa8246f1478eb94` /* xid=2043685 */
+DROP DATABASE `dharma_it_c1t24_f2454a1227454114afa8246f1478eb94` /* xid=2044066 */
+CREATE DATABASE `dharma_it_c1t24_63bc299fb3994b3ea64cc11009b1c6c1` /* xid=2044080 */
+DROP DATABASE `dharma_it_c1t24_63bc299fb3994b3ea64cc11009b1c6c1` /* xid=2044458 */

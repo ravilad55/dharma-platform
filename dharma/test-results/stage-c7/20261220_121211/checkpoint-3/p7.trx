@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="fd005b45-69dd-49ae-b37c-40c19494c9bb" name="RaviLad@IN-LT-000027 2026-12-20 12:59:45" runUser="AzureAD\RaviLad" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-20T12:59:45.6680305+05:30" queuing="2026-12-20T12:59:45.6680310+05:30" start="2026-12-20T12:59:34.1138321+05:30" finish="2026-12-20T12:59:46.9607310+05:30" />
+  <TestSettings name="default" id="7d8337e8-a293-4d48-93c6-63ca40973453">
+    <Deployment runDeploymentRoot="RaviLad_IN-LT-000027_2026-12-20_12_59_45" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="60e7c065-a1b4-427c-ba08-0b462ec4a821" testId="983511bf-2981-8d2e-36a2-5b5eff94f116" testName="Dharma.Admin.Api.Tests.CheckoutMySqlTests.TempProbe_OperatorSteps" computerName="IN-LT-000027" duration="00:00:00.6051647" startTime="2026-12-20T12:59:44.1328846+05:30" endTime="2026-12-20T12:59:44.7792821+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="60e7c065-a1b4-427c-ba08-0b462ec4a821">
+      <Output>
+        <StdOut>PROBE grants before, check 1: dharma\_it\_orderact\_25d157e805704dc1a5f8f33da3d6338d Y N N N N&#xD;
+PROBE grants before, check 2: admin_audit_events Insert &#xD;
+PROBE grants before, check 2: auth_audit_events Insert &#xD;
+PROBE grants before, check 2: inventory_movements Insert &#xD;
+PROBE grants before, check 2: inventory_reservations Insert &#xD;
+PROBE grants before, check 2: inventory_stock_counts Insert &#xD;
+PROBE grants before, check 2: order_action_requests Insert &#xD;
+PROBE grants before, check 2: order_idempotency_records Insert,Update,Delete &#xD;
+PROBE grants before, check 2: order_status_history Insert &#xD;
+PROBE grants before, check 3: DELETE FROM `order_idempotency_records` : allowed&#xD;
+PROBE grants before, check 3: UPDATE `order_idempotency_records` SET `: allowed&#xD;
+PROBE grants before, check 3: DELETE FROM `inventory_movements` WHERE : refused, 1142&#xD;
+PROBE grants before, check 3: UPDATE `carts` SET `ShopId` = `ShopId` W: allowed&#xD;
+PROBE grants after, check 1: dharma\_it\_orderact\_25d157e805704dc1a5f8f33da3d6338d Y N N N N&#xD;
+PROBE grants after, check 2: admin_audit_events Insert &#xD;
+PROBE grants after, check 2: auth_audit_events Insert &#xD;
+PROBE grants after, check 2: inventory_movements Insert &#xD;
+PROBE grants after, check 2: inventory_reservations Insert &#xD;
+PROBE grants after, check 2: inventory_stock_counts Insert &#xD;
+PROBE grants after, check 2: order_action_requests Insert &#xD;
+PROBE grants after, check 2: order_idempotency_records Insert &#xD;
+PROBE grants after, check 2: order_status_history Insert &#xD;
+PROBE grants after, check 3: DELETE FROM `order_idempotency_records` : refused, 1142&#xD;
+PROBE grants after, check 3: UPDATE `order_idempotency_records` SET `: refused, 1142&#xD;
+PROBE grants after, check 3: DELETE FROM `inventory_movements` WHERE : refused, 1142&#xD;
+PROBE grants after, check 3: UPDATE `carts` SET `ShopId` = `ShopId` W: allowed&#xD;
+database dharma_it_orderact_25d157e805704dc1a5f8f33da3d6338d on server d6dc0ba2-f774-11f1-8877-26da3485ed0e</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fc0d184b-3968-4479-a5bf-e4ac1604682d" testId="0689717e-9a01-3eac-c0fc-dc0d1f09dbb3" testName="Dharma.Admin.Api.Tests.CheckoutMySqlTests.TempProbe_QuantityOverflow" computerName="IN-LT-000027" duration="00:00:01.2371287" startTime="2026-12-20T12:59:44.7950262+05:30" endTime="2026-12-20T12:59:46.0392968+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fc0d184b-3968-4479-a5bf-e4ac1604682d">
+      <Output>
+        <StdOut>PROBE quantity, add 2147483647: success; in the cart: 046228a0-fe9a-4a54-b831-3754737c2f5e:2147483647; checkout: invalid_quantity&#xD;
+PROBE quantity, add 1: success; in the cart: 046228a0-fe9a-4a54-b831-3754737c2f5e:-2147483648; checkout: invalid_quantity&#xD;
+database dharma_it_orderact_25d157e805704dc1a5f8f33da3d6338d on server d6dc0ba2-f774-11f1-8877-26da3485ed0e</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2b73328d-f98f-438e-a1c2-30aed15ed33a" testId="857f6dd7-185d-40e5-8fd1-fce124c0fae3" testName="Dharma.Admin.Api.Tests.CheckoutMySqlTests.TempProbe_RedisReleaseFails_AfterACartChange" computerName="IN-LT-000027" duration="00:00:00.2889409" startTime="2026-12-20T12:59:46.0409013+05:30" endTime="2026-12-20T12:59:46.3442344+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2b73328d-f98f-438e-a1c2-30aed15ed33a">
+      <Output>
+        <StdOut>PROBE redis, first add of 4: IOException; in the cart: 84f3cdff-c716-4139-b6c8-f23a33d1cd9f:5&#xD;
+PROBE redis, the same add again: IOException; in the cart: 84f3cdff-c716-4139-b6c8-f23a33d1cd9f:9&#xD;
+PROBE redis, acceptance 1: IOException; price 120.00&#xD;
+PROBE redis, acceptance 2: IOException; price 120.00&#xD;
+database dharma_it_orderact_25d157e805704dc1a5f8f33da3d6338d on server d6dc0ba2-f774-11f1-8877-26da3485ed0e</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Dharma.Admin.Api.Tests.CheckoutMySqlTests.TempProbe_QuantityOverflow" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="0689717e-9a01-3eac-c0fc-dc0d1f09dbb3">
+      <Execution id="fc0d184b-3968-4479-a5bf-e4ac1604682d" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.CheckoutMySqlTests" name="TempProbe_QuantityOverflow" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.CheckoutMySqlTests.TempProbe_RedisReleaseFails_AfterACartChange" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="857f6dd7-185d-40e5-8fd1-fce124c0fae3">
+      <Execution id="2b73328d-f98f-438e-a1c2-30aed15ed33a" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.CheckoutMySqlTests" name="TempProbe_RedisReleaseFails_AfterACartChange" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.CheckoutMySqlTests.TempProbe_OperatorSteps" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="983511bf-2981-8d2e-36a2-5b5eff94f116">
+      <Execution id="60e7c065-a1b4-427c-ba08-0b462ec4a821" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.CheckoutMySqlTests" name="TempProbe_OperatorSteps" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="983511bf-2981-8d2e-36a2-5b5eff94f116" executionId="60e7c065-a1b4-427c-ba08-0b462ec4a821" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0689717e-9a01-3eac-c0fc-dc0d1f09dbb3" executionId="fc0d184b-3968-4479-a5bf-e4ac1604682d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="857f6dd7-185d-40e5-8fd1-fce124c0fae3" executionId="2b73328d-f98f-438e-a1c2-30aed15ed33a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.30)&#xD;
+[xUnit.net 00:00:00.28]   Discovering: Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:00.62]   Discovered:  Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:00.67]   Starting:    Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:12.00]   Finished:    Dharma.Admin.Api.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

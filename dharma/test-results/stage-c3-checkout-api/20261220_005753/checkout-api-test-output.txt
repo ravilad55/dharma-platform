@@ -1,0 +1,138 @@
+===== Dharma.Integration.Tests.CheckoutApiTests.ACartThatCannotBeOrdered_KeepsItsExistingCode(situation: "changed price", code: "cart_price_changed"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/cart_price_changed","title":"Order creation could not be completed","status":409,"detail":"A cart product price has changed. Refresh your cart before placing the order.","instance":"/api/v1/orders","code":"cart_price_changed","traceId":"024329c8ca2c43cab30f721e6469b8c0"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACartThatCannotBeOrdered_KeepsItsExistingCode(situation: "empty cart", code: "cart_empty"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/cart_empty","title":"Order creation could not be completed","status":409,"detail":"The cart is empty.","instance":"/api/v1/orders","code":"cart_empty","traceId":"733b70ea89424b77a4bbe0982f189569"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACartThatCannotBeOrdered_KeepsItsExistingCode(situation: "inactive product", code: "product_unavailable"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/product_unavailable","title":"Order creation could not be completed","status":409,"detail":"A cart product is currently unavailable.","instance":"/api/v1/orders","code":"product_unavailable","traceId":"70b2dc1a8be24515add0e5ffb72c1dac"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACheckout_Answers201_WithTheOrder_AndTheLedgerNamesTheRequest: Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AKey_BelongsToItsCustomer: Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AKey_MayHave250Characters: Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ALostConfirmation_IsSettled_OrAnswers503_AndNeverCreatesASecondOrder(lost: 1): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ALostConfirmation_IsSettled_OrAnswers503_AndNeverCreatesASecondOrder(lost: 3): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+503 {"type":"https://api.dharma.local/problems/order_outcome_unknown","title":"Order creation could not be completed","status":503,"detail":"The database did not confirm whether the order was saved. Send the same request again with the same Idempotency-Key.","instance":"/api/v1/orders","code":"order_outcome_unknown","traceId":"3de1b80eea9b4b37b439dc55693555ab"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AMalformedBody_Answers400(json: ""): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"":["A non-empty request body is required."],"request":["The request field is required."]},"traceId":"00-8450cd9bc0daca82e95f87be90bcd639-0450c7dd369db6f4-00"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AMalformedBody_Answers400(json: "{"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"$":["Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1."],"request":["The request field is required."]},"traceId":"00-140fcf66a83574f8eba614cc6cb01413-fcadbc49cfbdb9df-00"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AMalformedBody_Answers400(json: "{\"addressId\":\"not-an-id\"}"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"request":["The request field is required."],"$.addressId":["The JSON value could not be converted to Dharma.Order.Application.CreateOrderRequest. Path: $.addressId | LineNumber: 0 | BytePositionInLine: 24."]},"traceId":"00-edb74e0a88c61cecf104a90ed5977a29-f34c46807e3a8551-00"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AStockRefusal_NamesEveryAffectedProduct_AndChangesNothing(code: "insufficient_stock", stock: ["10", "0", "2"]): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/insufficient_stock","title":"Order creation could not be completed","status":409,"detail":"Some products are not available in the quantity you want.","instance":"/api/v1/orders","code":"insufficient_stock","traceId":"30baf87b85a14606a6a0afff6659bef1","items":[{"productId":"5fefc60f-f4e0-4e89-88e4-19bcff9f182e","requestedQuantity":3,"availableQuantity":2},{"productId":"6e747efb-cc68-43d4-9d0f-5fcdd5c94cd9","requestedQuantity":3,"availableQuantity":0}]}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AStockRefusal_NamesEveryAffectedProduct_AndChangesNothing(code: "insufficient_stock", stock: ["2"]): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/insufficient_stock","title":"Order creation could not be completed","status":409,"detail":"Some products are not available in the quantity you want.","instance":"/api/v1/orders","code":"insufficient_stock","traceId":"e1cc5bf19a0a4364b03d6e7dec4e9dd8","items":[{"productId":"78c680d8-af44-41d1-8464-df10eb31b1b0","requestedQuantity":3,"availableQuantity":2}]}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AStockRefusal_NamesEveryAffectedProduct_AndChangesNothing(code: "inventory_not_configured", stock: ["10", "none", "10"]): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/inventory_not_configured","title":"Order creation could not be completed","status":409,"detail":"Some products cannot be ordered yet.","instance":"/api/v1/orders","code":"inventory_not_configured","traceId":"19c35754fb9f4c4eafc37e295ce1da61","items":[{"productId":"989e052b-3c7a-4c79-9781-cfba8e1918e7","requestedQuantity":3,"availableQuantity":0}]}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AStockRefusal_NamesEveryAffectedProduct_AndChangesNothing(code: "inventory_not_configured", stock: ["2", "none", "10"]): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/inventory_not_configured","title":"Order creation could not be completed","status":409,"detail":"Some products cannot be ordered yet.","instance":"/api/v1/orders","code":"inventory_not_configured","traceId":"8d323752ce184227aa53cb2b12a1db36","items":[{"productId":"16835cee-4ae9-459e-8e5e-9827188b50ed","requestedQuantity":3,"availableQuantity":0},{"productId":"5480725d-908a-46f4-bd52-3c3c4d576d30","requestedQuantity":3,"availableQuantity":2}]}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AStockRefusal_NamesEveryAffectedProduct_AndChangesNothing(code: "inventory_not_configured", stock: ["none", "0"]): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/inventory_not_configured","title":"Order creation could not be completed","status":409,"detail":"Some products cannot be ordered yet.","instance":"/api/v1/orders","code":"inventory_not_configured","traceId":"809456b570974f249d7ddb4bb90ee17b","items":[{"productId":"d3f4b9c9-860c-4f2d-9f16-8f49f75cbd95","requestedQuantity":3,"availableQuantity":0},{"productId":"e27dbfd2-2415-46f4-9eec-37abf783e8cd","requestedQuantity":3,"availableQuantity":0}]}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AStockRefusal_NamesEveryAffectedProduct_AndChangesNothing(code: "inventory_not_configured", stock: ["none"]): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/inventory_not_configured","title":"Order creation could not be completed","status":409,"detail":"Some products cannot be ordered yet.","instance":"/api/v1/orders","code":"inventory_not_configured","traceId":"6a9ab1bc05ac485e8dffe1eddcc61b54","items":[{"productId":"4db20863-ec0b-4156-bde6-a25a1f6a0908","requestedQuantity":3,"availableQuantity":0}]}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AUsedKey_ForSomethingElse_Answers409(difference: "other address"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/idempotency_conflict","title":"Order creation could not be completed","status":409,"detail":"The idempotency key was already used for a different request.","instance":"/api/v1/orders","code":"idempotency_conflict","traceId":"0254a0a306c64b7f8b92c817c1397e55"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AUsedKey_ForSomethingElse_Answers409(difference: "other case"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/idempotency_conflict","title":"Order creation could not be completed","status":409,"detail":"The idempotency key was already used for a different request.","instance":"/api/v1/orders","code":"idempotency_conflict","traceId":"01900eb38b2d4577bfb17d5382a9d33e"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AfterAStockRefusal_TheSameKeySucceeds_OnceThereIsStock: Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/insufficient_stock","title":"Order creation could not be completed","status":409,"detail":"Some products are not available in the quantity you want.","instance":"/api/v1/orders","code":"insufficient_stock","traceId":"21e432c0d8344280a36ed8a0c7f9373c","items":[{"productId":"75a98a4f-d409-446d-9367-746e68ebbd6e","requestedQuantity":2,"availableQuantity":1}]}
+409 {"type":"https://api.dharma.local/problems/inventory_not_configured","title":"Order creation could not be completed","status":409,"detail":"Some products cannot be ordered yet.","instance":"/api/v1/orders","code":"inventory_not_configured","traceId":"5b6623a0e50448dba41d39c5e5e22044","items":[{"productId":"50d66589-8d7e-4822-8799-7cb59f707410","requestedQuantity":2,"availableQuantity":0}]}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnAddressThatCannotBeUsed_IsRefused(situation: "another customer's address", status: 404, code: "address_not_found"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+404 {"type":"https://api.dharma.local/problems/address_not_found","title":"Order creation could not be completed","status":404,"detail":"The address was not found.","instance":"/api/v1/orders","code":"address_not_found","traceId":"c3bb1c25fc754049b6097fa07789cbef"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnAddressThatCannotBeUsed_IsRefused(situation: "incomplete address", status: 422, code: "order_validation"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+422 {"type":"https://api.dharma.local/problems/order_validation","title":"Order creation could not be completed","status":422,"detail":"The delivery address is incomplete or invalid.","instance":"/api/v1/orders","code":"order_validation","traceId":"598b9708dfd84914ba41a78fceb980e8"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnAddressThatCannotBeUsed_IsRefused(situation: "no address", status: 422, code: "order_validation"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+422 {"type":"https://api.dharma.local/problems/order_validation","title":"Order creation could not be completed","status":422,"detail":"A delivery address is required.","instance":"/api/v1/orders","code":"order_validation","traceId":"eb891bfca1564e52b9155d5a1bd9c2a9"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnAddressThatCannotBeUsed_IsRefused(situation: "unknown address", status: 404, code: "address_not_found"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+404 {"type":"https://api.dharma.local/problems/address_not_found","title":"Order creation could not be completed","status":404,"detail":"The address was not found.","instance":"/api/v1/orders","code":"address_not_found","traceId":"5354992bfaf44c5491472f6c1de019b0"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnInternalError_Answers500_WithoutDetails_AndLeavesNothing(cause: "broken product data"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnInternalError_Answers500_WithoutDetails_AndLeavesNothing(cause: "database error"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnInvalidKey_Answers422(key: ""): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+422 {"type":"https://api.dharma.local/problems/idempotency_key_invalid","title":"Order creation could not be completed","status":422,"detail":"A valid Idempotency-Key is required.","instance":"/api/v1/orders","code":"idempotency_key_invalid","traceId":"5fab77e4d6744a19a5e04b839fef3f09"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnInvalidKey_Answers422(key: "251 characters"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+422 {"type":"https://api.dharma.local/problems/idempotency_key_invalid","title":"Order creation could not be completed","status":422,"detail":"A valid Idempotency-Key is required.","instance":"/api/v1/orders","code":"idempotency_key_invalid","traceId":"535a475d5a7c46c69316777ac7c4b97c"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnInvalidKey_Answers422(key: "a,b"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+422 {"type":"https://api.dharma.local/problems/idempotency_key_invalid","title":"Order creation could not be completed","status":422,"detail":"A valid Idempotency-Key is required.","instance":"/api/v1/orders","code":"idempotency_key_invalid","traceId":"22a6791fe0e64cf9b38a5f400f3a0f15"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnInvalidKey_Answers422(key: "two words"): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+422 {"type":"https://api.dharma.local/problems/idempotency_key_invalid","title":"Order creation could not be completed","status":422,"detail":"A valid Idempotency-Key is required.","instance":"/api/v1/orders","code":"idempotency_key_invalid","traceId":"cd86941e70f0488f819e03b3fcbaccb8"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.AnInvalidKey_Answers422(key: null): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+422 {"type":"https://api.dharma.local/problems/idempotency_key_invalid","title":"Order creation could not be completed","status":422,"detail":"A valid Idempotency-Key is required.","instance":"/api/v1/orders","code":"idempotency_key_invalid","traceId":"e4332dd1f6f341d7833f8bbb536b1149"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.OnlyACustomer_CanCheckOut(caller: "no customer", status: 403): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.OnlyACustomer_CanCheckOut(caller: "no token", status: 401): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.OnlyACustomer_CanCheckOut(caller: "token of the admin API", status: 401): Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.TheSameKeyAndAddress_GiveTheOriginalAnswer_ByteForByte: Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.WhenTheStockStaysLocked_TheOrderIsBusy_AndTheSameKeySucceedsLater: Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/order_busy","title":"Order creation could not be completed","status":409,"detail":"The order could not be placed right now. Send the same request again with the same Idempotency-Key.","instance":"/api/v1/orders","code":"order_busy","traceId":"e9251bae8af64e6b97de7f04f3e72162"}
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.WithoutACorrelationHeader_TheLedgerHasTheIdOfTheAnswer: Passed
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_ad5e85f511024316bb02c5f4c7c070fb on server d6dc0ba2-f774-11f1-8877-26da3485ed0e

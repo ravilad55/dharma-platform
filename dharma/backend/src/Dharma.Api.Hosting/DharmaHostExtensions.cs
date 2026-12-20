@@ -47,10 +47,15 @@ public static class DharmaHostExtensions
         // Own key, own issuer, own audience: refuses to start if any is shared with the other host.
         JwtSigningKeys.Validate(authPolicy, options.Client, builder.Environment.IsProduction());
 
-        builder.Services.AddProblemDetails();
+        // The framework fills traceId with its own activity id. Support works with the correlation id, which the header and our other errors have.
+        builder.Services.AddProblemDetails(problems => problems.CustomizeProblemDetails = context =>
+        {
+            if (context.ProblemDetails.Extensions.ContainsKey("traceId")) context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+        });
         builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
         builder.Services.AddDharmaCors(builder.Configuration, builder.Environment);
-        builder.Services.AddControllers();
+        // Off, because the parser's messages name our .NET types. The answer still names the JSON path.
+        builder.Services.AddControllers().AddJsonOptions(json => json.AllowInputFormatterExceptionMessages = false);
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(swagger => ConfigureSwagger(swagger, options));
         builder.Services.AddHealthChecks();

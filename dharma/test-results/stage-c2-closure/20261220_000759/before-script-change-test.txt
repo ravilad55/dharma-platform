@@ -1,0 +1,117 @@
+    0 Error(s)
+    0 Warning(s)
+Test run for C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.30)
+[xUnit.net 00:00:00.48]   Discovering: Dharma.Admin.Api.Tests
+[xUnit.net 00:00:00.91]   Discovered:  Dharma.Admin.Api.Tests
+[xUnit.net 00:00:00.96]   Starting:    Dharma.Admin.Api.Tests
+[xUnit.net 00:00:22.91]     Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem [FAIL]
+[xUnit.net 00:00:22.92]       Assert.Equal() Failure: Strings differ
+[xUnit.net 00:00:22.92]                              ↓ (pos 12)
+[xUnit.net 00:00:22.92]       Expected: "GRANT INSERT ON `dharma_it_orderact_e9bfc"···
+[xUnit.net 00:00:22.92]       Actual:   "GRANT INSERT, UPDATE, DELETE ON `dharma_i"···
+[xUnit.net 00:00:22.92]                              ↑ (pos 12)
+[xUnit.net 00:00:22.92]       Stack Trace:
+[xUnit.net 00:00:22.92]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.cs(917,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem()
+[xUnit.net 00:00:22.92]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.cs(939,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem()
+[xUnit.net 00:00:22.92]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.cs(939,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem()
+[xUnit.net 00:00:22.92]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:22.92]       Output:
+[xUnit.net 00:00:22.92]         [idempotency grants] database dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+[xUnit.net 00:00:22.92]         [idempotency grants] UPDATE `order_idempotency_records` SET `RequestFingerprint` = 'x' WHERE `CustomerId` = '25e7ac91-d757-4f75-bc91-e8d8f7ae963a'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[xUnit.net 00:00:22.93]         [idempotency grants] DELETE FROM `order_idempotency_records` WHERE `CustomerId` = '25e7ac91-d757-4f75-bc91-e8d8f7ae963a'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT USAGE ON *.* TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT SELECT ON `dharma\_it\_orderact\_e9bfce9c51a54b6d95bcbfc6434574cc`.* TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`admin_audit_events` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`auth_audit_events` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`booking_slots` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`cart_items` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`carts` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`customer_addresses` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`customer_profiles` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inbox_messages` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inventory_items` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inventory_movements` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inventory_reservations` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inventory_stock_counts` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_action_requests` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_addresses` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_idempotency_records` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_items` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_status_history` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`orders` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`otp_challenges` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`outbox_messages` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`pandit_services` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`pandits` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`pooja_shops` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`product_categories` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`products` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`refresh_token_nodes` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`roles` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`sessions` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`user_roles` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`users` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+[xUnit.net 00:00:22.93]         database dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+  Failed Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem [3 s]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+                       ↓ (pos 12)
+Expected: "GRANT INSERT ON `dharma_it_orderact_e9bfc"···
+Actual:   "GRANT INSERT, UPDATE, DELETE ON `dharma_i"···
+                       ↑ (pos 12)
+  Stack Trace:
+     at Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.cs:line 917
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.cs:line 939
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.cs:line 939
+--- End of stack trace from previous location ---
+  Standard Output Messages:
+ [idempotency grants] database dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc on server d6dc0ba2-f774-11f1-8877-26da3485ed0e, MySQL 8.4.11
+ [idempotency grants] UPDATE `order_idempotency_records` SET `RequestFingerprint` = 'x' WHERE `CustomerId` = '25e7ac91-d757-4f75-bc91-e8d8f7ae963a'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+ [idempotency grants] DELETE FROM `order_idempotency_records` WHERE `CustomerId` = '25e7ac91-d757-4f75-bc91-e8d8f7ae963a'
+    expected: accepted, 1 row(s) | actual: 1 row(s)
+ [idempotency grants] GRANT USAGE ON *.* TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT SELECT ON `dharma\_it\_orderact\_e9bfce9c51a54b6d95bcbfc6434574cc`.* TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`admin_audit_events` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`auth_audit_events` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`booking_slots` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`cart_items` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`carts` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`customer_addresses` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`customer_profiles` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inbox_messages` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inventory_items` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inventory_movements` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inventory_reservations` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`inventory_stock_counts` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_action_requests` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_addresses` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_idempotency_records` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_items` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`order_status_history` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`orders` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`otp_challenges` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`outbox_messages` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`pandit_services` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`pandits` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`pooja_shops` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`product_categories` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`products` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`refresh_token_nodes` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`roles` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`sessions` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`user_roles` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ [idempotency grants] GRANT INSERT, UPDATE, DELETE ON `dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc`.`users` TO `dharma_rt_99bfa5c749d14b319f00`@`%`
+ database dharma_it_orderact_e9bfce9c51a54b6d95bcbfc6434574cc on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+
+
+[xUnit.net 00:00:24.02]   Finished:    Dharma.Admin.Api.Tests
+
+Test Run Failed.
+Total tests: 1
+     Failed: 1
+ Total time: 25.4540 Seconds

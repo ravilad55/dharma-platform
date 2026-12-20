@@ -1,0 +1,32 @@
+PROBE grants before, check 1: dharma\_it\_orderact\_25d157e805704dc1a5f8f33da3d6338d Y N N N N
+PROBE grants before, check 2: admin_audit_events Insert 
+PROBE grants before, check 2: auth_audit_events Insert 
+PROBE grants before, check 2: inventory_movements Insert 
+PROBE grants before, check 2: inventory_reservations Insert 
+PROBE grants before, check 2: inventory_stock_counts Insert 
+PROBE grants before, check 2: order_action_requests Insert 
+PROBE grants before, check 2: order_idempotency_records Insert,Update,Delete 
+PROBE grants before, check 2: order_status_history Insert 
+PROBE grants before, check 3: DELETE FROM `order_idempotency_records` : allowed
+PROBE grants before, check 3: UPDATE `order_idempotency_records` SET `: allowed
+PROBE grants before, check 3: DELETE FROM `inventory_movements` WHERE : refused, 1142
+PROBE grants before, check 3: UPDATE `carts` SET `ShopId` = `ShopId` W: allowed
+PROBE grants after, check 1: dharma\_it\_orderact\_25d157e805704dc1a5f8f33da3d6338d Y N N N N
+PROBE grants after, check 2: admin_audit_events Insert 
+PROBE grants after, check 2: auth_audit_events Insert 
+PROBE grants after, check 2: inventory_movements Insert 
+PROBE grants after, check 2: inventory_reservations Insert 
+PROBE grants after, check 2: inventory_stock_counts Insert 
+PROBE grants after, check 2: order_action_requests Insert 
+PROBE grants after, check 2: order_idempotency_records Insert 
+PROBE grants after, check 2: order_status_history Insert 
+PROBE grants after, check 3: DELETE FROM `order_idempotency_records` : refused, 1142
+PROBE grants after, check 3: UPDATE `order_idempotency_records` SET `: refused, 1142
+PROBE grants after, check 3: DELETE FROM `inventory_movements` WHERE : refused, 1142
+PROBE grants after, check 3: UPDATE `carts` SET `ShopId` = `ShopId` W: allowed
+PROBE quantity, add 2147483647: success; in the cart: 046228a0-fe9a-4a54-b831-3754737c2f5e:2147483647; checkout: invalid_quantity
+PROBE quantity, add 1: success; in the cart: 046228a0-fe9a-4a54-b831-3754737c2f5e:-2147483648; checkout: invalid_quantity
+PROBE redis, first add of 4: IOException; in the cart: 84f3cdff-c716-4139-b6c8-f23a33d1cd9f:5
+PROBE redis, the same add again: IOException; in the cart: 84f3cdff-c716-4139-b6c8-f23a33d1cd9f:9
+PROBE redis, acceptance 1: IOException; price 120.00
+PROBE redis, acceptance 2: IOException; price 120.00

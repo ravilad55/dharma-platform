@@ -1,0 +1,20 @@
+unchanged copy, MySQL: 59 passed, 0 failed
+A1 last line removed, shop stays -> 55 passed, 4 failed: CheckoutMySqlTests.TheCartRow_DecidesWhichShopTheCartHas(filled: True, first: "remove", second: "checkout", ou | CheckoutMySqlTests.AFailedChange_LeavesLinesAndShopAsTheyWere(step: "remove", table: "cart_items", statement:  | CheckoutMySqlTests.AFailedChange_LeavesLinesAndShopAsTheyWere(step: "remove", table: "carts", statement: "UPDA
+A2 cart cleared, shop stays -> 53 passed, 6 failed: CheckoutMySqlTests.TheCartRow_DecidesWhichShopTheCartHas(filled: True, first: "clear", second: "checkout", out | CheckoutMySqlTests.TheCartRow_DecidesWhichShopTheCartHas(filled: False, first: "add foreign", second: "clear", | CheckoutMySqlTests.AFailedChange_LeavesLinesAndShopAsTheyWere(step: "clear", table: "carts", statement: "UPDAT
+A3 checkout leaves the shop -> 52 passed, 7 failed: CheckoutMySqlTests.AnEmptiedCart_TakesTheShopOfTheNextProduct(way: "checkout") | CheckoutMySqlTests.AFailedChange_LeavesLinesAndShopAsTheyWere(step: "checkout", table: "carts", statement: "UP | CheckoutMySqlTests.AFailedChange_LeavesLinesAndShopAsTheyWere(step: "checkout", table: "cart_items", statement
+A4 a filled cart may change its shop -> 48 passed, 11 failed: CheckoutMySqlTests.TheCartRow_DecidesWhichShopTheCartHas(filled: False, first: "add own", second: "add foreign | CheckoutMySqlTests.AnEmptiedCart_TakesTheShopOfTheNextProduct(way: "emptied before C7") | CheckoutMySqlTests.ManyChangesForTwoShopsAtOnce_NeverMixThem
+A5 every removal unbinds -> 57 passed, 2 failed: CheckoutMySqlTests.ACartWithLines_RefusesAnotherShop(withdrawn: False) | CheckoutMySqlTests.ACartWithLines_RefusesAnotherShop(withdrawn: True)
+A6 empty cart answers cart_not_found -> 56 passed, 3 failed: CheckoutMySqlTests.TheCartRow_DecidesWhichShopTheCartHas(filled: True, first: "clear", second: "checkout", out | CheckoutMySqlTests.TheCartRow_DecidesWhichShopTheCartHas(filled: True, first: "remove", second: "checkout", ou | CheckoutMySqlTests.EmptyingAnEmptyCart_ChangesNothing
+B1 adding more takes the new price -> 57 passed, 2 failed: CheckoutMySqlTests.AChangedPrice_IsShown_AndOrderedOnlyAfterItWasAccepted(changed: 79.989999999999995) | CheckoutMySqlTests.AChangedPrice_IsShown_AndOrderedOnlyAfterItWasAccepted(changed: 125.5)
+B2 acceptance of any price -> 55 passed, 4 failed: CheckoutMySqlTests.APriceChangedDuringTheWait_IsNeverTakenOver(request: "accept", outcome: "cart_price_changed | CheckoutMySqlTests.ManyPriceChangesAndCheckoutsAtOnce_NeverChargeAnUnacceptedPrice | CheckoutMySqlTests.AnyOtherPrice_IsRefused_AndChangesNothing
+B3 acceptance stores the catalogue price -> 55 passed, 4 failed: CheckoutMySqlTests.EveryFurtherChange_NeedsItsOwnAcceptance | CheckoutMySqlTests.AnyOtherPrice_IsRefused_AndChangesNothing | CheckoutMySqlTests.APriceChangedDuringTheWait_IsNeverTakenOver(request: "accept", outcome: "cart_price_changed
+B4 checkout ignores a changed price -> 51 passed, 8 failed: CheckoutMySqlTests.AChangedPrice_IsShown_AndOrderedOnlyAfterItWasAccepted(changed: 125.5) | CheckoutMySqlTests.APriceChangedDuringTheWait_IsNeverTakenOver(request: "checkout", outcome: "cart_price_chang | CheckoutMySqlTests.AnAcceptanceDuringCheckout_CountsForTheNextOne
+B5 the change is not shown -> 63 passed, 1 failed: CheckoutApiTests.AChangedPrice_IsShownAndAccepted_BeforeItCanBeOrdered
+C1 framework traceId -> BUILD FAILED error CA1854: Prefer a 'TryGetValue' call over a Dictionary indexer access guarded by a 'ContainsKey' check to avoid double lookup (ht
+restored copy, API: 64 passed, 0 failed
+DONE
+
+C1 repeated, because the first version did not compile:
+C1 framework traceId, activity id as before C7 -> 59 passed, 5 failed: CheckoutApiTests.AStaleOrMalformedAcceptance_IsRefusedSafely(body: "", status: 400, code: null) | CheckoutApiTests.AStaleOrMalformedAcceptance_IsRefusedSafely(body: "null", status: 400, code: null) | CheckoutApiTests.AStaleOrMalformedAcceptance_IsRefusedSafely(body: "{\"unitPrice\":", status: 400, code: null)
+restored copy, API: 64 passed, 0 failed
+DONE

@@ -1527,4 +1527,7 @@ staff audit. No action changes stock. Design, deviations and test results: [28 �
     No migration, uncommitted.
   - Tests for B5: 7 new MySQL cases over HTTP, 9 unit, 1 architecture, 11 portal, 76 browser checks. Suites: Unit 834, Architecture 36, Admin API 585 passed and 1 skipped,
     Integration 150, portal 512 passed. Evidence: `test-results/stage-b5/20261219_164841/`. Details: design §21.
-- Stage C (cart and checkout): not started.
+- Stage C (cart and checkout), design `28-stage-c-checkout-design.md`: C1A to C4 accepted. C5 (mobile checkout, with giving up an open order), C6 (final validation)
+  and C7 (an empty cart belongs to no shop; a changed price must be accepted) are implemented and await review. Uncommitted, not applied to any Development or
+  production database. **Not ready for production:** the blockers are in 28-C §9.5 (largest order quantity: BLOCKED until the product owner confirms it;
+  privileges of existing runtime accounts, to be corrected by an operator with the steps of 28-C §9.4).

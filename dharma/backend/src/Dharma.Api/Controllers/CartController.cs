@@ -32,6 +32,15 @@ public sealed class CartController(ICartService cartService) : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
     public Task<IActionResult> UpdateItem(Guid itemId, UpdateCartItemRequest request, CancellationToken cancellationToken) => Execute(() => cartService.UpdateItemAsync(CustomerId(), itemId, request, cancellationToken));
 
+    /// <summary>Accepts a changed price, exactly as it was shown.</summary>
+    [HttpPut("items/{itemId:guid}/accepted-price")]
+    [ProducesResponseType(typeof(CartDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> AcceptPrice(Guid itemId, AcceptCartPriceRequest request, CancellationToken cancellationToken) => Execute(() => cartService.AcceptPriceAsync(CustomerId(), itemId, request, cancellationToken));
+
     [HttpDelete("items/{itemId:guid}")]
     [ProducesResponseType(typeof(CartDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]

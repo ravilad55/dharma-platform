@@ -1,0 +1,18 @@
+branch: feature/admin-panel-project
+HEAD: 794ea479913c39b1c20568188160d1fef421401c
+stashes: 2
+staged files: 0
+status:
+?? dharma/docs/architecture/28-stage-c-checkout-design.md
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/NewOrderLockProofMySqlTests.cs.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/README.md
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/baseline-git.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/baseline-sha256.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/build.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/databases-created-and-dropped.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/final-git.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/final-sha256.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/mysql-after.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/mysql-before.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/proofs.trx
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/test-output.txt

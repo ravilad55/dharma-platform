@@ -1,0 +1,177 @@
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACartChangeBeforeCheckout_IsPartOfTheOrder(change: "add"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACartChangeBeforeCheckout_IsPartOfTheOrder(change: "change"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACartChangeBeforeCheckout_IsPartOfTheOrder(change: "remove"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "add"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "change"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "clear"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "increase"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "remove"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ACheckoutDuringTheFirstAdd_OrdersTheNewCart: Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AConnectionLostDuringACartChange_LeavesTheCartAsItWas(change: "add", statement: "INSERT INTO `cart_items`"): Passed
+DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AConnectionLostDuringACartChange_LeavesTheCartAsItWas(change: "change", statement: "UPDATE `cart_items`"): Passed
+DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AConnectionLostDuringACartChange_LeavesTheCartAsItWas(change: "clear", statement: "DELETE FROM `cart_items`"): Passed
+DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ADeadlockOfACartChange_IsRepeated_InANewScope: Passed
+1213 Deadlock found when trying to get lock; try restarting transaction
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AFailedCartChange_LeavesTheCartAsItWas(change: "add", table: "cart_items", moment: "AFTER INSERT", condition: "TRUE"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AFailedCartChange_LeavesTheCartAsItWas(change: "add", table: "carts", moment: "AFTER UPDATE", condition: "TRUE"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AFailedCartChange_LeavesTheCartAsItWas(change: "change", table: "cart_items", moment: "AFTER UPDATE", condition: "TRUE"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AFailedCartChange_LeavesTheCartAsItWas(change: "clear", table: "cart_items", moment: "AFTER DELETE", condition: "(SELECT COUNT(*) FROM `cart_items` WHERE `CartId` "···): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AFailedCartChange_LeavesTheCartAsItWas(change: "first add", table: "cart_items", moment: "AFTER INSERT", condition: "TRUE"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AFailedCartChange_LeavesTheCartAsItWas(change: "first add", table: "carts", moment: "AFTER INSERT", condition: "TRUE"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AFailedCartChange_LeavesTheCartAsItWas(change: "remove", table: "cart_items", moment: "AFTER DELETE", condition: "TRUE"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AProductChangedDuringTheWait_IsReadAgain(change: "add", update: "`IsActive` = 0", outcome: "product_unavailable", price: "100.00", units: 2): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AProductChangedDuringTheWait_IsReadAgain(change: "add", update: "`Price` = 120", outcome: "done", price: "120.00", units: 6): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AProductChangedDuringTheWait_IsReadAgain(change: "change", update: "`IsActive` = 0", outcome: "product_unavailable", price: "100.00", units: 2): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AProductChangedDuringTheWait_IsReadAgain(change: "change", update: "`Price` = 120", outcome: "done", price: "120.00", units: 7): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARefusedRedisLock_ChangesNothing: Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AfterThreeLockTimeouts_TheCartIsBusy_AndUnchanged(change: "add"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AfterThreeLockTimeouts_TheCartIsBusy_AndUnchanged(change: "change"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AfterThreeLockTimeouts_TheCartIsBusy_AndUnchanged(change: "clear"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AfterThreeLockTimeouts_TheCartIsBusy_AndUnchanged(change: "remove"): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AnEmptiedCart_StillBelongsToItsShop: Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AnUnconfirmedCartChange_IsNeverRepeated(saved: False): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.AnUnconfirmedCartChange_IsNeverRepeated(saved: True): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.CartsOfDifferentCustomers_DoNotWaitForEachOther: Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.EveryChange_LocksTheCartRowFirst_InAReadCommittedTransaction(change: "add", expected: ["lock carts", "read products", "read cart_items", "insert cart_items", "update carts"]): Passed
+lock carts > read products > read cart_items > insert cart_items > update carts
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.EveryChange_LocksTheCartRowFirst_InAReadCommittedTransaction(change: "change", expected: ["lock carts", "read cart_items", "read products", "read cart_items", "update cart_items"]): Passed
+lock carts > read cart_items > read products > read cart_items > update cart_items
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.EveryChange_LocksTheCartRowFirst_InAReadCommittedTransaction(change: "clear", expected: ["lock carts", "read cart_items", "delete cart_items"]): Passed
+lock carts > read cart_items > delete cart_items
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.EveryChange_LocksTheCartRowFirst_InAReadCommittedTransaction(change: "first add", expected: ["lock carts", "read products", "insert carts", "lock carts", "read cart_items", ···]): Passed
+lock carts > read products > insert carts > lock carts > read cart_items > insert cart_items > update carts
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.EveryChange_LocksTheCartRowFirst_InAReadCommittedTransaction(change: "increase", expected: ["lock carts", "read products", "read cart_items", "update cart_items", "update carts"]): Passed
+lock carts > read products > read cart_items > update cart_items > update carts
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.EveryChange_LocksTheCartRowFirst_InAReadCommittedTransaction(change: "remove", expected: ["lock carts", "read cart_items", "read cart_items", "delete cart_items"]): Passed
+lock carts > read cart_items > read cart_items > delete cart_items
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ManyAddsAndCheckoutsAtOnce_LoseNoUnit: Passed
+done, done, done, done, done, done, done, done, done, done, done, done, done, done, done, done, 3d5b89f5-47b3-45b0-a558-af1c08867223, 4d04683c-8633-4140-97db-d1d7e988db63, 9e028fb4-0456-4f8f-a5ad-ecb9a68d7013, cart_empty, cart_empty, cart_empty
+3 orders with 16 units, 48 left in the cart, 0 repetitions
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.ManyFirstAdds_CreateOneCart: Passed
+done, done, done, done, done, done, done, done
+done, done, done, done, done, done, done, done
+done, done, done, done, done, done, done, done
+done, done, done, done, done, done, done, done
+done, done, done, done, done, done, done, done
+repeated: 23 DuplicateKeyException, 1 LockConflictException
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheCartStore_SendsNothing_WithoutTheCartLock: Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanChangeCarts_WithItsExistingPrivileges: Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "add", second: "add", outcome: "done", units: 10): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "add", second: "change", outcome: "done", units: 7): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "change", second: "add", outcome: "done", units: 11): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "change", second: "change", outcome: "done", units: 7): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "change", second: "clear", outcome: "done", units: 0): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "clear", second: "change", outcome: "cart_item_not_found", units: 0): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "clear", second: "clear", outcome: "done", units: 0): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "remove", second: "add", outcome: "done", units: 4): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "remove", second: "change", outcome: "cart_item_not_found", units: 0): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoChangesOfOneCart_RunOneAfterTheOther(first: "remove", second: "remove", outcome: "cart_item_not_found", units: 0): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoFirstAdds_CreateOneCart_WithBothProducts(bothFoundNoCart: False): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.TwoFirstAdds_CreateOneCart_WithBothProducts(bothFoundNoCart: True): Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Admin.Api.Tests.CheckoutMySqlTests.WithoutACart_OnlyAnAddCreatesOne: Passed
+database dharma_it_orderact_21442ef8dd094c949c0f64741807227c on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACartChangeThatWaitsForCheckout_ReadsTheEmptiedCart_AndNeverAnswers500(change: "add", status: 200, code: null): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+200 {"id":"a2c66c9d-f366-4b8c-8c6f-45e26b14ff5e","shopId":"0f2eff0a-93e9-42a9-ae8b-2e702e4c57bb","shopName":"Dharma Samagri Store","currency":"INR","items":[{"id":"88700ffb-4efe-4c8f-b43d-5706ff78f667","productId":"c98dc601-bd3e-4d0c-86c6-31a8cc04751a","name":"Brass diya","imageUrl":null,"quantity":4,"unitPrice":100.00,"subtotal":400.00,"available":true}],"subtotal":400.00,"deliveryCharge":0,"serviceCharge":0,"total":400.00,"itemCount":4}
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACartChangeThatWaitsForCheckout_ReadsTheEmptiedCart_AndNeverAnswers500(change: "change", status: 404, code: "cart_item_not_found"): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+404 {"type":"https://api.dharma.local/problems/cart_item_not_found","title":"Cart request is invalid","status":404,"detail":"The cart item was not found.","instance":"/api/v1/cart/items/8ca61a0d-b235-4834-b3fe-0a15eeb9324f","code":"cart_item_not_found","traceId":"4d3a7bff5b664a60912d9a6b2b1c6d7b"}
+404 {"type":"https://api.dharma.local/problems/cart_item_not_found","title":"Cart request is invalid","status":404,"detail":"The cart item was not found.","instance":"/api/v1/cart/items/8ca61a0d-b235-4834-b3fe-0a15eeb9324f","code":"cart_item_not_found","traceId":"4d3a7bff5b664a60912d9a6b2b1c6d7b"}
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACartChangeThatWaitsForCheckout_ReadsTheEmptiedCart_AndNeverAnswers500(change: "clear", status: 200, code: null): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+200 {"id":"8caf7f5d-3f0f-433c-b053-7661837dc2f0","shopId":"0f2eff0a-93e9-42a9-ae8b-2e702e4c57bb","shopName":null,"currency":"INR","items":[],"subtotal":0,"deliveryCharge":0,"serviceCharge":0,"total":0,"itemCount":0}
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACartChangeThatWaitsForCheckout_ReadsTheEmptiedCart_AndNeverAnswers500(change: "increase", status: 200, code: null): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+200 {"id":"27ca45de-4796-4577-8341-6227a68a4dac","shopId":"0f2eff0a-93e9-42a9-ae8b-2e702e4c57bb","shopName":"Dharma Samagri Store","currency":"INR","items":[{"id":"8a4bb049-7dc6-401d-ac8b-25c0b5d2a54b","productId":"3444d291-e100-4c1d-81ac-bc5c95f5a3bc","name":"Brass diya","imageUrl":null,"quantity":4,"unitPrice":100.00,"subtotal":400.00,"available":true}],"subtotal":400.00,"deliveryCharge":0,"serviceCharge":0,"total":400.00,"itemCount":4}
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACartChangeThatWaitsForCheckout_ReadsTheEmptiedCart_AndNeverAnswers500(change: "remove", status: 404, code: "cart_item_not_found"): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+404 {"type":"https://api.dharma.local/problems/cart_item_not_found","title":"Cart request is invalid","status":404,"detail":"The cart item was not found.","instance":"/api/v1/cart/items/7e2f0ba4-a57b-436f-bd26-f5de59be762d","code":"cart_item_not_found","traceId":"4843c99e37884ba6bf521cb246a24251"}
+404 {"type":"https://api.dharma.local/problems/cart_item_not_found","title":"Cart request is invalid","status":404,"detail":"The cart item was not found.","instance":"/api/v1/cart/items/7e2f0ba4-a57b-436f-bd26-f5de59be762d","code":"cart_item_not_found","traceId":"4843c99e37884ba6bf521cb246a24251"}
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACheckoutThatWaitsForACartChange_OrdersTheChangedCart(change: "add", orderedUnits: 2, otherUnits: 4): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACheckoutThatWaitsForACartChange_OrdersTheChangedCart(change: "change", orderedUnits: 7, otherUnits: 0): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACheckoutThatWaitsForACartChange_OrdersTheChangedCart(change: "clear", orderedUnits: 0, otherUnits: 0): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/cart_empty","title":"Order creation could not be completed","status":409,"detail":"The cart is empty.","instance":"/api/v1/orders","code":"cart_empty","traceId":"3d084bd0b27b4ed3927eee4d8655ae74"}
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACheckoutThatWaitsForACartChange_OrdersTheChangedCart(change: "increase", orderedUnits: 6, otherUnits: 0): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.ACheckoutThatWaitsForACartChange_OrdersTheChangedCart(change: "remove", orderedUnits: 0, otherUnits: 0): Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/cart_empty","title":"Order creation could not be completed","status":409,"detail":"The cart is empty.","instance":"/api/v1/orders","code":"cart_empty","traceId":"7ab1f4a494494a4794961e5b36d0d7b8"}
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.CheckoutApiTests.WhenTheCartStaysLocked_AChangeAnswers409_AndSucceedsLater: Passed
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+409 {"type":"https://api.dharma.local/problems/cart_concurrent","title":"Cart request is invalid","status":409,"detail":"The cart is being updated. Please try again.","instance":"/api/v1/cart/items/03bf3e3f-bea0-4ebd-ad33-c9daef467fdf","code":"cart_concurrent","traceId":"d51dc862ee654974984ae49426e77309"}
+database dharma_it_customer_f5acab71a7654e219f99c8663beaca72 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+===== Dharma.Integration.Tests.ShopVisibilityIntegrationTests.DeactivatingAShop_HidesItsProducts_BlocksCartChangesAndCheckout_KeepsTheCart_AndReactivationRestoresAll(operatedBy: "dharma"): Passed
+
+===== Dharma.Integration.Tests.ShopVisibilityIntegrationTests.DeactivatingAShop_HidesItsProducts_BlocksCartChangesAndCheckout_KeepsTheCart_AndReactivationRestoresAll(operatedBy: "partner"): Passed
+

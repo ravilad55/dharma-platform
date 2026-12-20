@@ -1,0 +1,5 @@
+dharma-test-redis-1 Up 17 hours (healthy)
+dharma-test-mysql-1 Up 17 hours (healthy)
+dharma-redis-1 Up 17 hours (healthy)
+dharma-mysql-1 Up 17 hours (healthy)
+dharma-opensearch-1 Up 17 hours (healthy)

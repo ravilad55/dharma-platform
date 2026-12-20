@@ -17,6 +17,8 @@ public sealed partial class ProblemDetailsExceptionHandler : IExceptionHandler
     {
         LogUnhandledRequestFailure(exception, httpContext.Request.Path);
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        // The exception middleware has cleared every header that was set before the failure.
+        httpContext.Response.Headers["X-Correlation-ID"] = httpContext.TraceIdentifier;
         await Results.Problem(
             statusCode: httpContext.Response.StatusCode,
             title: "Request failed",

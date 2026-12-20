@@ -1,0 +1,19 @@
+    0 Error(s)
+    0 Warning(s)
+Test run for C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.30)
+[xUnit.net 00:00:00.70]   Discovering: Dharma.Admin.Api.Tests
+[xUnit.net 00:00:01.09]   Discovered:  Dharma.Admin.Api.Tests
+[xUnit.net 00:00:01.13]   Starting:    Dharma.Admin.Api.Tests
+  Passed Dharma.Admin.Api.Tests.ReservationMigrationMySqlTests.R11_TheRuntimeAccount_CanOnlyAdd_ToTheThreeTables [28 s]
+  Passed Dharma.Admin.Api.Tests.OrderInventoryMySqlTests.TheRuntimeAccount_CanReserveReleaseAndDispatch_ButNeverChangeWhatWasRecorded [3 s]
+  Passed Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanReadAndAddCheckoutKeys_ButNeverChangeOrRemoveThem [4 s]
+  Passed Dharma.Admin.Api.Tests.OrderStockActionMySqlTests.TheRuntimeAccount_CanPerformEveryAction [4 s]
+  Passed Dharma.Admin.Api.Tests.CheckoutMySqlTests.TheRuntimeAccount_CanCheckOut_WithItsExistingPrivileges [1 s]
+[xUnit.net 00:00:33.70]   Finished:    Dharma.Admin.Api.Tests
+
+Test Run Successful.
+Total tests: 5
+     Passed: 5
+ Total time: 35.0278 Seconds

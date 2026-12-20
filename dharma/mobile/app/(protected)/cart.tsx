@@ -7,17 +7,22 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CartItem, clearCart, getCart, removeCartItem, updateCartItem } from "../../src/api/cart";
 import { borderRadius, colors, shadows, spacing } from "../../src/design-system";
 import { getLocalProductImage } from "../../src/features/samagri/productImages";
-import { getErrorMessage } from "../../src/api/errors";
+import { getCartChangeErrorMessage, isCartOutdated } from "../../src/features/cart/cartErrors";
+import { PriceChangeNotice } from "../../src/features/cart/PriceChangeNotice";
+import { useCheckout } from "../../src/features/orders/checkoutStore";
+import { getShortageText } from "../../src/features/orders/orderReview";
+import { PendingOrderNotice } from "../../src/features/orders/PendingOrderNotice";
 
-function CartItemRow({ item, onChangeQuantity, onRemove }: { item: CartItem; onChangeQuantity: (quantity: number) => void; onRemove: () => void }) {
+function CartItemRow({ item, currency, shortage, disabled, onChangeQuantity, onRemove }: { item: CartItem; currency: string; shortage: string | null; disabled: boolean; onChangeQuantity: (quantity: number) => void; onRemove: () => void }) {
   const LocalImage = getLocalProductImage(item.imageUrl);
   return <View style={styles.itemCard}>
     <View style={styles.itemImage}>{LocalImage ? <LocalImage width="100%" height="100%" preserveAspectRatio="xMidYMid slice" /> : <Text style={styles.placeholder}>Dharma</Text>}</View>
     <View style={styles.itemContent}>
-      <View style={styles.itemTitleRow}><Text style={styles.itemName} numberOfLines={2}>{item.name}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} onPress={onRemove} hitSlop={8}><Text style={styles.removeIcon}>×</Text></Pressable></View>
+      <View style={styles.itemTitleRow}><Text style={styles.itemName} numberOfLines={2}>{item.name}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} disabled={disabled} onPress={onRemove} hitSlop={8}><Text style={styles.removeIcon}>×</Text></Pressable></View>
       <Text style={styles.itemPrice}>₹{item.unitPrice.toLocaleString("en-IN")}</Text>
-      {!item.available ? <Text style={styles.unavailable}>Currently unavailable</Text> : null}
-      <View style={styles.itemBottom}><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${item.name}`} onPress={() => onChangeQuantity(Math.max(1, item.quantity - 1))}><Text style={styles.stepperButton}>−</Text></Pressable><Text style={styles.quantity}>{item.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Increase ${item.name}`} onPress={() => onChangeQuantity(item.quantity + 1)}><Text style={styles.stepperButton}>+</Text></Pressable></View><Text style={styles.itemSubtotal}>₹{item.subtotal.toLocaleString("en-IN")}</Text></View>
+      {!item.available ? <Text style={styles.unavailable}>Currently unavailable</Text> : shortage ? <Text style={styles.unavailable}>{shortage}</Text> : null}
+      <View style={styles.itemBottom}><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${item.name}`} disabled={disabled} onPress={() => onChangeQuantity(Math.max(1, item.quantity - 1))}><Text style={styles.stepperButton}>−</Text></Pressable><Text style={styles.quantity}>{item.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Increase ${item.name}`} disabled={disabled} onPress={() => onChangeQuantity(item.quantity + 1)}><Text style={styles.stepperButton}>+</Text></Pressable></View><Text style={styles.itemSubtotal}>₹{item.subtotal.toLocaleString("en-IN")}</Text></View>
+      <PriceChangeNotice item={item} currency={currency} disabled={disabled} />
     </View>
   </View>;
 }
@@ -25,19 +30,22 @@ function CartItemRow({ item, onChangeQuantity, onRemove }: { item: CartItem; onC
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const { locked, shortages } = useCheckout();
   const cart = useQuery({ queryKey: ["cart"], queryFn: getCart });
-  const mutation = useMutation({ mutationFn: ({ action, itemId, quantity }: { action: "update" | "remove" | "clear"; itemId?: string; quantity?: number }) => action === "update" ? updateCartItem(itemId!, quantity!) : action === "remove" ? removeCartItem(itemId!) : clearCart(), onSuccess: (data) => queryClient.setQueryData(["cart"], data) });
+  const mutation = useMutation({ mutationFn: ({ action, itemId, quantity }: { action: "update" | "remove" | "clear"; itemId?: string; quantity?: number }) => action === "update" ? updateCartItem(itemId!, quantity!) : action === "remove" ? removeCartItem(itemId!) : clearCart(), onSuccess: (data) => queryClient.setQueryData(["cart"], data), onError: (error) => { if (isCartOutdated(error)) void queryClient.invalidateQueries({ queryKey: ["cart"] }); } });
   const data = cart.data;
   const invalidItems = data?.items.some((item) => !item.available) ?? false;
+  const priceChanges = data?.hasPriceChanges ?? false;
 
   return <SafeAreaView style={styles.safeArea} edges={["top", "left", "right", "bottom"]}><View style={styles.screen}>
     <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={10}><Text style={styles.back}>‹</Text></Pressable><Text style={styles.title}>My Cart</Text><View style={styles.headerSpace} /></View>
+    <PendingOrderNotice />
     {cart.isLoading ? <View style={styles.state}><ActivityIndicator color={colors.primary} /><Text style={styles.stateText}>Loading your cart...</Text></View> : cart.isError ? <View style={styles.state}><Text style={styles.stateText}>Unable to load your cart.</Text><Pressable onPress={() => cart.refetch()} style={styles.retryButton}><Text style={styles.retryText}>Try Again</Text></Pressable></View> : data?.items.length === 0 ? <View style={styles.empty}><Text style={styles.emptyIcon}>🛒</Text><Text style={styles.emptyTitle}>Your cart is empty</Text><Text style={styles.emptyText}>Add sacred essentials for your next pooja.</Text><Pressable accessibilityRole="button" accessibilityLabel="Explore Pooja Samagri" onPress={() => router.replace("/(protected)/samagri")} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Explore Pooja Samagri</Text></Pressable></View> : <>
-      <View style={styles.shopRow}><Text style={styles.shopLabel}>Pooja Samagri Shop</Text>{mutation.isPending ? <ActivityIndicator size="small" color={colors.primary} /> : <Pressable accessibilityRole="button" accessibilityLabel="Clear cart" onPress={() => mutation.mutate({ action: "clear" })}><Text style={styles.clearText}>Clear</Text></Pressable>}</View>
-      <FlatList data={data?.items ?? []} keyExtractor={(item) => item.id} renderItem={({ item }) => <CartItemRow item={item} onChangeQuantity={(quantity) => mutation.mutate({ action: "update", itemId: item.id, quantity })} onRemove={() => mutation.mutate({ action: "remove", itemId: item.id })} />} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false} />
-      <View style={[styles.summary, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}><SummaryRow label="Subtotal" value={data?.subtotal ?? 0} /><SummaryRow label="Delivery" value={data?.deliveryCharge ?? 0} /><SummaryRow label="Service Charge" value={data?.serviceCharge ?? 0} /><View style={styles.divider} /><SummaryRow label="Total" value={data?.total ?? 0} strong /><Pressable accessibilityRole="button" accessibilityLabel="Continue" disabled={invalidItems} onPress={() => router.push("/(protected)/order-review")} style={[styles.continue, invalidItems && styles.continueDisabled]}><Text style={styles.continueText}>{invalidItems ? "Remove unavailable items" : "Continue"}</Text></Pressable><Text style={styles.nextStep}>Review your order and choose a delivery address.</Text></View>
+      <View style={styles.shopRow}><Text style={styles.shopLabel}>Pooja Samagri Shop</Text>{mutation.isPending ? <ActivityIndicator size="small" color={colors.primary} /> : <Pressable accessibilityRole="button" accessibilityLabel="Clear cart" disabled={locked} onPress={() => mutation.mutate({ action: "clear" })}><Text style={styles.clearText}>Clear</Text></Pressable>}</View>
+      <FlatList data={data?.items ?? []} keyExtractor={(item) => item.id} renderItem={({ item }) => <CartItemRow item={item} currency={data?.currency ?? "INR"} shortage={getShortageText(shortages, item.productId, item.quantity)} disabled={locked} onChangeQuantity={(quantity) => mutation.mutate({ action: "update", itemId: item.id, quantity })} onRemove={() => mutation.mutate({ action: "remove", itemId: item.id })} />} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false} />
+      <View style={[styles.summary, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}><SummaryRow label="Subtotal" value={data?.subtotal ?? 0} /><SummaryRow label="Delivery" value={data?.deliveryCharge ?? 0} /><SummaryRow label="Service Charge" value={data?.serviceCharge ?? 0} /><View style={styles.divider} /><SummaryRow label="Total" value={data?.total ?? 0} strong />{priceChanges ? <SummaryRow label="Total with new prices" value={data?.currentTotal ?? 0} strong /> : null}<Pressable accessibilityRole="button" accessibilityLabel="Continue" disabled={invalidItems || priceChanges} onPress={() => router.push("/(protected)/order-review")} style={[styles.continue, (invalidItems || priceChanges) && styles.continueDisabled]}><Text style={styles.continueText}>{invalidItems ? "Remove unavailable items" : priceChanges ? "Accept the new prices first" : "Continue"}</Text></Pressable><Text style={styles.nextStep}>Review your order and choose a delivery address.</Text></View>
     </>}
-    {mutation.isError ? <Text style={styles.error}>{getErrorMessage(mutation.error, "Unable to update your cart.")}</Text> : null}
+    {mutation.isError ? <Text style={styles.error}>{getCartChangeErrorMessage(mutation.error)}</Text> : null}
   </View></SafeAreaView>;
 }
 

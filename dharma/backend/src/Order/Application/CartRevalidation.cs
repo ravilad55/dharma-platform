@@ -49,7 +49,7 @@ public sealed class OrderCartRevalidationService(IOrderCartRevalidationStore sto
             if (!item.Product.IsAvailable) throw new CartRevalidationException("product_unavailable", "A cart product is currently unavailable.");
             if (item.Product.ShopId != cart.ShopId) throw new CartRevalidationException("cart_merchant_mismatch", "The cart contains products from another shop.");
             if (!string.Equals(item.Product.Snapshot.Currency, cart.Currency, StringComparison.Ordinal)) throw new CartRevalidationException("cart_currency_invalid", "The cart contains an invalid currency.");
-            if (item.CartUnitPrice != item.Product.Snapshot.UnitPrice) throw new CartRevalidationException("cart_price_changed", "A cart product price has changed. Refresh your cart before placing the order.");
+            if (item.CartUnitPrice != item.Product.Snapshot.UnitPrice) throw new CartRevalidationException("cart_price_changed", "A cart product price has changed. Please accept the new price before placing the order.");
 
             var snapshot = OrderItemSnapshotFactory.Create(item.Product.Snapshot, item.Quantity);
             items.Add(new RevalidatedCartItem(item.CartItemId, item.Quantity, item.Product.Snapshot, snapshot.LineTotal));

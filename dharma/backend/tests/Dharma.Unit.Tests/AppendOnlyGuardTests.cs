@@ -7,14 +7,14 @@ namespace Dharma.Unit.Tests;
 
 /// <summary>
 /// The application level of the append-only protection: DharmaDbContext refuses to save a changed or deleted audit record or
-/// stock movement, count, reservation, order action or order history. The database level (the privileges of the runtime user) is tested in RuntimeGrantsMySqlTests.
+/// stock movement, count, reservation, order action, order history or checkout key. The database level (the privileges of the runtime user) is tested in RuntimeGrantsMySqlTests.
 /// No database is used: a save that passes the guard stops in an interceptor, before any connection is opened.
 /// </summary>
 public sealed class AppendOnlyGuardTests
 {
     public static TheoryData<string> Tables => new()
     {
-        "auth_audit_events", "admin_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history"
+        "auth_audit_events", "admin_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records"
     };
 
     [Fact]
@@ -54,6 +54,7 @@ public sealed class AppendOnlyGuardTests
         {
             "inventory_reservations" => ("CreatedAtUtc", DateTimeOffset.UtcNow),
             "order_status_history" => ("Actor", (object)"changed"),
+            "order_idempotency_records" => ("RequestFingerprint", "changed"),
             _ => ("CorrelationId", "changed")
         };
         entry.Property(property).CurrentValue = value;
@@ -100,6 +101,7 @@ public sealed class AppendOnlyGuardTests
             "inventory_reservations" => new InventoryReservationRecord { OrderItemId = Guid.NewGuid(), OrderId = Guid.NewGuid(), ProductId = Guid.NewGuid(), Quantity = 1 },
             "order_action_requests" => new OrderActionRequestRecord { Id = Guid.NewGuid(), OrderId = Guid.NewGuid(), CorrelationId = "c" },
             "order_status_history" => new OrderStatusHistoryRecord { Id = Guid.NewGuid(), OrderId = Guid.NewGuid(), Actor = "system" },
+            "order_idempotency_records" => new OrderIdempotencyRecord { Id = Guid.NewGuid(), CustomerId = Guid.NewGuid(), OrderId = Guid.NewGuid(), Key = "k", RequestFingerprint = "f" },
             _ => throw new ArgumentOutOfRangeException(nameof(table), table, null)
         };
         using var db = CreateContext(new StopBeforeTheDatabase());

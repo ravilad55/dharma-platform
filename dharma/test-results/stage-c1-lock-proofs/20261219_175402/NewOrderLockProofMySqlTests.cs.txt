@@ -1,0 +1,388 @@
+using System.Collections;
+using System.Data;
+using System.Globalization;
+using System.Reflection;
+using Dharma.Infrastructure.Persistence;
+using Dharma.Order.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using MySqlConnector;
+using Xunit.Abstractions;
+
+namespace Dharma.Admin.Api.Tests;
+
+/// <summary>
+/// Stage C step 1A: proofs T22-T24 of 28-stage-c-checkout-design.md §10.2. Evidence code, not part of the product. The participants are
+/// independent, unpooled connections. Each step is awaited before the next one starts, and every probe answers at once (NOWAIT, SKIP
+/// LOCKED), so the order of events is fixed and no delay is needed.
+/// </summary>
+public sealed class NewOrderLockProofMySqlTests(ITestOutputHelper output)
+{
+    private const int TestLimit = 180_000;
+    private const string Server = "d6dc0ba2-f774-11f1-8877-26da3485ed0e";
+    private int step;
+
+    // ---------------------------------------------------------------- T22
+
+    /// <summary>Two cases, because the first probe may turn the implicit lock of the insert into a listed one. Each probe must meet the untouched insert once.</summary>
+    [Theory(Timeout = TestLimit)]
+    [InlineData("NOWAIT", "SKIP LOCKED")]
+    [InlineData("SKIP LOCKED", "NOWAIT")]
+    public async Task T22_TheInsertAlone_HoldsTheOrder(string first, string second)
+    {
+        await using var database = MigrationDatabase.CreateNew("c1t22");
+        var world = await ReservationWorld.CreateAsync(database);
+        await using var writer = await OpenAsync(database, "writer");
+        await using var observer = await OpenAsync(database, "observer");
+        await using var inspector = await OpenAsync(database, "inspector");
+        Independent(writer, observer, inspector);
+        var order = Guid.NewGuid();
+
+        // Control: the probes do return a committed row that nobody holds.
+        await ProbeAsync(observer, world.O1, "NOWAIT", Probe.Row);
+        await ProbeAsync(observer, world.O1, "SKIP LOCKED", Probe.Row);
+
+        await using (var transaction = await writer.Connection.BeginTransactionAsync(IsolationLevel.ReadCommitted))
+        {
+            await ExecuteAsync(writer, Insert(world, order), transaction);
+            var owner = await TransactionOfAsync(inspector, writer);
+            await LocksAsync(inspector, owner, "after the insert, before any probe");
+
+            await ProbeAsync(observer, order, first, first == "NOWAIT" ? Probe.Conflict : Probe.Nothing);
+            await LocksAsync(inspector, owner, $"after the probe {first}");
+            await ProbeAsync(observer, order, second, second == "NOWAIT" ? Probe.Conflict : Probe.Nothing);
+
+            Assert.Equal(owner, await TransactionOfAsync(inspector, writer));
+            await InnodbTrxAsync(inspector, writer, owner);
+            // The server's own record: the writer has not sent a locking read.
+            var statements = await StatementsAsync(inspector, writer);
+            Assert.Contains(statements, sql => sql.Contains(order.ToString(), StringComparison.Ordinal) && sql.StartsWith("INSERT INTO `orders`", StringComparison.Ordinal));
+            Assert.DoesNotContain(statements, sql => sql.Contains("FOR UPDATE", StringComparison.OrdinalIgnoreCase) || sql.Contains("FOR SHARE", StringComparison.OrdinalIgnoreCase));
+
+            await transaction.RollbackAsync();
+            Say("writer: ROLLBACK");
+        }
+
+        await ProbeAsync(observer, order, "NOWAIT", Probe.Nothing);
+        await ProbeAsync(observer, order, "SKIP LOCKED", Probe.Nothing);
+        Assert.Equal("0", await CountAsync(inspector, order));
+
+        // The same order, now inserted again: reachable only once it is committed.
+        await using (var transaction = await writer.Connection.BeginTransactionAsync(IsolationLevel.ReadCommitted))
+        {
+            await ExecuteAsync(writer, Insert(world, order), transaction);
+            await ProbeAsync(observer, order, "NOWAIT", Probe.Conflict);
+            await transaction.CommitAsync();
+            Say("writer: COMMIT");
+        }
+        await ProbeAsync(observer, order, "NOWAIT", Probe.Row);
+        await ProbeAsync(observer, order, "SKIP LOCKED", Probe.Row);
+    }
+
+    // ---------------------------------------------------------------- T23
+
+    [Fact(Timeout = TestLimit)]
+    public async Task T23_TheLockingRead_HoldsExactlyTheOrderRecord_UntilCommit()
+    {
+        await using var database = MigrationDatabase.CreateNew("c1t23");
+        var world = await ReservationWorld.CreateAsync(database);
+        await using var writer = await OpenAsync(database, "writer");
+        await using var observer = await OpenAsync(database, "observer");
+        await using var inspector = await OpenAsync(database, "inspector");
+        Independent(writer, observer, inspector);
+        // Direct neighbours of the order in the primary key, for the gaps on both sides.
+        var prefix = Guid.NewGuid().ToString()[..35];
+        Guid below = Guid.Parse(prefix + "7"), order = Guid.Parse(prefix + "8"), above = Guid.Parse(prefix + "9");
+
+        string owner;
+        await using (var transaction = await writer.Connection.BeginTransactionAsync(IsolationLevel.ReadCommitted))
+        {
+            await ExecuteAsync(writer, Insert(world, order), transaction);
+            owner = await TransactionOfAsync(inspector, writer);
+            var before = await LocksAsync(inspector, owner, "after the insert, before the locking read");
+            Assert.DoesNotContain(before, IsOrderRecord);
+
+            var sql = $"SELECT `Id`, `ShopId`, `Status` FROM `orders` WHERE `Id` = '{order}' FOR UPDATE";
+            var row = Assert.Single(await ReadAsync(writer, sql, transaction));
+            Assert.Equal([order.ToString(), world.ShopId.ToString(), "1"], row);
+
+            Assert.Equal(owner, await TransactionOfAsync(inspector, writer));
+            await InnodbTrxAsync(inspector, writer, owner);
+            var held = await LocksAsync(inspector, owner, "after the locking read");
+
+            var record = Assert.Single(held, IsOrderRecord);
+            Assert.Equal("PRIMARY", record.Index);
+            Assert.Equal("X,REC_NOT_GAP", record.Mode);
+            Assert.Equal("GRANTED", record.Status);
+            Assert.Equal($"'{order}'", record.Data);
+            Assert.Equal(owner, record.Transaction);
+            Assert.Equal(writer.Id, record.Connection);
+            AssertNoGap(held);
+            // Nobody else holds or waits for anything in this database.
+            Assert.Equal("0", await ShopMigrationKit.ScalarAsync(inspector.Connection,
+                $"SELECT COUNT(*) FROM performance_schema.data_locks WHERE `OBJECT_SCHEMA` = DATABASE() AND `ENGINE_TRANSACTION_ID` <> {owner}"));
+
+            // The effect as well: both gaps next to the locked order accept inserts at once, while the order itself is held.
+            await ExecuteAsync(observer, Insert(world, below));
+            await ExecuteAsync(observer, Insert(world, above));
+            await ProbeAsync(observer, order, "NOWAIT", Probe.Conflict);
+
+            await transaction.CommitAsync();
+            Say("writer: COMMIT");
+        }
+
+        Assert.Empty(await LocksAsync(inspector, owner, "after the commit"));
+        Assert.Equal("0", await ShopMigrationKit.ScalarAsync(inspector.Connection, "SELECT COUNT(*) FROM performance_schema.data_locks WHERE `OBJECT_SCHEMA` = DATABASE()"));
+        await ProbeAsync(observer, order, "NOWAIT", Probe.Row);
+
+        // Control: the gap check is able to see a gap lock. REPEATABLE READ and a missing id produce one.
+        await using (var transaction = await writer.Connection.BeginTransactionAsync(IsolationLevel.RepeatableRead))
+        {
+            Assert.Empty(await ReadAsync(writer, $"SELECT `Id` FROM `orders` WHERE `Id` = '{Guid.NewGuid()}' FOR UPDATE", transaction));
+            var control = await LocksAsync(inspector, await TransactionOfAsync(inspector, writer), "CONTROL, REPEATABLE READ with a missing id");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => AssertNoGap(control));
+            await transaction.RollbackAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- T24
+
+    /// <summary>
+    /// <c>explicit</c>: a savepoint by name. <c>ef-automatic</c>: the case of the design, where a save inside the open transaction fails
+    /// after its order insert and EF itself returns to the savepoint it made. The registry and the store are the real ones.
+    /// </summary>
+    [Theory(Timeout = TestLimit)]
+    [InlineData("explicit")]
+    [InlineData("ef-automatic")]
+    public async Task T24_AfterReturningToASavepoint_TheOrderIsNeitherFoundNorRegistered(string kind)
+    {
+        await using var database = MigrationDatabase.CreateNew("c1t24");
+        var world = await ReservationWorld.CreateAsync(database);
+        await using var observer = await OpenAsync(database, "observer");
+        await using var inspector = await OpenAsync(database, "inspector");
+        await using var checkout = await OpenAsync(database, "checkout");
+        Independent(checkout, observer, inspector);
+        await using var db = new DharmaDbContext(new DbContextOptionsBuilder<DharmaDbContext>()
+            .UseMySql(checkout.Connection, ServerVersion.AutoDetect(database.ConnectionString)).Options);
+        var registry = new TransactionLockRegistry(db);
+        var store = new EfOrderActionStore(db, registry);
+        Guid order = Guid.NewGuid(), survivor = Guid.NewGuid();
+        var existingHistory = Guid.Parse(await ShopMigrationKit.ScalarAsync(inspector.Connection, $"SELECT `Id` FROM `order_status_history` WHERE `OrderId` = '{world.O1}'"));
+
+        await using (var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted))
+        {
+            var raw = (MySqlTransaction)transaction.GetDbTransaction();
+            Assert.NotNull(await store.LockShopAsync(world.ShopId, CancellationToken.None));
+            // Written before the savepoint. It must survive, which separates this case from a rollback of the whole transaction.
+            await ExecuteAsync(checkout, Insert(world, survivor), raw);
+            var owner = await TransactionOfAsync(inspector, checkout);
+
+            if (kind == "explicit")
+            {
+                await transaction.CreateSavepointAsync("before_order");
+                await ExecuteAsync(checkout, Insert(world, order), raw);
+                Assert.Equal("1", (await ReadAsync(checkout, $"SELECT COUNT(*) FROM `orders` WHERE `Id` = '{order}'", raw))[0][0]);
+                await ProbeAsync(observer, order, "NOWAIT", Probe.Conflict);
+                await transaction.RollbackToSavepointAsync("before_order");
+                Say("checkout: ROLLBACK TO SAVEPOINT before_order");
+            }
+            else
+            {
+                Assert.True(db.Database.AutoSavepointsEnabled);
+                var now = DateTimeOffset.UtcNow;
+                db.Orders.Add(new OrderRecord
+                {
+                    Id = order, OrderNumber = Number(), CustomerId = world.CustomerId, ShopId = world.ShopId, Status = (OrderStatus)1,
+                    Subtotal = 100.50m, TotalAmount = 100.50m, CreatedAtUtc = now, UpdatedAtUtc = now
+                });
+                // The primary key of an existing row: refused after the order, which it references, has been inserted.
+                db.OrderStatusHistory.Add(new OrderStatusHistoryRecord { Id = existingHistory, OrderId = order, ToStatus = (OrderStatus)1, Actor = "customer", CreatedAtUtc = now });
+                var failure = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+                var error = Assert.IsType<MySqlException>(failure.InnerException);
+                Say($"checkout: SaveChanges failed: {error.Number} {error.Message}");
+                Assert.Equal(1062, error.Number);
+                Assert.Contains("order_status_history.PRIMARY", error.Message, StringComparison.Ordinal);
+                db.ChangeTracker.Clear();
+            }
+
+            // Read before anything else, because the server keeps only the last ten statements of a connection.
+            var statements = await StatementsAsync(inspector, checkout);
+            var savepoint = statements.FindIndex(sql => sql.StartsWith("SAVEPOINT", StringComparison.OrdinalIgnoreCase));
+            var insert = statements.FindIndex(sql => sql.StartsWith("INSERT INTO `orders`", StringComparison.Ordinal) && sql.Contains(order.ToString(), StringComparison.Ordinal));
+            var back = statements.FindIndex(sql => sql.StartsWith("ROLLBACK TO", StringComparison.OrdinalIgnoreCase));
+            Assert.True(savepoint >= 0 && savepoint < insert && insert < back, $"savepoint {savepoint}, insert {insert}, rollback {back}");
+
+            // The same transaction is still open.
+            Assert.Equal(owner, await TransactionOfAsync(inspector, checkout));
+            await InnodbTrxAsync(inspector, checkout, owner);
+
+            Assert.Empty(await ReadAsync(checkout, $"SELECT `Id`, `ShopId`, `Status` FROM `orders` WHERE `Id` = '{order}' FOR UPDATE", raw));
+            var held = await LocksAsync(inspector, owner, "after the locking read that found nothing");
+            Assert.DoesNotContain(held, held => IsOrderRecord(held) && held.Data.Contains(order.ToString(), StringComparison.Ordinal));
+            AssertNoGap(held);
+            // Nobody is kept away from the id any more, although the transaction is open.
+            await ProbeAsync(observer, order, "NOWAIT", Probe.Nothing);
+
+            // The real store: it calls the registry's OrderLocked only after a row was returned.
+            Assert.Null(await store.LockOrderAsync(order, CancellationToken.None));
+            Assert.Equal(0, RegisteredOrders(registry));
+            Assert.False(registry.HoldsOrder(order));
+            var refusal = Assert.Throws<InvalidOperationException>(() => registry.RequireOrderWithShop(order));
+            Say($"registry: shop held = {registry.HoldsShop(world.ShopId)}, registered orders = {RegisteredOrders(registry)}, HoldsOrder = false, RequireOrderWithShop refused: {refusal.Message}");
+            Assert.True(registry.HoldsShop(world.ShopId));
+
+            // Control: the same store, registry and transaction do register an order that exists.
+            Assert.NotNull(await store.LockOrderAsync(survivor, CancellationToken.None));
+            Assert.Equal(1, RegisteredOrders(registry));
+            Assert.True(registry.HoldsOrder(survivor));
+            Assert.False(registry.HoldsOrder(order));
+            Say("registry CONTROL: the order written before the savepoint is found and registered");
+
+            await transaction.CommitAsync();
+            Say("checkout: COMMIT");
+        }
+
+        Assert.Equal("0", await CountAsync(inspector, order));
+        Assert.Equal("1", await CountAsync(inspector, survivor));
+    }
+
+    // ---------------------------------------------------------------- participants and evidence
+
+    private enum Probe { Row, Nothing, Conflict }
+
+    private sealed record Participant(string Name, MySqlConnection Connection, string Id) : IAsyncDisposable
+    {
+        public ValueTask DisposeAsync() => Connection.DisposeAsync();
+    }
+
+    private sealed record Lock(string Transaction, string Connection, string Table, string Index, string Type, string Mode, string Status, string Data);
+
+    private async Task<Participant> OpenAsync(MigrationDatabase database, string name)
+    {
+        var connection = new MySqlConnection(new MySqlConnectionStringBuilder(database.ConnectionString)
+        {
+            GuidFormat = MySqlGuidFormat.None, Pooling = false, ConnectionTimeout = 10, DefaultCommandTimeout = 10, AllowUserVariables = true, UseAffectedRows = false
+        }.ConnectionString);
+        await connection.OpenAsync();
+        await ShopMigrationKit.RowsAsync(connection, "SET SESSION innodb_lock_wait_timeout = 2");
+        var row = (await ShopMigrationKit.RowsAsync(connection, "SELECT CONNECTION_ID(), DATABASE(), @@server_uuid, @@version, @@innodb_lock_wait_timeout"))[0];
+        Say($"{name}: connection {row[0]}, database {row[1]}, server {row[2]}, MySQL {row[3]}, lock wait limit {row[4]} s");
+        Assert.Equal(Server, row[2]);
+        Assert.Equal(database.Name, row[1]);
+        return new Participant(name, connection, row[0]);
+    }
+
+    private static void Independent(params Participant[] participants) =>
+        Assert.Equal(participants.Length, participants.Select(participant => participant.Id).Distinct().Count());
+
+    private static string Number() => $"DH-{Guid.NewGuid().ToString("N")[..16]}";
+
+    private static string Insert(ReservationWorld world, Guid id) =>
+        world.Order(id, 1).Replace($"'DH-{id.ToString("N")[..16]}'", $"'{Number()}'", StringComparison.Ordinal);
+
+    private async Task ExecuteAsync(Participant who, string sql, MySqlTransaction? transaction = null)
+    {
+        await using var command = new MySqlCommand(sql, who.Connection, transaction);
+        var rows = await command.ExecuteNonQueryAsync();
+        Say($"{who.Name}: {sql}\n      -> {rows} row(s)");
+        Assert.Equal(1, rows);
+    }
+
+    private async Task<List<string[]>> ReadAsync(Participant who, string sql, MySqlTransaction transaction)
+    {
+        await using var command = new MySqlCommand(sql, who.Connection, transaction);
+        var rows = new List<string[]>();
+        await using (var reader = await command.ExecuteReaderAsync())
+            while (await reader.ReadAsync())
+                rows.Add(Enumerable.Range(0, reader.FieldCount).Select(i => Convert.ToString(reader.GetValue(i), CultureInfo.InvariantCulture)!).ToArray());
+        Say($"{who.Name}: {sql}\n      -> {rows.Count} row(s) {string.Join(" ; ", rows.Select(row => string.Join(" | ", row)))}");
+        return rows;
+    }
+
+    /// <summary>A locking read in a transaction of its own, which is always rolled back.</summary>
+    private async Task ProbeAsync(Participant who, Guid order, string option, Probe expected)
+    {
+        var sql = $"SELECT `Id` FROM `orders` WHERE `Id` = '{order}' FOR UPDATE {option}";
+        await using var transaction = await who.Connection.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+        Probe actual;
+        string detail;
+        try
+        {
+            await using var command = new MySqlCommand(sql, who.Connection, transaction);
+            var found = await command.ExecuteScalarAsync();
+            actual = found is null ? Probe.Nothing : Probe.Row;
+            detail = found is null ? "no row" : $"row {found}";
+        }
+        catch (MySqlException error) when (error.Number == MySqlErrors.LockNotAvailable)
+        {
+            actual = Probe.Conflict;
+            detail = $"error {error.Number} ({error.SqlState}) {error.Message}";
+        }
+        await transaction.RollbackAsync();
+        Say($"{who.Name}: {sql}\n      -> {detail} | expected: {expected}");
+        Assert.Equal(expected, actual);
+    }
+
+    /// <summary>The InnoDB transaction of a connection, from its own table lock. Unlike INNODB_TRX, data_locks is never served from a cache.</summary>
+    private async Task<string> TransactionOfAsync(Participant inspector, Participant who)
+    {
+        var rows = await ShopMigrationKit.RowsAsync(inspector.Connection,
+            "SELECT DISTINCT l.`ENGINE_TRANSACTION_ID` FROM performance_schema.data_locks l JOIN performance_schema.threads t ON t.`THREAD_ID` = l.`THREAD_ID` " +
+            $"WHERE l.`OBJECT_SCHEMA` = DATABASE() AND l.`LOCK_TYPE` = 'TABLE' AND t.`PROCESSLIST_ID` = {who.Id}");
+        var transaction = Assert.Single(rows)[0];
+        Say($"inspector: connection {who.Id} ({who.Name}) runs transaction {transaction}");
+        return transaction;
+    }
+
+    /// <summary>A second source for the same identity. Read once per transaction, because MySQL caches this table for 0.1 s.</summary>
+    private async Task InnodbTrxAsync(Participant inspector, Participant who, string expected)
+    {
+        var row = Assert.Single(await ShopMigrationKit.RowsAsync(inspector.Connection,
+            $"SELECT `trx_id`, `trx_state`, `trx_mysql_thread_id`, `trx_isolation_level`, `trx_rows_modified` FROM information_schema.INNODB_TRX WHERE `trx_mysql_thread_id` = {who.Id}"));
+        Say($"inspector: INNODB_TRX trx_id={row[0]} state={row[1]} connection={row[2]} isolation={row[3]} rows_modified={row[4]}");
+        Assert.Equal(expected, row[0]);
+        Assert.Equal("READ COMMITTED", row[3]);
+    }
+
+    private async Task<List<Lock>> LocksAsync(Participant inspector, string transaction, string moment)
+    {
+        var rows = await ShopMigrationKit.RowsAsync(inspector.Connection,
+            "SELECT l.`ENGINE_TRANSACTION_ID`, t.`PROCESSLIST_ID`, l.`OBJECT_NAME`, IFNULL(l.`INDEX_NAME`, '-'), l.`LOCK_TYPE`, l.`LOCK_MODE`, l.`LOCK_STATUS`, IFNULL(l.`LOCK_DATA`, '-') " +
+            "FROM performance_schema.data_locks l LEFT JOIN performance_schema.threads t ON t.`THREAD_ID` = l.`THREAD_ID` " +
+            $"WHERE l.`OBJECT_SCHEMA` = DATABASE() AND l.`ENGINE_TRANSACTION_ID` = {transaction} ORDER BY l.`LOCK_TYPE` DESC, l.`OBJECT_NAME`, l.`LOCK_MODE`");
+        Say($"inspector: data_locks of transaction {transaction}, {moment}: {rows.Count} row(s)");
+        output.WriteLine("      ENGINE_TRANSACTION_ID | CONNECTION | OBJECT_NAME | INDEX_NAME | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA");
+        foreach (var row in rows) output.WriteLine("      " + string.Join(" | ", row));
+        return rows.Select(row => new Lock(row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7])).ToList();
+    }
+
+    private static bool IsOrderRecord(Lock held) => held is { Table: "orders", Type: "RECORD" };
+
+    /// <summary>Every record lock must be on the record alone: no GAP, no next-key lock (a plain S or X), no supremum, no insert intention.</summary>
+    private static void AssertNoGap(IEnumerable<Lock> locks) =>
+        Assert.All(locks.Where(held => held.Type == "RECORD"), held => Assert.True(held.Mode is "X,REC_NOT_GAP" or "S,REC_NOT_GAP", $"{held.Table}: {held.Mode}"));
+
+    /// <summary>The last statements of a connection as the server recorded them, oldest first.</summary>
+    private async Task<List<string>> StatementsAsync(Participant inspector, Participant who)
+    {
+        var rows = await ShopMigrationKit.RowsAsync(inspector.Connection,
+            "SELECT h.`SQL_TEXT`, h.`MYSQL_ERRNO` FROM performance_schema.events_statements_history h JOIN performance_schema.threads t ON t.`THREAD_ID` = h.`THREAD_ID` " +
+            $"WHERE t.`PROCESSLIST_ID` = {who.Id} AND h.`SQL_TEXT` IS NOT NULL ORDER BY h.`EVENT_ID`");
+        Say($"inspector: statements of connection {who.Id} ({who.Name}) recorded by the server:");
+        foreach (var row in rows) output.WriteLine($"      errno {row[1]}: {row[0].ReplaceLineEndings(" ")}");
+        return rows.Select(row => row[0].TrimStart()).ToList();
+    }
+
+    private async Task<string> CountAsync(Participant inspector, Guid order)
+    {
+        var count = await ShopMigrationKit.ScalarAsync(inspector.Connection, $"SELECT COUNT(*) FROM `orders` WHERE `Id` = '{order}'");
+        Say($"inspector: committed rows of order {order}: {count}");
+        return count;
+    }
+
+    /// <summary>The registry's own list, so that an entry under any id would be noticed. Reading it changes nothing.</summary>
+    private static int RegisteredOrders(TransactionLockRegistry registry) =>
+        ((ICollection)typeof(TransactionLockRegistry).GetField("orders", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(registry)!).Count;
+
+    private void Say(string text) => output.WriteLine($"{++step,3}. {DateTime.UtcNow:HH:mm:ss.ffffff} {text}");
+}

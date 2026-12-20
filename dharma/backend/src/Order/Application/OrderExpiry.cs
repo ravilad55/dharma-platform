@@ -18,6 +18,12 @@ internal enum OrderExpiryCause
 /// </summary>
 internal static class OrderExpiry
 {
+    /// <summary>How long stock is held for an order that nobody confirms.</summary>
+    public static readonly TimeSpan ReservationWindow = TimeSpan.FromHours(24);
+
+    /// <summary>The deadline that checkout stores with a new order.</summary>
+    public static DateTimeOffset DeadlineFor(DateTimeOffset createdAtUtc) => createdAtUtc + ReservationWindow;
+
     /// <summary>From the exact moment of the deadline. Orders from before reservations existed have none and never expire.</summary>
     public static bool IsDue(LockedOrder order, DateTimeOffset now) =>
         order.Status == OrderStatus.Pending && order.ReservationExpiresAtUtc is { } deadline && now >= deadline;

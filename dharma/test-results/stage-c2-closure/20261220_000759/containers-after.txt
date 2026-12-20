@@ -1,0 +1,6 @@
+/dharma-test-redis-1 started 2026-12-19T03:55:51.614650319Z restarts 0
+/dharma-test-mysql-1 started 2026-12-19T03:55:52.698068944Z restarts 0
+/busy_engelbart started 2026-12-19T03:55:57.289792199Z restarts 0
+/dharma-redis-1 started 2026-12-19T03:55:32.946280183Z restarts 0
+/dharma-mysql-1 started 2026-12-19T03:55:53.893016876Z restarts 0
+/dharma-opensearch-1 started 2026-12-19T03:55:32.941767957Z restarts 0

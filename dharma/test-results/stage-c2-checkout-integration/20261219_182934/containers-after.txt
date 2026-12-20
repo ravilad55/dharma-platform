@@ -1,0 +1,12 @@
+dharma-test-redis-1 5338c329d5c0 redis:7-alpine Up 14 hours (healthy) 127.0.0.1:6380->6379/tcp
+dharma-test-mysql-1 49a79c8ff135 mysql:8.4 Up 14 hours (healthy) 127.0.0.1:3307->3306/tcp
+busy_engelbart 96287cb5f968 mysql:8.4 Exited (1) 14 hours ago 
+dharma-redis-1 411815861ece redis:7-alpine Up 14 hours (healthy) 0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+dharma-mysql-1 2f384729a15a mysql:8.4 Up 14 hours (healthy) 0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp
+dharma-opensearch-1 4609174b4298 opensearchproject/opensearch:2.17.1 Up 14 hours (healthy) 0.0.0.0:9200->9200/tcp, [::]:9200->9200/tcp
+/dharma-test-redis-1 started 2026-12-19T03:55:51.614650319Z restarts 0
+/dharma-test-mysql-1 started 2026-12-19T03:55:52.698068944Z restarts 0
+/busy_engelbart started 2026-12-19T03:55:57.289792199Z restarts 0
+/dharma-redis-1 started 2026-12-19T03:55:32.946280183Z restarts 0
+/dharma-mysql-1 started 2026-12-19T03:55:53.893016876Z restarts 0
+/dharma-opensearch-1 started 2026-12-19T03:55:32.941767957Z restarts 0

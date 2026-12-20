@@ -1,0 +1,17 @@
+container dharma-test-mysql-1, published on 127.0.0.1:3307, Sun Dec 20 00:39:51 IST 2026
+d6dc0ba2-f774-11f1-8877-26da3485ed0e	8.4.11
+dharma_it_devcopy_20261216_153521
+information_schema
+mysql
+performance_schema
+sys
+dharma_rt_20261216_153521	172.19.0.1
+dharma_rt_f4802de113364d92919a	%
+dharma_rt_feae3703ebef4958bc18	%
+mysql.infoschema	localhost
+mysql.session	localhost
+mysql.sys	localhost
+root	%
+root	localhost
+binlog.000007	251320233			
+open InnoDB transactions: 0

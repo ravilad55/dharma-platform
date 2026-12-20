@@ -59,9 +59,10 @@ public sealed class CustomerOrderCancellationTests(RedisMySqlWebApplicationFacto
         var setup = await CreateOrderAsync("+919876543352", "cancel-confirmed");
         await using (var scope = factory.Services.CreateAsyncScope())
         {
-            // Confirmed by the shop, as the Admin API would; the customer API has no confirmation.
+            // Confirmed by the shop, as the Admin API would, which also ends the deadline; the customer API has no confirmation.
             var db = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
-            await db.Orders.Where(row => row.Id == setup.OrderId).ExecuteUpdateAsync(set => set.SetProperty(row => row.Status, OrderStatus.Confirmed).SetProperty(row => row.Version, 2L));
+            await db.Orders.Where(row => row.Id == setup.OrderId).ExecuteUpdateAsync(set => set.SetProperty(row => row.Status, OrderStatus.Confirmed).SetProperty(row => row.Version, 2L)
+                .SetProperty(row => row.ReservationExpiresAtUtc, (DateTimeOffset?)null));
         }
 
         var missingKey = await CancelAsync(setup.OrderId, null);
@@ -88,32 +89,16 @@ public sealed class CustomerOrderCancellationTests(RedisMySqlWebApplicationFacto
     [Fact]
     public async Task Customer_CancelsAnOrderWithReservedStock_AndTheUnitsAreFreeAgain()
     {
-        var setup = await CreateOrderAsync("+919876543354", "cancel-reserved");
+        // A product of its own: the other tests order the first one. Checkout reserves the units.
+        var setup = await CreateOrderAsync("+919876543354", "cancel-reserved", catalogPosition: 2, units: 5);
         Guid product;
         await using (var scope = factory.Services.CreateAsyncScope())
         {
-            // Reserved as checkout will do in stage C.
             var db = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
-            var order = await db.Orders.SingleAsync(row => row.Id == setup.OrderId);
-            var line = await db.OrderItems.AsNoTracking().SingleAsync(row => row.OrderId == setup.OrderId);
-            product = line.ProductId;
-            var now = DateTimeOffset.UtcNow;
-            order.ReservationExpiresAtUtc = now.AddHours(2);
-            db.InventoryItems.Add(new InventoryItemRecord { ProductId = product, OnHandQuantity = 5, ReservedQuantity = line.Quantity, Unit = InventoryUnit.Piece, LastMovementNumber = 2, CreatedAtUtc = now, UpdatedAtUtc = now });
-            db.InventoryReservations.Add(new InventoryReservationRecord { OrderItemId = line.Id, OrderId = order.Id, ProductId = product, Quantity = line.Quantity, CreatedAtUtc = now });
-            db.InventoryMovements.AddRange(
-                new InventoryMovementRecord
-                {
-                    Id = Guid.NewGuid(), ProductId = product, ShopId = order.ShopId, MovementNumber = 1, Type = InventoryMovementType.OpeningStock, OnHandDelta = 5, OnHandAfter = 5,
-                    ActorType = InventoryActorType.System, RequestKey = "seed", RequestLine = 1, RequestFingerprint = "f", CorrelationId = "seed", OccurredAtUtc = now
-                },
-                new InventoryMovementRecord
-                {
-                    Id = Guid.NewGuid(), ProductId = product, ShopId = order.ShopId, MovementNumber = 2, Type = InventoryMovementType.Reserved, OnHandBefore = 5, OnHandAfter = 5, ReservedDelta = line.Quantity,
-                    ReservedAfter = line.Quantity, ActorType = InventoryActorType.System, RequestKey = $"order:{order.Id:N}:reserve", RequestLine = 1, RequestFingerprint = "f", CorrelationId = "seed",
-                    OccurredAtUtc = now, OrderId = order.Id, OrderQuantity = line.Quantity
-                });
-            await db.SaveChangesAsync();
+            product = (await db.OrderItems.AsNoTracking().SingleAsync(row => row.OrderId == setup.OrderId)).ProductId;
+            var held = await db.InventoryItems.AsNoTracking().SingleAsync(row => row.ProductId == product);
+            Assert.Equal((5, 1, 2), (held.OnHandQuantity, held.ReservedQuantity, held.LastMovementNumber));
+            Assert.NotNull((await db.Orders.AsNoTracking().SingleAsync(row => row.Id == setup.OrderId)).ReservationExpiresAtUtc);
         }
 
         Assert.Equal(HttpStatusCode.OK, (await CancelAsync(setup.OrderId, "cancel-reserved-1")).Status);
@@ -144,13 +129,14 @@ public sealed class CustomerOrderCancellationTests(RedisMySqlWebApplicationFacto
 
     private void Authorize(string token) => client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-    private async Task<(Guid CustomerId, Guid OrderId, string AccessToken)> CreateOrderAsync(string phone, string deviceId)
+    private async Task<(Guid CustomerId, Guid OrderId, string AccessToken)> CreateOrderAsync(string phone, string deviceId, int catalogPosition = 1, int units = 1000)
     {
         var session = await Authenticate(phone, deviceId);
         var addressResponse = await client.PostAsJsonAsync("/api/v1/addresses", AddressRequest());
         var address = await addressResponse.Content.ReadFromJsonAsync<IdResponse>(JsonOptions);
         await factory.Services.SeedDevelopmentCatalogAsync();
-        var products = await client.GetFromJsonAsync<PagedProducts>("/api/v1/products?page=1&pageSize=1", JsonOptions);
+        var products = await client.GetFromJsonAsync<PagedProducts>($"/api/v1/products?page={catalogPosition}&pageSize=1", JsonOptions);
+        await OpeningStock.EnterAsync(factory.Services, products!.Items[0].Id, units);
         var cart = await client.PostAsJsonAsync("/api/v1/cart/items", new { productId = products!.Items[0].Id, quantity = 1 });
         Assert.Equal(HttpStatusCode.OK, cart.StatusCode);
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/orders") { Content = JsonContent.Create(new { addressId = address!.Id }) };

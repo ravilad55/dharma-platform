@@ -31,6 +31,17 @@ public sealed class OrderActionStoreAccessTests
             Persistence + "EfReservationExpiryStore.cs", // finds the candidates of the expiry worker (doc 28-B §9)
             Persistence + "EfInventoryReadStore.cs"); // the order number in the stock history (doc 28-B §10.4)
 
+    /// <summary>Only checkout creates orders and their idempotency records. Nothing changes such a record: it keeps a retry from ordering twice.</summary>
+    [Fact]
+    public void OnlyCheckoutTouchesTheIdempotencyRecords()
+    {
+        FilesMatching(@"\b(?:OrderIdempotencyRecords|OrderIdempotencyRecord)\b|order_idempotency_records`").Should().BeEquivalentTo(
+            Persistence + "DharmaDbContext.cs", Persistence + "OrderIdempotencyRecord.cs", Persistence + "EfOrderCheckoutStore.cs");
+        Regex.Matches(Code(Persistence + "EfOrderCheckoutStore.cs"), @"dbContext\.OrderIdempotencyRecords\.(\w+)").Select(match => match.Groups[1].Value).Should().BeEquivalentTo("AsNoTracking", "Add");
+        FilesMatching(@"\b(?:IOrderCheckoutStore|EfOrderCheckoutStore)\b").Should().BeEquivalentTo(
+            "Order/Application/OrderCheckout.cs", Persistence + "EfOrderCheckoutStore.cs", "Dharma.Infrastructure/DependencyInjection.cs");
+    }
+
     /// <summary>The stock history shows which order a movement belongs to, and nothing about who placed it.</summary>
     [Fact]
     public void TheStockHistoryReadsOnlyTheNumberOfAnOrderAndWritesNothing()

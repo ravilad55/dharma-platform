@@ -1,0 +1,6 @@
+branch: feature/admin-panel-project
+HEAD: 794ea479913c39b1c20568188160d1fef421401c
+stashes: 2
+staged files: 0
+status:
+?? dharma/docs/architecture/28-stage-c-checkout-design.md

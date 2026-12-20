@@ -1,0 +1,168 @@
+branch: feature/admin-panel-project
+HEAD: 794ea479913c39b1c20568188160d1fef421401c
+stashes: 2
+staged files: 0
+status:
+ M dharma/backend/src/Dharma.Api/Controllers/OrdersController.cs
+ M dharma/backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/DharmaDbContext.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfCartStore.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfOrderCheckoutStore.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/TransactionLockRegistry.cs
+ M dharma/backend/src/Order/Application/CartContracts.cs
+ M dharma/backend/src/Order/Application/OrderCheckout.cs
+ M dharma/backend/src/Order/Application/OrderExpiry.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/ReservationMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/RuntimeGrantsMySqlTests.cs
+ M dharma/backend/tests/Dharma.Architecture.Tests/InventoryStoreAccessTests.cs
+ M dharma/backend/tests/Dharma.Architecture.Tests/LedgerProtectionTests.cs
+ M dharma/backend/tests/Dharma.Architecture.Tests/OrderActionStoreAccessTests.cs
+ M dharma/backend/tests/Dharma.Integration.Tests/CustomerOrderCancellationTests.cs
+ M dharma/backend/tests/Dharma.Integration.Tests/OrderCreationTests.cs
+ M dharma/backend/tests/Dharma.Integration.Tests/OrderHistoryApiTests.cs
+ M dharma/backend/tests/Dharma.Integration.Tests/ShopVisibilityIntegrationTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/AppendOnlyGuardTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/OrderCheckoutTests.cs
+ M dharma/mobile/app/(protected)/cart.tsx
+ M dharma/mobile/app/(protected)/home.tsx
+ M dharma/mobile/app/(protected)/order-review.tsx
+ M dharma/mobile/app/(protected)/samagri.tsx
+ M dharma/mobile/src/api/errors.ts
+ M dharma/mobile/src/api/orders.ts
+ M dharma/mobile/src/features/orders/orderReview.ts
+ M dharma/mobile/tests/api/orders.test.ts
+ M dharma/mobile/tests/app/order-review-helpers.test.ts
+ M dharma/mobile/tests/app/order-review.test.tsx
+ M dharma/scripts/db/runtime-user-grants.sql
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfCartChangeStore.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/CheckoutMySqlTests.CartChanges.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/CheckoutMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/CheckoutTestHost.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/NewOrderLockMySqlTests.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/CartStoreAccessTests.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/TransactionLockRegistryTests.cs
+?? dharma/backend/tests/Dharma.Integration.Tests/CheckoutApiTests.CartRaces.cs
+?? dharma/backend/tests/Dharma.Integration.Tests/CheckoutApiTests.cs
+?? dharma/backend/tests/Dharma.Integration.Tests/OpeningStock.cs
+?? dharma/docs/architecture/28-stage-c-checkout-design.md
+?? dharma/mobile/src/features/cart/cartErrors.ts
+?? dharma/mobile/src/features/orders/PendingOrderNotice.tsx
+?? dharma/mobile/src/features/orders/checkoutAttemptStorage.ts
+?? dharma/mobile/src/features/orders/checkoutStore.ts
+?? dharma/mobile/tests/app/checkout-screens.test.tsx
+?? dharma/mobile/tests/app/checkout-store.test.ts
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/NewOrderLockProofMySqlTests.cs.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/README.md
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/baseline-git.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/baseline-sha256.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/build.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/databases-created-and-dropped.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/final-git.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/final-sha256.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/mysql-after.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/mysql-before.txt
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/proofs.trx
+?? dharma/test-results/stage-c1-lock-proofs/20261219_175402/test-output.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/Admin.Api.trx
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/Architecture.trx
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/Integration.trx
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/README.md
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/Unit.trx
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/backend-summary.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/baseline-git.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/baseline-sha256.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/build.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/containers-after.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/containers-before.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/databases-and-users-created-and-dropped.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/final-git.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/final-sha256.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/mutations.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/mysql-after.txt
+?? dharma/test-results/stage-c1b-lock-registry/20261219_180231/mysql-before.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/Admin.Api.trx
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/Architecture.trx
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/Integration.trx
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/README.md
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/Unit.trx
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/backend-summary.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/baseline-git.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/baseline-sha256.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/build.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/checkout-test-output.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/containers-after.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/containers-before.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/databases-and-users-created-and-dropped.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/final-git.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/final-sha256.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/mutations.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/mysql-after.txt
+?? dharma/test-results/stage-c2-checkout-integration/20261219_182934/mysql-before.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/Admin.Api.trx
+?? dharma/test-results/stage-c2-closure/20261220_000759/Architecture.trx
+?? dharma/test-results/stage-c2-closure/20261220_000759/Integration.trx
+?? dharma/test-results/stage-c2-closure/20261220_000759/README.md
+?? dharma/test-results/stage-c2-closure/20261220_000759/Unit.trx
+?? dharma/test-results/stage-c2-closure/20261220_000759/after-script-change-test.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/baseline-git.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/baseline-sha256.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/before-script-change-test.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/build.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/containers-after.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/containers-before.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/databases-and-users-created-and-dropped.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/final-git.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/final-sha256.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/grants-before-and-after.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/mysql-after.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/mysql-before.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/permission-tests-output.txt
+?? dharma/test-results/stage-c2-closure/20261220_000759/suites.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/Admin.Api.trx
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/Architecture.trx
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/Integration.trx
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/README.md
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/Unit.trx
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/after-controller-change-test.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/baseline-git.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/baseline-sha256.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/before-controller-change-test.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/build.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/checkout-api-test-output.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/containers-after.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/containers-before.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/databases-and-users-created-and-dropped.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/final-git.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/final-sha256.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/mysql-after.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/mysql-before.txt
+?? dharma/test-results/stage-c3-checkout-api/20261220_005753/suites.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/Admin.Api.trx
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/Architecture.trx
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/Integration.trx
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/README.md
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/Unit.trx
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/build.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/cart-race-test-output.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/code-faults.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/containers-after.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/containers-before.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/databases-and-users-created-and-dropped.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/git-after.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/git-before.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/http-races-after-change.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/http-races-before-change.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/mysql-after.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/mysql-before.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/service-tests.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/sha256-after.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/sha256-before.txt
+?? dharma/test-results/stage-c4-cart-locking/20261220_022000/suites.txt
+?? dharma/test-results/stage-c5-mobile-checkout/20261220_100953/baseline-checks.txt
+?? dharma/test-results/stage-c5-mobile-checkout/20261220_100953/deliberate-faults.txt
+?? dharma/test-results/stage-c5-mobile-checkout/20261220_100953/final-checks.txt
+?? dharma/test-results/stage-c5-mobile-checkout/20261220_100953/git-after.txt
+?? dharma/test-results/stage-c5-mobile-checkout/20261220_100953/git-before.txt
+?? dharma/test-results/stage-c5-mobile-checkout/20261220_100953/jest-final-first-run.txt
+?? dharma/test-results/stage-c5-mobile-checkout/20261220_100953/sha256-before.txt
+?? dharma/test-results/stage-c6-final-validation/20261220_110056/git-before.txt

@@ -108,6 +108,7 @@ public sealed class OrderCreationTests(RedisMySqlWebApplicationFactory factory) 
         await factory.Services.SeedDevelopmentCatalogAsync();
         var products = await client.GetFromJsonAsync<PagedProducts>("/api/v1/products?page=1&pageSize=1", JsonOptions);
         var productId = products!.Items[0].Id;
+        await OpeningStock.EnterAsync(factory.Services, productId);
         var cartResponse = await client.PostAsJsonAsync("/api/v1/cart/items", new { productId, quantity = 2 });
         var cart = await cartResponse.Content.ReadFromJsonAsync<CartResponse>(JsonOptions);
         return (session.User.Id, address!.Id, cart!.Id, productId, session.AccessToken);

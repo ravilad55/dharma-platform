@@ -48,7 +48,7 @@ describe("Orders API client", () => {
     expect(mockedPost).toHaveBeenCalledWith(
       "/orders",
       { addressId: "addr-1" },
-      { headers: { "Idempotency-Key": "idem-key-abc" } }
+      { headers: { "Idempotency-Key": "idem-key-abc" }, timeout: 60_000 }
     );
   });
 });

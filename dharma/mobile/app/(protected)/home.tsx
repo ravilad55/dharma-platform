@@ -10,6 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router } from "expo-router";
 
 import { useAuthStore } from "../../src/auth/store";
+import { PendingOrderNotice } from "../../src/features/orders/PendingOrderNotice";
 import { useTabNavigation } from "../../src/hooks/useTabNavigation";
 import {
   BottomTabBar,
@@ -93,6 +94,9 @@ export default function HomeScreen() {
         >
           {/* Greeting Hero Section */}
           <HomeGreeting displayName={user?.displayName} />
+
+          {/* An order whose outcome is unknown, also after a restart */}
+          <PendingOrderNotice />
 
           {/* Search Bar */}
           <DharmaSearchBar

@@ -9,6 +9,7 @@
 -- Inventory step 2, 2026-12-16: the stock counts (inventory_stock_counts) are append-only too.
 -- Phase 6 stage B, 2026-12-19: reservations (inventory_reservations), recorded order actions
 -- (order_action_requests) and the status history of orders (order_status_history) are append-only too.
+-- Phase 6 stage C, 2026-12-20: the keys of checkout requests (order_idempotency_records) are append-only too.
 -- =====================================================================================
 -- Result for the runtime user:
 --
@@ -18,7 +19,8 @@
 --   inventory_stock_counts,
 --   inventory_reservations,
 --   order_action_requests,
---   order_status_history                       yes     yes     no      no
+--   order_status_history,
+--   order_idempotency_records                  yes     yes     no      no
 --   __EFMigrationsHistory                      yes     no      no      no
 --   every other base table                     yes     yes     yes     yes
 --
@@ -103,7 +105,7 @@
 -- RuntimeGrantsMySqlTests against the same version before using it there.
 --
 -- Tests, for the isolated test server only: RuntimeGrantsMySqlTests, AdminAuditMySqlTests,
--- InventoryMigrationMySqlTests and InventoryStockCountMySqlTests.
+-- InventoryMigrationMySqlTests, InventoryStockCountMySqlTests and CheckoutMySqlTests.
 -- =====================================================================================
 
 DROP PROCEDURE IF EXISTS dharma_grant_runtime_privileges;
@@ -113,7 +115,7 @@ CREATE PROCEDURE dharma_grant_runtime_privileges(IN p_database VARCHAR(64), IN p
     SQL SECURITY INVOKER
 BEGIN
     -- Protected tables, in lower case. Append-only: SELECT and INSERT. History: SELECT.
-    DECLARE v_append_only VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT 'admin_audit_events,auth_audit_events,inventory_movements,inventory_stock_counts,inventory_reservations,order_action_requests,order_status_history';
+    DECLARE v_append_only VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT 'admin_audit_events,auth_audit_events,inventory_movements,inventory_stock_counts,inventory_reservations,order_action_requests,order_status_history,order_idempotency_records';
     DECLARE v_history VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT '__efmigrationshistory';
 
     -- Binary collation: names are compared exactly, as MySQL compares them.

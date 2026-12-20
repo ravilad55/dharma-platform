@@ -1,0 +1,23 @@
+no FOR UPDATE on the cart row: ['10'] failed, ['32'] passed []
+    ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder
+    ManyAddsAndCheckoutsAtOnce_LoseNoUnit
+    TwoChangesOfOneCart_RunOneAfterTheOther
+no registry check before lines: ['1'] failed, ['62'] passed []
+    TheCartStore_SendsNothing_WithoutTheCartLock
+duplicate cart not repeated: ['1'] failed, ['62'] passed []
+    TwoFirstAdds_CreateOneCart_WithBothProducts
+unconfirmed commit repeated: ['2'] failed, ['61'] passed []
+    AnUnconfirmedCartChange_IsNeverRepeated
+product not read again under the lock: ['5'] failed, ['58'] passed []
+    AProductChangedDuringTheWait_IsReadAgain
+    EveryChange_LocksTheCartRowFirst_InAReadCommittedTransaction
+boundary without READ COMMITTED and wait limit: ['20'] failed, ['31'] passed []
+    ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder
+    AProductChangedDuringTheWait_IsReadAgain
+    ManyAddsAndCheckoutsAtOnce_LoseNoUnit
+    TwoChangesOfOneCart_RunOneAfterTheOther
+    TwoFirstAdds_CreateOneCart_WithBothProducts
+new cart not read back and registered: ['3'] failed, ['60'] passed []
+    EveryChange_LocksTheCartRowFirst_InAReadCommittedTransaction
+    TwoFirstAdds_CreateOneCart_WithBothProducts
+original code: 0 failed, ['63'] passed []

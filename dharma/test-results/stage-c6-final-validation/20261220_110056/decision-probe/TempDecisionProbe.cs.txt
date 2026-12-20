@@ -1,0 +1,34 @@
+using Dharma.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Xunit.Abstractions;
+using static Dharma.Admin.Api.Tests.TwoHosts;
+namespace Dharma.Admin.Api.Tests;
+public sealed class TempDecisionProbe(TwoHosts hosts, ITestOutputHelper output) : IClassFixture<TwoHosts>
+{
+    [Fact]
+    public async Task Probe()
+    {
+        var (a, b) = (await hosts.NewShopAsync(), await hosts.NewShopAsync());
+        var (pa, pb) = (await hosts.NewProductAsync(a, 2000000 / 2), await hosts.NewProductAsync(b, 5));
+        foreach (var how in new[] { "checkout", "clear" })
+        {
+            var c = await hosts.NewCustomerAsync();
+            AssertOk(await hosts.AddToCartAsync(c, pa, 1));
+            if (how == "checkout") output.WriteLine($"C6 {(await hosts.CheckoutAsync(c, "k")).Status}"); else AssertOk(await RequestAsync(hosts.Customers, HttpMethod.Delete, "/api/v1/cart", c.Token));
+            output.WriteLine($"C6 cart emptied by {how}, then a product of another shop: {await hosts.AddToCartAsync(c, pb, 1)}");
+        }
+        var d = await hosts.NewCustomerAsync();
+        AssertOk(await hosts.AddToCartAsync(d, pa, 2));
+        await hosts.Staff.QueryAsync(db => db.Products.Where(p => p.Id == pa).ExecuteUpdateAsync(s => s.SetProperty(p => p.Price, 120m)));
+        output.WriteLine($"C7 checkout after price change: {await hosts.CheckoutAsync(d, "p1")}");
+        var cart = AssertOk(await RequestAsync(hosts.Customers, HttpMethod.Get, "/api/v1/cart", d.Token)).Body;
+        output.WriteLine($"C7 cart after refresh: {cart}");
+        output.WriteLine($"C7 checkout after refresh: {(await hosts.CheckoutAsync(d, "p2")).Code}");
+        var line = cart.GetProperty("items")[0].GetProperty("id").GetGuid();
+        output.WriteLine($"C7 quantity updated: {await RequestAsync(hosts.Customers, HttpMethod.Put, $"/api/v1/cart/items/{line}", d.Token, new { quantity = 2 })}");
+        output.WriteLine($"C7 checkout after update: {await hosts.CheckoutAsync(d, "p3")}");
+        var e = await hosts.NewCustomerAsync();
+        output.WriteLine($"C9 add 999999: {(await hosts.AddToCartAsync(e, pa, 999999)).Status}; checkout {(await hosts.CheckoutAsync(e, "q")).Status}");
+        output.WriteLine($"C10 product list: {(await RequestAsync(hosts.Customers, HttpMethod.Get, $"/api/v1/products/{pb}", d.Token)).Body}");
+    }
+}

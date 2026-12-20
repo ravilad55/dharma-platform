@@ -417,7 +417,7 @@ public sealed class ReservationMigrationMySqlTests(ITestOutputHelper output)
         // No foreign key of an append-only table cascades, on delete or on update.
         Assert.Empty(await ShopMigrationKit.RowsAsync(root,
             "SELECT `TABLE_NAME`, `CONSTRAINT_NAME`, `DELETE_RULE`, `UPDATE_RULE` FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE `CONSTRAINT_SCHEMA` = DATABASE() " +
-            "AND `TABLE_NAME` IN ('admin_audit_events', 'auth_audit_events', 'inventory_movements', 'inventory_stock_counts', 'inventory_reservations', 'order_action_requests', 'order_status_history') " +
+            "AND `TABLE_NAME` IN ('admin_audit_events', 'auth_audit_events', 'inventory_movements', 'inventory_stock_counts', 'inventory_reservations', 'order_action_requests', 'order_status_history', 'order_idempotency_records') " +
             "AND (`DELETE_RULE` NOT IN ('RESTRICT', 'NO ACTION') OR `UPDATE_RULE` NOT IN ('RESTRICT', 'NO ACTION'))"));
     }
 

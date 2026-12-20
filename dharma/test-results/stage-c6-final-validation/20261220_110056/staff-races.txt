@@ -1,0 +1,60 @@
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "adjustment by -2", ordered: 3, checkoutFirst: "ok ok 3/3", staffFirst: "ok ok 3/3")
+adjustment by -2, 3 ordered, checkout first: ok ok 3/3
+adjustment by -2, 3 ordered, staff first: ok ok 3/3
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "adjustment by -4", ordered: 3, checkoutFirst: "ok quantity_exceeds_stock 5/3", staffFirst: "insufficient_stock:1 ok 1/0")
+adjustment by -4, 3 ordered, checkout first: ok quantity_exceeds_stock 5/3
+adjustment by -4, 3 ordered, staff first: insufficient_stock:1 ok 1/0
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "adjustment by 4", ordered: 3, checkoutFirst: "ok ok 9/3", staffFirst: "ok ok 9/3")
+adjustment by 4, 3 ordered, checkout first: ok ok 9/3
+adjustment by 4, 3 ordered, staff first: ok ok 9/3
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "count of 1", ordered: 3, checkoutFirst: "ok quantity_exceeds_stock 5/3", staffFirst: "insufficient_stock:1 ok 1/0")
+count of 1, 3 ordered, checkout first: ok quantity_exceeds_stock 5/3
+count of 1, 3 ordered, staff first: insufficient_stock:1 ok 1/0
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "count of 5", ordered: 3, checkoutFirst: "ok ok 5/3", staffFirst: "ok ok 5/3")
+count of 5, 3 ordered, checkout first: ok ok 5/3
+count of 5, 3 ordered, staff first: ok ok 5/3
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "count of 8", ordered: 6, checkoutFirst: "insufficient_stock:5 ok 8/0", staffFirst: "ok ok 8/6")
+count of 8, 6 ordered, checkout first: insufficient_stock:5 ok 8/0
+count of 8, 6 ordered, staff first: ok ok 8/6
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "dispatch of 2", ordered: 3, checkoutFirst: "ok ok 3/3", staffFirst: "ok ok 3/3")
+dispatch of 2, 3 ordered, checkout first: ok ok 3/3
+dispatch of 2, 3 ordered, staff first: ok ok 3/3
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "dispatch of 2", ordered: 4, checkoutFirst: "insufficient_stock:3 ok 3/0", staffFirst: "insufficient_stock:3 ok 3/0")
+dispatch of 2, 4 ordered, checkout first: insufficient_stock:3 ok 3/0
+dispatch of 2, 4 ordered, staff first: insufficient_stock:3 ok 3/0
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "receipt of 1", ordered: 6, checkoutFirst: "insufficient_stock:5 ok 6/0", staffFirst: "ok ok 6/6")
+receipt of 1, 6 ordered, checkout first: insufficient_stock:5 ok 6/0
+receipt of 1, 6 ordered, staff first: ok ok 6/6
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "receipt of 4", ordered: 3, checkoutFirst: "ok ok 9/3", staffFirst: "ok ok 9/3")
+receipt of 4, 3 ordered, checkout first: ok ok 9/3
+receipt of 4, 3 ordered, staff first: ok ok 9/3
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "release of 2", ordered: 4, checkoutFirst: "insufficient_stock:3 ok 5/0", staffFirst: "ok ok 5/4")
+release of 2, 4 ordered, checkout first: insufficient_stock:3 ok 5/0
+release of 2, 4 ordered, staff first: ok ok 5/4
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.CheckoutAndStaff_InBothOrdersOfArrival(operation: "write-off of 4", ordered: 3, checkoutFirst: "ok quantity_exceeds_stock 5/3", staffFirst: "insufficient_stock:1 ok 1/0")
+write-off of 4, 3 ordered, checkout first: ok quantity_exceeds_stock 5/3
+write-off of 4, 3 ordered, staff first: insufficient_stock:1 ok 1/0
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+=== Passed: Dharma.Admin.Api.Tests.StaffStockRaceTests.ManyCheckoutsAndAllStaffOperationsAtOnce_NeverOversell
+round 1: 5 of 10 checkouts sold; refused: insufficient_stock 5, version_mismatch 2
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+round 2: 5 of 10 checkouts sold; refused: insufficient_stock 5, version_mismatch 2
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+round 3: 5 of 10 checkouts sold; refused: insufficient_stock 5, version_mismatch 2
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+round 4: 5 of 10 checkouts sold; refused: insufficient_stock 5, version_mismatch 2
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+round 5: 5 of 10 checkouts sold; refused: insufficient_stock 5, version_mismatch 2
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).
+Reconciliation of dharma_it_admin_aeb25cd0aae445958ca39fa4bead2125: 13 checks, 0 difference(s).

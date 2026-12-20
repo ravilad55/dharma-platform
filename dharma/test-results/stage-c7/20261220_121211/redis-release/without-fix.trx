@@ -1,0 +1,216 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="536ebdda-078c-4e94-a7a1-c72d48e7efc6" name="RaviLad@IN-LT-000027 2026-12-20 13:23:58" runUser="AzureAD\RaviLad" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-20T13:23:58.3166531+05:30" queuing="2026-12-20T13:23:58.3166536+05:30" start="2026-12-20T13:23:49.1696912+05:30" finish="2026-12-20T13:23:58.7687195+05:30" />
+  <TestSettings name="default" id="3f1eef9d-f613-41c4-b4f4-7dc84d91bb24">
+    <Deployment runDeploymentRoot="RaviLad_IN-LT-000027_2026-12-20_13_23_58" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="64c947ef-209e-40d2-8ab8-415b24398b84" testId="b3fb8ce2-08ba-376f-e019-b2c6eba96ec3" testName="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;remove&quot;, quantity: 0)" computerName="IN-LT-000027" duration="00:00:00.8100768" startTime="2026-12-20T13:23:56.7885504+05:30" endTime="2026-12-20T13:23:57.6494657+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="64c947ef-209e-40d2-8ab8-415b24398b84">
+      <Output>
+        <StdOut>database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e</StdOut>
+        <ErrorInfo>
+          <Message>System.IO.IOException : Redis cannot be reached.</Message>
+          <StackTrace>   at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 116&#xD;
+   at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs:line 183&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 515&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 480&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 488&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e7ef5333-6126-40b7-b3fa-c9fb20dd2654" testId="6b1d99b5-8ce7-3bcb-360a-a847a5fbeedd" testName="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;clear&quot;, quantity: 0)" computerName="IN-LT-000027" duration="00:00:00.1202621" startTime="2026-12-20T13:23:57.8226843+05:30" endTime="2026-12-20T13:23:57.9541366+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e7ef5333-6126-40b7-b3fa-c9fb20dd2654">
+      <Output>
+        <StdOut>database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e</StdOut>
+        <ErrorInfo>
+          <Message>System.IO.IOException : Redis cannot be reached.</Message>
+          <StackTrace>   at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 116&#xD;
+   at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs:line 183&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 515&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 480&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 488&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="773301aa-bec1-48b9-a7f1-28664f34e1ce" testId="1b0dfcf2-e195-334a-ac78-e2a37f626d2b" testName="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;accept&quot;, quantity: 2)" computerName="IN-LT-000027" duration="00:00:00.1565735" startTime="2026-12-20T13:23:57.6614320+05:30" endTime="2026-12-20T13:23:57.8209650+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="773301aa-bec1-48b9-a7f1-28664f34e1ce">
+      <Output>
+        <StdOut>database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e</StdOut>
+        <ErrorInfo>
+          <Message>System.IO.IOException : Redis cannot be reached.</Message>
+          <StackTrace>   at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 116&#xD;
+   at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs:line 183&#xD;
+   at Dharma.Order.Application.CartService.AcceptPriceAsync(Guid customerId, Guid itemId, AcceptCartPriceRequest request, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs:line 140&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 515&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 480&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 488&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b8b7722a-9cf9-4cf9-982e-dd45fb771915" testId="1cd53158-8497-35d2-ff24-acab79933572" testName="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;change&quot;, quantity: 7)" computerName="IN-LT-000027" duration="00:00:00.1286699" startTime="2026-12-20T13:23:58.1015107+05:30" endTime="2026-12-20T13:23:58.2423494+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b8b7722a-9cf9-4cf9-982e-dd45fb771915">
+      <Output>
+        <StdOut>database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e</StdOut>
+        <ErrorInfo>
+          <Message>System.IO.IOException : Redis cannot be reached.</Message>
+          <StackTrace>   at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 116&#xD;
+   at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs:line 183&#xD;
+   at Dharma.Order.Application.CartService.UpdateItemAsync(Guid customerId, Guid itemId, UpdateCartItemRequest request, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs:line 129&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 515&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 480&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 488&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="868f5a22-7e6b-4332-a1db-21122b67306a" testId="42ff1107-1e6d-91de-90ea-6a5353dc896a" testName="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;add&quot;, quantity: 6)" computerName="IN-LT-000027" duration="00:00:00.1319280" startTime="2026-12-20T13:23:57.9550872+05:30" endTime="2026-12-20T13:23:58.1006503+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="868f5a22-7e6b-4332-a1db-21122b67306a">
+      <Output>
+        <StdOut>database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e</StdOut>
+        <ErrorInfo>
+          <Message>System.IO.IOException : Redis cannot be reached.</Message>
+          <StackTrace>   at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 116&#xD;
+   at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs:line 183&#xD;
+   at Dharma.Order.Application.CartService.AddItemAsync(Guid customerId, AddCartItemRequest request, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs:line 114&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs:line 88&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 515&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 480&#xD;
+   at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs:line 488&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;change&quot;, quantity: 7)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="1cd53158-8497-35d2-ff24-acab79933572">
+      <Execution id="b8b7722a-9cf9-4cf9-982e-dd45fb771915" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.CheckoutMySqlTests" name="ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;accept&quot;, quantity: 2)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="1b0dfcf2-e195-334a-ac78-e2a37f626d2b">
+      <Execution id="773301aa-bec1-48b9-a7f1-28664f34e1ce" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.CheckoutMySqlTests" name="ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;clear&quot;, quantity: 0)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="6b1d99b5-8ce7-3bcb-360a-a847a5fbeedd">
+      <Execution id="e7ef5333-6126-40b7-b3fa-c9fb20dd2654" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.CheckoutMySqlTests" name="ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;add&quot;, quantity: 6)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="42ff1107-1e6d-91de-90ea-6a5353dc896a">
+      <Execution id="868f5a22-7e6b-4332-a1db-21122b67306a" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.CheckoutMySqlTests" name="ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer" />
+    </UnitTest>
+    <UnitTest name="Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: &quot;remove&quot;, quantity: 0)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.admin.api.tests\bin\debug\net8.0\dharma.admin.api.tests.dll" id="b3fb8ce2-08ba-376f-e019-b2c6eba96ec3">
+      <Execution id="64c947ef-209e-40d2-8ab8-415b24398b84" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.Admin.Api.Tests.CheckoutMySqlTests" name="ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="b3fb8ce2-08ba-376f-e019-b2c6eba96ec3" executionId="64c947ef-209e-40d2-8ab8-415b24398b84" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6b1d99b5-8ce7-3bcb-360a-a847a5fbeedd" executionId="e7ef5333-6126-40b7-b3fa-c9fb20dd2654" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1b0dfcf2-e195-334a-ac78-e2a37f626d2b" executionId="773301aa-bec1-48b9-a7f1-28664f34e1ce" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1cd53158-8497-35d2-ff24-acab79933572" executionId="b8b7722a-9cf9-4cf9-982e-dd45fb771915" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="42ff1107-1e6d-91de-90ea-6a5353dc896a" executionId="868f5a22-7e6b-4332-a1db-21122b67306a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="5" executed="5" passed="0" failed="5" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.30)&#xD;
+[xUnit.net 00:00:00.30]   Discovering: Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:00.54]   Discovered:  Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:00.57]   Starting:    Dharma.Admin.Api.Tests&#xD;
+[xUnit.net 00:00:08.00]       System.IO.IOException : Redis cannot be reached.&#xD;
+[xUnit.net 00:00:08.00]       Stack Trace:&#xD;
+[xUnit.net 00:00:08.00]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(116,0): at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync()&#xD;
+[xUnit.net 00:00:08.00]         C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs(183,0): at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:08.00]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.00]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.00]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(515,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product)&#xD;
+[xUnit.net 00:00:08.00]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(480,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.00]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(488,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.00]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:08.00]       Output:&#xD;
+[xUnit.net 00:00:08.00]         database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e&#xD;
+[xUnit.net 00:00:08.17]       System.IO.IOException : Redis cannot be reached.&#xD;
+[xUnit.net 00:00:08.17]       Stack Trace:&#xD;
+[xUnit.net 00:00:08.17]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(116,0): at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync()&#xD;
+[xUnit.net 00:00:08.17]         C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs(183,0): at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:08.17]         C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs(140,0): at Dharma.Order.Application.CartService.AcceptPriceAsync(Guid customerId, Guid itemId, AcceptCartPriceRequest request, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:08.17]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.17]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.17]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(515,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product)&#xD;
+[xUnit.net 00:00:08.17]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(480,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.17]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(488,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.17]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:08.17]       Output:&#xD;
+[xUnit.net 00:00:08.17]         database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e&#xD;
+[xUnit.net 00:00:08.30]       System.IO.IOException : Redis cannot be reached.&#xD;
+[xUnit.net 00:00:08.30]       Stack Trace:&#xD;
+[xUnit.net 00:00:08.30]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(116,0): at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync()&#xD;
+[xUnit.net 00:00:08.30]         C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs(183,0): at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:08.30]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.30]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.30]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(515,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product)&#xD;
+[xUnit.net 00:00:08.30]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(480,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.30]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(488,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.30]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:08.30]       Output:&#xD;
+[xUnit.net 00:00:08.30]         database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e&#xD;
+[xUnit.net 00:00:08.45]       System.IO.IOException : Redis cannot be reached.&#xD;
+[xUnit.net 00:00:08.45]       Stack Trace:&#xD;
+[xUnit.net 00:00:08.45]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(116,0): at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync()&#xD;
+[xUnit.net 00:00:08.45]         C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs(183,0): at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:08.45]         C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs(114,0): at Dharma.Order.Application.CartService.AddItemAsync(Guid customerId, AddCartItemRequest request, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:08.45]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.45]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.45]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(515,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product)&#xD;
+[xUnit.net 00:00:08.45]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(480,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.45]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(488,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.45]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:08.45]       Output:&#xD;
+[xUnit.net 00:00:08.45]         database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e&#xD;
+[xUnit.net 00:00:08.59]       System.IO.IOException : Redis cannot be reached.&#xD;
+[xUnit.net 00:00:08.59]       Stack Trace:&#xD;
+[xUnit.net 00:00:08.59]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(116,0): at Dharma.Admin.Api.Tests.CheckoutHost.Lease.DisposeAsync()&#xD;
+[xUnit.net 00:00:08.59]         C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs(183,0): at Dharma.Order.Application.CartService.ChangeAsync(Guid customerId, Func`4 change, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:08.59]         C:\Data\TestProjects\dharma-platform\dharma\backend\src\Order\Application\CartContracts.cs(129,0): at Dharma.Order.Application.CartService.UpdateItemAsync(Guid customerId, Guid itemId, UpdateCartItemRequest request, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:08.59]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.59]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutTestHost.cs(88,0): at Dharma.Admin.Api.Tests.CheckoutHost.CartAsync(Func`2 use)&#xD;
+[xUnit.net 00:00:08.59]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(515,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ChangeAsync(CheckoutHost host, Buyer buyer, String change, Guid line, Guid product)&#xD;
+[xUnit.net 00:00:08.59]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(480,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.59]         C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\CheckoutMySqlTests.CartChanges.cs(488,0): at Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(String change, Int32 quantity)&#xD;
+[xUnit.net 00:00:08.59]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:08.59]       Output:&#xD;
+[xUnit.net 00:00:08.59]         database dharma_it_orderact_dfbc6cd1f26240c58dd6048910f3f093 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e&#xD;
+[xUnit.net 00:00:09.04]   Finished:    Dharma.Admin.Api.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="IN-LT-000027" outcome="Error" timestamp="2026-12-20T13:23:57.6516406+05:30">
+        <Text>[xUnit.net 00:00:08.00]     Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: "remove", quantity: 0) [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="IN-LT-000027" outcome="Error" timestamp="2026-12-20T13:23:57.8214200+05:30">
+        <Text>[xUnit.net 00:00:08.17]     Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: "accept", quantity: 2) [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="IN-LT-000027" outcome="Error" timestamp="2026-12-20T13:23:57.9548481+05:30">
+        <Text>[xUnit.net 00:00:08.30]     Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: "clear", quantity: 0) [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="IN-LT-000027" outcome="Error" timestamp="2026-12-20T13:23:58.1011366+05:30">
+        <Text>[xUnit.net 00:00:08.45]     Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: "add", quantity: 6) [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="IN-LT-000027" outcome="Error" timestamp="2026-12-20T13:23:58.2427146+05:30">
+        <Text>[xUnit.net 00:00:08.59]     Dharma.Admin.Api.Tests.CheckoutMySqlTests.ARedisLockThatCannotBeReleased_DoesNotReplaceTheAnswer(change: "change", quantity: 7) [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

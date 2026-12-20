@@ -1,0 +1,166 @@
+Passed  00:00:01.128 AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "trailing space", code: "idempotency_key_invalid", status: 422)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.571 ACartChangeBeforeCheckout_IsPartOfTheOrder(change: "remove")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:02.932 AFailedStatement_LeavesNothingBehind(table: "order_items", moment: "AFTER INSERT", condition: "(SELECT COUNT(*) FROM `order_items` WHERE `OrderId"···)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.290 TwoCheckoutsOfOneCart_CreateOneOrder(sameKey: True)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.168 AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "comma", code: "idempotency_key_invalid", status: 422)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.811 TheRuntimeAccount_CanCheckOut_WithItsExistingPrivileges
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.630 AConnectionLostAfterTheFirstSave_LeavesNothingBehind
+        MySqlException: Failed to read the result set.
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.863 ShortStock_RefusesTheWholeOrder_NamesTheShortLines_AndChangesNothing(shortLines: [2])
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.494 ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "remove")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.568 AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "saved, then the server is gone", saved: True, lookups: 1)
+        saved, then the server is gone: The database did not confirm whether the order was saved. Send the same request again with the same Idempotency-Key.
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:02.098 AKeyStoredEarlier_StillGivesItsOrder(key: "clé-1")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.930 ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "add")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.789 EightCheckoutsOfOneCartAtOnce_CreateOneOrder(sameKey: True)
+        16997f99-f421-4366-8287-8cf6536bf04a, 16997f99-f421-4366-8287-8cf6536bf04a, 16997f99-f421-4366-8287-8cf6536bf04a, 16997f99-f421-4366-8287-8cf6536bf04a, 16997f99-f421-4366-8287-8cf6536bf04a, 16997f99-f421-4366-8287-8cf6536bf04a, 16997f99-f421-4366-8287-8cf6536bf04a, 16997f99-f421-4366-8287-8cf6536bf04a
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.995 AKeyStoredEarlier_StillGivesItsOrder(key: "legacy-key-1")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.700 AFailedStatement_LeavesNothingBehind(table: "order_idempotency_records", moment: "AFTER INSERT", condition: "TRUE")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.858 AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "too many units", code: "invalid_quantity", status: 409)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.469 AShopDeactivation_ThatCameFirst_RefusesTheOrder
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.162 AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "other address", code: "idempotency_conflict", status: 409)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.539 AFailedStatement_LeavesNothingBehind(table: "inventory_movements", moment: "AFTER INSERT", condition: "(SELECT COUNT(*) FROM `inventory_movements` WHERE "···)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.484 TwoCheckoutsOfOneCart_CreateOneOrder(sameKey: False)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.132 AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "inactive product", code: "product_unavailable", status: 409)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.200 AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "another customer's address", code: "address_not_found", status: 404)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.865 WithoutTheCartLock_TheSameLinesStillCannotBeOrderedTwice
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.986 TheLastUnit_GoesToOneOrder(firstSucceeds: False)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.734 AFailedStatement_LeavesNothingBehind(table: "cart_items", moment: "AFTER DELETE", condition: "(SELECT COUNT(*) FROM `cart_items` WHERE `CartId` "···)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:06.908 TheSameKeyAndAddress_GiveTheOriginalAnswer_AndWriteNothing
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.562 AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "cut, then the server is gone", saved: False, lookups: 1)
+        cut, then the server is gone: The database did not confirm whether the order was saved. Send the same request again with the same Idempotency-Key.
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.491 AFailedStatement_LeavesNothingBehind(table: "order_addresses", moment: "AFTER INSERT", condition: "TRUE")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.030 TheLastUnit_GoesToOneOrder(firstSucceeds: True)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:02.272 AFailedStatement_LeavesNothingBehind(table: "orders", moment: "AFTER INSERT", condition: "TRUE")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.233 ExactlyTheLockedLines_AreDeleted
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.291 AProductWithoutInventory_RefusesTheWholeOrder_WithACodeOfItsOwn_AndChangesNothing(situation: "alone")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.591 ShortStock_RefusesTheWholeOrder_NamesTheShortLines_AndChangesNothing(shortLines: [1])
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.694 AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "changed price", code: "cart_price_changed", status: 409)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.525 AFailedStatement_LeavesNothingBehind(table: "inventory_items", moment: "AFTER UPDATE", condition: "TRUE")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.627 ADuplicateKey_IsRepeated_AndFindsTheOtherOrder
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.516 TheRedisLock_IsOnlyAnOptimisation
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.677 ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "change")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:02.041 AProductWithoutInventory_RefusesTheWholeOrder_WithACodeOfItsOwn_AndChangesNothing(situation: "with a short line")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.365 ShortStock_RefusesTheWholeOrder_NamesTheShortLines_AndChangesNothing(shortLines: [0, 2])
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:17.925 AfterThreeLockTimeouts_TheOrderIsBusy_NothingChanged_AndTheKeyStaysUsable(table: "inventory_items")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.815 AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "empty cart", code: "cart_empty", status: 409)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:05.268 ManyCustomers_NeverGetMoreThanTheStock_AndDoNotDeadlock
+        insufficient_stock, 3076a952-a1c3-464e-aa45-dd6a68cf5361, 0e7dc4d8-ef94-4214-8411-be71c51433f1, 2361358e-33f9-44e8-a80d-399f63543c82, insufficient_stock, insufficient_stock, insufficient_stock, insufficient_stock, 807edda9-c50e-4a19-a7ff-9760fa3b6d79, insufficient_stock, bd24d2d0-5c76-422b-bcb4-b8d68f92b961, insufficient_stock
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.980 ADeadlock_IsRepeated_InANewScope_WithTheSameKey
+        1213 Deadlock found when trying to get lock; try restarting transaction
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.061 AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "blank", code: "idempotency_key_invalid", status: 422)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.774 AKey_BelongsToItsCustomer_AndMayHave250Characters
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.522 AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "251 characters", code: "idempotency_key_invalid", status: 422)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.643 AnUnconfirmedCommit_IsSettledByTheNextAttempt_WithOneOrder(saved: False)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.832 AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "no cart", code: "cart_not_found", status: 409)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.605 ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "increase")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.387 ShortStock_RefusesTheWholeOrder_NamesTheShortLines_AndChangesNothing(shortLines: [0])
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.750 ACancelledRequest_LeavesNothingOrEverything(duringTheCommit: True)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.009 AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "inactive shop", code: "product_unavailable", status: 409)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.942 AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "incomplete address", code: "order_validation", status: 422)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.118 ACartChangeBeforeCheckout_IsPartOfTheOrder(change: "change")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.684 AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "every confirmation is lost", saved: True, lookups: 3)
+        every confirmation is lost: The database did not confirm whether the order was saved. Send the same request again with the same Idempotency-Key.
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.895 AnUnconfirmedCommit_IsSettledByTheNextAttempt_WithOneOrder(saved: True)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.850 AProductWithoutInventory_RefusesTheWholeOrder_WithACodeOfItsOwn_AndChangesNothing(situation: "among good lines")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.569 AProductBeingEdited_OnlyDelaysTheOrder
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.321 AFailedStatement_LeavesNothingBehind(table: "order_status_history", moment: "AFTER INSERT", condition: "TRUE")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.750 ACheckout_CreatesThePendingOrder_ReservesEveryLine_AndEmptiesTheCart(count: 4)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.799 AFailedStatement_LeavesNothingBehind(table: "inventory_reservations", moment: "AFTER INSERT", condition: "(SELECT COUNT(*) FROM `inventory_reservations` WHE"···)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.044 ACancelledRequest_LeavesNothingOrEverything(duringTheCommit: False)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.859 AFailedStatement_LeavesNothingBehind(table: "carts", moment: "AFTER UPDATE", condition: "TRUE")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.134 ACheckout_CreatesThePendingOrder_ReservesEveryLine_AndEmptiesTheCart(count: 1)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.799 BeforeTheCommit_TheRowsAreLocked_AndTheOrderIsInvisible
+        visible 0, carts 3572, orders 3572, inventory_items 3572, pooja_shops 3572, shop shared 1
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.653 TheStore_RefusesStepsWithoutTheirLocks
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:02.679 TheDeadline_IsExactly24Hours_AndTheWorkerReleasesTheStockThen
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:03.149 AKeyStoredEarlier_StillGivesItsOrder(key: "Legacy key, with spaces")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.744 TheLocks_AreTakenInTheAcceptedOrder_WhateverTheOrderOfTheCart
+        lock cart → lock lines → find key → lock shop → revalidate → address → insert order → lock order → lock stock 07dac94a-d014-4d9f-b34f-b69f9b769de1 → lock stock 12f1e2d7-2af0-4622-a937-477b3f0646ee → lock stock 13d80fb2-97ac-4235-a1e0-b718b565ab60 → lock stock 4a8684c7-a67f-4286-b5f6-1af684634ea8 → lock stock eda8b14f-6607-4a90-9520-ca3857620aae → consume cart
+        lock cart → lock lines → find key → lock shop → revalidate → address → insert order → lock order → lock stock 07dac94a-d014-4d9f-b34f-b69f9b769de1 → lock stock 12f1e2d7-2af0-4622-a937-477b3f0646ee → lock stock 13d80fb2-97ac-4235-a1e0-b718b565ab60 → lock stock 4a8684c7-a67f-4286-b5f6-1af684634ea8 → lock stock eda8b14f-6607-4a90-9520-ca3857620aae → consume cart
+        lock cart → lock lines → find key → lock shop → revalidate → address → insert order → lock order → lock stock 07dac94a-d014-4d9f-b34f-b69f9b769de1 → lock stock 12f1e2d7-2af0-4622-a937-477b3f0646ee → lock stock 13d80fb2-97ac-4235-a1e0-b718b565ab60 → lock stock 4a8684c7-a67f-4286-b5f6-1af684634ea8 → lock stock eda8b14f-6607-4a90-9520-ca3857620aae → consume cart
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.291 AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "other case", code: "idempotency_conflict", status: 409)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.793 ACartChangeBeforeCheckout_IsPartOfTheOrder(change: "add")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.668 EightCheckoutsOfOneCartAtOnce_CreateOneOrder(sameKey: False)
+        cart_empty, cart_empty, cart_empty, cart_empty, cart_empty, cart_empty, cart_empty, 77d1efac-3357-486f-9ec6-d6b253c829e2
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:00.923 AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "leading space", code: "idempotency_key_invalid", status: 422)
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.268 ARefusalAfterTheLookup_IsConclusive
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:19.289 AfterThreeLockTimeouts_TheOrderIsBusy_NothingChanged_AndTheKeyStaysUsable(table: "carts")
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Passed  00:00:01.752 AnOrderThatCannotBeReadBack_IsNotRegistered_AndChangesNothing
+        database dharma_it_orderact_a7ff802332ee4e82bafa8ce66067ade3 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e

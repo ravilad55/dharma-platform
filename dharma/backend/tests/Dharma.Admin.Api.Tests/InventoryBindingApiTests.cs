@@ -174,6 +174,12 @@ public sealed class InventoryBindingApiTests : IClassFixture<AdminApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, wrongType.Status);
         Assert.False(wrongType.Body.TryGetProperty("code", out _));
         Assert.True(wrongType.Body.GetProperty("errors").TryGetProperty("$.price", out _));
+        // Where the mistake is, but not which .NET type was expected (C6).
+        var noObject = await SendAsync(HttpMethod.Post, "/api/v1/admin/products", "[]", "application/json", token);
+        Assert.Equal(noObject.CorrelationId, noObject.Text("traceId")); // written by the framework, with our id (stage C7)
+        Assert.Equal(HttpStatusCode.BadRequest, noObject.Status);
+        foreach (var body in new[] { malformed.Body.GetRawText(), wrongType.Body.GetRawText(), noObject.Body.GetRawText() })
+            Assert.False(body.Contains("System.", StringComparison.Ordinal) || body.Contains("Dharma.", StringComparison.Ordinal), body);
 
         var missing = await SendAsync(HttpMethod.Get, $"/api/v1/admin/products/{Guid.NewGuid()}", null, null, token);
         Assert.Equal(("product_not_found", "Catalog request could not be completed"), (missing.Code, missing.Text("title")));

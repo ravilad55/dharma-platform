@@ -60,13 +60,14 @@ public sealed class InventoryStoreAccessTests
 
     /// <summary>
     /// The stock of orders (doc 28-B §7.2) is the second place that writes. The compiler keeps its store internal; only the service uses it.
-    /// Only the order actions and the system's expiry call the service; checkout (stage C) extends the first list deliberately.
+    /// Only checkout, the order actions and the system's expiry call the service.
     /// </summary>
     [Fact]
     public void TheStockOfOrdersIsReachedOnlyThroughItsServiceAndOnlyByTheOrderActions()
     {
         FilesMatching(@"\bIOrderInventory\b").Should().BeEquivalentTo(
             "Dharma.Shared/Abstractions/OrderInventory.cs", Application + "OrderInventoryService.cs", Infrastructure + "DependencyInjection.cs", "Order/Application/OrderActions.cs",
+            "Order/Application/OrderCheckout.cs", // reserves (doc 28-C)
             "Order/Application/OrderExpiry.cs", "Order/Application/ReservationExpiry.cs");
         FilesMatching(@"\b(?:IOrderInventoryStore|EfOrderInventoryStore|OrderStockEntry)\b").Should().BeEquivalentTo(
             Application + "OrderInventoryStore.cs", Application + "OrderInventoryService.cs", Infrastructure + "Persistence/EfOrderInventoryStore.cs", Infrastructure + "DependencyInjection.cs");
@@ -74,6 +75,8 @@ public sealed class InventoryStoreAccessTests
             [
                 Infrastructure + "Persistence/TransactionLockRegistry.cs",
                 Infrastructure + "Persistence/EfOrderActionStore.cs",    // locks shop and order
+                Infrastructure + "Persistence/EfOrderCheckoutStore.cs",  // locks cart, shop and new order
+                Infrastructure + "Persistence/EfCartChangeStore.cs",     // locks the cart (doc 28-C §8.3)
                 Infrastructure + "Persistence/EfOrderInventoryStore.cs", // locks inventory records
                 Infrastructure + "DependencyInjection.cs"
             ],

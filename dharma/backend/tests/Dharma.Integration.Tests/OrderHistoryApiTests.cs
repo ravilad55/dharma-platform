@@ -202,6 +202,7 @@ public sealed class OrderHistoryApiTests(RedisMySqlWebApplicationFactory factory
         Assert.NotNull(address);
         var products = await target.GetFromJsonAsync<PagedProducts>("/api/v1/products?page=1&pageSize=1", JsonOptions);
         var product = products!.Items[0];
+        await OpeningStock.EnterAsync(factory.Services, product.Id);
         var cartResponse = await target.PostAsJsonAsync("/api/v1/cart/items", new { productId = product.Id, quantity });
         Assert.Equal(HttpStatusCode.OK, cartResponse.StatusCode);
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/orders") { Content = JsonContent.Create(new { addressId = address!.Id }) };

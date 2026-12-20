@@ -1,0 +1,8 @@
+M1 accepts the old price -> Tests:       1 failed, 10 passed, 11 total | accepts exactly the price on the screen, once, and then allows checkou
+M2 newest price not loaded -> Tests:       1 failed, 10 passed, 11 total | loads and shows the newest price if it has changed once more, and acce
+M3 cart: Continue not blocked -> Tests:       4 failed, 7 passed, 11 total | shows both prices, the difference and the new totals as the server cal | says so when the product became cheaper
+M4 review: order not blocked -> Tests:       1 failed, 10 passed, 11 total | is refused by the server, shown, accepted, and only then ordered
+M5 acceptance while an order is open -> Tests:       1 failed, 10 passed, 11 total | stays locked while the outcome of an order is open
+M6 review: old error stays -> Tests:       1 failed, 10 passed, 11 total | is refused by the server, shown, accepted, and only then ordered
+M7 app calculates the line total -> Tests:       1 failed, 10 passed, 11 total | shows both prices, the difference and the new totals as the server cal
+M8 second tap sends again -> Tests:       1 failed, 10 passed, 11 total | accepts exactly the price on the screen, once, and then allows checkou

@@ -40,14 +40,14 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         public DbSet<PanditServiceRecord> PanditServices => Set<PanditServiceRecord>();
         public DbSet<BookingSlotRecord> BookingSlots => Set<BookingSlotRecord>();
 
-    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions and order history.</summary>
+    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions, order history and checkout keys.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         GuardAppendOnlyRecords();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions and order history.</summary>
+    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions, order history and checkout keys.</summary>
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         GuardAppendOnlyRecords();
@@ -70,6 +70,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             throw new InvalidOperationException("Recorded order actions are append-only and cannot be modified or deleted.");
         if (HasModifiedOrDeleted<OrderStatusHistoryRecord>())
             throw new InvalidOperationException("The status history of orders is append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<OrderIdempotencyRecord>())
+            throw new InvalidOperationException("The keys of checkout requests are append-only and cannot be modified or deleted.");
     }
 
     private bool HasModifiedOrDeleted<TRecord>() where TRecord : class =>

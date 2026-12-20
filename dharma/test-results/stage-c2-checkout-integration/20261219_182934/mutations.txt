@@ -1,0 +1,135 @@
+control, unchanged
+ Passed: 76  Failed: 1 
+    TheRuntimeAccount_CanCheckOut_WithItsExistingPrivileges
+0 cart row read without lock
+ Passed: 74  Failed: 3 
+    TwoCheckoutsOfOneCart_CreateOneOrder(sameKey: False)
+    TwoCheckoutsOfOneCart_CreateOneOrder(sameKey: True)
+    TheLocks_AreTakenInTheAcceptedOrder_WhateverTheOrderOfTheCart
+1 cart lines read without lock
+ Passed: 75  Failed: 2 
+    ACartChangeBeforeCheckout_IsPartOfTheOrder(change: "change")
+    TheLocks_AreTakenInTheAcceptedOrder_WhateverTheOrderOfTheCart
+2 key looked up before the cart lock
+ Passed: 74  Failed: 3 
+    TwoCheckoutsOfOneCart_CreateOneOrder(sameKey: True)
+    EightCheckoutsOfOneCartAtOnce_CreateOneOrder(sameKey: True)
+    TheLocks_AreTakenInTheAcceptedOrder_WhateverTheOrderOfTheCart
+3 shop read without lock
+ Passed: 75  Failed: 2 
+    AShopDeactivation_ThatCameFirst_RefusesTheOrder
+    TheLocks_AreTakenInTheAcceptedOrder_WhateverTheOrderOfTheCart
+4 new order read back without lock
+ Passed: 75  Failed: 2 
+    AnOrderThatCannotBeReadBack_IsNotRegistered_AndChangesNothing
+    TheLocks_AreTakenInTheAcceptedOrder_WhateverTheOrderOfTheCart
+5 read-back result ignored
+ Passed: 76  Failed: 1 
+    AnOrderThatCannotBeReadBack_IsNotRegistered_AndChangesNothing
+6 stock refusal ignored
+ Passed: 10  Failed: 67 
+    ShortStock_RefusesTheWholeOrder_NamesTheShortLines_AndChangesNothing(shortLines:
+    ShortStock_RefusesTheWholeOrder_NamesTheShortLines_AndChangesNothing(shortLines:
+    ShortStock_RefusesTheWholeOrder_NamesTheShortLines_AndChangesNothing(shortLines:
+    ShortStock_RefusesTheWholeOrder_NamesTheShortLines_AndChangesNothing(shortLines:
+7 unconfigured reported as insufficient
+ Passed: 73  Failed: 4 
+    AProductWithoutInventory_RefusesTheWholeOrder_WithACodeOfItsOwn_AndChangesNothing(situation: "alone")
+    AProductWithoutInventory_RefusesTheWholeOrder_WithACodeOfItsOwn_AndChangesNothing(situation: "among good lines")
+    AProductWithoutInventory_RefusesTheWholeOrder_WithACodeOfItsOwn_AndChangesNothing(situation: "with a short line")
+    TheRuntimeAccount_CanCheckOut_WithItsExistingPrivileges
+8 cart lines not deleted
+ Passed: 60  Failed: 17 
+    AFailedStatement_LeavesNothingBehind(table: "cart_items", moment: "AFTER DELETE", condition: "(SELECT COUNT(*) FROM `cart_items` WHERE `CartId` "···)
+    ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "add")
+    ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "change")
+    ACartChangeDuringCheckout_Waits_AndNeverReachesTheOrder(change: "remove")
+9 cart lines deleted by a new query
+ Passed: 76  Failed: 1 
+    WithoutTheCartLock_TheSameLinesStillCannotBeOrderedTwice
+10 deadline omitted
+ Failed: 77 
+    AFailedStatement_LeavesNothingBehind(table: "order_items", moment: "AFTER INSERT", condition: "(SELECT COUNT(*) FROM `order_items` WHERE `OrderId"···)
+    AFailedStatement_LeavesNothingBehind(table: "orders", moment: "AFTER INSERT", condition: "TRUE")
+    AFailedStatement_LeavesNothingBehind(table: "order_addresses", moment: "AFTER INSERT", condition: "TRUE")
+    AFailedStatement_LeavesNothingBehind(table: "inventory_reservations", moment: "AFTER INSERT", condition: "(SELECT COUNT(*) FROM `inventory_reservations` WHE"···)
+11 deadline one microsecond late
+ Passed: 73  Failed: 4 
+    TheSameKeyAndAddress_GiveTheOriginalAnswer_AndWriteNothing
+    TheDeadline_IsExactly24Hours_AndTheWorkerReleasesTheStockThen
+    ACheckout_CreatesThePendingOrder_ReservesEveryLine_AndEmptiesTheCart(count: 4)
+    ACheckout_CreatesThePendingOrder_ReservesEveryLine_AndEmptiesTheCart(count: 1)
+12 another key for a retry
+ Passed: 74  Failed: 3 
+    AnUnconfirmedCommit_IsSettledByTheNextAttempt_WithOneOrder(saved: True)
+    AnUnconfirmedCommit_IsSettledByTheNextAttempt_WithOneOrder(saved: False)
+    AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "every confirmation is lost", saved: True, lookups: 3)
+13 current status in a replay
+ Passed: 73  Failed: 4 
+    AKeyStoredEarlier_StillGivesItsOrder(key: "clé-1")
+    AKeyStoredEarlier_StillGivesItsOrder(key: "Legacy key, with spaces")
+    AKeyStoredEarlier_StillGivesItsOrder(key: "legacy-key-1")
+    TheSameKeyAndAddress_GiveTheOriginalAnswer_AndWriteNothing
+14 key compared without case
+ Passed: 73  Failed: 4 
+    AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "other case", code: "idempotency_conflict", status: 409)
+    AKeyStoredEarlier_StillGivesItsOrder(key: "clé-1")
+    AKeyStoredEarlier_StillGivesItsOrder(key: "Legacy key, with spaces")
+    AKeyStoredEarlier_StillGivesItsOrder(key: "legacy-key-1")
+15 key trimmed
+ Passed: 75  Failed: 2 
+    AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "trailing space", code: "idempotency_key_invalid", status: 422)
+    AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "leading space", code: "idempotency_key_invalid", status: 422)
+16 older keys refused at once
+ Passed: 75  Failed: 2 
+    AKeyStoredEarlier_StillGivesItsOrder(key: "clé-1")
+    AKeyStoredEarlier_StillGivesItsOrder(key: "Legacy key, with spaces")
+17 fingerprint not compared
+ Passed: 73  Failed: 4 
+    AKeyThatIsNotTheSame_IsNeverTreatedAsTheSame(difference: "other address", code: "idempotency_conflict", status: 409)
+    AKeyStoredEarlier_StillGivesItsOrder(key: "clé-1")
+    AKeyStoredEarlier_StillGivesItsOrder(key: "Legacy key, with spaces")
+    AKeyStoredEarlier_StillGivesItsOrder(key: "legacy-key-1")
+18 unknown commit treated as a conflict
+  BUILD FAILED
+C:\Users\RaviLad\AppData\Local\Temp\claude\s\699062342606\scratchpad\head\dharma\backend\src\Order\Application\OrderCheckout.cs(129,47): error CS8359: Filter expression is a constant 'false', consider removing the catch clause [C:\Users\RaviLad\AppData\Local\Temp\claude\s\699062342606\scratchpad\head\dharma\backend\src\Order\Application\Dharma.Order.Application.csproj]
+19 outcome never settled by the lookup
+ Passed: 76  Failed: 1 
+    ARefusalAfterTheLookup_IsConclusive
+20 two attempts only
+ Passed: 72  Failed: 5 
+    AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "saved, then the server is gone", saved: True, lookups: 1)
+    AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "cut, then the server is gone", saved: False, lookups: 1)
+    AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "every confirmation is lost", saved: True, lookups: 3)
+    AfterThreeLockTimeouts_TheOrderIsBusy_NothingChanged_AndTheKeyStaysUsable(table: "carts")
+21 time not truncated
+ Passed: 74  Failed: 3 
+    TheSameKeyAndAddress_GiveTheOriginalAnswer_AndWriteNothing
+    ACheckout_CreatesThePendingOrder_ReservesEveryLine_AndEmptiesTheCart(count: 4)
+    ACheckout_CreatesThePendingOrder_ReservesEveryLine_AndEmptiesTheCart(count: 1)
+22 duplicate key not recognised
+ Passed: 76  Failed: 1 
+    ADuplicateKey_IsRepeated_AndFindsTheOtherOrder
+23 Redis release failure replaces the answer
+ Passed: 76  Failed: 1 
+    TheRedisLock_IsOnlyAnOptimisation
+24 quantity limit omitted
+ Passed: 76  Failed: 1 
+    AnInvalidRequest_IsRefused_OnceAndWithoutAChange(situation: "too many units", code: "invalid_quantity", status: 409)
+25 repeatable read
+ Passed: 1  Failed: 76 
+    AFailedStatement_LeavesNothingBehind(table: "order_items", moment: "AFTER INSERT", condition: "(SELECT COUNT(*) FROM `order_items` WHERE `OrderId"···)
+    AFailedStatement_LeavesNothingBehind(table: "orders", moment: "AFTER INSERT", condition: "TRUE")
+    AFailedStatement_LeavesNothingBehind(table: "order_addresses", moment: "AFTER INSERT", condition: "TRUE")
+    AFailedStatement_LeavesNothingBehind(table: "inventory_reservations", moment: "AFTER INSERT", condition: "(SELECT COUNT(*) FROM `inventory_reservations` WHE"···)
+DONE
+
+--- clean control (grants script present in the scratch copy) and number 18 in a form that compiles ---
+control, unchanged
+ Passed: 77
+18 unknown commit treated as a conflict
+ Passed: 74  Failed: 3 
+    AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "saved, then the server is gone", saved: True, lookups: 1)
+    AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "cut, then the server is gone", saved: False, lookups: 1)
+    AnOutcomeThatStaysUnknown_IsReportedAsUnknown_AndTheRepetitionSettlesIt(situation: "every confirmation is lost", saved: True, lookups: 3)
+DONE

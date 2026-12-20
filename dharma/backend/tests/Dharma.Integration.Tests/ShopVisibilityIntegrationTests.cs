@@ -441,6 +441,7 @@ public sealed class ShopVisibilityIntegrationTests(RedisMySqlWebApplicationFacto
             });
             return db.SaveChangesAsync();
         });
+        await OpeningStock.EnterAsync(factory.Services, id);
         return id;
     }
 

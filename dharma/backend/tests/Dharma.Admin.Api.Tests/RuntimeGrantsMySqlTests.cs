@@ -80,6 +80,7 @@ public sealed class RuntimeGrantsFixture : IAsyncLifetime
             $"SELECT `ProductId`, 5, 1, 'Piece', 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6) FROM `order_items` WHERE `OrderId` <> '{Seeded.PartnerOrderId}'");
         await ExecuteAsync(setup, InsertReservation("<>"));
         await ExecuteAsync(setup, InsertOrderAction());
+        await ExecuteAsync(setup, InsertCheckoutKey());
     }
 
     public async Task DisposeAsync() => await database.DisposeAsync();
@@ -103,6 +104,10 @@ public sealed class RuntimeGrantsFixture : IAsyncLifetime
         ReservationWorld.Action(Seeded.PartnerOrderId, "cancel", "Partner", $"client:{Guid.NewGuid():N}");
 
     internal string InsertOrderHistory() => ReservationWorld.History(Seeded.PartnerOrderId, Guid.NewGuid());
+
+    internal string InsertCheckoutKey() =>
+        "INSERT INTO `order_idempotency_records` (`Id`, `CustomerId`, `Key`, `RequestFingerprint`, `OrderId`, `CreatedAtUtc`) " +
+        $"SELECT '{Guid.NewGuid()}', `CustomerId`, '{Guid.NewGuid():N}', 'f', `Id`, UTC_TIMESTAMP(6) FROM `orders` WHERE `Id` = '{Seeded.PartnerOrderId}'";
 
     internal static string InsertAuditEvent() =>
         "INSERT INTO `admin_audit_events` (`Id`, `OccurredAtUtc`, `ActorUserId`, `Action`, `TargetType`, `TargetId`, `Outcome`, `CorrelationId`) " +
@@ -209,6 +214,8 @@ public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestO
     [InlineData("GRANT UPDATE (`Note`) ON `{db}`.`order_action_requests` TO {user}")]
     [InlineData("GRANT INSERT, UPDATE, DELETE ON `{db}`.`order_status_history` TO {user}")]
     [InlineData("GRANT UPDATE (`Reason`) ON `{db}`.`order_status_history` TO {user}")]
+    [InlineData("GRANT INSERT, UPDATE, DELETE ON `{db}`.`order_idempotency_records` TO {user}")]
+    [InlineData("GRANT UPDATE (`OrderId`) ON `{db}`.`order_idempotency_records` TO {user}")]
     [InlineData("GRANT SELECT, INSERT, UPDATE, DELETE ON `{db}`.`auth_audit_events` TO {user}")]
     [InlineData("GRANT UPDATE (`Outcome`) ON `{db}`.`auth_audit_events` TO {user}")]
     [InlineData("GRANT UPDATE, DELETE ON `{db}`.`admin_audit_events` TO {user}")]
@@ -262,6 +269,7 @@ public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestO
     [InlineData("GRANT DROP ON `{db}`.`inventory_stock_counts` TO {user}", "Drop ON")]
     [InlineData("GRANT ALL PRIVILEGES ON `{db}`.`admin_audit_events` TO {user}", "Select,Insert,Update,Delete,Create,Drop")]
     [InlineData("GRANT DROP ON `{db}`.`auth_audit_events` TO {user}", "Drop ON")]
+    [InlineData("GRANT DROP ON `{db}`.`order_idempotency_records` TO {user}", "Drop ON")]
     [InlineData("GRANT ALTER ON `{db}`.`__EFMigrationsHistory` TO {user}", "Alter ON")]
     // Ways around the tables.
     [InlineData("GRANT UPDATE ON `{db}`.`movements_view` TO {user}", "Update ON view `movements_view`")]
@@ -453,7 +461,7 @@ public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestO
         var intended = $"dharma_it_wc{id}{wildcard}a";
         var lookalike = $"dharma_it_wc{id}{instead}a";
         var escaped = intended.Replace("_", "\\_", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal);
-        string[] tables = ["admin_audit_events", "auth_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history", History, "roles"];
+        string[] tables = ["admin_audit_events", "auth_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records", History, "roles"];
         string[] Attempts(string database, string table) =>
         [
             $"SELECT * FROM `{database}`.`{table}`", $"INSERT INTO `{database}`.`{table}` VALUES (1)", $"UPDATE `{database}`.`{table}` SET `Id` = 2",
@@ -549,7 +557,7 @@ public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestO
         var tables = await ShopMigrationKit.RowsAsync(fixture.Root, "SELECT `TABLE_NAME` FROM information_schema.TABLES WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_TYPE` = 'BASE TABLE'");
         var to = $"TO `{account.User}`@`{account.Host}`";
         return tables.Select(row => row[0]).Where(table => table != History)
-            .Select(table => $"GRANT {(table is "admin_audit_events" or "auth_audit_events" or "inventory_movements" or "inventory_stock_counts" or "inventory_reservations" or "order_action_requests" or "order_status_history" ? "INSERT" : "INSERT, UPDATE, DELETE")} ON `{fixture.Database}`.`{table}` {to}")
+            .Select(table => $"GRANT {(table is "admin_audit_events" or "auth_audit_events" or "inventory_movements" or "inventory_stock_counts" or "inventory_reservations" or "order_action_requests" or "order_status_history" or "order_idempotency_records" ? "INSERT" : "INSERT, UPDATE, DELETE")} ON `{fixture.Database}`.`{table}` {to}")
             .Append($"GRANT USAGE ON *.* {to}").Append($"GRANT SELECT ON `{fixture.EscapedDatabase}`.* {to}")
             .Order(StringComparer.Ordinal).ToArray();
     }
@@ -561,9 +569,9 @@ public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestO
         foreach (var sql in new[]
                  {
                      fixture.InsertMovement(), fixture.InsertStockCount(), RuntimeGrantsFixture.InsertAuditEvent(), RuntimeGrantsFixture.InsertAuthAuditEvent(),
-                     "START TRANSACTION", fixture.InsertReservation(), "ROLLBACK", fixture.InsertOrderAction(), fixture.InsertOrderHistory(),
+                     "START TRANSACTION", fixture.InsertReservation(), "ROLLBACK", fixture.InsertOrderAction(), fixture.InsertOrderHistory(), fixture.InsertCheckoutKey(),
                      "SELECT COUNT(*) FROM `inventory_reservations`", "SELECT COUNT(*) FROM `order_action_requests`", "SELECT COUNT(*) FROM `order_status_history`",
-                     "SELECT COUNT(*) FROM `auth_audit_events`",
+                     "SELECT COUNT(*) FROM `auth_audit_events`", "SELECT COUNT(*) FROM `order_idempotency_records`",
                      "SELECT COUNT(*) FROM `inventory_movements`", "SELECT COUNT(*) FROM `inventory_stock_counts`", "SELECT COUNT(*) FROM `admin_audit_events`", $"SELECT COUNT(*) FROM `{History}`",
                      "UPDATE `roles` SET `Description` = `Description`", "DELETE FROM `user_roles` WHERE `UserId` = 'no-such-user'",
                      "SELECT `Id` FROM `roles` FOR UPDATE"
@@ -582,6 +590,8 @@ public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestO
                      "REPLACE INTO `inventory_reservations` SELECT * FROM `inventory_reservations`",
                      "UPDATE `order_action_requests` SET `Note` = 'x'", "DELETE FROM `order_action_requests`", "TRUNCATE TABLE `order_action_requests`", "DROP TABLE `order_action_requests`",
                      "UPDATE `order_status_history` SET `Reason` = 'x'", "DELETE FROM `order_status_history`", "TRUNCATE TABLE `order_status_history`", "DROP TABLE `order_status_history`",
+                     "UPDATE `order_idempotency_records` SET `RequestFingerprint` = 'x'", "DELETE FROM `order_idempotency_records`", "TRUNCATE TABLE `order_idempotency_records`", "DROP TABLE `order_idempotency_records`",
+                     "REPLACE INTO `order_idempotency_records` SELECT * FROM `order_idempotency_records`",
                      "UPDATE `admin_audit_events` SET `Outcome` = 'Failed'", "DELETE FROM `admin_audit_events`", "TRUNCATE TABLE `admin_audit_events`", "DROP TABLE `admin_audit_events`",
                      "UPDATE `auth_audit_events` SET `Outcome` = 'Failed'", "DELETE FROM `auth_audit_events`", "TRUNCATE TABLE `auth_audit_events`", "DROP TABLE `auth_audit_events`",
                      $"INSERT INTO `{History}` VALUES ('x', 'x')", $"UPDATE `{History}` SET `ProductVersion` = 'x'", $"DELETE FROM `{History}`", $"DROP TABLE `{History}`"

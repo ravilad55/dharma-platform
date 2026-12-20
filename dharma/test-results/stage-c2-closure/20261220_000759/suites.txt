@@ -1,0 +1,18 @@
+Sun Dec 20 00:24:37 IST 2026
+build exit 0
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:30.12
+Unit:
+Passed!  - Failed:     0, Passed:   848, Skipped:     0, Total:   848, Duration: 10 s - Dharma.Unit.Tests.dll (net8.0)
+Architecture:
+Passed!  - Failed:     0, Passed:    41, Skipped:     0, Total:    41, Duration: 4 s - Dharma.Architecture.Tests.dll (net8.0)
+Admin.Api:
+  Skipped Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [1 ms]
+Passed!  - Failed:     0, Passed:   707, Skipped:     1, Total:   708, Duration: 10 m 46 s - Dharma.Admin.Api.Tests.dll (net8.0)
+Integration:
+Passed!  - Failed:     0, Passed:   150, Skipped:     0, Total:   150, Duration: 1 m 36 s - Dharma.Integration.Tests.dll (net8.0)
+Sun Dec 20 00:39:46 IST 2026
+DONE

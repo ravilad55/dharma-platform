@@ -67,14 +67,16 @@ Reservation and payment are distinct so the ten-minute hold is explicit. The fin
 
 | Method | Route | Auth | Request/response summary |
 |---|---|---|---|
-| GET | `/carts` | Customer | active carts by merchant/type |
-| POST | `/carts/{id}/items` | Customer | catalog item ID/quantity -> cart; idempotency recommended |
-| PUT | `/carts/{id}/items/{itemId}` | Customer | quantity -> cart |
-| DELETE | `/carts/{id}/items/{itemId}` | Customer | -> cart/204 |
-| POST | `/orders` | Customer | type, merchant, cart, address, payment request -> pending order/payment; idempotency required |
+| GET | `/cart` | Customer | the customer's only cart: lines and totals at the accepted prices, and `priceChanged`, `currentUnitPrice`, `unitPriceDifference`, `currentSubtotal` per line, `hasPriceChanges`, `currentSubtotal`, `currentTotal` for the cart; `shopId` is null while it is empty |
+| POST | `/cart/items` | Customer | `productId`, `quantity` -> cart; `409 cart_shop_conflict` while the cart has products of another shop |
+| PUT | `/cart/items/{itemId}` | Customer | `quantity` -> cart; the accepted price stays |
+| PUT | `/cart/items/{itemId}/accepted-price` | Customer | `unitPrice` as shown to the customer -> cart; `409 cart_price_changed` if the catalogue has another price by now; repeatable without a key ([28-C §8.4](28-stage-c-checkout-design.md)) |
+| DELETE | `/cart/items/{itemId}` | Customer | -> cart |
+| DELETE | `/cart` | Customer | -> empty cart |
+| POST | `/orders` | Customer | `addressId` -> 201 with the pending order from the customer's cart, its stock reserved; `Idempotency-Key` required, a repetition gets the same answer; errors in [28-C §7.2](28-stage-c-checkout-design.md) |
 | GET | `/orders` | Customer | `page`/`pageSize` -> own orders newest first with summary DTOs; page size maximum 100; CUSTOMER JWT only |
 | GET | `/orders/{id}` | Customer | -> own order with immutable item and delivery-address snapshots; 404 for an unknown or unowned order |
-| POST | `/orders/{id}/cancel` | Customer | reason -> updated order subject to policy; idempotency |
+| POST | `/orders/{id}/cancel` | Customer | no body -> the cancelled order, its stock released; only while `Pending`; `Idempotency-Key` required |
 | POST | `/checkout` | Customer | cart ID, address ID, payment method reference -> server quote/order/payment state; idempotency required; 201/202 |
 
 Order item prices and names are server snapshots. Client totals are advisory.

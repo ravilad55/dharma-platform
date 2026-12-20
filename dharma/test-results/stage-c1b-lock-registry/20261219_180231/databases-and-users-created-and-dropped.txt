@@ -1,0 +1,422 @@
+CREATE DATABASE `dharma_it_orderact_b3d115aea2414d82b1bc6c4378600bf2` 
+DROP DATABASE `dharma_it_orderact_b3d115aea2414d82b1bc6c4378600bf2` 
+CREATE DATABASE `dharma_it_orderact_3ff5353bf320486fb9f59f0e3aea912c` 
+DROP DATABASE `dharma_it_orderact_3ff5353bf320486fb9f59f0e3aea912c` 
+CREATE DATABASE `dharma_it_orderact_c21386515614456d8860aa6d93f6a5cc` 
+DROP DATABASE `dharma_it_orderact_c21386515614456d8860aa6d93f6a5cc` 
+CREATE DATABASE `dharma_it_orderact_63084792fa2449de9a05bf88e0422b5b` 
+DROP DATABASE `dharma_it_orderact_63084792fa2449de9a05bf88e0422b5b` 
+CREATE DATABASE `dharma_it_orderact_0b3dc34887514e1b92c8526b9bd07e64` 
+DROP DATABASE `dharma_it_orderact_0b3dc34887514e1b92c8526b9bd07e64` 
+CREATE DATABASE `dharma_it_orderact_e3e497a7719c40bdafb0c458d7641556` 
+DROP DATABASE `dharma_it_orderact_e3e497a7719c40bdafb0c458d7641556` 
+CREATE DATABASE `dharma_it_orderact_bd247f0b88284f04a8c62861543b1191` 
+DROP DATABASE `dharma_it_orderact_bd247f0b88284f04a8c62861543b1191` 
+CREATE DATABASE `dharma_it_orderact_615be3268ddc4f4da998d1ae3ce836fe` 
+DROP DATABASE `dharma_it_orderact_615be3268ddc4f4da998d1ae3ce836fe` 
+CREATE DATABASE `dharma_it_orderact_25553c95db734e30b14c92813cbe0bf0` 
+DROP DATABASE `dharma_it_orderact_25553c95db734e30b14c92813cbe0bf0` 
+CREATE DATABASE `dharma_it_orderact_2b728be2e8ec4e4fa496d29471b6cf77` 
+DROP DATABASE `dharma_it_orderact_2b728be2e8ec4e4fa496d29471b6cf77` 
+CREATE DATABASE `dharma_it_orderact_6ada4800e8594f42a5258cf66a0e40e4` 
+DROP DATABASE `dharma_it_orderact_6ada4800e8594f42a5258cf66a0e40e4` 
+CREATE DATABASE `dharma_it_orderact_023377d2f4f34c7dabe25ddce2eed350` 
+DROP DATABASE `dharma_it_orderact_023377d2f4f34c7dabe25ddce2eed350` 
+CREATE DATABASE `dharma_it_orderact_beb2ef008de74ec98ee1f851e8472888` 
+DROP DATABASE `dharma_it_orderact_beb2ef008de74ec98ee1f851e8472888` 
+CREATE DATABASE `dharma_it_orderact_ae7042f0de514ecfbf1cad1291d9dc96` 
+DROP DATABASE `dharma_it_orderact_ae7042f0de514ecfbf1cad1291d9dc96` 
+CREATE DATABASE `dharma_it_orderact_1645c7ae5a6a455e9c609399238a8362` 
+DROP DATABASE `dharma_it_orderact_1645c7ae5a6a455e9c609399238a8362` 
+CREATE DATABASE `dharma_it_orderact_fdb307da6e1d49ecb83bf0b0c6e952dd` 
+DROP DATABASE `dharma_it_orderact_fdb307da6e1d49ecb83bf0b0c6e952dd` 
+CREATE DATABASE `dharma_it_orderact_63c71290c89b4625af0a83bc98d489db` 
+DROP DATABASE `dharma_it_orderact_63c71290c89b4625af0a83bc98d489db` 
+CREATE DATABASE `dharma_it_orderact_b9e272eca8e949eb8cfa00b25703594e` 
+DROP DATABASE `dharma_it_orderact_b9e272eca8e949eb8cfa00b25703594e` 
+CREATE DATABASE `dharma_it_orderact_601c86e61f45458ca3c2515e70449d3b` 
+DROP DATABASE `dharma_it_orderact_601c86e61f45458ca3c2515e70449d3b` 
+CREATE DATABASE `dharma_it_orderact_eee897789b7e460ca4c170a9cbdfacac` 
+DROP DATABASE `dharma_it_orderact_eee897789b7e460ca4c170a9cbdfacac` 
+CREATE DATABASE `dharma_it_orderact_ba455c720a0440c691586fd457bc9ba7` 
+DROP DATABASE `dharma_it_orderact_ba455c720a0440c691586fd457bc9ba7` 
+CREATE DATABASE `dharma_it_orderact_58ec0e84ae76434d90b7c2e70aa88f8e` 
+CREATE DATABASE `dharma_it_invtx_769f828ff33d4a258a0174cc9376055b` 
+CREATE DATABASE `dharma_it_orderact_f334fd65735b4090a6645fcfcded520d` 
+CREATE DATABASE `dharma_it_admin_5def83daade14848bf26237e59237c85` 
+CREATE DATABASE `dharma_it_admin_a48ce8387b9749caa63ee1e085845062` 
+CREATE DATABASE `dharma_it_admin_302f0d42960b4c359bed6c497252f4e3` 
+CREATE DATABASE `dharma_it_admin_9bac4e3ff373477cb054d8bb92a0136e` 
+CREATE DATABASE `dharma_it_admin_3eaf20cd79a54e5a85390b0ffa136dd5` 
+DROP DATABASE `dharma_it_invtx_769f828ff33d4a258a0174cc9376055b` 
+CREATE USER 'dharma_rt_d098c8e4c084471b87df'@'%'
+DROP USER IF EXISTS 'dharma_rt_d098c8e4c084471b87df'@'%' 
+CREATE DATABASE `dharma_it_admin_840af82d916a45408b2136b29748e9d3` 
+CREATE USER 'dharma_rt_040be61026a2418997cc'@'%'
+DROP DATABASE `dharma_it_admin_3eaf20cd79a54e5a85390b0ffa136dd5` 
+DROP DATABASE `dharma_it_admin_9bac4e3ff373477cb054d8bb92a0136e` 
+CREATE DATABASE `dharma_it_admin_2d9ee6949b674ec7a9ccbf7fac86a0f6` 
+DROP USER IF EXISTS 'dharma_rt_040be61026a2418997cc'@'%' 
+CREATE DATABASE `dharma_it_admin_7cde13dc4d3d4a80ba58604f137b6267` 
+CREATE USER 'dharma_rt_937eea5e2c124837a322'@'%'
+DROP USER IF EXISTS 'dharma_rt_937eea5e2c124837a322'@'%' 
+DROP DATABASE `dharma_it_orderact_58ec0e84ae76434d90b7c2e70aa88f8e` 
+CREATE DATABASE `dharma_it_orderact_391a122faf004211989c0bdf170d9ca2` 
+DROP DATABASE `dharma_it_admin_302f0d42960b4c359bed6c497252f4e3` 
+CREATE DATABASE `dharma_it_invtx_c8b9551c890a4a8ab6f3672d51da4dec` 
+DROP DATABASE `dharma_it_admin_2d9ee6949b674ec7a9ccbf7fac86a0f6` 
+CREATE DATABASE `dharma_it_invtx_e331e6b77f3445928fed46ffeb693f65` 
+DROP DATABASE `dharma_it_orderact_391a122faf004211989c0bdf170d9ca2` 
+DROP DATABASE `dharma_it_admin_840af82d916a45408b2136b29748e9d3` 
+CREATE DATABASE `dharma_it_orderact_453a29e3f58c47d180e2a6efb1c9254a` 
+CREATE DATABASE `dharma_it_mig_08c074a046a7432aab6132fe33b75242` 
+DROP DATABASE `dharma_it_orderact_f334fd65735b4090a6645fcfcded520d` 
+CREATE DATABASE `dharma_it_admin_d014f6d4c9d54297ae921bd6135f45ae` 
+DROP DATABASE `dharma_it_admin_5def83daade14848bf26237e59237c85` 
+CREATE DATABASE `dharma_it_orderact_a301a576d1684ff48a6ea34b1315db77` 
+DROP DATABASE `dharma_it_invtx_c8b9551c890a4a8ab6f3672d51da4dec` 
+CREATE DATABASE `dharma_it_invtx_4a490a6faef24764b48776faa29f196d` 
+DROP DATABASE `dharma_it_mig_08c074a046a7432aab6132fe33b75242` 
+CREATE DATABASE `dharma_it_mig_56120a7880cc4cc18c71359c56e31859` 
+DROP DATABASE `dharma_it_orderact_453a29e3f58c47d180e2a6efb1c9254a` 
+DROP DATABASE `dharma_it_admin_7cde13dc4d3d4a80ba58604f137b6267` 
+CREATE DATABASE `dharma_it_orderact_27d34abc42c44ef595fd25b0d5b0b538` 
+CREATE DATABASE `dharma_it_admin_2b156ec7788a4c5b8b950308b81a9d45` 
+DROP DATABASE `dharma_it_invtx_e331e6b77f3445928fed46ffeb693f65` 
+CREATE DATABASE `dharma_it_resv_9e1f67f198864978bef25e53546256e8` 
+DROP DATABASE `dharma_it_mig_56120a7880cc4cc18c71359c56e31859` 
+CREATE DATABASE `dharma_it_mig_5a8036063f3e4833a814ade751fe71fc` 
+DROP DATABASE `dharma_it_orderact_27d34abc42c44ef595fd25b0d5b0b538` 
+CREATE DATABASE `dharma_it_orderact_a62908f3ceae46b7a8aa9f6d7140c287` 
+DROP DATABASE `dharma_it_resv_9e1f67f198864978bef25e53546256e8` 
+CREATE DATABASE `dharma_it_resv_ef58a824d913450b961f0152bcbbc141` 
+DROP DATABASE `dharma_it_mig_5a8036063f3e4833a814ade751fe71fc` 
+CREATE DATABASE `dharma_it_mig_a97d679c707f47bc8846662a29977d0d` 
+DROP DATABASE `dharma_it_invtx_4a490a6faef24764b48776faa29f196d` 
+CREATE DATABASE `dharma_it_admin_61f78f8f70ad483cb8c84741c796bbb0` 
+DROP DATABASE `dharma_it_orderact_a62908f3ceae46b7a8aa9f6d7140c287` 
+CREATE DATABASE `dharma_it_orderact_e74732d9cf9d4d04906d2db059b4b8f6` 
+DROP DATABASE `dharma_it_resv_ef58a824d913450b961f0152bcbbc141` 
+CREATE DATABASE `dharma_it_resv_f8345df1ea6f4e0d95f485ed80b892f5` 
+DROP DATABASE `dharma_it_admin_a48ce8387b9749caa63ee1e085845062` 
+CREATE DATABASE `dharma_it_orderact_adca25ece40f4e3a927bb7f021e69c00` 
+CREATE USER 'dharma_rt_6d07dc8b7f7f4bd786e7'@'%'
+DROP USER IF EXISTS 'dharma_rt_6d07dc8b7f7f4bd786e7'@'%' 
+DROP DATABASE `dharma_it_mig_a97d679c707f47bc8846662a29977d0d` 
+CREATE DATABASE `dharma_it_mig_e5eb97cdca09408c9527efb94293091f` 
+DROP DATABASE `dharma_it_admin_2b156ec7788a4c5b8b950308b81a9d45` 
+CREATE DATABASE `dharma_it_stockcount_e8c8ec90611c4c5eb6b8e745c782452d` 
+DROP DATABASE `dharma_it_orderact_e74732d9cf9d4d04906d2db059b4b8f6` 
+CREATE DATABASE `dharma_it_invtx_4ccff1ae7807488a8b7a71a15adf145c` 
+DROP DATABASE `dharma_it_resv_f8345df1ea6f4e0d95f485ed80b892f5` 
+DROP DATABASE `dharma_it_orderact_a301a576d1684ff48a6ea34b1315db77` 
+CREATE DATABASE `dharma_it_resv_fa07965c16864217b56579804c77179c` 
+CREATE DATABASE `dharma_it_admin_96dcaf598e7540d69ff0eb0618ea7565` 
+DROP DATABASE `dharma_it_mig_e5eb97cdca09408c9527efb94293091f` 
+CREATE DATABASE `dharma_it_invtx_80be4c6a644747c6a342c825675d0478` 
+DROP DATABASE `dharma_it_orderact_adca25ece40f4e3a927bb7f021e69c00` 
+DROP DATABASE `dharma_it_admin_d014f6d4c9d54297ae921bd6135f45ae` 
+CREATE DATABASE `dharma_it_orderact_d30c15ea28304f1f9a0c17c0401ed3e6` 
+DROP DATABASE `dharma_it_stockcount_e8c8ec90611c4c5eb6b8e745c782452d` 
+CREATE DATABASE `dharma_it_admin_56c1f9f9801446afa08b75f1bcad7358` 
+CREATE DATABASE `dharma_it_stockcount_2fb03e572a3242bfb574b9f5ff3435b2` 
+CREATE USER 'dharma_rt_acffe071483d49ec9c12'@'%'
+DROP USER IF EXISTS 'dharma_rt_acffe071483d49ec9c12'@'%' 
+DROP DATABASE `dharma_it_resv_fa07965c16864217b56579804c77179c` 
+CREATE DATABASE `dharma_it_resv_dd71045f1e43459e85007d9155ce80f3` 
+DROP DATABASE `dharma_it_stockcount_2fb03e572a3242bfb574b9f5ff3435b2` 
+CREATE DATABASE `dharma_it_stockcount_75778a57ead141d7bbd4b668d106e245` 
+DROP DATABASE `dharma_it_invtx_80be4c6a644747c6a342c825675d0478` 
+CREATE USER 'dharma_rt_446d6df6a9c445e8ba1d'@'%'
+CREATE DATABASE `dharma_it_admin_4db3e24e6eaa4f7ca68128d4fcd8249d` 
+DROP DATABASE `dharma_it_resv_dd71045f1e43459e85007d9155ce80f3` 
+DROP USER IF EXISTS 'dharma_rt_446d6df6a9c445e8ba1d'@'%' 
+CREATE DATABASE `dharma_it_resv_d78f7c6323884f3296e4004ed9b2f11b` 
+DROP DATABASE `dharma_it_stockcount_75778a57ead141d7bbd4b668d106e245` 
+DROP DATABASE `dharma_it_admin_96dcaf598e7540d69ff0eb0618ea7565` 
+CREATE DATABASE `dharma_it_stockcount_7845a9ce605d4159aee792535d3d3d2f` 
+CREATE DATABASE `dharma_it_mig_fc28ff857db34cda98d3c4a0ea542ea2` 
+DROP DATABASE `dharma_it_resv_d78f7c6323884f3296e4004ed9b2f11b` 
+CREATE DATABASE `dharma_it_resv_c51fb11d1d794708afe930b8fbf566a2` 
+DROP DATABASE `dharma_it_admin_61f78f8f70ad483cb8c84741c796bbb0` 
+DROP DATABASE `dharma_it_mig_fc28ff857db34cda98d3c4a0ea542ea2` 
+DROP DATABASE `dharma_it_stockcount_7845a9ce605d4159aee792535d3d3d2f` 
+CREATE DATABASE `dharma_it_mig_14d71eb83f554d73b8a9d4e9f26db051` 
+CREATE DATABASE `dharma_it_stockcount_95b7dd93ab3a4121b355e5bdace16932` 
+DROP DATABASE `dharma_it_admin_4db3e24e6eaa4f7ca68128d4fcd8249d` 
+CREATE USER 'dharma_rt_e1acba6088d54d448d2a'@'%'
+DROP USER IF EXISTS 'dharma_rt_e1acba6088d54d448d2a'@'%' 
+DROP DATABASE `dharma_it_resv_c51fb11d1d794708afe930b8fbf566a2` 
+CREATE DATABASE `dharma_it_resv_af8b4327701d4c44980eafdeda3414eb` 
+DROP DATABASE `dharma_it_admin_56c1f9f9801446afa08b75f1bcad7358` 
+DROP DATABASE `dharma_it_mig_14d71eb83f554d73b8a9d4e9f26db051` 
+DROP DATABASE `dharma_it_invtx_4ccff1ae7807488a8b7a71a15adf145c` 
+CREATE DATABASE `dharma_it_mig_18831e3954ba49a48357fed8a9a6f1fe` 
+DROP DATABASE `dharma_it_stockcount_95b7dd93ab3a4121b355e5bdace16932` 
+CREATE USER 'dharma_rt_e8ff349c9f274e139cec'@'%'
+DROP USER IF EXISTS 'dharma_rt_e8ff349c9f274e139cec'@'%' 
+DROP DATABASE `dharma_it_resv_af8b4327701d4c44980eafdeda3414eb` 
+CREATE DATABASE `dharma_it_resv_c71fe2588b3d4440877e1cc4dbd9fb95` 
+DROP DATABASE `dharma_it_mig_18831e3954ba49a48357fed8a9a6f1fe` 
+CREATE DATABASE `dharma_it_mig_570d4744b74d483c92641c1bb8eb420d` 
+DROP DATABASE `dharma_it_orderact_d30c15ea28304f1f9a0c17c0401ed3e6` 
+DROP DATABASE `dharma_it_resv_c71fe2588b3d4440877e1cc4dbd9fb95` 
+CREATE DATABASE `dharma_it_resv_13cca7f4e6aa45e48f9c85ef20e4f562` 
+DROP DATABASE `dharma_it_mig_570d4744b74d483c92641c1bb8eb420d` 
+CREATE DATABASE `dharma_it_mig_2747cf7cf70a4dd4af782387544e8f77` 
+DROP DATABASE `dharma_it_mig_2747cf7cf70a4dd4af782387544e8f77` 
+CREATE DATABASE `dharma_it_mig_88be2a596f9743b9bf78822860e8ae9c` 
+DROP DATABASE `dharma_it_resv_13cca7f4e6aa45e48f9c85ef20e4f562` 
+CREATE DATABASE `dharma_it_resv_0597c311718f4d85934fcaf7981adf6b` 
+DROP DATABASE `dharma_it_mig_88be2a596f9743b9bf78822860e8ae9c` 
+CREATE DATABASE `dharma_it_mig_6113da48272e4218a24e1150aa2096f5` 
+DROP DATABASE `dharma_it_resv_0597c311718f4d85934fcaf7981adf6b` 
+CREATE DATABASE `dharma_it_resv_ac648b594031411aa9670268245a1721` 
+DROP DATABASE `dharma_it_mig_6113da48272e4218a24e1150aa2096f5` 
+DROP DATABASE `dharma_it_resv_ac648b594031411aa9670268245a1721` 
+CREATE DATABASE `dharma_it_resv_d5535b3bb32e42768b8647491509a440` 
+DROP DATABASE `dharma_it_resv_d5535b3bb32e42768b8647491509a440` 
+CREATE DATABASE `dharma_it_resv_594a167d3d194e23b5bf19b7fc15fa73` 
+DROP DATABASE `dharma_it_resv_594a167d3d194e23b5bf19b7fc15fa73` 
+CREATE DATABASE `dharma_it_resv_b2532d2e242a4426b04913a251a88ceb` 
+DROP DATABASE `dharma_it_resv_b2532d2e242a4426b04913a251a88ceb` 
+CREATE DATABASE `dharma_it_resv_b2289533e2e94c60a772d9783c09ca45` 
+DROP DATABASE `dharma_it_resv_b2289533e2e94c60a772d9783c09ca45` 
+CREATE DATABASE `dharma_it_resv_7997743a66b044d8b96c24a1fa7c09a2` 
+DROP DATABASE `dharma_it_resv_7997743a66b044d8b96c24a1fa7c09a2` 
+CREATE DATABASE `dharma_it_resv_a327febf24f4445db873d65d6397766b` 
+DROP DATABASE `dharma_it_resv_a327febf24f4445db873d65d6397766b` 
+CREATE DATABASE `dharma_it_resv_f373fe5887724af483bb16b46abdedbc` 
+DROP DATABASE `dharma_it_resv_f373fe5887724af483bb16b46abdedbc` 
+CREATE DATABASE `dharma_it_resv_4453f8f503ed43479ce00b3d82656138` 
+DROP DATABASE `dharma_it_resv_4453f8f503ed43479ce00b3d82656138` 
+CREATE DATABASE `dharma_it_resv_1d916e7097124572bdf78f596dafeaea` 
+DROP DATABASE `dharma_it_resv_1d916e7097124572bdf78f596dafeaea` 
+CREATE DATABASE `dharma_it_resv_55fadaaeb7d6456e9086c0aa21e66c5d` 
+DROP DATABASE `dharma_it_resv_55fadaaeb7d6456e9086c0aa21e66c5d` 
+CREATE DATABASE `dharma_it_resv_6d3572e5d4744c2b8f8684aa59d378cc` 
+DROP DATABASE `dharma_it_resv_6d3572e5d4744c2b8f8684aa59d378cc` 
+CREATE DATABASE `dharma_it_resv_54284697d0744739b8a2be802312dba5` 
+DROP DATABASE `dharma_it_resv_54284697d0744739b8a2be802312dba5` 
+CREATE DATABASE `dharma_it_resv_6534423e8f5b401a9982e93c1a82f09d` 
+DROP DATABASE `dharma_it_resv_6534423e8f5b401a9982e93c1a82f09d` 
+CREATE DATABASE `dharma_it_resv_4b138fd108be4668b556b21ebfdf48e5` 
+DROP DATABASE `dharma_it_resv_4b138fd108be4668b556b21ebfdf48e5` 
+CREATE DATABASE `dharma_it_mig_95a03a623d434f53b7814f82de0f75ac` 
+CREATE USER 'dharma_rt_08e2ce7e3dd142dfb3e8'@'%'
+DROP USER IF EXISTS 'dharma_rt_08e2ce7e3dd142dfb3e8'@'%' 
+CREATE USER 'dharma_rt_94022cf350244a949151'@'%'
+DROP USER IF EXISTS 'dharma_rt_94022cf350244a949151'@'%' 
+CREATE USER 'dharma_rt_1f06a3e329a84b20b00e'@'%'
+DROP USER IF EXISTS 'dharma_rt_1f06a3e329a84b20b00e'@'%' 
+CREATE USER 'dharma_rt_cfc42f4a9d134e73a5ca'@'%'
+DROP USER IF EXISTS 'dharma_rt_cfc42f4a9d134e73a5ca'@'%' 
+CREATE USER 'dharma_rt_d4fe12aea21f404e8588'@'%'
+DROP USER IF EXISTS 'dharma_rt_d4fe12aea21f404e8588'@'%' 
+CREATE USER 'dharma_rt_b804ada0e2fc4ddfa7e4'@'%'
+DROP USER IF EXISTS 'dharma_rt_b804ada0e2fc4ddfa7e4'@'%' 
+CREATE USER 'dharma_rt_093262ed07d6407cb8ad'@'%'
+DROP USER IF EXISTS 'dharma_rt_093262ed07d6407cb8ad'@'%' 
+CREATE USER 'dharma_rt_5f50bb7c201843b19e80'@'%'
+DROP USER IF EXISTS 'dharma_rt_5f50bb7c201843b19e80'@'%' 
+CREATE USER 'dharma_rt_093d20463bd54e2599d6'@'%'
+DROP USER IF EXISTS 'dharma_rt_093d20463bd54e2599d6'@'%' 
+CREATE USER 'dharma_rt_6c18716a2f49454c8fff'@'%'
+DROP USER IF EXISTS 'dharma_rt_6c18716a2f49454c8fff'@'%' 
+CREATE USER 'dharma_rt_91466ae2ee6d4f3f8599'@'%'
+DROP USER IF EXISTS 'dharma_rt_91466ae2ee6d4f3f8599'@'%' 
+CREATE USER 'dharma_rt_0fa21905713642a686ce'@'%'
+DROP USER IF EXISTS 'dharma_rt_0fa21905713642a686ce'@'%' 
+CREATE USER 'dharma_rt_2051e364456c47a2ad68'@'%'
+DROP USER IF EXISTS 'dharma_rt_2051e364456c47a2ad68'@'%' 
+CREATE USER 'dharma_rt_e54c29aa0f4048308335'@'%'
+DROP USER IF EXISTS 'dharma_rt_e54c29aa0f4048308335'@'%' 
+CREATE USER 'dharma_rt_498d4da5e8a24ffa9d58'@'%'
+DROP USER IF EXISTS 'dharma_rt_498d4da5e8a24ffa9d58'@'%' 
+CREATE USER 'dharma_rt_2044b61f4353443389f7'@'%'
+DROP USER IF EXISTS 'dharma_rt_2044b61f4353443389f7'@'%' 
+CREATE USER 'dharma_rt_2887fb4a296b402097cd'@'%'
+DROP USER IF EXISTS 'dharma_rt_2887fb4a296b402097cd'@'%' 
+CREATE USER 'dharma_rt_f14764dfd9564730a5c9'@'%'
+DROP USER IF EXISTS 'dharma_rt_f14764dfd9564730a5c9'@'%' 
+CREATE USER 'dharma_rt_1e9c20d68ba24cd4bc28'@'%'
+DROP USER IF EXISTS 'dharma_rt_1e9c20d68ba24cd4bc28'@'%' 
+CREATE USER 'dharma_rt_a91d1e5bcc154dcc82b6'@'%'
+DROP USER IF EXISTS 'dharma_rt_a91d1e5bcc154dcc82b6'@'%' 
+CREATE USER 'dharma_rt_1e40680dabec4c7592c8'@'%'
+DROP USER IF EXISTS 'dharma_rt_1e40680dabec4c7592c8'@'%' 
+CREATE USER 'dharma_rt_12121097117f4af6aa36'@'%'
+DROP USER IF EXISTS 'dharma_rt_12121097117f4af6aa36'@'%' 
+CREATE USER 'dharma_rt_560d8e344479474d9528'@'%'
+DROP USER IF EXISTS 'dharma_rt_560d8e344479474d9528'@'%' 
+CREATE USER 'dharma_rt_cd8fb23be10143b8b2bc'@'%'
+DROP USER IF EXISTS 'dharma_rt_cd8fb23be10143b8b2bc'@'%' 
+CREATE USER 'dharma_rt_1a4163cdeef942b3a590'@'%'
+DROP USER IF EXISTS 'dharma_rt_1a4163cdeef942b3a590'@'%' 
+CREATE USER 'dharma_rt_fa6d8efada3946f29378'@'%'
+DROP USER IF EXISTS 'dharma_rt_fa6d8efada3946f29378'@'%' 
+CREATE USER 'dharma_rt_3d5f6dbe8cdf4cf4bba6'@'%'
+DROP USER IF EXISTS 'dharma_rt_3d5f6dbe8cdf4cf4bba6'@'%' 
+CREATE USER 'dharma_rt_2c6075db05fa4fd3b74e'@'%'
+DROP USER IF EXISTS 'dharma_rt_2c6075db05fa4fd3b74e'@'%' 
+CREATE USER 'dharma_rt_e226dc97ff5e46faa1f9'@'%'
+DROP USER IF EXISTS 'dharma_rt_e226dc97ff5e46faa1f9'@'%' 
+CREATE USER 'dharma_rt_02f35d257a3145aeb697'@'%'
+DROP USER IF EXISTS 'dharma_rt_02f35d257a3145aeb697'@'%' 
+CREATE USER 'dharma_rt_a85b6630f311450d8deb'@'%'
+DROP USER IF EXISTS 'dharma_rt_a85b6630f311450d8deb'@'%' 
+CREATE USER 'dharma_rt_549c9d6eacdc4d1a99c3'@'%'
+DROP USER IF EXISTS 'dharma_rt_549c9d6eacdc4d1a99c3'@'%' 
+CREATE USER 'dharma_rt_a339099fcb1745d2beb2'@'%'
+DROP USER IF EXISTS 'dharma_rt_a339099fcb1745d2beb2'@'%' 
+CREATE USER 'dharma_rt_a6d2fb0ae4524c389f70'@'%'
+DROP USER IF EXISTS 'dharma_rt_a6d2fb0ae4524c389f70'@'%' 
+CREATE USER 'dharma_rt_bff9820d17a545d2a2fc'@'%'
+DROP USER IF EXISTS 'dharma_rt_bff9820d17a545d2a2fc'@'%' 
+CREATE USER 'dharma_rt_e0dc81273b994fd3b66c'@'%'
+DROP USER IF EXISTS 'dharma_rt_e0dc81273b994fd3b66c'@'%' 
+CREATE USER 'dharma_rt_c762cd49d01b4d03b51c'@'%'
+DROP USER IF EXISTS 'dharma_rt_c762cd49d01b4d03b51c'@'%' 
+CREATE USER 'dharma_rt_0c384443282f45c19b74'@'%'
+DROP USER IF EXISTS 'dharma_rt_0c384443282f45c19b74'@'%' 
+CREATE USER 'dharma_rt_208f917ab0e74000bfed'@'%'
+DROP USER IF EXISTS 'dharma_rt_208f917ab0e74000bfed'@'%' 
+CREATE USER 'dharma_rt_fcf6e29f12a14aa09d6a'@'%'
+DROP USER IF EXISTS 'dharma_rt_fcf6e29f12a14aa09d6a'@'%' 
+CREATE USER 'dharma_rt_49b03642be5640718e4f'@'%'
+DROP USER IF EXISTS 'dharma_rt_49b03642be5640718e4f'@'%' 
+CREATE USER 'dharma_rt_5328254a468544158809'@'%'
+DROP USER IF EXISTS 'dharma_rt_5328254a468544158809'@'%' 
+CREATE USER 'dharma_rt_6cfc2f77669940fd892c'@'%'
+DROP USER IF EXISTS 'dharma_rt_6cfc2f77669940fd892c'@'%' 
+CREATE USER 'dharma_rt_3cecb8e2b1824686b567'@'%'
+DROP USER IF EXISTS 'dharma_rt_3cecb8e2b1824686b567'@'%' 
+CREATE USER 'dharma_rt_68b75ce062c5454c8522'@'%'
+DROP USER IF EXISTS 'dharma_rt_68b75ce062c5454c8522'@'%' 
+CREATE USER 'dharma_rt_f8424a80a6c44ff7b3d8'@'%'
+DROP USER IF EXISTS 'dharma_rt_f8424a80a6c44ff7b3d8'@'%' 
+CREATE USER 'dharma_rt_b2793d09e9444640881f'@'%'
+DROP USER IF EXISTS 'dharma_rt_b2793d09e9444640881f'@'%' 
+CREATE USER 'dharma_rt_1e074f722c784026ae8c'@'%'
+DROP USER IF EXISTS 'dharma_rt_1e074f722c784026ae8c'@'%' 
+CREATE USER 'dharma_rt_50e8cd1d1803433aaaa1'@'%'
+CREATE DATABASE `dharma_it_wc0b96b4454436_a` 
+CREATE DATABASE `dharma_it_wc0b96b4454436Xa` 
+DROP DATABASE IF EXISTS `dharma_it_wc0b96b4454436_a` 
+DROP DATABASE IF EXISTS `dharma_it_wc0b96b4454436Xa` 
+DROP USER IF EXISTS 'dharma_rt_50e8cd1d1803433aaaa1'@'%' 
+CREATE USER 'dharma_rt_a5be63a9762a4702b151'@'%'
+CREATE DATABASE `dharma_it_wc0b6759574e4e_a` 
+CREATE DATABASE `dharma_it_wc0b6759574e4eXa` 
+DROP DATABASE IF EXISTS `dharma_it_wc0b6759574e4e_a` 
+DROP DATABASE IF EXISTS `dharma_it_wc0b6759574e4eXa` 
+DROP USER IF EXISTS 'dharma_rt_a5be63a9762a4702b151'@'%' 
+CREATE USER 'dharma_rt_74f9465ce53f4f60bd98'@'%'
+CREATE DATABASE `dharma_it_wc916a87a1072f%a` 
+CREATE DATABASE `dharma_it_wc916a87a1072fXYZa` 
+DROP DATABASE IF EXISTS `dharma_it_wc916a87a1072f%a` 
+DROP DATABASE IF EXISTS `dharma_it_wc916a87a1072fXYZa` 
+DROP USER IF EXISTS 'dharma_rt_74f9465ce53f4f60bd98'@'%' 
+CREATE USER 'dharma_rt_ef75518401cc4007af52'@'%'
+CREATE DATABASE `dharma_it_wc7bfa3ac93237%a` 
+CREATE DATABASE `dharma_it_wc7bfa3ac93237XYZa` 
+DROP DATABASE IF EXISTS `dharma_it_wc7bfa3ac93237%a` 
+DROP DATABASE IF EXISTS `dharma_it_wc7bfa3ac93237XYZa` 
+DROP USER IF EXISTS 'dharma_rt_ef75518401cc4007af52'@'%' 
+CREATE USER 'dharma_rt_7017128d935b4807a92b'@'%'
+CREATE DATABASE `dharma_it_wc7f90bc00aadc%a` 
+CREATE DATABASE `dharma_it_wc7f90bc00aadcXYZa` 
+DROP DATABASE IF EXISTS `dharma_it_wc7f90bc00aadc%a` 
+DROP DATABASE IF EXISTS `dharma_it_wc7f90bc00aadcXYZa` 
+DROP USER IF EXISTS 'dharma_rt_7017128d935b4807a92b'@'%' 
+CREATE USER 'dharma_rt_00db45b20b354846b0b0'@'%'
+CREATE DATABASE `dharma_it_wcd9eb09fe1de6_a` 
+CREATE DATABASE `dharma_it_wcd9eb09fe1de6Xa` 
+DROP DATABASE IF EXISTS `dharma_it_wcd9eb09fe1de6_a` 
+DROP DATABASE IF EXISTS `dharma_it_wcd9eb09fe1de6Xa` 
+DROP USER IF EXISTS 'dharma_rt_00db45b20b354846b0b0'@'%' 
+CREATE USER 'dharma_rt_37eb7410d9ae441fa930'@'%'
+DROP USER IF EXISTS 'dharma_rt_37eb7410d9ae441fa930'@'%' 
+CREATE USER 'dharma_rt_6bd1a1ffeebd43baba42'@'%'
+DROP USER IF EXISTS 'dharma_rt_6bd1a1ffeebd43baba42'@'%' 
+CREATE USER 'dharma_rt_02c6e83de8a44660b60d'@'%'
+DROP USER IF EXISTS 'dharma_rt_02c6e83de8a44660b60d'@'%' 
+CREATE USER 'dharma_rt_c8f35d70cbf242a0aaa0'@'%'
+DROP USER IF EXISTS 'dharma_rt_c8f35d70cbf242a0aaa0'@'%' 
+CREATE USER 'dharma_rt_7ffaa6da5ceb48c190f4'@'%'
+DROP USER IF EXISTS 'dharma_rt_7ffaa6da5ceb48c190f4'@'%' 
+CREATE USER 'dharma_rt_16b0792250bd4c82916f'@'%'
+DROP USER IF EXISTS 'dharma_rt_16b0792250bd4c82916f'@'%' 
+CREATE USER 'dharma_rt_37ac1c6654ba4e21bd37'@'%'
+DROP USER IF EXISTS 'dharma_rt_37ac1c6654ba4e21bd37'@'%' 
+CREATE USER 'dharma_rt_46dfe6f7e7454718abb0'@'%'
+CREATE USER 'dharma_rt_748b7184e76c478f90d2'@'%'
+DROP USER IF EXISTS 'dharma_rt_748b7184e76c478f90d2'@'%' 
+DROP USER IF EXISTS 'dharma_rt_46dfe6f7e7454718abb0'@'%' 
+CREATE USER 'dharma_rt_45ac13aad45e401a8371'@'%'
+CREATE USER 'dharma_rt_3efa869f31704d0189b1'@'%'
+CREATE USER 'dharma_rt_e6a195ff649d48c2a004'@'%'
+DROP USER IF EXISTS 'dharma_rt_e6a195ff649d48c2a004'@'%' 
+DROP USER IF EXISTS 'dharma_rt_3efa869f31704d0189b1'@'%' 
+DROP USER IF EXISTS 'dharma_rt_45ac13aad45e401a8371'@'%' 
+CREATE USER 'dharma_rt_97bde63776fb410f9406'@'%'
+CREATE USER 'dharma_rt_97bde63776fb410f9406'@'192.0.2.1'
+DROP USER IF EXISTS 'dharma_rt_97bde63776fb410f9406'@'192.0.2.1' 
+DROP USER IF EXISTS 'dharma_rt_97bde63776fb410f9406'@'%' 
+CREATE USER 'dharma_rt_3e0d400d933b4d0385c6'@'%'
+CREATE USER 'dharma_rt_3e0d400d933b4d0385c6'@'192.0.2.1'
+DROP USER IF EXISTS 'dharma_rt_3e0d400d933b4d0385c6'@'192.0.2.1' 
+DROP USER IF EXISTS 'dharma_rt_3e0d400d933b4d0385c6'@'%' 
+CREATE USER 'dharma_rt_9a449e5dbe74498cab7c'@'%'
+CREATE USER 'dharma_rt_9a449e5dbe74498cab7c'@'192.0.2.1'
+DROP USER IF EXISTS 'dharma_rt_9a449e5dbe74498cab7c'@'192.0.2.1' 
+DROP USER IF EXISTS 'dharma_rt_9a449e5dbe74498cab7c'@'%' 
+CREATE USER 'dharma_rt_15d9f461c3f3419c8056'@'%'
+CREATE USER ''@'192.0.2.1'
+DROP USER IF EXISTS ''@'192.0.2.1' 
+DROP USER IF EXISTS 'dharma_rt_15d9f461c3f3419c8056'@'%' 
+CREATE USER 'dharma_rt_b19216bd18104d28aeba'@'%'
+CREATE USER 'dharma_rt_bfba4f10e7144d7693e3'@'%'
+DROP USER IF EXISTS 'dharma_rt_bfba4f10e7144d7693e3'@'%' 
+DROP USER IF EXISTS 'dharma_rt_b19216bd18104d28aeba'@'%' 
+CREATE USER 'dharma_rt_a9cd58b469cc4397b13c'@'%'
+DROP USER IF EXISTS 'dharma_rt_a9cd58b469cc4397b13c'@'%' 
+CREATE USER 'dharma_rt_fcef911fd6254818b517'@'%'
+CREATE USER 'dharma_rt_845b80b30a764f0888f8'@'%'
+DROP USER IF EXISTS 'dharma_rt_845b80b30a764f0888f8'@'%' 
+DROP USER IF EXISTS 'dharma_rt_fcef911fd6254818b517'@'%' 
+DROP DATABASE `dharma_it_mig_95a03a623d434f53b7814f82de0f75ac` 
+CREATE DATABASE `dharma_it_expiry_dd74a7fd0c344700ad97bf8bc82054c8` 
+CREATE DATABASE `dharma_it_customer_7042039945714d37894e76d23a9dbfe4` 
+CREATE DATABASE `dharma_it_images_f1f33ca91434465db38588232b11996a` 
+CREATE DATABASE `dharma_it_customer_0d70c3d1c2c74a5794be95ec804b2980` 
+CREATE DATABASE `dharma_it_customer_c330aeb726c04d5ca67074488fb44a42` 
+CREATE DATABASE `dharma_it_customer_4017c3a00cc74937bc8ffda6eb33de85` 
+CREATE DATABASE `dharma_it_customer_2a409d6cde7640a2ac5b7eb542f2b29f` 
+CREATE DATABASE `dharma_it_customer_8019cc05ee014af2b3e8ac676dd24a62` 
+DROP DATABASE `dharma_it_images_f1f33ca91434465db38588232b11996a` 
+DROP DATABASE `dharma_it_expiry_dd74a7fd0c344700ad97bf8bc82054c8` 
+CREATE DATABASE `dharma_it_customer_0cf03ea8afbc4cd088551d7bb74dae00` 
+CREATE DATABASE `dharma_it_expiry_99b7eed481884faea59ea600bf0f267d` 
+DROP DATABASE `dharma_it_customer_0d70c3d1c2c74a5794be95ec804b2980` 
+DROP DATABASE `dharma_it_customer_7042039945714d37894e76d23a9dbfe4` 
+CREATE DATABASE `dharma_it_customer_e980b99fcd5640aa8a27c30c13a6745d` 
+CREATE DATABASE `dharma_it_customer_a15cf125197f4e21aa5f425cacd7fd03` 
+DROP DATABASE `dharma_it_customer_2a409d6cde7640a2ac5b7eb542f2b29f` 
+DROP DATABASE `dharma_it_customer_8019cc05ee014af2b3e8ac676dd24a62` 
+DROP DATABASE `dharma_it_customer_c330aeb726c04d5ca67074488fb44a42` 
+CREATE DATABASE `dharma_it_customer_a7320332485d4609a70624c445a1ecf8` 
+DROP DATABASE `dharma_it_customer_4017c3a00cc74937bc8ffda6eb33de85` 
+CREATE DATABASE `dharma_it_customer_50b71289076f43598cc6b8cfdc613895` 
+CREATE DATABASE `dharma_it_customer_f2390766ab2c40b19aeb0479d177dac8` 
+CREATE DATABASE `dharma_it_customer_6ae46ce5af8b4b69bca3a3c6ed3b51c9` 
+DROP DATABASE `dharma_it_expiry_99b7eed481884faea59ea600bf0f267d` 
+CREATE DATABASE `dharma_it_customer_644e6f8c58c74089abd493a562403663` 
+DROP DATABASE `dharma_it_customer_e980b99fcd5640aa8a27c30c13a6745d` 
+DROP DATABASE `dharma_it_customer_0cf03ea8afbc4cd088551d7bb74dae00` 
+DROP DATABASE `dharma_it_customer_50b71289076f43598cc6b8cfdc613895` 
+DROP DATABASE `dharma_it_customer_a15cf125197f4e21aa5f425cacd7fd03` 
+DROP DATABASE `dharma_it_customer_a7320332485d4609a70624c445a1ecf8` 
+DROP DATABASE `dharma_it_customer_6ae46ce5af8b4b69bca3a3c6ed3b51c9` 
+DROP DATABASE `dharma_it_customer_644e6f8c58c74089abd493a562403663` 
+DROP DATABASE `dharma_it_customer_f2390766ab2c40b19aeb0479d177dac8` 

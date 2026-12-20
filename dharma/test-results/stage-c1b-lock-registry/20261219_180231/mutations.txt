@@ -1,0 +1,66 @@
+control, unchanged
+ Passed: 41 
+M01 deadlock ignored
+ Passed: 33  Failed: 8 
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "save", registeredBefore: True)
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "command", registeredBefore: True)
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "rows", registeredBefore: False)
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "save", registeredBefore: False)
+M02 connection state ignored
+ Passed: 40  Failed: 1 
+    T25_AfterALostConnection_NothingCountsAsLocked
+M03 savepoint ignored
+ Passed: 39  Failed: 2 
+    T25_ReturningToASavepointAfterTheRegistration_WithdrawsIt
+    T25_AfterAFailedSave_TheOrderIsGoneAndNotRegistered_AndCanBeInsertedAgain
+M04 savepoint clears only the announcement
+ Passed: 40  Failed: 1 
+    T25_ReturningToASavepointAfterTheRegistration_WithdrawsIt
+M05 rows error ignored
+ Passed: 38  Failed: 3 
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "rows", registeredBefore: False)
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "rows", registeredBefore: True)
+    T25_TheDeadlockOfOneScope_DoesNotAffectAnother(statement: "rows")
+M06 rows error of anybody
+ Passed: 40  Failed: 1 
+    T25_TheDeadlockOfOneScope_DoesNotAffectAnother(statement: "rows")
+M07 event of any context
+ Passed: 40  Failed: 1 
+    T25_TheDeadlockOfOneScope_DoesNotAffectAnother(statement: "command")
+M08 announcement not required
+ Passed: 34  Failed: 7 
+    T25_AnUnprovenOrder_IsNotRegistered(situation: "in another scope", message: "not announced")
+    T25_AnUnprovenOrder_IsNotRegistered(situation: "without announcement", message: "not announced")
+    T25_AnUnprovenOrder_IsNotRegistered(situation: "in the next transaction", message: "not announced")
+    T25_ARegistration_EndsWithItsTransaction(commit: False)
+M09 shop not compared
+ Passed: 40  Failed: 1 
+    T25_AnUnprovenOrder_IsNotRegistered(situation: "with another shop", message: "not announced")
+M10 save not required
+ Passed: 40  Failed: 1 
+    T25_AnUnprovenOrder_IsNotRegistered(situation: "before the save", message: "not saved")
+M11 shop of the record not compared
+ Passed: 40  Failed: 1 
+    T25_AnUnprovenOrder_IsNotRegistered(situation: "saved with another shop", message: "not saved")
+M12 announcements survive
+ Passed: 31  Failed: 10 
+    T25_AnUnprovenOrder_IsNotRegistered(situation: "in the next transaction", message: "not announced")
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "save", registeredBefore: True)
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "command", registeredBefore: True)
+    T25_AfterASwallowedDeadlock_NothingCountsAsLocked(statement: "rows", registeredBefore: False)
+M13 carts survive
+ Passed: 38  Failed: 3 
+    T25_ARegistration_EndsWithItsTransaction(commit: False)
+    T25_ARegistration_EndsWithItsTransaction(commit: True)
+    ALockedCart_IsHeldInMySqlAndInTheRegistry_OnlyInItsTransaction
+M14 own shop not required
+ Passed: 40  Failed: 1 
+    T26_AnAnnouncementOutOfPlace_IsRefusedBeforeAnyStatement(situation: "another shop", message: "its own shop is locked")
+M15 any failure ends
+ Passed: 39  Failed: 2 
+    T25_ALockTimeout_EndsNothing
+    T25_AfterAFailedSave_TheOrderIsGoneAndNotRegistered_AndCanBeInsertedAgain
+M16 cart after shop allowed
+ Passed: 40  Failed: 1 
+    ACartIsRefused_AfterAnyOtherLock(held: "shop")
+DONE

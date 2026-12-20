@@ -8,6 +8,14 @@ export interface ApiProblemDetails {
   instance?: string;
   code?: string;
   retryAfter?: number;
+  items?: unknown;
+}
+
+/** A product that an order could not get, as POST /orders names it. */
+export interface ProblemItem {
+  productId: string;
+  requestedQuantity: number;
+  availableQuantity: number;
 }
 
 export function getErrorStatus(error: unknown): number | undefined {
@@ -15,6 +23,21 @@ export function getErrorStatus(error: unknown): number | undefined {
     return (error as AxiosError<ApiProblemDetails>).response?.status;
   }
   return undefined;
+}
+
+/** The server's own code for the problem. Undefined if there was no answer, or if it came from something else. */
+export function getErrorCode(error: unknown): string | undefined {
+  if (error && typeof error === "object" && "isAxiosError" in error) {
+    const code = (error as AxiosError<ApiProblemDetails>).response?.data?.code;
+    return typeof code === "string" && code ? code : undefined;
+  }
+  return undefined;
+}
+
+export function getProblemItems(error: unknown): ProblemItem[] {
+  const items = error && typeof error === "object" && "isAxiosError" in error ? (error as AxiosError<ApiProblemDetails>).response?.data?.items : undefined;
+  if (!Array.isArray(items)) return [];
+  return items.filter((item): item is ProblemItem => typeof item?.productId === "string" && typeof item.availableQuantity === "number");
 }
 
 export function getErrorMessage(

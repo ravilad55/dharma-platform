@@ -1,13 +1,12 @@
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getAddresses, CustomerAddress } from "../../src/api/addresses";
 import { CartItem, getCart } from "../../src/api/cart";
-import { getErrorStatus } from "../../src/api/errors";
-import { createOrder } from "../../src/api/orders";
+import { getErrorCode, getErrorStatus } from "../../src/api/errors";
 import { useAuthStore } from "../../src/auth/store";
 import {
   borderRadius,
@@ -20,15 +19,17 @@ import {
   Skeleton,
   spacing,
 } from "../../src/design-system";
+import { PriceChangeNotice } from "../../src/features/cart/PriceChangeNotice";
 import { buildAddressLines } from "../../src/features/orders/addressFormat";
-import { getOrderCreateErrorMessage, selectPreferredAddress } from "../../src/features/orders/orderReview";
+import { useCheckout, type CheckoutResult } from "../../src/features/orders/checkoutStore";
+import { getOrderCreateErrorMessage, getShortageText, selectPreferredAddress } from "../../src/features/orders/orderReview";
 import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
+import { PendingOrderNotice } from "../../src/features/orders/PendingOrderNotice";
 import { getLocalProductImage } from "../../src/features/samagri/productImages";
 import { resolveRemoteProductImageUri } from "../../src/features/samagri/remoteProductImage";
 import { formatMoney } from "../../src/utils/money";
-import { generateIdempotencyKey } from "../../src/utils/idempotencyKey";
 
-function ReviewItemRow({ item, currency }: { item: CartItem; currency: string }) {
+function ReviewItemRow({ item, currency, shortage, locked, onAccepted }: { item: CartItem; currency: string; shortage: string | null; locked: boolean; onAccepted: () => void }) {
   const LocalImage = getLocalProductImage(item.imageUrl);
   const remoteUri = resolveRemoteProductImageUri(item.imageUrl);
   return (
@@ -50,12 +51,14 @@ function ReviewItemRow({ item, currency }: { item: CartItem; currency: string })
           Qty {item.quantity} × {formatMoney(item.unitPrice, currency)}
         </Text>
         <Text style={styles.itemTotal}>{formatMoney(item.subtotal, currency)}</Text>
+        {shortage ? <Text style={styles.itemShortage}>{shortage}</Text> : null}
+        <PriceChangeNotice item={item} currency={currency} disabled={locked} onAccepted={onAccepted} />
       </View>
     </View>
   );
 }
 
-function AddressCard({ address, onChangeLabel, onChange }: { address: CustomerAddress; onChangeLabel: string; onChange: () => void }) {
+function AddressCard({ address, onChangeLabel, onChange }: { address: CustomerAddress; onChangeLabel: string; onChange?: () => void }) {
   const lines = buildAddressLines(address);
   return (
     <View style={styles.card}>
@@ -69,15 +72,17 @@ function AddressCard({ address, onChangeLabel, onChange }: { address: CustomerAd
           ) : null}
           {address.isDefault ? <Text style={styles.defaultBadge}>Default</Text> : null}
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={onChangeLabel}
-          hitSlop={8}
-          onPress={onChange}
-          style={styles.changeButton}
-        >
-          <Text style={styles.changeText}>{onChangeLabel}</Text>
-        </Pressable>
+        {onChange ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={onChangeLabel}
+            hitSlop={8}
+            onPress={onChange}
+            style={styles.changeButton}
+          >
+            <Text style={styles.changeText}>{onChangeLabel}</Text>
+          </Pressable>
+        ) : null}
       </View>
       {lines.map((line, index) => (
         <Text key={index} style={index === 0 ? styles.addressName : styles.addressLine}>
@@ -119,52 +124,72 @@ export default function OrderReviewScreen() {
   const cartQuery = useQuery({ queryKey: ["cart"], queryFn: getCart, enabled: status === "authenticated" });
   const addressesQuery = useQuery({ queryKey: ["addresses"], queryFn: getAddresses, enabled: status === "authenticated" });
 
-  // One idempotency key per logical submission: generated only when placing an
-  // order, retained across a failed attempt (so a retry reuses it), and cleared
-  // only after a successful order is created.
-  const placeOrderKeyRef = useRef<string | null>(null);
+  // Key, storage and repetition are in the checkout store. This screen only starts a submission and shows its result.
+  const checkout = useCheckout();
+  const attempt = checkout.attempt;
+  const [error, setError] = useState<unknown>(null);
 
-  const placeOrder = useMutation({
-    mutationFn: async (addressId: string) => {
-      placeOrderKeyRef.current ??= generateIdempotencyKey();
-      return createOrder({ addressId }, placeOrderKeyRef.current);
-    },
-    onSuccess: async (order) => {
-      placeOrderKeyRef.current = null;
+  const addresses = addressesQuery.data ?? [];
+  // An order whose outcome is open keeps its address, whatever is selected or preferred now.
+  const selectedAddress = attempt
+    ? (addresses.find((address) => address.id === attempt.addressId) ?? null)
+    : selectPreferredAddress(addresses, selectedAddressId);
+  const cartData = cartQuery.data;
+  const hasInvalidItems = cartData?.items.some((item) => !item.available) ?? false;
+  const hasPriceChanges = cartData?.hasPriceChanges ?? false;
+  const isEmptyCart = (cartData?.items.length ?? 0) === 0;
+
+  // Repeating an open attempt needs neither cart nor addresses: if the order exists, the cart is already empty.
+  const canPlaceOrder =
+    checkout.ready &&
+    !checkout.submitting &&
+    (attempt !== null ||
+      (Boolean(selectedAddress) &&
+        !isEmptyCart &&
+        !hasInvalidItems &&
+        !hasPriceChanges &&
+        !cartQuery.isPending &&
+        !cartQuery.isError &&
+        !addressesQuery.isPending &&
+        !addressesQuery.isError));
+
+  const handlePlaceOrder = async () => {
+    if (!canPlaceOrder || !checkout.customerId) return;
+    setError(null);
+    await showResult(await checkout.submit(checkout.customerId, selectedAddress?.id ?? null));
+  };
+
+  const handleGiveUp = async () => {
+    if (!checkout.customerId) return;
+    setError(null);
+    await showResult(await checkout.giveUp(checkout.customerId));
+  };
+
+  const showResult = async (result: CheckoutResult) => {
+    if (result.kind === "ignored") return;
+    if (result.kind === "noOrder") {
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+      return;
+    }
+    if (result.kind === "created") {
       setSelectedAddressId(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["cart"] }),
         queryClient.invalidateQueries({ queryKey: ["orders"] }),
       ]);
-      router.replace(`/(protected)/orders/${order.id}`);
-    },
-    onError: (error) => {
-      // A stale cart should be refetched so the user reviews current server prices.
-      if (getErrorStatus(error) === 409) {
-        void queryClient.invalidateQueries({ queryKey: ["cart"] });
-      }
-    },
-  });
-
-  const addresses = addressesQuery.data ?? [];
-  const selectedAddress = selectPreferredAddress(addresses, selectedAddressId);
-  const cartData = cartQuery.data;
-  const hasInvalidItems = cartData?.items.some((item) => !item.available) ?? false;
-  const isEmptyCart = (cartData?.items.length ?? 0) === 0;
-
-  const canPlaceOrder =
-    Boolean(selectedAddress) &&
-    !isEmptyCart &&
-    !hasInvalidItems &&
-    !cartQuery.isPending &&
-    !cartQuery.isError &&
-    !addressesQuery.isPending &&
-    !addressesQuery.isError &&
-    !placeOrder.isPending;
-
-  const handlePlaceOrder = () => {
-    if (!canPlaceOrder || !selectedAddress) return;
-    placeOrder.mutate(selectedAddress.id);
+      router.replace(`/(protected)/orders/${result.order.id}`);
+      return;
+    }
+    const status = getErrorStatus(result.error);
+    // The refusal is about the cart or the address as the server has them now.
+    if (status === 409) void queryClient.invalidateQueries({ queryKey: ["cart"] });
+    if (status === 404 || status === 422) void queryClient.invalidateQueries({ queryKey: ["addresses"] });
+    if (getErrorCode(result.error) === "idempotency_conflict") {
+      void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      router.replace("/(protected)/orders");
+      return;
+    }
+    setError(result.error);
   };
 
   const renderAddress = () => {
@@ -188,6 +213,13 @@ export default function OrderReviewScreen() {
         />
       );
     }
+    if (!selectedAddress && attempt) {
+      return (
+        <View style={styles.card} testID="review-pending-address">
+          <Text style={styles.addressLine}>Your order keeps the address you chose when you placed it.</Text>
+        </View>
+      );
+    }
     if (!selectedAddress) {
       return (
         <View style={[styles.card, styles.noAddressCard]} testID="review-no-address">
@@ -197,7 +229,7 @@ export default function OrderReviewScreen() {
         </View>
       );
     }
-    return <AddressCard address={selectedAddress} onChangeLabel="Change Address" onChange={() => router.push("/(protected)/address-select")} />;
+    return <AddressCard address={selectedAddress} onChangeLabel="Change Address" onChange={checkout.locked ? undefined : () => router.push("/(protected)/address-select")} />;
   };
 
   const renderItems = () => {
@@ -217,10 +249,18 @@ export default function OrderReviewScreen() {
         </View>
       );
     }
-    return cartData?.items.map((item) => <ReviewItemRow key={item.id} item={item} currency={cartData.currency} />) ?? null;
+    return cartData?.items.map((item) => <ReviewItemRow key={item.id} item={item} currency={cartData.currency} shortage={getShortageText(checkout.shortages, item.productId, item.quantity)} locked={checkout.locked} onAccepted={() => setError(null)} />) ?? null;
   };
 
   const renderContent = () => {
+    // Without a cart to show, the open order is all there is to say.
+    if (attempt && (cartQuery.isError || isEmptyCart)) {
+      return (
+        <View style={styles.pendingOnly}>
+          <PendingOrderNotice onReviewScreen onGiveUp={() => void handleGiveUp()} />
+        </View>
+      );
+    }
     if (cartQuery.isError) {
       return (
         <ErrorState
@@ -249,6 +289,7 @@ export default function OrderReviewScreen() {
         showsVerticalScrollIndicator={false}
         testID="review-content"
       >
+        <PendingOrderNotice onReviewScreen onGiveUp={() => void handleGiveUp()} />
         <Text style={styles.sectionTitle}>Delivery Address</Text>
         {renderAddress()}
 
@@ -263,6 +304,14 @@ export default function OrderReviewScreen() {
           total={cartData?.total ?? 0}
           currency={cartData?.currency ?? "INR"}
         />
+
+        {hasPriceChanges && cartData ? (
+          <View style={styles.invalidNotice} testID="review-price-changes">
+            <Text style={styles.invalidNoticeText}>
+              Prices in your cart have changed. Your total with the new prices is {formatMoney(cartData.currentTotal, cartData.currency)}. Please accept the new prices before placing the order.
+            </Text>
+          </View>
+        ) : null}
 
         {hasInvalidItems ? (
           <View style={styles.invalidNotice} testID="review-invalid-items">
@@ -289,17 +338,17 @@ export default function OrderReviewScreen() {
         {renderContent()}
 
         <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
-          {placeOrder.isError ? (
+          {error ? (
             <Text style={styles.error} testID="review-order-error">
-              {getOrderCreateErrorMessage(placeOrder.error)}
+              {getOrderCreateErrorMessage(error)}
             </Text>
           ) : null}
           <DharmaButton
-            title="Place Order"
+            title={attempt ? "Try Again" : "Place Order"}
             testID="place-order"
-            loading={placeOrder.isPending}
+            loading={checkout.submitting}
             disabled={!canPlaceOrder}
-            onPress={handlePlaceOrder}
+            onPress={() => void handlePlaceOrder()}
           />
         </View>
       </View>
@@ -337,6 +386,8 @@ const styles = StyleSheet.create({
   itemName: { color: colors.text, fontSize: 16, fontWeight: "800", fontFamily: "Inter" },
   itemQty: { color: colors.textMuted, fontSize: 14, marginTop: 2, fontFamily: "Inter" },
   itemTotal: { color: colors.primary, fontSize: 16, fontWeight: "800", fontFamily: "Inter", marginTop: spacing.xs },
+  itemShortage: { color: colors.error, fontSize: 14, fontWeight: "700", fontFamily: "Inter", marginTop: spacing.xs },
+  pendingOnly: { flex: 1, paddingHorizontal: spacing.md },
   summaryCard: { backgroundColor: colors.cardBackground, borderRadius: borderRadius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
   summaryRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: spacing.xs, minHeight: 44 },
   summaryLabel: { color: colors.textMuted, fontSize: 15, fontFamily: "Inter" },

@@ -1,0 +1,202 @@
+OP seed=602214 #001     0-214  ms confirm          order 5b6b3287-b559-4edc-b95c-7bca17be3859 => ok
+OP seed=602214 #002     0-150  ms adjustments      product 388c0c49-d18e-4097-8ba9-bef4900f7302 {"quantityChange":2,"reason":"found","note":"Correction"} => ok
+OP seed=602214 #003     0-405  ms checkout         customer 3 x1 order d612b181-c5d5-4736-939f-acd2d872f083 => ok
+OP seed=602214 #004     0-220  ms staff-cancel     order 64793f70-0156-48ce-a059-ca23843dfe7d => ok
+OP seed=602214 #005     0-169  ms cart-add         customer 2 product 0f1b970e-637e-4b00-b54c-6626a594fae0 quantity 1 => ok
+OP seed=602214 #006     1-89   ms cart-update      nothing to act on => skipped
+OP seed=602214 #007     1-237  ms confirm          order 5b6b3287-b559-4edc-b95c-7bca17be3859 => ok
+OP seed=602214 #008    20-156  ms receipts         product dadbbad4-7ed7-4625-bac6-047abfbcf46c {"quantity":2,"note":"Restock"} => ok
+OP seed=602214 #009    89-301  ms start-processing order 926ca98a-5a9f-477f-842b-da601729f811 => ok
+OP seed=602214 #010   150-586  ms checkout         customer 4 x1 order bc5ceb40-f19f-4691-8b34-41780795856c => ok
+OP seed=602214 #011   156-374  ms confirm          order e7cfc477-6ffa-4856-be2c-66b70004df8a => order_state_conflict
+OP seed=602214 #012   169-385  ms start-processing order 926ca98a-5a9f-477f-842b-da601729f811 => ok
+OP seed=602214 #013   214-504  ms confirm          order e7cfc477-6ffa-4856-be2c-66b70004df8a => order_state_conflict
+OP seed=602214 #014   220-278  ms cart-remove      nothing to act on => skipped
+OP seed=602214 #015   237-452  ms start-processing order 926ca98a-5a9f-477f-842b-da601729f811 => ok
+OP seed=602214 #016   278-322  ms cart-add         customer 3 product dadbbad4-7ed7-4625-bac6-047abfbcf46c quantity 3 => cart_concurrent
+OP seed=602214 #017   301-356  ms cart-update      nothing to act on => skipped
+OP seed=602214 #018   322-459  ms cart-add         customer 2 product 6c998340-d972-4522-89f8-7822ebee9751 quantity 3 => ok
+OP seed=602214 #019   356-512  ms adjustments      product 0f1b970e-637e-4b00-b54c-6626a594fae0 {"quantityChange":-2,"reason":"lost","note":"Correction"} => ok
+OP seed=602214 #020   374-533  ms write-offs       product 78565950-0d77-40e8-8b38-f525c9beb78d {"type":"damage","quantity":2,"reason":"broken","note":"Broken"} => ok
+OP seed=602214 #021   385-721  ms checkout         customer 2 x1 order ff8ad6fc-0eb0-4e12-8c06-66756e5de384 => ok
+OP seed=602214 #022   405-706  ms ready            order 288eba36-2157-46fa-b9d4-1d8dd7bfdef1 => ok
+OP seed=602214 #023   452-644  ms receipts         product dadbbad4-7ed7-4625-bac6-047abfbcf46c {"quantity":3,"note":"Restock"} => ok
+OP seed=602214 #024   459-761  ms confirm          order 926ca98a-5a9f-477f-842b-da601729f811 => order_state_conflict
+OP seed=602214 #025   504-698  ms cart-add         customer 4 product 78565950-0d77-40e8-8b38-f525c9beb78d quantity 2 => ok
+OP seed=602214 #026   512-727  ms cart-add         customer 5 product 87182e56-dc7c-4cf8-826d-cd0e4df91176 quantity 1 => ok
+OP seed=602214 #027   533-718  ms cart-add         customer 7 product 87182e56-dc7c-4cf8-826d-cd0e4df91176 quantity 2 => ok
+OP seed=602214 #028   586-825  ms confirm          order d612b181-c5d5-4736-939f-acd2d872f083 => ok
+OP seed=602214 #029   644-857  ms checkout         customer 7 x2 order fa5ead65-4160-4de7-a32f-866718030f5f => ok
+OP seed=602214 #030   698-889  ms start-processing order 5b6b3287-b559-4edc-b95c-7bca17be3859 => ok
+OP seed=602214 #031   706-896  ms confirm          order d612b181-c5d5-4736-939f-acd2d872f083 => ok
+OP seed=602214 #032   718-993  ms dispatch         order b08b952f-38bf-4142-90e6-e13c9ba6e8fc => ok
+OP seed=602214 #033   721-847  ms cart-add         customer 0 product 6c998340-d972-4522-89f8-7822ebee9751 quantity 3 => ok
+OP seed=602214 #034   727-824  ms checkout         customer 7 x2 => cart_concurrent
+OP seed=602214 #035   761-813  ms cart-remove      nothing to act on => skipped
+OP seed=602214 #036   813-1012 ms checkout         customer 5 x1 order fdd37773-78f7-4ae5-8b49-517d2f57346e => ok
+OP seed=602214 #037   824-870  ms cart-remove      nothing to act on => skipped
+OP seed=602214 #038   825-1021 ms checkout         customer 0 x1 order 81612d78-cb0e-400a-8711-78799f9a381b => ok
+OP seed=602214 #039   847-1033 ms start-processing order 5b6b3287-b559-4edc-b95c-7bca17be3859 => ok
+OP seed=602214 #040   857-1092 ms confirm          order fa5ead65-4160-4de7-a32f-866718030f5f => ok
+OP seed=602214 #041   870-1086 ms confirm          order 288eba36-2157-46fa-b9d4-1d8dd7bfdef1 => order_state_conflict
+OP seed=602214 #042   889-925  ms cart-add         customer 5 product 87182e56-dc7c-4cf8-826d-cd0e4df91176 quantity 3 => cart_concurrent
+OP seed=602214 #043   896-1106 ms checkout         customer 4 x2 order 56424d92-504a-4636-b63e-9e9b665a39c9 => ok
+OP seed=602214 #044   925-1134 ms ready            order 5b6b3287-b559-4edc-b95c-7bca17be3859 => ok
+OP seed=602214 #045   993-1261 ms start-processing order d612b181-c5d5-4736-939f-acd2d872f083 => ok
+OP seed=602214 #046  1012-1147 ms cart-add         customer 7 product 388c0c49-d18e-4097-8ba9-bef4900f7302 quantity 2 => ok
+OP seed=602214 #047  1021-1147 ms adjustments      product 6c998340-d972-4522-89f8-7822ebee9751 {"quantityChange":3,"reason":"found","note":"Correction"} => ok
+OP seed=602214 #048  1033-1360 ms dispatch         order be5dfb62-7f1b-45cd-9dab-0a4cd4b40cde => ok
+OP seed=602214 #049  1086-1320 ms checkout         customer 4 x1 => cart_concurrent
+OP seed=602214 #050  1092-1325 ms start-processing order 81612d78-cb0e-400a-8711-78799f9a381b => order_state_conflict
+OP seed=602214 #051  1106-1255 ms checkout         customer 4 x1 => cart_concurrent
+OP seed=602214 #052  1134-1378 ms ready            order 926ca98a-5a9f-477f-842b-da601729f811 => ok
+OP seed=602214 #053  1147-1272 ms write-offs       product 6c998340-d972-4522-89f8-7822ebee9751 {"type":"damage","quantity":3,"reason":"broken","note":"Broken"} => ok
+OP seed=602214 #054  1147-1459 ms checkout         customer 3 x1 order c08f10b7-cdfe-413a-bbd3-e73828de1e27 => ok
+OP seed=602214 #055  1255-1416 ms confirm          order ff8ad6fc-0eb0-4e12-8c06-66756e5de384 => ok
+OP seed=602214 #056  1261-1385 ms cart-add         customer 4 product 6c998340-d972-4522-89f8-7822ebee9751 quantity 3 => ok
+OP seed=602214 #057  1272-1391 ms cart-add         customer 0 product 0f1b970e-637e-4b00-b54c-6626a594fae0 quantity 2 => ok
+OP seed=602214 #058  1320-1427 ms cart-add         customer 1 product 388c0c49-d18e-4097-8ba9-bef4900f7302 quantity 2 => ok
+OP seed=602214 #059  1325-1412 ms receipts         product 0f1b970e-637e-4b00-b54c-6626a594fae0 {"quantity":3,"note":"Restock"} => ok
+OP seed=602214 #060  1360-1481 ms cart-add         customer 0 product 0f1b970e-637e-4b00-b54c-6626a594fae0 quantity 2 => ok
+OP seed=602214 #061  1379-1509 ms cart-remove      customer 3 line da296fc6-4216-4cd0-a926-7fed9429d4fd => cart_item_not_found
+OP seed=602214 #062  1385-1488 ms adjustments      product 78565950-0d77-40e8-8b38-f525c9beb78d {"quantityChange":2,"reason":"found","note":"Correction"} => ok
+OP seed=602214 #063  1391-1624 ms confirm          order 56424d92-504a-4636-b63e-9e9b665a39c9 => ok
+OP seed=602214 #064  1412-1697 ms dispatch         order 926ca98a-5a9f-477f-842b-da601729f811 => ok
+OP seed=602214 #065  1416-1534 ms cart-add         customer 1 product dadbbad4-7ed7-4625-bac6-047abfbcf46c quantity 2 => ok
+OP seed=602214 #066  1427-1635 ms checkout         customer 4 x1 order 36b9f0d9-4eaf-4bab-bdcd-036007d33b68 => ok
+OP seed=602214 #067  1459-1496 ms cart-add         customer 1 product 87182e56-dc7c-4cf8-826d-cd0e4df91176 quantity 3 => cart_concurrent
+OP seed=602214 #068  1481-1689 ms ready            order d612b181-c5d5-4736-939f-acd2d872f083 => ok
+OP seed=602214 #069  1488-1608 ms receipts         product dadbbad4-7ed7-4625-bac6-047abfbcf46c {"quantity":2,"note":"Restock"} => ok
+OP seed=602214 #070  1496-1727 ms expire           closed 2, skipped 0 => ok
+OP seed=602214 #071  1510-1808 ms dispatch         order e7cfc477-6ffa-4856-be2c-66b70004df8a => ok
+OP seed=602214 #072  1534-1718 ms stock-count      product 0f1b970e-637e-4b00-b54c-6626a594fae0 {"countedQuantity":14,"note":"Shelf count"} => ok
+OP seed=602214 #073  1608-1896 ms dispatch         order e7cfc477-6ffa-4856-be2c-66b70004df8a => order_state_conflict
+OP seed=602214 #074  1624-2010 ms checkout         customer 4 x2 order 3642df55-c7fd-4815-a457-4c13cdeb528f => ok
+OP seed=602214 #075  1635-1888 ms start-processing order 56424d92-504a-4636-b63e-9e9b665a39c9 => ok
+OP seed=602214 #076  1689-1835 ms write-offs       product 6c998340-d972-4522-89f8-7822ebee9751 {"type":"damage","quantity":1,"reason":"broken","note":"Broken"} => ok
+OP seed=602214 #077  1698-1991 ms ready            order 36b9f0d9-4eaf-4bab-bdcd-036007d33b68 => version_mismatch
+OP seed=602214 #078  1718-1961 ms confirm          order c08f10b7-cdfe-413a-bbd3-e73828de1e27 => ok
+OP seed=602214 #079  1727-1912 ms customer-cancel  order 36b9f0d9-4eaf-4bab-bdcd-036007d33b68 => ok
+OP seed=602214 #080  1808-1935 ms write-offs       product dadbbad4-7ed7-4625-bac6-047abfbcf46c {"type":"damage","quantity":2,"reason":"broken","note":"Broken"} => ok
+OP seed=602214 #081  1835-1957 ms cart-add         customer 7 product 388c0c49-d18e-4097-8ba9-bef4900f7302 quantity 3 => ok
+OP seed=602214 #082  1888-2125 ms staff-cancel     order ff8ad6fc-0eb0-4e12-8c06-66756e5de384 => ok
+OP seed=602214 #083  1896-2214 ms checkout         customer 6 x1 order 1c6767c3-1f92-4a84-80eb-4ed5a747c266 => ok
+OP seed=602214 #084  1912-2051 ms cart-add         customer 7 product 388c0c49-d18e-4097-8ba9-bef4900f7302 quantity 3 => ok
+OP seed=602214 #085  1935-2072 ms receipts         product 78565950-0d77-40e8-8b38-f525c9beb78d {"quantity":1,"note":"Restock"} => ok
+OP seed=602214 #086  1957-2093 ms checkout         customer 2 x1 => cart_concurrent
+OP seed=602214 #087  1961-2016 ms cart-add         customer 6 product 78565950-0d77-40e8-8b38-f525c9beb78d quantity 1 => cart_concurrent
+OP seed=602214 #088  1991-2108 ms cart-add         customer 2 product 6c998340-d972-4522-89f8-7822ebee9751 quantity 1 => ok
+OP seed=602214 #089  2010-2131 ms cart-add         customer 7 product 388c0c49-d18e-4097-8ba9-bef4900f7302 quantity 1 => ok
+OP seed=602214 #090  2016-2179 ms cart-remove      customer 0 line cfa22b98-c0e1-4150-a9fc-3ba9748ce96f => ok
+OP seed=602214 #091  2051-2090 ms cart-remove      nothing to act on => skipped
+OP seed=602214 #092  2072-2249 ms start-processing order c08f10b7-cdfe-413a-bbd3-e73828de1e27 => ok
+OP seed=602214 #093  2090-2174 ms checkout         customer 6 x1 => cart_concurrent
+OP seed=602214 #094  2093-2205 ms receipts         product 388c0c49-d18e-4097-8ba9-bef4900f7302 {"quantity":2,"note":"Restock"} => ok
+OP seed=602214 #095  2108-2252 ms cart-remove      customer 2 line b196a187-c9d9-48b6-8997-df78f180b489 => ok
+OP seed=602214 #096  2125-2302 ms checkout         customer 3 x1 => cart_concurrent
+OP seed=602214 #097  2131-2313 ms ready            order 56424d92-504a-4636-b63e-9e9b665a39c9 => ok
+OP seed=602214 #098  2174-2211 ms cart-add         customer 3 product 87182e56-dc7c-4cf8-826d-cd0e4df91176 quantity 2 => cart_concurrent
+OP seed=602214 #099  2179-2308 ms receipts         product 6c998340-d972-4522-89f8-7822ebee9751 {"quantity":1,"note":"Restock"} => ok
+OP seed=602214 #100  2205-2325 ms cart-add         customer 4 product 6c998340-d972-4522-89f8-7822ebee9751 quantity 1 => ok
+OP seed=602214 #101  2211-2317 ms receipts         product 388c0c49-d18e-4097-8ba9-bef4900f7302 {"quantity":1,"note":"Restock"} => ok
+OP seed=602214 #102  2214-2423 ms checkout         customer 3 x1 order 3bb8d9ab-e006-4274-a265-b3892ff058cf => ok
+OP seed=602214 #103  2249-2445 ms start-processing order fa5ead65-4160-4de7-a32f-866718030f5f => ok
+OP seed=602214 #104  2252-2360 ms cart-add         customer 5 product 87182e56-dc7c-4cf8-826d-cd0e4df91176 quantity 1 => ok
+OP seed=602214 #105  2302-2432 ms cart-add         customer 1 product 87182e56-dc7c-4cf8-826d-cd0e4df91176 quantity 3 => ok
+OP seed=602214 #106  2308-2397 ms checkout         customer 3 x2 => cart_concurrent
+OP seed=602214 #107  2313-2520 ms ready            order c08f10b7-cdfe-413a-bbd3-e73828de1e27 => ok
+OP seed=602214 #108  2317-2655 ms dispatch         order e61e3614-6447-4581-b8bf-6266b6bf32ea => ok
+OP seed=602214 #109  2326-2564 ms confirm          order fdd37773-78f7-4ae5-8b49-517d2f57346e => ok
+OP seed=602214 #110  2360-2724 ms dispatch         order 56424d92-504a-4636-b63e-9e9b665a39c9 => ok
+OP seed=602214 #111  2397-2520 ms adjustments      product 87182e56-dc7c-4cf8-826d-cd0e4df91176 {"quantityChange":2,"reason":"found","note":"Correction"} => ok
+OP seed=602214 #112  2423-2690 ms confirm          order b08b952f-38bf-4142-90e6-e13c9ba6e8fc => order_state_conflict
+OP seed=602214 #113  2432-2690 ms confirm          order bc5ceb40-f19f-4691-8b34-41780795856c => ok
+OP seed=602214 #114  2445-2584 ms adjustments      product 388c0c49-d18e-4097-8ba9-bef4900f7302 {"quantityChange":-1,"reason":"lost","note":"Correction"} => ok
+OP seed=602214 #115  2520-2914 ms checkout         customer 3 x1 order 180d6a97-028c-4e33-b94f-4134cb885e7a => ok
+OP seed=602214 #116  2520-2946 ms checkout         customer 2 x1 order 8e6f1191-8bbd-41a5-a0db-656a1b272095 => ok
+OP seed=602214 #117  2564-2807 ms ready            order fa5ead65-4160-4de7-a32f-866718030f5f => ok
+OP seed=602214 #118  2584-2891 ms dispatch         order d612b181-c5d5-4736-939f-acd2d872f083 => ok
+OP seed=602214 #119  2655-2861 ms checkout         customer 4 x1 order 3bada167-af3d-466e-8ca1-3ee8bf8db7b1 => ok
+OP seed=602214 #120  2690-2737 ms cart-remove      nothing to act on => skipped
+OP seed=602214 #121  2690-2776 ms cart-update      customer 3 line b600a208-e54e-41e5-a02b-e4bdd29df5b4 => cart_concurrent
+OP seed=602214 #122  2724-2947 ms ready            order fa5ead65-4160-4de7-a32f-866718030f5f => ok
+OP seed=602214 #123  2737-2854 ms cart-add         customer 6 product 78565950-0d77-40e8-8b38-f525c9beb78d quantity 3 => ok
+OP seed=602214 #124  2776-3106 ms dispatch         order 288eba36-2157-46fa-b9d4-1d8dd7bfdef1 => ok
+OP seed=602214 #125  2807-3028 ms start-processing order ff8ad6fc-0eb0-4e12-8c06-66756e5de384 => order_state_conflict
+OP seed=602214 #126  2854-3000 ms cart-add         customer 1 product dadbbad4-7ed7-4625-bac6-047abfbcf46c quantity 1 => ok
+OP seed=602214 #127  2861-3191 ms dispatch         order fa5ead65-4160-4de7-a32f-866718030f5f => ok
+OP seed=602214 #128  2891-3167 ms start-processing order bc5ceb40-f19f-4691-8b34-41780795856c => ok
+OP seed=602214 #129  2914-3153 ms confirm          order 3bada167-af3d-466e-8ca1-3ee8bf8db7b1 => ok
+OP seed=602214 #130  2946-2994 ms cart-remove      nothing to act on => skipped
+OP seed=602214 #131  2947-3336 ms checkout         customer 4 x1 order fd0e7c1d-8943-4f96-a423-23ced4d4b6f3 => ok
+OP seed=602214 #132  2994-3163 ms receipts         product dadbbad4-7ed7-4625-bac6-047abfbcf46c {"quantity":2,"note":"Restock"} => ok
+OP seed=602214 #133  3000-3346 ms dispatch         order 5b6b3287-b559-4edc-b95c-7bca17be3859 => ok
+OP seed=602214 #134  3028-3151 ms write-offs       product 388c0c49-d18e-4097-8ba9-bef4900f7302 {"type":"damage","quantity":1,"reason":"broken","note":"Broken"} => ok
+OP seed=602214 #135  3106-3190 ms cart-update      customer 4 line 8d6c1145-65b4-44ea-a3a3-17682ac13de1 => cart_concurrent
+OP seed=602214 #136  3151-3202 ms cart-add         customer 4 product 0f1b970e-637e-4b00-b54c-6626a594fae0 quantity 2 => cart_concurrent
+OP seed=602214 #137  3153-3191 ms cart-add         customer 4 product 6c998340-d972-4522-89f8-7822ebee9751 quantity 2 => cart_concurrent
+OP seed=602214 #138  3163-3460 ms staff-cancel     order bc5ceb40-f19f-4691-8b34-41780795856c => ok
+OP seed=602214 #139  3167-3341 ms cart-add         customer 1 product dadbbad4-7ed7-4625-bac6-047abfbcf46c quantity 1 => ok
+OP seed=602214 #140  3190-3256 ms cart-remove      nothing to act on => skipped
+OP seed=602214 #141  3191-3358 ms adjustments      product 78565950-0d77-40e8-8b38-f525c9beb78d {"quantityChange":1,"reason":"found","note":"Correction"} => ok
+OP seed=602214 #142  3191-3266 ms cart-remove      nothing to act on => skipped
+OP seed=602214 #143  3202-3390 ms receipts         product 78565950-0d77-40e8-8b38-f525c9beb78d {"quantity":3,"note":"Restock"} => ok
+OP seed=602214 #144  3256-3510 ms checkout         customer 5 x1 order fca7b1a6-977d-4989-8f41-3ecdc10816ec => ok
+OP seed=602214 #145  3266-3484 ms cart-remove      customer 7 line b69fa358-839c-48d4-a00c-ec8a82ca27c4 => ok
+OP seed=602214 #146  3336-3471 ms cart-add         customer 6 product 78565950-0d77-40e8-8b38-f525c9beb78d quantity 3 => ok
+OP seed=602214 #147  3341-3395 ms cart-remove      nothing to act on => skipped
+OP seed=602214 #148  3346-3595 ms confirm          order fd0e7c1d-8943-4f96-a423-23ced4d4b6f3 => ok
+OP seed=602214 #149  3359-3583 ms confirm          order 8e6f1191-8bbd-41a5-a0db-656a1b272095 => ok
+OP seed=602214 #150  3390-3533 ms cart-add         customer 2 product 78565950-0d77-40e8-8b38-f525c9beb78d quantity 2 => ok
+OP seed=602214 #151  3395-3471 ms checkout         customer 7 x1 => cart_concurrent
+OP seed=602214 #152  3460-3728 ms staff-cancel     order c08f10b7-cdfe-413a-bbd3-e73828de1e27 => ok
+OP seed=602214 #153  3471-3703 ms customer-cancel  order 3642df55-c7fd-4815-a457-4c13cdeb528f => ok
+OP seed=602214 #154  3471-3878 ms checkout         customer 3 x1 order 2f69ee12-404a-462c-9c95-509c5fb0cb91 => ok
+OP seed=602214 #155  3484-3741 ms checkout         customer 2 x1 order 22f5efe8-9ec1-4d2d-8436-06467633bc27 => ok
+OP seed=602214 #156  3510-3668 ms cart-clear       customer 6 => ok
+OP seed=602214 #157  3533-3671 ms cart-add         customer 4 product 0f1b970e-637e-4b00-b54c-6626a594fae0 quantity 1 => ok
+OP seed=602214 #158  3583-3703 ms receipts         product 388c0c49-d18e-4097-8ba9-bef4900f7302 {"quantity":1,"note":"Restock"} => ok
+OP seed=602214 #159  3595-3819 ms confirm          order fca7b1a6-977d-4989-8f41-3ecdc10816ec => ok
+OP seed=602214 #160  3668-3939 ms ready            order fd0e7c1d-8943-4f96-a423-23ced4d4b6f3 => order_state_conflict
+OP seed=602214 #161  3671-3724 ms cart-add         customer 2 product 78565950-0d77-40e8-8b38-f525c9beb78d quantity 3 => cart_concurrent
+OP seed=602214 #162  3703-3854 ms cart-add         customer 1 product 87182e56-dc7c-4cf8-826d-cd0e4df91176 quantity 1 => ok
+OP seed=602214 #163  3703-3978 ms dispatch         order 288eba36-2157-46fa-b9d4-1d8dd7bfdef1 => order_state_conflict
+OP seed=602214 #164  3724-3989 ms dispatch         order be5dfb62-7f1b-45cd-9dab-0a4cd4b40cde => order_state_conflict
+OP seed=602214 #165  3728-3859 ms write-offs       product 388c0c49-d18e-4097-8ba9-bef4900f7302 {"type":"damage","quantity":1,"reason":"broken","note":"Broken"} => ok
+OP seed=602214 #166  3741-3890 ms cart-add         customer 4 product 0f1b970e-637e-4b00-b54c-6626a594fae0 quantity 1 => ok
+OP seed=602214 #167  3819-3967 ms cart-add         customer 1 product 388c0c49-d18e-4097-8ba9-bef4900f7302 quantity 1 => ok
+OP seed=602214 #168  3854-4128 ms dispatch         order bc5ceb40-f19f-4691-8b34-41780795856c => order_state_conflict
+OP seed=602214 #169  3859-3905 ms cart-add         customer 1 product dadbbad4-7ed7-4625-bac6-047abfbcf46c quantity 1 => cart_concurrent
+OP seed=602214 #170  3878-4153 ms ready            order 180d6a97-028c-4e33-b94f-4134cb885e7a => order_state_conflict
+OP seed=602214 #171  3890-4173 ms dispatch         order e7cfc477-6ffa-4856-be2c-66b70004df8a => order_state_conflict
+OP seed=602214 #172  3905-4085 ms customer-cancel  order 3bb8d9ab-e006-4274-a265-b3892ff058cf => ok
+OP seed=602214 #173  3939-4173 ms checkout         customer 4 x1 order dd2df225-3588-486e-b226-1d4839615858 => ok
+OP seed=602214 #174  3967-4209 ms staff-cancel     order 8e6f1191-8bbd-41a5-a0db-656a1b272095 => ok
+OP seed=602214 #175  3978-4102 ms cart-add         customer 5 product dadbbad4-7ed7-4625-bac6-047abfbcf46c quantity 2 => ok
+OP seed=602214 #176  3989-4129 ms cart-add         customer 2 product 0f1b970e-637e-4b00-b54c-6626a594fae0 quantity 3 => ok
+OP seed=602214 #177  4085-4285 ms confirm          order 1c6767c3-1f92-4a84-80eb-4ed5a747c266 => ok
+OP seed=602214 #178  4102-4250 ms cart-add         customer 2 product 0f1b970e-637e-4b00-b54c-6626a594fae0 quantity 2 => ok
+OP seed=602214 #179  4128-4322 ms checkout         customer 5 x1 order 44d4ca22-7a05-4b53-b6b0-e35ba87faa0d => ok
+OP seed=602214 #180  4129-4169 ms cart-remove      nothing to act on => skipped
+OP seed=602214 #181  4153-4268 ms receipts         product 78565950-0d77-40e8-8b38-f525c9beb78d {"quantity":2,"note":"Restock"} => ok
+OP seed=602214 #182  4169-4297 ms receipts         product 78565950-0d77-40e8-8b38-f525c9beb78d {"quantity":1,"note":"Restock"} => ok
+OP seed=602214 #183  4173-4452 ms checkout         customer 1 x1 order d7edde0c-4d56-4d9d-a0eb-dd7c1e4a8629 => ok
+OP seed=602214 #184  4173-4393 ms confirm          order 180d6a97-028c-4e33-b94f-4134cb885e7a => ok
+OP seed=602214 #185  4209-4448 ms staff-cancel     order fd0e7c1d-8943-4f96-a423-23ced4d4b6f3 => ok
+OP seed=602214 #186  4250-4470 ms ready            order fa5ead65-4160-4de7-a32f-866718030f5f => order_state_conflict
+OP seed=602214 #187  4268-4404 ms receipts         product 87182e56-dc7c-4cf8-826d-cd0e4df91176 {"quantity":3,"note":"Restock"} => ok
+OP seed=602214 #188  4285-4341 ms cart-remove      nothing to act on => skipped
+OP seed=602214 #189  4297-4530 ms staff-cancel     order 1c6767c3-1f92-4a84-80eb-4ed5a747c266 => ok
+OP seed=602214 #190  4322-4614 ms start-processing order 1c6767c3-1f92-4a84-80eb-4ed5a747c266 => version_mismatch
+OP seed=602214 #191  4341-4577 ms dispatch         order 56424d92-504a-4636-b63e-9e9b665a39c9 => order_state_conflict
+OP seed=602214 #192  4394-4622 ms start-processing order fca7b1a6-977d-4989-8f41-3ecdc10816ec => ok
+OP seed=602214 #193  4404-4533 ms cart-add         customer 6 product 78565950-0d77-40e8-8b38-f525c9beb78d quantity 2 => ok
+OP seed=602214 #194  4448-4654 ms checkout         customer 2 x1 order b6ff0a23-d050-4462-9799-c1ec4f8b5191 => ok
+OP seed=602214 #195  4452-4663 ms confirm          order 2f69ee12-404a-462c-9c95-509c5fb0cb91 => ok
+OP seed=602214 #196  4470-4603 ms cart-add         customer 4 product 78565950-0d77-40e8-8b38-f525c9beb78d quantity 1 => ok
+OP seed=602214 #197  4531-4811 ms checkout         customer 5 x1 order 7f3d7d99-372f-4630-b73a-300081200ec9 => ok
+OP seed=602214 #198  4533-4803 ms checkout         customer 1 x2 order 953ec1d7-ed74-410c-a288-dc01e5bb33dd => ok
+OP seed=602214 #199  4577-4820 ms checkout         customer 0 x1 order bb124a94-64ca-48ed-a03d-6138c7e33dfb => ok
+OP seed=602214 #200  4603-4771 ms start-processing order fdd37773-78f7-4ae5-8b49-517d2f57346e => ok
+RUN seed=602214: 200 actions in 4820 ms, 34 orders with the first 8; adjustments: ok 7; cart-add: cart_concurrent 9, ok 33; cart-clear: ok 1; cart-remove: cart_item_not_found 1, ok 3, skipped 11; cart-update: cart_concurrent 2, skipped 2; checkout: cart_concurrent 8, ok 26; confirm: ok 17, order_state_conflict 5; customer-cancel: ok 3; dispatch: ok 10, order_state_conflict 6; expire: ok 1; ready: ok 8, order_state_conflict 3, version_mismatch 1; receipts: ok 14; staff-cancel: ok 7; start-processing: ok 12, order_state_conflict 2, version_mismatch 1; stock-count: ok 1; write-offs: ok 6
+Reconciliation of dharma_it_admin_5678362d63ed4c44b7fa542afbb7d75f: 13 checks, 0 difference(s).

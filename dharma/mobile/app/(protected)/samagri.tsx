@@ -15,8 +15,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { addCartItem, Cart, getCart, removeCartItem, updateCartItem } from "../../src/api/cart";
 import { getCategories, getProducts, Product } from "../../src/api/catalog";
-import { getErrorMessage } from "../../src/api/errors";
+import { getCartChangeErrorMessage, isCartOutdated } from "../../src/features/cart/cartErrors";
 import { borderRadius, colors, DharmaSearchBar, shadows, spacing } from "../../src/design-system";
+import { useCheckout } from "../../src/features/orders/checkoutStore";
+import { PendingOrderNotice } from "../../src/features/orders/PendingOrderNotice";
 import { getLocalProductImage } from "../../src/features/samagri/productImages";
 import { resolveRemoteProductImageUri } from "../../src/features/samagri/remoteProductImage";
 
@@ -65,12 +67,13 @@ function ProductCard({ product, index, quantity, onAdd, onChangeQuantity, disabl
 export default function SamagriScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const { locked } = useCheckout();
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState<string>();
   const categories = useQuery({ queryKey: ["product-categories"], queryFn: getCategories });
   const products = useQuery({ queryKey: ["products", categoryId, search], queryFn: () => getProducts({ categoryId, search: search.trim() || undefined }) });
   const cart = useQuery({ queryKey: ["cart"], queryFn: getCart });
-  const cartMutation = useMutation({ mutationFn: ({ productId, itemId, quantity }: { productId: string; itemId?: string; quantity: number }) => quantity <= 0 ? removeCartItem(itemId!) : itemId ? updateCartItem(itemId, quantity) : addCartItem(productId, quantity), onSuccess: (data: Cart) => queryClient.setQueryData(["cart"], data) });
+  const cartMutation = useMutation({ mutationFn: ({ productId, itemId, quantity }: { productId: string; itemId?: string; quantity: number }) => quantity <= 0 ? removeCartItem(itemId!) : itemId ? updateCartItem(itemId, quantity) : addCartItem(productId, quantity), onSuccess: (data: Cart) => queryClient.setQueryData(["cart"], data), onError: (error) => { if (isCartOutdated(error)) void queryClient.invalidateQueries({ queryKey: ["cart"] }); } });
   const itemCount = cart.data?.itemCount ?? 0;
   const cartTotal = cart.data?.total ?? 0;
   const listBottomPadding = itemCount > 0 ? CART_BAR_HEIGHT + insets.bottom + spacing.lg : spacing.lg;
@@ -84,6 +87,7 @@ export default function SamagriScreen() {
           <Text style={styles.title}>Pooja Samagri</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={`Cart, ${itemCount} items`} onPress={() => router.push("/(protected)/cart")} hitSlop={8} style={styles.cartButton}><Text style={styles.cartIcon}>🛒</Text>{itemCount > 0 ? <View style={styles.cartBadge}><Text style={styles.cartBadgeText}>{itemCount}</Text></View> : null}</Pressable>
         </View>
+        <PendingOrderNotice />
         <DharmaSearchBar value={search} onChangeText={setSearch} placeholder="Search items..." onMicPress={() => {}} style={styles.search} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.categoryScroll}>
           {categoryItems.map((category) => <Pressable key={category.id} onPress={() => setCategoryId(categoryId === category.id ? undefined : category.id)} style={[styles.chip, categoryId === category.id && styles.chipActive]}><Text style={[styles.chipText, categoryId === category.id && styles.chipTextActive]}>{category.name}</Text></Pressable>)}
@@ -92,12 +96,12 @@ export default function SamagriScreen() {
         {products.isLoading ? <View style={styles.state}><ActivityIndicator color={colors.primary} /></View> : products.isError ? <View style={styles.state}><Text style={styles.stateText}>Products could not be loaded.</Text><Pressable onPress={() => products.refetch()}><Text style={styles.retry}>Retry</Text></Pressable></View> : <FlatList
           data={products.data?.items ?? []}
           keyExtractor={(product) => product.id}
-          renderItem={({ item, index }) => { const cartItem = cart.data?.items.find((entry) => entry.productId === item.id); const quantity = cartItem?.quantity ?? 0; return <ProductCard product={item} index={index} quantity={quantity} disabled={cartMutation.isPending} onAdd={() => cartMutation.mutate({ productId: item.id, quantity: 1 })} onChangeQuantity={(change) => cartItem && cartMutation.mutate({ productId: item.id, itemId: cartItem.id, quantity: quantity + change })} />; }}
+          renderItem={({ item, index }) => { const cartItem = cart.data?.items.find((entry) => entry.productId === item.id); const quantity = cartItem?.quantity ?? 0; return <ProductCard product={item} index={index} quantity={quantity} disabled={cartMutation.isPending || locked} onAdd={() => cartMutation.mutate({ productId: item.id, quantity: 1 })} onChangeQuantity={(change) => cartItem && cartMutation.mutate({ productId: item.id, itemId: cartItem.id, quantity: quantity + change })} />; }}
           contentContainerStyle={[styles.list, { paddingBottom: listBottomPadding }]}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={<View style={styles.state}><Text style={styles.stateText}>No products match your search.</Text></View>}
         />}
-        {cartMutation.isError ? <Text style={styles.cartError}>{getErrorMessage(cartMutation.error, "Unable to update your cart.")}</Text> : null}
+        {cartMutation.isError ? <Text style={styles.cartError}>{getCartChangeErrorMessage(cartMutation.error)}</Text> : null}
         {itemCount > 0 ? <View style={[styles.cartBar, { bottom: Math.max(insets.bottom, spacing.sm) }]}><Text style={styles.cartBarIcon}>🛒</Text><Text style={styles.cartSummary}>{itemCount} {itemCount === 1 ? "Item" : "Items"}  •  \u20B9{cartTotal.toLocaleString("en-IN")}</Text><Pressable accessibilityRole="button" accessibilityLabel="View cart" onPress={() => router.push("/(protected)/cart")} style={styles.viewCart}><Text style={styles.viewCartText}>View Cart  →</Text></Pressable></View> : null}
       </View>
     </SafeAreaView>

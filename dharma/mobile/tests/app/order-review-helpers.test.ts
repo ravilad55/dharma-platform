@@ -93,6 +93,20 @@ describe("getOrderCreateErrorMessage", () => {
     expect(getOrderCreateErrorMessage(error)).toBe("We couldn't place your order. Please check the network and try again.");
   });
 
+  it.each([
+    ["cart_empty", 409, "Your cart is empty. If you have just placed an order, you will find it under Orders."],
+    ["insufficient_stock", 409, "Some products are not available in the quantity you want. Please change your cart."],
+    ["inventory_not_configured", 409, "Some products cannot be ordered at the moment. Please remove them from your cart."],
+    ["product_unavailable", 409, "A product in your cart is no longer available. Please review your cart."],
+    ["cart_price_changed", 409, "A price in your cart has changed. Please review your cart."],
+    ["order_busy", 409, "We couldn't place your order right now. Please try again in a moment."],
+    ["order_outcome_unknown", 503, "We couldn't confirm your order. Please try again."],
+    ["order_validation", 422, "This delivery address is incomplete. Please choose another address."],
+    ["a_code_of_a_later_server", 409, "Your cart has changed. Please review your cart again."],
+  ])("explains %s", (code, status, text) => {
+    expect(getOrderCreateErrorMessage(axiosError(status, { response: { status, data: { code, title: "Generic title" } } }))).toBe(text);
+  });
+
   it("does not show the raw client message for a 5xx without a body", () => {
     const error = axiosError(500, { message: "Request failed with status code 500", response: { status: 500 } });
     expect(getOrderCreateErrorMessage(error)).toBe("We couldn't place your order. Please check the network and try again.");

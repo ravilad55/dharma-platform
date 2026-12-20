@@ -1,0 +1,33 @@
+=== Passed: Dharma.Admin.Api.Tests.InventoryReconciliationScriptTests.EveryCheck_FindsItsOwnKindOfDamage_AndNothingInSoundData
+Reconciliation of dharma_it_admin_ac66e97b6d41444c89d375dac10ea08f: 13 checks, 0 difference(s).
+UPDATE `inventory_items` SET `ReservedQuantity` = `OnHandQuantity` + 1 WHERE `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 01, 02, 04
+UPDATE `inventory_items` SET `OnHandQuantity` = `OnHandQuantity` + 1 WHERE `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 02
+UPDATE `inventory_movements` SET `OnHandBefore` = `OnHandBefore` + 1, `OnHandAfter` = `OnHandAfter` + 1 WHERE `OrderId` = '0b697f60-c65f-4682-8af2-6e1e8071dd66' AND `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 03
+UPDATE `inventory_items` SET `ReservedQuantity` = `ReservedQuantity` - 1 WHERE `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 02, 04
+UPDATE `order_items` SET `Quantity` = `Quantity` + 1 WHERE `OrderId` = '0b697f60-c65f-4682-8af2-6e1e8071dd66' AND `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 05
+DELETE FROM `orders` WHERE `Id` = '0b697f60-c65f-4682-8af2-6e1e8071dd66'
+    found by: 05, 09, 12
+DELETE FROM `inventory_movements` WHERE `OrderId` = '0b697f60-c65f-4682-8af2-6e1e8071dd66' AND `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 02, 06
+DELETE FROM `inventory_reservations` WHERE `OrderId` = '0b697f60-c65f-4682-8af2-6e1e8071dd66' AND `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 04, 07, 09
+UPDATE `orders` SET `Status` = 7 WHERE `Id` = '0b697f60-c65f-4682-8af2-6e1e8071dd66'
+    found by: 08, 11
+UPDATE `inventory_movements` SET `ShopId` = 'ee84ff25-6d72-4ba1-993f-2464203bc508' WHERE `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 09
+UPDATE `inventory_stock_counts` SET `CountedQuantity` = `CountedQuantity` + 1 WHERE `ProductId` = 'fc9e330a-666a-4ca1-bbb5-15b52e271bd4'
+    found by: 10
+UPDATE `inventory_stock_counts` SET `MovementId` = NULL WHERE `ProductId` = '3e1d4fb3-bfe9-44c4-b174-f5f303e1323d'
+    found by: 10
+DELETE FROM `order_status_history` WHERE `OrderId` = '0b697f60-c65f-4682-8af2-6e1e8071dd66' AND `ToStatus` = 2
+    found by: 11
+DELETE FROM `order_idempotency_records` WHERE `OrderId` = '0b697f60-c65f-4682-8af2-6e1e8071dd66'
+    found by: 12
+DELETE FROM `admin_audit_events`
+    found by: 13
+Reconciliation of dharma_it_admin_ac66e97b6d41444c89d375dac10ea08f: 13 checks, 0 difference(s).

@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IAvailabilityQueryService, EfAvailabilityQueryService>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<ICartStore, EfCartStore>();
+        services.AddScoped<ICartChangeStore, EfCartChangeStore>();
         services.AddScoped<IOrderCartRevalidationStore, EfCartStore>();
         services.AddScoped<IOrderCartRevalidationService, OrderCartRevalidationService>();
         services.AddScoped<IOrderCheckoutStore, EfOrderCheckoutStore>();

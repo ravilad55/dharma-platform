@@ -1,0 +1,72 @@
+using Dharma.Order.Application;
+using MySqlConnector;
+namespace Dharma.Admin.Api.Tests;
+public sealed partial class CheckoutMySqlTests
+{
+    [Fact]
+    public async Task TempProbe_RedisReleaseFails_AfterACartChange()
+    {
+        var product = (await NewProductsAsync(10))[0];
+        var buyer = await NewBuyerAsync((product, 1));
+        await using var host = NewHost();
+        host.RedisReleaseFails = true;
+        foreach (var round in new[] { "first add of 4", "the same add again" })
+        {
+            var error = await Record.ExceptionAsync(() => ChangeAsync(host, buyer, "add", Guid.Empty, product));
+            output.WriteLine($"PROBE redis, {round}: {error?.GetType().Name ?? "success"}; in the cart: {await CartAsync(buyer)}");
+        }
+        var line = await LineAsync(buyer);
+        await SetPriceAsync(product, 120);
+        for (var round = 1; round <= 2; round++)
+        {
+            var error = await Record.ExceptionAsync(() => AcceptAsync(host, buyer, line, 120));
+            output.WriteLine($"PROBE redis, acceptance {round}: {error?.GetType().Name ?? "success"}; price {await ScalarAsync($"SELECT `UnitPrice` FROM `cart_items` WHERE `Id` = '{line}'")}");
+        }
+    }
+
+    [Fact]
+    public async Task TempProbe_QuantityOverflow()
+    {
+        var product = (await NewProductsAsync(10))[0];
+        var buyer = await NewBuyerAsync();
+        await using var host = NewHost();
+        foreach (var quantity in new[] { int.MaxValue, 1 })
+        {
+            var error = await Record.ExceptionAsync(() => host.CartAsync(carts => carts.AddItemAsync(buyer.Id, new AddCartItemRequest(product, quantity))));
+            output.WriteLine($"PROBE quantity, add {quantity}: {error?.GetType().Name ?? "success"}; in the cart: {await CartAsync(buyer)}; checkout: {await OutcomeAsync(host, buyer, "q" + quantity)}");
+        }
+    }
+
+    [Fact]
+    public async Task TempProbe_OperatorSteps()
+    {
+        await using var root = await GrantsScript.OpenRootAsync(new MySqlConnectionStringBuilder(fixture.Database.ConnectionString) { Pooling = false }.ConnectionString);
+        await using var runtime = await ReservationMigrationMySqlTests.RuntimeUser.CreateAsync(root, fixture.Database);
+        async Task RunAsync(string sql) { await using var command = new MySqlCommand(sql, root); await command.ExecuteNonQueryAsync(); }
+        // An account as the file before stage C left it: broad on the checkout keys.
+        await GrantsScript.InstallAsync(root);
+        await runtime.GrantAsync();
+        await RunAsync($"GRANT UPDATE, DELETE ON `{fixture.Database.Name}`.`order_idempotency_records` TO {runtime.Grantee}");
+        await ShowAsync("before");
+        await GrantsScript.InstallAsync(root);
+        await runtime.GrantAsync();
+        await ShowAsync("after");
+
+        async Task ShowAsync(string when)
+        {
+            foreach (var row in await ShopMigrationKit.RowsAsync(root, $"SELECT `Db`, `Select_priv`, `Insert_priv`, `Update_priv`, `Delete_priv`, `Drop_priv` FROM `mysql`.`db` WHERE `User` = '{runtime.Name}' AND `Host` = '%'"))
+                output.WriteLine($"PROBE grants {when}, check 1: " + string.Join(" ", row));
+            foreach (var row in await ShopMigrationKit.RowsAsync(root, "SELECT `Table_name`, `Table_priv`, `Column_priv` FROM `mysql`.`tables_priv` " +
+                $"WHERE `User` = '{runtime.Name}' AND `Host` = '%' AND `Db` = '{fixture.Database.Name}' AND LOWER(`Table_name`) IN ('admin_audit_events', 'auth_audit_events', 'inventory_movements', 'inventory_stock_counts', " +
+                "'inventory_reservations', 'order_action_requests', 'order_status_history', 'order_idempotency_records', '__efmigrationshistory') ORDER BY `Table_name`"))
+                output.WriteLine($"PROBE grants {when}, check 2: " + string.Join(" ", row));
+            await using var connection = await runtime.OpenAsync();
+            foreach (var sql in new[] { "DELETE FROM `order_idempotency_records` WHERE 1 = 0", "UPDATE `order_idempotency_records` SET `Key` = `Key` WHERE 1 = 0", "DELETE FROM `inventory_movements` WHERE 1 = 0", "UPDATE `carts` SET `ShopId` = `ShopId` WHERE 1 = 0" })
+            {
+                await using var command = new MySqlCommand(sql, connection);
+                var error = await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync());
+                output.WriteLine($"PROBE grants {when}, check 3: {sql[..40]}: {(error is MySqlException refused ? $"refused, {refused.Number}" : "allowed")}");
+            }
+        }
+    }
+}

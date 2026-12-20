@@ -94,9 +94,24 @@ export interface OrderCreated {
   createdAtUtc: string;
 }
 
+/**
+ * The server gives up on its own well before this. Without a limit, a lost
+ * connection could leave the customer waiting forever.
+ */
+export const createOrderTimeoutMs = 60_000;
+
 export async function createOrder(request: CreateOrderRequest, idempotencyKey: string): Promise<OrderCreated> {
   const response = await api.post<OrderCreated>("/orders", request, {
     headers: { "Idempotency-Key": idempotencyKey },
+    timeout: createOrderTimeoutMs,
   });
   return response.data;
+}
+
+/** Possible while the order is Pending. A repetition, or an order that is cancelled already, answers the same. */
+export async function cancelOrder(orderId: string, idempotencyKey: string): Promise<void> {
+  await api.post(`/orders/${orderId}/cancel`, undefined, {
+    headers: { "Idempotency-Key": idempotencyKey },
+    timeout: createOrderTimeoutMs,
+  });
 }

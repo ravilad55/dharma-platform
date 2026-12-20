@@ -30,6 +30,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Dharma.Admin.Api\Dharma.Admin.Api.csproj" />
+    <!-- The customer host, for tests of the whole order life cycle (TwoHosts). An alias, because both hosts have a class Program. -->
+    <ProjectReference Include="..\..\src\Dharma.Api\Dharma.Api.csproj" Aliases="CustomerApi" />
   </ItemGroup>
 
 </Project>

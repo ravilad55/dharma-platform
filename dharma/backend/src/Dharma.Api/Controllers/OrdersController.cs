@@ -13,22 +13,26 @@ namespace Dharma.Api.Controllers;
 [Route("api/v1/orders")]
 public sealed class OrdersController(IOrderCheckoutService checkoutService, IOrderHistoryService orderHistoryService, IOrderActionService orderActions) : ControllerBase
 {
+    /// <summary>
+    /// Creates an order from the customer's cart and reserves its stock (doc 28-C §7). Requires <c>Idempotency-Key</c>; a repetition returns the
+    /// first answer. If products cannot be reserved, <c>items</c> in the problem names each of them.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType(typeof(OrderCreatedDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Create(CreateOrderRequest request, [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey, CancellationToken cancellationToken)
     {
         try
         {
-            var order = await checkoutService.CreateAsync(CustomerId(), request, idempotencyKey ?? string.Empty, cancellationToken);
+            var order = await checkoutService.CreateAsync(CustomerId(), request, idempotencyKey ?? string.Empty, this.GetAuditActor().CorrelationId, cancellationToken);
             return Created($"/api/v1/orders/{order.Id}", order);
         }
-        catch (OrderCheckoutException exception) { return Problem(exception.Code, exception.Status, exception.Message, "Order creation could not be completed"); }
+        catch (OrderCheckoutException exception) { return Problem(exception.Code, exception.Status, exception.Message, "Order creation could not be completed", exception.Shortages); }
         catch (CartRevalidationException exception) { return Problem(exception.Code, 409, exception.Message, "Order creation could not be completed"); }
-        catch (ArgumentException exception) { return Problem("order_validation", 422, exception.Message, "Order creation could not be completed"); }
     }
 
     [HttpGet]
@@ -80,11 +84,16 @@ public sealed class OrdersController(IOrderCheckoutService checkoutService, IOrd
         catch (OrderActionException exception) { return Problem(exception.Code, exception.Status, exception.Message, "Order cancellation could not be completed"); }
     }
 
-    private ObjectResult Problem(string code, int status, string detail, string title)
+    /// <summary>A product that could not be reserved. The client knows its name and price from the cart.</summary>
+    private sealed record UnavailableItem(Guid ProductId, int RequestedQuantity, int AvailableQuantity);
+
+    private ObjectResult Problem(string code, int status, string detail, string title, IReadOnlyList<OrderCheckoutShortage>? shortages = null)
     {
         var problem = new ProblemDetails { Status = status, Title = title, Detail = detail, Type = $"https://api.dharma.local/problems/{code}", Instance = HttpContext.Request.Path };
         problem.Extensions["code"] = code;
         problem.Extensions["traceId"] = HttpContext.TraceIdentifier;
+        if (shortages is { Count: > 0 })
+            problem.Extensions["items"] = shortages.Select(shortage => new UnavailableItem(shortage.ProductId, shortage.Requested, shortage.Available)).ToArray();
         return new ObjectResult(problem) { StatusCode = status, ContentTypes = ["application/problem+json"] };
     }
 
