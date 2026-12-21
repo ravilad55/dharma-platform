@@ -1,83 +1,49 @@
 import React from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 
-import {
-  colors,
-  DharmaButton,
-  FeatureRow,
-  OnboardingPagination,
-  spacing,
-  TempleIllustration,
-} from "../../src/design-system";
+import { useAuthStore } from "../../src/auth/store";
+import { borderRadius, colors, DharmaButton, LineIcon, type LineIconName, OnboardingPagination, spacing, typography } from "../../src/design-system";
+import { categoryPhoto } from "../../src/features/marketplace/marketplaceImages";
+
+/** Only what the app can do today. */
+const features: { icon: LineIconName; title: string; text: string }[] = [
+  { icon: "search", title: "Find pooja samagri", text: "Browse by category or search by name." },
+  { icon: "pin", title: "Save your addresses", text: "Choose where each order should go." },
+  { icon: "orders", title: "Follow your orders", text: "See the status of every order in the app." },
+];
 
 export default function OnboardingScreen2() {
-  const handleNext = () => {
-    router.push("/(onboarding)/onboarding-3");
+  const setOnboardingCompleted = useAuthStore((state) => state.setOnboardingCompleted);
+
+  const finish = async () => {
+    await setOnboardingCompleted(true);
+    router.replace("/(public)/login");
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.contentContainer}>
-          {/* Top Heading */}
-          <View style={styles.headingSection}>
-            <Text style={styles.heading}>
-              Everything you need{"\n"}
-              in one place
-            </Text>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.content}>
+          <View style={styles.photos}>
+            {["Diyas", "Flowers", "Incense"].map((name) => <Image key={name} source={categoryPhoto(name)} style={styles.photo} resizeMode="cover" accessible={false} />)}
           </View>
-
-          {/* 4 Feature Rows */}
-          <View style={styles.featuresSection}>
-            <FeatureRow
-              type="pandits"
-              title="Trusted Pandits"
-              subtitle="Verified & experienced"
-            />
-            <FeatureRow
-              type="samagri"
-              title="Pooja Samagri"
-              subtitle="Pure & authentic items"
-            />
-            <FeatureRow
-              type="restaurants"
-              title="Pure Veg Restaurants"
-              subtitle="Nearby pure veg food"
-            />
-            <FeatureRow
-              type="delivery"
-              title="Delivery Services"
-              subtitle="Fast & reliable delivery"
-            />
+          <Text style={styles.heading} accessibilityRole="header">Pooja samagri made simple</Text>
+          <View style={styles.features}>
+            {features.map(({ icon, title, text }) => (
+              <View key={title} style={styles.feature} accessible accessibilityLabel={`${title}. ${text}`}>
+                <View style={styles.icon}><LineIcon name={icon} color={colors.primary} /></View>
+                <View style={styles.featureText}>
+                  <Text style={styles.title}>{title}</Text>
+                  <Text style={styles.text}>{text}</Text>
+                </View>
+              </View>
+            ))}
           </View>
-
-          {/* Spiritual Temple Illustration */}
-          <View style={styles.illustrationSection}>
-            <TempleIllustration size={110} />
-          </View>
-
-          {/* Pagination & Next Button */}
-          <View style={styles.bottomSection}>
-            <OnboardingPagination currentStep={2} totalSteps={3} />
-
-            <DharmaButton
-              testID="onboarding-next-button"
-              title="Next"
-              variant="primary"
-              size="large"
-              onPress={handleNext}
-              style={styles.nextButton}
-            />
+          <View style={styles.bottom}>
+            <OnboardingPagination currentStep={2} totalSteps={2} />
+            <DharmaButton testID="onboarding-finish-button" title="Continue" onPress={() => void finish()} />
           </View>
         </View>
       </ScrollView>
@@ -86,51 +52,17 @@ export default function OnboardingScreen2() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.warmCream,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
-  },
-  contentContainer: {
-    width: "100%",
-    maxWidth: 420,
-    flex: 1,
-    justifyContent: "space-between",
-  },
-  headingSection: {
-    alignItems: "center",
-    marginTop: spacing.md,
-    marginBottom: spacing.lg,
-  },
-  heading: {
-    fontFamily: "Inter",
-    fontSize: 26,
-    fontWeight: "700",
-    color: colors.primary,
-    textAlign: "center",
-    lineHeight: 34,
-  },
-  featuresSection: {
-    width: "100%",
-    marginVertical: spacing.sm,
-  },
-  illustrationSection: {
-    alignItems: "center",
-    marginVertical: spacing.md,
-  },
-  bottomSection: {
-    width: "100%",
-    alignItems: "center",
-    marginTop: spacing.md,
-  },
-  nextButton: {
-    width: "100%",
-    marginTop: spacing.sm,
-  },
+  safeArea: { flex: 1, backgroundColor: colors.white },
+  scrollContent: { flexGrow: 1, alignItems: "center", paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
+  content: { flex: 1, width: "100%", maxWidth: 420, gap: spacing.lg },
+  photos: { flexDirection: "row", gap: spacing.sm },
+  photo: { flex: 1, height: 150, borderRadius: borderRadius.md },
+  heading: { ...typography.display, color: colors.text },
+  features: { gap: spacing.lg },
+  feature: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  icon: { width: 48, height: 48, borderRadius: borderRadius.md, alignItems: "center", justifyContent: "center", backgroundColor: colors.primaryLight },
+  featureText: { flex: 1 },
+  title: { ...typography.bodyStrong, color: colors.text },
+  text: { ...typography.body, color: colors.textMuted },
+  bottom: { marginTop: "auto" },
 });

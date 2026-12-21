@@ -1,7 +1,8 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { StyleSheet, Text, View, ViewStyle } from "react-native";
 
-import { borderRadius, colors, shadows, spacing } from "./tokens";
+import { colors, spacing } from "./tokens";
+import { typography } from "./typography";
 import { DharmaButton } from "./DharmaButton";
 
 export interface EmptyStateProps {
@@ -64,14 +65,7 @@ export function ErrorState({
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {onRetry ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={retryLabel}
-          onPress={onRetry}
-          style={styles.retry}
-        >
-          <Text style={styles.retryText}>{retryLabel}</Text>
-        </Pressable>
+        <DharmaButton title={retryLabel} onPress={onRetry} size="medium" style={styles.retry} />
       ) : null}
     </View>
   );
@@ -94,39 +88,24 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   title: {
-    fontFamily: "Inter",
-    fontSize: 19,
-    fontWeight: "800",
+    ...typography.heading,
     color: colors.text,
     textAlign: "center",
   },
   message: {
-    fontFamily: "Inter",
-    fontSize: 15,
-    lineHeight: 21,
+    ...typography.body,
     color: colors.textMuted,
     textAlign: "center",
     marginTop: spacing.sm,
   },
   action: {
+    width: "auto",
     marginTop: spacing.lg,
     minWidth: 220,
   },
   retry: {
-    minHeight: 44,
+    width: "auto",
     minWidth: 140,
-    alignItems: "center",
-    justifyContent: "center",
     marginTop: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.primary,
-    ...shadows.sm,
-  },
-  retryText: {
-    fontFamily: "Inter",
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: "800",
   },
 });

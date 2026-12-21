@@ -1,42 +1,43 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, LineIcon, LocationSelector, NotificationButton, spacing } from "../../design-system";
+import { colors, DharmaLogo, LineIcon, spacing, typography } from "../../design-system";
 
 type MarketplaceHeaderProps = {
-  displayName?: string | null;
   location: string;
   locationDisabled?: boolean;
   onLocationPress: () => void;
-  onNotificationPress: () => void;
 };
 
-export function MarketplaceHeader({ displayName, location, locationDisabled, onLocationPress, onNotificationPress }: MarketplaceHeaderProps) {
+/** Where the order goes, and the name of the shop. */
+export function MarketplaceHeader({ location, locationDisabled = false, onLocationPress }: MarketplaceHeaderProps) {
   return (
     <View style={styles.header}>
-      <View style={styles.topRow}>
-        <View style={styles.brand} accessible accessibilityRole="header" accessibilityLabel="Dharma">
-          <LineIcon name="diya" size={26} color={colors.primary} filled />
-          <Text style={styles.wordmark}>Dharma</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={locationDisabled ? `Current location: ${location}` : `Current location: ${location}. Tap to change location.`}
+        accessibilityState={{ disabled: locationDisabled }}
+        disabled={locationDisabled}
+        onPress={onLocationPress}
+        style={({ pressed }) => [styles.location, pressed && styles.pressed]}
+      >
+        <LineIcon name="pin" size={24} color={colors.primary} />
+        <View style={styles.locationText}>
+          <Text style={styles.caption}>Deliver to</Text>
+          <Text style={styles.place} numberOfLines={1}>{location}</Text>
         </View>
-        <View style={styles.actions}>
-          <LocationSelector location={location} disabled={locationDisabled} onPress={onLocationPress} style={styles.location} />
-          <NotificationButton onPress={onNotificationPress} />
-        </View>
-      </View>
-      <Text style={styles.greeting} numberOfLines={1}>Namaste, {displayName?.trim() || "Devotee"} 🙏</Text>
-      <Text style={styles.subtitle}>Everything you need for your daily pooja.</Text>
+        {locationDisabled ? null : <LineIcon name="chevron-down" size={16} color={colors.textMuted} />}
+      </Pressable>
+      <DharmaLogo size="small" layout="row" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: 12 },
-  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  brand: { flexDirection: "row", alignItems: "center", gap: 6 },
-  wordmark: { fontFamily: "Inter", fontSize: 22, fontWeight: "800", letterSpacing: 0.3, color: colors.primary },
-  actions: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: spacing.sm },
-  location: { flexShrink: 1, minHeight: 44 },
-  greeting: { fontFamily: "Inter", fontSize: 20, fontWeight: "700", color: colors.text, marginTop: 12 },
-  subtitle: { fontFamily: "Inter", fontSize: 14, lineHeight: 20, color: colors.textMuted, marginTop: 2 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.sm },
+  location: { flexShrink: 1, minHeight: 48, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  locationText: { flexShrink: 1 },
+  pressed: { opacity: 0.7 },
+  caption: { ...typography.caption, color: colors.textMuted },
+  place: { ...typography.bodyStrong, color: colors.text },
 });

@@ -27,15 +27,15 @@ describe("Dharma Design System Components", () => {
   describe("DharmaLogo", () => {
     it("renders DHARMA text in default size", async () => {
       const screen = await render(<DharmaLogo />);
-      expect(screen.getByText("DHARMA")).toBeTruthy();
+      expect(screen.getByLabelText("Dharma")).toBeTruthy();
     });
 
     it("renders in small and large size", async () => {
       const smallScreen = await render(<DharmaLogo size="small" />);
-      expect(smallScreen.getByText("DHARMA")).toBeTruthy();
+      expect(smallScreen.getByLabelText("Dharma")).toBeTruthy();
 
       const largeScreen = await render(<DharmaLogo size="large" />);
-      expect(largeScreen.getByText("DHARMA")).toBeTruthy();
+      expect(largeScreen.getByLabelText("Dharma")).toBeTruthy();
     });
   });
 

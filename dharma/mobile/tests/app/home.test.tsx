@@ -1,5 +1,4 @@
 import React from "react";
-import { Alert } from "react-native";
 import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -77,29 +76,25 @@ beforeEach(() => {
 afterEach(() => queryClient?.clear());
 
 describe("Home: header", () => {
-  it("greets the customer and shows the city of the delivery address", async () => {
+  it("shows where the order goes and leads to the addresses", async () => {
     const screen = await show();
-    expect(screen.getByText("Namaste, Ravi Sharma 🙏")).toBeTruthy();
-    expect(screen.getByText("Everything you need for your daily pooja.")).toBeTruthy();
-    expect(await screen.findByText("Pune, Maharashtra")).toBeTruthy();
+    expect(screen.getByText("Deliver to")).toBeTruthy();
+    expect(screen.getByLabelText("Dharma")).toBeTruthy();
+    expect(await screen.findByText("work · Pune")).toBeTruthy();
     await waitFor(() => expect(screen.getByLabelText(/Tap to change location/)).toBeTruthy());
     await fireEvent.press(screen.getByLabelText(/Tap to change location/));
     expect(mockRouter.push).toHaveBeenCalledWith("/(protected)/address-select?from=home");
   });
 
-  it("falls back to Devotee, and asks for an address if there is none", async () => {
-    useAuthStore.setState({ user: { id: "usr-555", displayName: null, scope: "CUSTOMER", sessionId: "sess-999" } });
+  it("asks for an address if there is none", async () => {
     mockApi.getAddresses.mockResolvedValue([]);
     const screen = await show();
-    expect(screen.getByText("Namaste, Devotee 🙏")).toBeTruthy();
     expect(await screen.findByText("Add address")).toBeTruthy();
   });
 
-  it("invents no notifications", async () => {
-    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  it("offers no notifications, because there are none yet", async () => {
     const screen = await show();
-    await fireEvent.press(screen.getByLabelText("Notifications"));
-    expect(alert).toHaveBeenCalledWith("Notifications", expect.stringContaining("not available yet"));
+    expect(screen.queryByLabelText(/Notifications/)).toBeNull();
   });
 
   it("does NOT display internal debug details (Account Scope, User ID, Session ID)", async () => {
@@ -119,7 +114,7 @@ describe("Home: finding products", () => {
 
   it("searches products, and does nothing for an empty text", async () => {
     const screen = await show();
-    const input = screen.getByPlaceholderText("Search pooja samagri...");
+    const input = screen.getByPlaceholderText("Search pooja samagri");
     await fireEvent.changeText(input, "   ");
     await fireEvent(input, "submitEditing");
     expect(mockRouter.push).not.toHaveBeenCalled();
@@ -147,43 +142,52 @@ describe("Home: finding products", () => {
     expect(mockRouter.navigate).toHaveBeenLastCalledWith("/(protected)/categories");
   });
 
-  it("shows daily products by their category, and a festival section only for festival products", async () => {
+  it("shows daily and festival products only if they are not on the page yet", async () => {
+    const first = Array.from({ length: 6 }, (_, index) => product(`p${index}`, `Kit ${index}`));
+    const stick = product("stick", "Sandalwood Sticks", incense);
     const screen = await show();
+    // Both products of the small catalogue are in the first section.
+    expect(within(await screen.findByTestId("products-grid")).getByText("Sandalwood Sticks")).toBeTruthy();
+    expect(screen.queryByTestId("daily-section")).toBeNull();
+
+    mockApi.getProducts.mockResolvedValue(page(...first, stick, product("set", "Copper Set")));
+    await queryClient.refetchQueries({ queryKey: ["products", "overview"] });
     const daily = within(await screen.findByTestId("daily-section"));
     expect(daily.getByText("Sandalwood Sticks")).toBeTruthy();
-    expect(daily.queryByText("Griha Pravesh Kit")).toBeNull();
+    expect(daily.queryByText("Copper Set")).toBeNull();
+    expect(screen.getAllByText("Sandalwood Sticks")).toHaveLength(1);
     expect(screen.queryByTestId("festival-section")).toBeNull();
     // Nothing in the catalogue supports these.
     for (const text of [/best ?seller/i, /recommended/i, /% off/i]) expect(screen.queryByText(text)).toBeNull();
 
-    mockApi.getProducts.mockResolvedValue(page(product("lamp", "Diwali Lamp Box")));
+    mockApi.getProducts.mockResolvedValue(page(...first, product("lamp", "Diwali Lamp Box")));
     await queryClient.refetchQueries({ queryKey: ["products", "overview"] });
     expect(within(await screen.findByTestId("festival-section")).getByText("Diwali Lamp Box")).toBeTruthy();
   });
 });
 
 describe("Home: cart", () => {
-  const carousel = async (screen: Awaited<ReturnType<typeof show>>) => within(await screen.findByTestId("products-carousel"));
+  const grid = async (screen: Awaited<ReturnType<typeof show>>) => within(await screen.findByTestId("products-grid"));
 
   it("adds, changes and removes a product through the cart API and shows the server's count", async () => {
     mockApi.addCartItem.mockResolvedValue(cart(1));
     mockApi.updateCartItem.mockResolvedValueOnce(cart(2)).mockResolvedValueOnce(cart(1));
     mockApi.removeCartItem.mockResolvedValue(cart(0));
     const screen = await show();
-    const add = (await carousel(screen)).getByLabelText("Add Griha Pravesh Kit to cart");
+    const add = (await grid(screen)).getByLabelText("Add Griha Pravesh Kit to cart");
     await waitFor(() => expect(add.props.accessibilityState.disabled).toBe(false));
     await fireEvent.press(add);
     await waitFor(() => expect(screen.getByTestId("tab-cart").props.accessibilityLabel).toBe("Cart, 1 item"));
     expect(mockApi.addCartItem).toHaveBeenCalledWith("kit", 1);
 
-    await fireEvent.press((await carousel(screen)).getByLabelText("Add one Griha Pravesh Kit"));
+    await fireEvent.press((await grid(screen)).getByLabelText("Add one Griha Pravesh Kit"));
     await waitFor(() => expect(screen.getByTestId("tab-cart").props.accessibilityLabel).toBe("Cart, 2 items"));
     expect(mockApi.updateCartItem).toHaveBeenCalledWith("line-1", 2);
 
-    await fireEvent.press((await carousel(screen)).getByLabelText("Remove one Griha Pravesh Kit"));
+    await fireEvent.press((await grid(screen)).getByLabelText("Remove one Griha Pravesh Kit"));
     await waitFor(() => expect(screen.getByTestId("tab-cart").props.accessibilityLabel).toBe("Cart, 1 item"));
     expect(mockApi.updateCartItem).toHaveBeenLastCalledWith("line-1", 1);
-    await fireEvent.press((await carousel(screen)).getByLabelText("Remove one Griha Pravesh Kit"));
+    await fireEvent.press((await grid(screen)).getByLabelText("Remove one Griha Pravesh Kit"));
     await waitFor(() => expect(screen.getByTestId("tab-cart").props.accessibilityLabel).toBe("Cart"));
     expect(mockApi.removeCartItem).toHaveBeenCalledWith("line-1");
   });
@@ -191,7 +195,7 @@ describe("Home: cart", () => {
   it("explains a refusal", async () => {
     mockApi.addCartItem.mockRejectedValue({ isAxiosError: true, response: { status: 409, data: { code: "cart_shop_conflict" } } });
     const screen = await show();
-    const add = (await carousel(screen)).getByLabelText("Add Griha Pravesh Kit to cart");
+    const add = (await grid(screen)).getByLabelText("Add Griha Pravesh Kit to cart");
     await waitFor(() => expect(add.props.accessibilityState.disabled).toBe(false));
     await fireEvent.press(add);
     expect(await screen.findByText("Your cart has products from another shop. Please clear your cart first.")).toBeTruthy();
@@ -200,7 +204,7 @@ describe("Home: cart", () => {
   it("offers no purchase of an unavailable product", async () => {
     mockApi.getProducts.mockResolvedValue(page(product("kit", "Griha Pravesh Kit", kits, { isAvailable: false })));
     const screen = await show();
-    expect((await carousel(screen)).getByText("Out of stock")).toBeTruthy();
+    expect((await grid(screen)).getByText("Out of stock")).toBeTruthy();
     expect(screen.queryByLabelText("Add Griha Pravesh Kit to cart")).toBeNull();
   });
 
@@ -208,11 +212,11 @@ describe("Home: cart", () => {
     mockStorage.set("dharma.checkout-attempt.usr-444", JSON.stringify({ customerId: "usr-444", addressId: "work", idempotencyKey: "stored-key", state: "unconfirmed" }));
     const screen = await show();
     expect(await screen.findByTestId("pending-order-notice")).toBeTruthy();
-    const add = (await carousel(screen)).getByLabelText("Add Griha Pravesh Kit to cart");
+    const add = (await grid(screen)).getByLabelText("Add Griha Pravesh Kit to cart");
     expect(add.props.accessibilityState.disabled).toBe(true);
     await fireEvent.press(add);
     expect(mockApi.addCartItem).not.toHaveBeenCalled();
-    await fireEvent.press(await screen.findByLabelText("Current location: Pune, Maharashtra"));
+    await fireEvent.press(await screen.findByLabelText("Current location: work · Pune"));
     expect(mockRouter.push).not.toHaveBeenCalled();
   });
 });
@@ -232,7 +236,7 @@ describe("Home: states", () => {
     expect(await screen.findByTestId("products-error")).toBeTruthy();
     expect(await screen.findByTestId("category-cat-kits")).toBeTruthy();
     await fireEvent.press(within(screen.getByTestId("products-error")).getByLabelText("Try Again"));
-    expect(await screen.findByTestId("products-carousel")).toBeTruthy();
+    expect(await screen.findByTestId("products-grid")).toBeTruthy();
   });
 
   it("says when the shop is empty", async () => {

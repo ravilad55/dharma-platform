@@ -76,7 +76,7 @@ describe("Pooja Samagri screen", () => {
     const screen = await show();
 
     expect(screen.getByText("Pooja Samagri")).toBeTruthy();
-    expect(screen.getByPlaceholderText("Search items...")).toBeTruthy();
+    expect(screen.getByPlaceholderText("Search pooja samagri")).toBeTruthy();
     expect(await screen.findByText("Kits")).toBeTruthy();
     expect(screen.getByText("Diyas")).toBeTruthy();
     expect(screen.getByText("Flowers")).toBeTruthy();
@@ -86,7 +86,6 @@ describe("Pooja Samagri screen", () => {
 
     expect(await screen.findByText("Griha Pravesh Kit")).toBeTruthy();
     expect(screen.getByText("1 product")).toBeTruthy();
-    expect(screen.getByText("Everything you need for your new home ceremony.")).toBeTruthy();
     expect(screen.getByText("₹699")).toBeTruthy();
 
     expect(screen.getByLabelText("Add Griha Pravesh Kit to cart")).toBeTruthy();
@@ -120,10 +119,31 @@ describe("Pooja Samagri screen", () => {
     await fireEvent.press(screen.getByLabelText("View all products"));
     expect(screen.getByText("All Products")).toBeTruthy();
     await waitFor(() => expect(lastRequest()).toEqual({ categoryId: undefined, search: undefined, page: 1 }));
-    expect(screen.getByPlaceholderText("Search items...").props.value).toBe("");
+    expect(screen.getByPlaceholderText("Search pooja samagri").props.value).toBe("");
     expect(screen.getByLabelText("Kits category").props.accessibilityState).toEqual({ selected: false });
     // The complete list is open now; a button that does nothing would be left.
     expect(screen.queryByLabelText("View all products")).toBeNull();
+  });
+
+  it("asks the server once when the customer has stopped typing, and at once when the search is cleared", async () => {
+    const screen = await show();
+    await screen.findByText("Griha Pravesh Kit");
+    const input = screen.getByPlaceholderText("Search pooja samagri");
+    for (const text of ["i", "in", "inc", "ince"]) await fireEvent.changeText(input, text);
+    expect(mockApi.getProducts).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(lastRequest()).toMatchObject({ search: "ince", page: 1 }));
+    expect(mockApi.getProducts).toHaveBeenCalledTimes(2);
+    await fireEvent.press(screen.getByLabelText("Clear search"));
+    expect(await screen.findByText("All Products")).toBeTruthy();
+    expect(lastRequest().search).toBeUndefined();
+  });
+
+  it("All leaves the category but keeps the search", async () => {
+    mockParams = { categoryId: "kits", search: "griha" };
+    const screen = await show();
+    await fireEvent.press(await screen.findByLabelText("All categories"));
+    await waitFor(() => expect(lastRequest()).toMatchObject({ categoryId: undefined, search: "griha" }));
+    expect(screen.getByLabelText("All categories").props.accessibilityState).toEqual({ selected: true });
   });
 
   it("loads the pages one after another until the list is complete", async () => {

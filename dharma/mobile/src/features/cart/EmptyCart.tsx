@@ -2,7 +2,7 @@ import React from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import Svg, { Circle, Ellipse, Path } from "react-native-svg";
 
-import { colors, DharmaButton, spacing } from "../../design-system";
+import { colors, decorative, DharmaButton, spacing, typography } from "../../design-system";
 
 export function EmptyCart({ onShop, testID = "cart-empty" }: { onShop: () => void; testID?: string }) {
   return (
@@ -18,7 +18,7 @@ export function EmptyCart({ onShop, testID = "cart-empty" }: { onShop: () => voi
 /** Decorative: a shopping basket with a lit diya and marigolds. */
 function BasketIllustration() {
   return (
-    <Svg width={220} height={180} viewBox="0 0 220 180" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg width={220} height={180} viewBox="0 0 220 180" {...decorative}>
       <Circle cx={110} cy={88} r={80} fill={colors.primaryLight} />
       <Circle cx={110} cy={50} r={26} fill={colors.saffronLight} />
       <Ellipse cx={110} cy={164} rx={66} ry={6} fill={colors.warmCreamDark} />
@@ -41,7 +41,7 @@ function BasketIllustration() {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: spacing.lg },
-  title: { fontFamily: "Inter", color: colors.text, fontSize: 22, fontWeight: "800", textAlign: "center", marginTop: spacing.lg },
-  text: { fontFamily: "Inter", color: colors.textMuted, fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: spacing.sm },
+  title: { ...typography.title, color: colors.text, textAlign: "center", marginTop: spacing.lg },
+  text: { ...typography.body, color: colors.textMuted, textAlign: "center", marginTop: spacing.sm },
   action: { marginTop: spacing.lg, maxWidth: 280 },
 });

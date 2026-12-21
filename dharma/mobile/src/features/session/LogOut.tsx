@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 
 import { useAuthStore } from "../../auth/store";
-import { borderRadius, colors, DharmaButton, spacing } from "../../design-system";
+import { borderRadius, colors, DharmaButton, spacing, typography } from "../../design-system";
 import { useCheckout } from "../orders/checkoutStore";
 
 /** Logging out takes a new code by SMS to undo, so it asks first. */
@@ -36,6 +36,6 @@ export function LogOut() {
 
 const styles = StyleSheet.create({
   question: { gap: spacing.sm, padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border },
-  questionTitle: { fontFamily: "Inter", fontSize: 16, fontWeight: "800", color: colors.text },
-  questionText: { fontFamily: "Inter", fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  questionTitle: { ...typography.bodyStrong, color: colors.text },
+  questionText: { ...typography.body, color: colors.textMuted },
 });

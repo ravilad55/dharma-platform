@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 
 import { type Cart, getCart } from "../../src/api/cart";
-import { borderRadius, colors, DharmaButton, ErrorState, Skeleton, spacing } from "../../src/design-system";
+import { borderRadius, colors, DharmaButton, ErrorState, Skeleton, spacing, typography } from "../../src/design-system";
 import { CartItemCard } from "../../src/features/cart/CartItemCard";
 import { EmptyCart } from "../../src/features/cart/EmptyCart";
 import { needsPriceAcceptance } from "../../src/features/cart/PriceChangeNotice";
@@ -134,15 +134,15 @@ const styles = StyleSheet.create({
   centred: { flex: 1, justifyContent: "center" },
   list: { gap: 12, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   shopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  shopName: { flexShrink: 1, fontFamily: "Inter", color: colors.text, fontSize: 17, fontWeight: "800" },
+  shopName: { ...typography.heading, flexShrink: 1, color: colors.text },
   textButton: { minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" },
-  link: { fontFamily: "Inter", color: colors.primary, fontSize: 15, fontWeight: "700" },
+  link: { ...typography.button, color: colors.primary },
   footer: { gap: spacing.sm },
   bottomBar: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white },
-  blocked: { fontFamily: "Inter", color: colors.saffronText, fontSize: 14, fontWeight: "700", textAlign: "center" },
-  error: { fontFamily: "Inter", color: colors.errorText, backgroundColor: colors.errorLight, fontSize: 14, fontWeight: "600", textAlign: "center", padding: 12, borderRadius: borderRadius.md, overflow: "hidden" },
+  blocked: { ...typography.label, color: colors.saffronText, textAlign: "center" },
+  error: { ...typography.label, color: colors.errorText, backgroundColor: colors.errorLight, textAlign: "center", padding: 12, borderRadius: borderRadius.md, overflow: "hidden" },
   outdated: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: 12, borderRadius: borderRadius.md, backgroundColor: colors.saffronLight },
-  outdatedText: { flex: 1, fontFamily: "Inter", color: colors.saffronText, fontSize: 14, paddingVertical: spacing.sm },
+  outdatedText: { ...typography.body, flex: 1, color: colors.saffronText, paddingVertical: spacing.sm },
   skeletonCard: { flexDirection: "row", padding: 12, gap: 12, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border },
   skeletonText: { flex: 1, gap: spacing.sm },
 });

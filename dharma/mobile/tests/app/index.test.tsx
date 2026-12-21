@@ -43,7 +43,7 @@ describe("App Root Index & Bootstrap", () => {
   it("renders the Dharma splash and loading indicator during bootstrapping", async () => {
     const screen = await render(<Index />);
 
-    expect(screen.getByText("DHARMA")).toBeTruthy();
+    expect(screen.getByLabelText("Dharma")).toBeTruthy();
     expect(screen.getByLabelText("Restoring session")).toBeTruthy();
   });
 

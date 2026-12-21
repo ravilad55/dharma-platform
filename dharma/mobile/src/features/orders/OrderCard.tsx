@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { OrderSummary } from "../../api/orders";
-import { borderRadius, colors, DharmaStatusBadge, LineIcon, spacing } from "../../design-system";
+import { borderRadius, colors, DharmaStatusBadge, LineIcon, spacing, typography } from "../../design-system";
 import { formatMoney } from "../../utils/money";
 import { formatOrderDate } from "./orderFormat";
 import { getOrderStatusPresentation } from "./orderStatus";
@@ -40,9 +40,9 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingTop: spacing.md, gap: spacing.sm },
   pressed: { backgroundColor: colors.warmCreamLight },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: spacing.sm, rowGap: spacing.xs },
-  number: { flexShrink: 1, fontFamily: "Inter", color: colors.text, fontSize: 16, fontWeight: "700" },
-  date: { fontFamily: "Inter", color: colors.textMuted, fontSize: 14 },
-  total: { fontFamily: "Inter", color: colors.text, fontSize: 17, fontWeight: "800" },
+  number: { ...typography.bodyStrong, flexShrink: 1, color: colors.text },
+  date: { ...typography.body, color: colors.textMuted },
+  total: { ...typography.price, color: colors.text },
   action: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: colors.border },
-  actionText: { fontFamily: "Inter", color: colors.primary, fontSize: 15, fontWeight: "700" },
+  actionText: { ...typography.button, color: colors.primary },
 });

@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 
 import { type CustomerAddress, getAddresses } from "../../../src/api/addresses";
-import { borderRadius, colors, DharmaButton, EmptyState, ErrorState, LineIcon, Skeleton, spacing } from "../../../src/design-system";
+import { borderRadius, colors, DharmaButton, EmptyState, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../src/design-system";
 import { useDeleteAddress } from "../../../src/features/addresses/useAddressChanges";
 import { ScreenHeader } from "../../../src/features/marketplace/ScreenHeader";
 import { buildAddressLines } from "../../../src/features/orders/addressFormat";
@@ -146,15 +146,15 @@ const styles = StyleSheet.create({
   list: { gap: 12, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.md },
   card: { padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   titleRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xs },
-  label: { flexShrink: 1, fontFamily: "Inter", color: colors.text, fontSize: 17, fontWeight: "800" },
-  badge: { flexShrink: 0, fontFamily: "Inter", color: colors.saffronText, backgroundColor: colors.saffronLight, fontSize: 12, fontWeight: "700", borderRadius: borderRadius.full, overflow: "hidden", paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  name: { fontFamily: "Inter", color: colors.text, fontSize: 15, fontWeight: "600" },
-  line: { fontFamily: "Inter", color: colors.textMuted, fontSize: 14, lineHeight: 21 },
+  label: { ...typography.heading, flexShrink: 1, color: colors.text },
+  badge: { ...typography.caption, flexShrink: 0, color: colors.saffronText, backgroundColor: colors.saffronLight, borderRadius: borderRadius.full, overflow: "hidden", paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  name: { ...typography.bodyStrong, color: colors.text },
+  line: { ...typography.body, color: colors.textMuted },
   actions: { flexDirection: "row", gap: 12, marginTop: 12 },
   question: { gap: spacing.sm, marginTop: 12 },
-  questionText: { fontFamily: "Inter", color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "600" },
-  error: { marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.errorLight, color: colors.errorText, fontFamily: "Inter", fontSize: 14, fontWeight: "600" },
-  warning: { padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.saffronLight, color: colors.saffronText, fontFamily: "Inter", fontSize: 14 },
+  questionText: { ...typography.bodyStrong, color: colors.text },
+  error: { ...typography.label, marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.errorLight, color: colors.errorText },
+  warning: { ...typography.body, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.saffronLight, color: colors.saffronText },
   bottomBar: { paddingHorizontal: spacing.md, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white },
   skeleton: { gap: 10 },
 });

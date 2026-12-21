@@ -19,6 +19,7 @@ import {
   OtpInput,
   shadows,
   spacing,
+  typography,
 } from "../../src/design-system";
 
 export default function VerifyOtpScreen() {
@@ -233,19 +234,15 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   title: {
-    fontFamily: "Inter",
-    fontSize: 24,
-    fontWeight: "700",
+    ...typography.display,
     color: colors.text,
     textAlign: "center",
   },
   subtitle: {
-    fontFamily: "Inter",
-    fontSize: 14,
+    ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.xs,
     textAlign: "center",
-    lineHeight: 20,
   },
   phoneHighlight: {
     fontWeight: "600",
@@ -264,14 +261,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
   },
   resendLabel: {
-    fontFamily: "Inter",
-    fontSize: 13,
+    ...typography.small,
     color: colors.textMuted,
   },
   cooldownText: {
-    fontFamily: "Inter",
-    fontSize: 13,
-    fontWeight: "600",
+    ...typography.label,
     color: colors.saffronText,
     marginTop: spacing.xs,
   },
@@ -279,9 +273,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   resendButtonText: {
-    fontFamily: "Inter",
-    fontSize: 14,
-    fontWeight: "700",
+    ...typography.buttonSmall,
     color: colors.primary,
   },
   footerSection: {
@@ -289,9 +281,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   changePhoneLink: {
-    fontFamily: "Inter",
-    fontSize: 14,
-    fontWeight: "600",
+    ...typography.buttonSmall,
     color: colors.primary,
   },
   errorBanner: {
@@ -304,8 +294,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   errorBannerText: {
-    fontFamily: "Inter",
-    fontSize: 13,
+    ...typography.small,
     color: colors.error,
     textAlign: "center",
   },
@@ -319,8 +308,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   infoBannerText: {
-    fontFamily: "Inter",
-    fontSize: 13,
+    ...typography.small,
     color: colors.text,
     textAlign: "center",
   },

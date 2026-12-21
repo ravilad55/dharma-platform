@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-n
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { borderRadius, colors, DharmaButton, EmptyState, ErrorState, Skeleton, spacing } from "../../src/design-system";
+import { borderRadius, colors, DharmaButton, EmptyState, ErrorState, Skeleton, spacing, typography } from "../../src/design-system";
 import { CategoryCard } from "../../src/features/marketplace/CategoryCard";
 import { categoryImage } from "../../src/features/marketplace/homeSections";
 import { MarketplaceTabBar } from "../../src/features/marketplace/MarketplaceTabBar";
@@ -54,8 +54,8 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.white },
   fill: { flex: 1 },
   header: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: 12 },
-  title: { fontFamily: "Inter", fontSize: 22, fontWeight: "800", color: colors.text },
-  subtitle: { fontFamily: "Inter", fontSize: 14, color: colors.textMuted, marginTop: 2 },
+  title: { ...typography.title, color: colors.text },
+  subtitle: { ...typography.body, color: colors.textMuted, marginTop: 2 },
   content: { flexGrow: 1, paddingTop: spacing.sm, paddingBottom: spacing.lg },
   grid: { flexDirection: "row", flexWrap: "wrap", columnGap: GAP, rowGap: spacing.md, paddingHorizontal: spacing.md },
   all: { marginHorizontal: spacing.md, marginTop: spacing.lg },

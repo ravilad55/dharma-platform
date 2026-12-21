@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getErrorMessage, getErrorStatus } from "../../../src/api/errors";
 import { getOrder, type OrderDetails, type OrderItem } from "../../../src/api/orders";
 import { useAuthStore } from "../../../src/auth/store";
-import { borderRadius, colors, DharmaButton, DharmaStatusBadge, ErrorState, LineIcon, Skeleton, spacing } from "../../../src/design-system";
+import { borderRadius, colors, DharmaButton, DharmaStatusBadge, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../src/design-system";
 import { PriceSummary } from "../../../src/features/cart/PriceSummary";
 import { ScreenHeader } from "../../../src/features/marketplace/ScreenHeader";
 import { useProduct } from "../../../src/features/marketplace/useProduct";
@@ -168,26 +168,26 @@ const styles = StyleSheet.create({
   centred: { flex: 1, justifyContent: "center" },
   content: { paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.lg, gap: 12 },
   card: { padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
-  number: { fontFamily: "Inter", color: colors.text, fontSize: 18, fontWeight: "800" },
-  muted: { fontFamily: "Inter", color: colors.textMuted, fontSize: 14, marginTop: 2 },
+  number: { ...typography.heading, color: colors.text },
+  muted: { ...typography.body, color: colors.textMuted, marginTop: 2 },
   status: { marginTop: 12, gap: 6 },
-  description: { fontFamily: "Inter", color: colors.text, fontSize: 15, lineHeight: 21 },
+  description: { ...typography.body, color: colors.text },
   cancel: { marginTop: spacing.md },
   question: { marginTop: spacing.md, gap: spacing.sm },
-  questionText: { fontFamily: "Inter", color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "600" },
-  success: { marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.greenLight, color: colors.greenText, fontFamily: "Inter", fontSize: 14, fontWeight: "600" },
-  error: { marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.errorLight, color: colors.errorText, fontFamily: "Inter", fontSize: 14, lineHeight: 20, fontWeight: "600" },
-  warning: { padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.saffronLight, color: colors.saffronText, fontFamily: "Inter", fontSize: 14, lineHeight: 20 },
-  sectionTitle: { fontFamily: "Inter", color: colors.text, fontSize: 17, fontWeight: "800", marginTop: spacing.sm },
+  questionText: { ...typography.bodyStrong, color: colors.text },
+  success: { ...typography.label, marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.greenLight, color: colors.greenText },
+  error: { ...typography.label, marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.errorLight, color: colors.errorText },
+  warning: { ...typography.body, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.saffronLight, color: colors.saffronText },
+  sectionTitle: { ...typography.heading, color: colors.text, marginTop: spacing.sm },
   item: { flexDirection: "row", gap: 12 },
   itemBorder: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   image: { width: 64, height: 64, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamDark },
-  itemName: { fontFamily: "Inter", color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "700" },
-  itemTotal: { fontFamily: "Inter", color: colors.text, fontSize: 16, fontWeight: "800" },
+  itemName: { ...typography.bodyStrong, color: colors.text },
+  itemTotal: { ...typography.price, color: colors.text },
   amounts: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: spacing.sm },
   addressName: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xs },
-  name: { flexShrink: 1, fontFamily: "Inter", color: colors.text, fontSize: 16, fontWeight: "700" },
-  addressLine: { fontFamily: "Inter", color: colors.text, fontSize: 15, lineHeight: 22 },
+  name: { ...typography.bodyStrong, flexShrink: 1, color: colors.text },
+  addressLine: { ...typography.body, color: colors.text },
   skeleton: { gap: 10 },
   skeletonItem: { flexDirection: "row", gap: 12 },
 });

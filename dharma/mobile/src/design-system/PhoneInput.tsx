@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { borderRadius, colors, spacing } from "./tokens";
+import { typography } from "./typography";
 
 export interface PhoneInputProps {
   value: string;
@@ -107,19 +108,17 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   label: {
-    fontFamily: "Inter",
-    fontSize: 14,
-    fontWeight: "600",
+    ...typography.label,
     color: colors.text,
     marginBottom: spacing.xs + 2,
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    height: 52,
+    minHeight: 52,
     backgroundColor: colors.cardBackground,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.controlBorder,
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
   },
@@ -139,9 +138,7 @@ const styles = StyleSheet.create({
     paddingRight: spacing.sm,
   },
   countryCodeText: {
-    fontFamily: "Inter",
-    fontSize: 15,
-    fontWeight: "600",
+    ...typography.bodyStrong,
     color: colors.text,
   },
   separator: {
@@ -151,16 +148,14 @@ const styles = StyleSheet.create({
     marginLeft: spacing.sm,
   },
   input: {
+    ...typography.input,
     flex: 1,
-    fontFamily: "Inter",
-    fontSize: 15,
     color: colors.text,
     paddingLeft: spacing.sm,
-    height: "100%",
+    minHeight: 50,
   },
   errorText: {
-    fontFamily: "Inter",
-    fontSize: 12,
+    ...typography.caption,
     color: colors.error,
     marginTop: spacing.xs,
   },

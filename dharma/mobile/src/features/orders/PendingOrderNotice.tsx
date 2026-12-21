@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 
-import { borderRadius, colors, DharmaButton, spacing } from "../../design-system";
+import { borderRadius, colors, DharmaButton, spacing, typography } from "../../design-system";
 import { useCheckout } from "./checkoutStore";
 
 /** Shown while it is not known whether an order was placed. Explains why the cart cannot be changed and leads back to it. */
@@ -50,6 +50,6 @@ export function PendingOrderNotice({ onReviewScreen = false, onGiveUp }: { onRev
 
 const styles = StyleSheet.create({
   notice: { backgroundColor: colors.saffronLight, borderRadius: borderRadius.md, padding: spacing.md, marginVertical: spacing.sm, gap: spacing.sm },
-  title: { fontFamily: "Inter", color: colors.text, fontSize: 16, fontWeight: "800" },
-  text: { fontFamily: "Inter", color: colors.text, fontSize: 14, lineHeight: 20 },
+  title: { ...typography.bodyStrong, color: colors.text },
+  text: { ...typography.body, color: colors.text },
 });

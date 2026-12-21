@@ -16,6 +16,7 @@ import {
   MapPinIcon,
   Skeleton,
   spacing,
+  typography,
 } from "../../src/design-system";
 import { ScreenHeader } from "../../src/features/marketplace/ScreenHeader";
 import { buildAddressLines } from "../../src/features/orders/addressFormat";
@@ -164,10 +165,10 @@ const styles = StyleSheet.create({
   radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary },
   cardBody: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  addressLabel: { color: colors.text, fontSize: 16, fontWeight: "800", fontFamily: "Inter", flexShrink: 1 },
-  defaultBadge: { flexShrink: 0, color: colors.saffronText, fontSize: 11, fontWeight: "700", fontFamily: "Inter", backgroundColor: colors.saffronLight, borderRadius: borderRadius.full, paddingHorizontal: spacing.sm, paddingVertical: 2, overflow: "hidden" },
-  contactName: { color: colors.text, fontSize: 15, fontWeight: "600", fontFamily: "Inter", marginTop: spacing.xs },
-  addressLine: { color: colors.textMuted, fontSize: 14, lineHeight: 20, fontFamily: "Inter" },
+  addressLabel: { ...typography.bodyStrong, color: colors.text, flexShrink: 1 },
+  defaultBadge: { ...typography.caption, flexShrink: 0, color: colors.saffronText, backgroundColor: colors.saffronLight, borderRadius: borderRadius.full, paddingHorizontal: spacing.sm, paddingVertical: 2, overflow: "hidden" },
+  contactName: { ...typography.bodyStrong, color: colors.text, marginTop: spacing.xs },
+  addressLine: { ...typography.body, color: colors.textOnSoft },
   skeletonLine: { marginTop: spacing.sm },
   bottomBar: { paddingHorizontal: spacing.md, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white },
 });

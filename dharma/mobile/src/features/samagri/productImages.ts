@@ -1,18 +1,12 @@
-import type { ComponentType } from "react";
-import type { SvgProps } from "react-native-svg";
+import type { ImageSourcePropType } from "react-native";
 
-import BrassDiyaSet from "../../../assets/pooja-samagri/brass-diya-set.svg";
-import GrihaPraveshKit from "../../../assets/pooja-samagri/griha-pravesh-kit.svg";
-import MarigoldFlowers from "../../../assets/pooja-samagri/marigold-flowers.svg";
-import SandalwoodIncense from "../../../assets/pooja-samagri/sandalwood-incense.svg";
-import SatyanarayanKit from "../../../assets/pooja-samagri/satyanarayan-kit.svg";
-
-const localProductImages: Record<string, ComponentType<SvgProps>> = {
-  "catalog/brass-diya-set.png": BrassDiyaSet,
-  "catalog/griha-pravesh-kit.png": GrihaPraveshKit,
-  "catalog/marigold-flowers.png": MarigoldFlowers,
-  "catalog/sandalwood-incense.png": SandalwoodIncense,
-  "catalog/satyanarayan-kit.png": SatyanarayanKit,
+/** Photos for the products of the seeded catalogue, by their image reference. A photo uploaded in a portal has another reference and replaces them. */
+const localProductImages: Record<string, ImageSourcePropType> = {
+  "catalog/brass-diya-set.png": require("../../../assets/pooja-samagri/brass-diya-set.jpg"),
+  "catalog/griha-pravesh-kit.png": require("../../../assets/pooja-samagri/griha-pravesh-kit.jpg"),
+  "catalog/marigold-flowers.png": require("../../../assets/pooja-samagri/marigold-flowers.jpg"),
+  "catalog/sandalwood-incense.png": require("../../../assets/pooja-samagri/sandalwood-incense.jpg"),
+  "catalog/satyanarayan-kit.png": require("../../../assets/pooja-samagri/satyanarayan-kit.jpg"),
 };
 
 export function getLocalProductImage(imageReference?: string | null) {

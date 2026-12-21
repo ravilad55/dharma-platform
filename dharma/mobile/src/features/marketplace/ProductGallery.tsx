@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
-import { borderRadius, colors } from "../../design-system";
+import { borderRadius, colors, typography } from "../../design-system";
 import { ProductImage } from "../samagri/ProductImage";
 
 const MAX_DOTS = 8;
@@ -53,5 +53,5 @@ const styles = StyleSheet.create({
   indicator: { position: "absolute", bottom: 12, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: borderRadius.full, backgroundColor: colors.white },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.borderHover },
   dotActive: { width: 18, backgroundColor: colors.primary },
-  counter: { fontFamily: "Inter", fontSize: 12, fontWeight: "700", color: colors.text },
+  counter: { ...typography.caption, color: colors.text },
 });

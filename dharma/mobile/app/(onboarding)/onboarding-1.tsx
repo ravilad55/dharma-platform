@@ -1,87 +1,28 @@
 import React from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 
-import {
-  colors,
-  DharmaButton,
-  DharmaLogo,
-  MandalaBackground,
-  ServiceBadge,
-  spacing,
-} from "../../src/design-system";
+import { borderRadius, colors, DharmaButton, DharmaLogo, OnboardingPagination, spacing, typography } from "../../src/design-system";
+import { bannerPhoto } from "../../src/features/marketplace/marketplaceImages";
 
 export default function OnboardingScreen1() {
-  const handleGetStarted = () => {
-    router.push("/(onboarding)/onboarding-2");
-  };
-
-  const handleLogin = () => {
-    router.push("/(public)/login");
-  };
-
   return (
     <SafeAreaView style={styles.safeArea}>
-      <MandalaBackground />
-
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
-        <View style={styles.contentContainer}>
-          {/* Logo Section */}
-          <View style={styles.logoSection}>
-            <DharmaLogo size="large" variant="light" />
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} bounces={false}>
+        <View style={styles.content}>
+          <DharmaLogo variant="light" />
+          <Image source={bannerPhoto} style={styles.photo} resizeMode="cover" accessible={false} />
+          <View style={styles.text}>
+            <Text style={styles.headline} accessibilityRole="header">Bring Divinity to Your Home</Text>
+            <Text style={styles.subtitle}>Order pooja samagri for your daily pooja and special occasions.</Text>
           </View>
-
-          {/* Main Headline */}
-          <View style={styles.headlineSection}>
-            <Text style={styles.headline}>
-              Your one stop for{"\n"}
-              Spirituality, Purity{"\n"}
-              and Convenience
-            </Text>
-          </View>
-
-          {/* 4 Horizontal Service Badges */}
-          <View style={styles.servicesSection}>
-            <ServiceBadge type="pandits" label="Pandits" />
-            <ServiceBadge type="samagri" label="Pooja Samagri" />
-            <ServiceBadge type="restaurants" label="Pure Veg Restaurants" />
-            <ServiceBadge type="delivery" label="Delivery Services" />
-          </View>
-
-          {/* Bottom Action Area */}
-          <View style={styles.bottomSection}>
-            <DharmaButton
-              testID="onboarding-get-started-button"
-              title="Get Started"
-              variant="cream"
-              size="large"
-              onPress={handleGetStarted}
-              style={styles.getStartedButton}
-            />
-
-            <View style={styles.loginRow}>
-              <Text style={styles.loginPromptText}>
-                Already have an account?{" "}
-                <Text
-                  testID="onboarding-login-link"
-                  style={styles.loginLink}
-                  accessibilityRole="link"
-                  onPress={handleLogin}
-                >
-                  Login
-                </Text>
-              </Text>
-            </View>
+          <View style={styles.bottom}>
+            <OnboardingPagination currentStep={1} totalSteps={2} light />
+            <DharmaButton testID="onboarding-get-started-button" title="Get Started" variant="cream" onPress={() => router.push("/(onboarding)/onboarding-2")} />
+            <Pressable testID="onboarding-login-link" accessibilityRole="link" accessibilityLabel="Already have an account? Login" onPress={() => router.push("/(public)/login")} style={styles.login}>
+              <Text style={styles.loginText}>Already have an account? <Text style={styles.loginLink}>Login</Text></Text>
+            </Pressable>
           </View>
         </View>
       </ScrollView>
@@ -90,68 +31,16 @@ export default function OnboardingScreen1() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.primary,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
-  },
-  contentContainer: {
-    width: "100%",
-    maxWidth: 420,
-    flex: 1,
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  logoSection: {
-    alignItems: "center",
-    marginTop: spacing.xl,
-  },
-  headlineSection: {
-    alignItems: "center",
-    marginVertical: spacing.xl,
-  },
-  headline: {
-    fontFamily: "Inter",
-    fontSize: 26,
-    fontWeight: "700",
-    color: colors.warmCream,
-    textAlign: "center",
-    lineHeight: 36,
-  },
-  servicesSection: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    width: "100%",
-    marginVertical: spacing.lg,
-    paddingHorizontal: spacing.xs,
-  },
-  bottomSection: {
-    width: "100%",
-    alignItems: "center",
-    marginTop: spacing.xl,
-  },
-  getStartedButton: {
-    width: "100%",
-  },
-  loginRow: {
-    marginTop: spacing.lg,
-    alignItems: "center",
-  },
-  loginPromptText: {
-    fontFamily: "Inter",
-    fontSize: 14,
-    color: colors.warmCreamLight,
-  },
-  loginLink: {
-    fontWeight: "700",
-    color: "#FEF08A",
-    textDecorationLine: "underline",
-  },
+  safeArea: { flex: 1, backgroundColor: colors.primary },
+  scrollContent: { flexGrow: 1, alignItems: "center", paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
+  content: { flex: 1, width: "100%", maxWidth: 420, alignItems: "center", gap: spacing.lg },
+  // Takes the free height; on a low screen the page scrolls instead of squeezing the photo.
+  photo: { width: "100%", flexGrow: 1, flexBasis: 150, minHeight: 150, maxHeight: 420, borderRadius: borderRadius.lg },
+  text: { width: "100%" },
+  headline: { ...typography.display, color: colors.white, textAlign: "center" },
+  subtitle: { ...typography.body, color: colors.white, textAlign: "center", marginTop: spacing.sm },
+  bottom: { width: "100%", marginTop: "auto" },
+  login: { minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
+  loginText: { ...typography.body, color: colors.white },
+  loginLink: { ...typography.bodyStrong, color: colors.white, textDecorationLine: "underline" },
 });

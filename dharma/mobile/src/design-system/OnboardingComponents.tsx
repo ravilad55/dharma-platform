@@ -233,15 +233,18 @@ export function PrayingPersonIllustration({ size = 110, style }: { size?: number
 }
 
 /**
- * 3-Dot Pagination for Onboarding Screens 2 & 3
+ * Dots that show which onboarding page is open
  */
 export function OnboardingPagination({
   currentStep,
   totalSteps = 3,
+  light = false,
   style,
 }: {
   currentStep: number;
   totalSteps?: number;
+  /** On a burgundy background. */
+  light?: boolean;
   style?: ViewStyle;
 }) {
   return (
@@ -256,6 +259,7 @@ export function OnboardingPagination({
             style={[
               styles.dot,
               isActive ? styles.dotActive : styles.dotInactive,
+              light && (isActive ? styles.dotActiveLight : styles.dotInactiveLight),
             ]}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
@@ -269,7 +273,11 @@ export function OnboardingPagination({
 
 const styles = StyleSheet.create({
   mandalaContainer: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -438,6 +446,8 @@ const styles = StyleSheet.create({
   },
   dotInactive: {
     width: 8,
-    backgroundColor: colors.border,
+    backgroundColor: colors.controlBorder,
   },
+  dotActiveLight: { backgroundColor: colors.saffron },
+  dotInactiveLight: { backgroundColor: colors.white },
 });

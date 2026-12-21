@@ -3,7 +3,7 @@ import { AppState, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuthStore } from "../../auth/store";
-import { colors, DharmaButton, DharmaLogo, spacing } from "../../design-system";
+import { colors, DharmaButton, DharmaLogo, spacing, typography } from "../../design-system";
 import { LogOut } from "./LogOut";
 
 /**
@@ -78,6 +78,6 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.white },
   content: { flexGrow: 1, justifyContent: "center", gap: spacing.md, padding: spacing.lg },
   logo: { alignItems: "center", marginBottom: spacing.md },
-  title: { fontFamily: "Inter", fontSize: 20, fontWeight: "800", color: colors.text, textAlign: "center" },
-  text: { fontFamily: "Inter", fontSize: 15, lineHeight: 22, color: colors.textMuted, textAlign: "center", marginBottom: spacing.sm },
+  title: { ...typography.title, color: colors.text, textAlign: "center" },
+  text: { ...typography.body, color: colors.textMuted, textAlign: "center", marginBottom: spacing.sm },
 });

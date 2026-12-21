@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { borderRadius, colors, spacing } from "../../design-system";
+import { borderRadius, colors, spacing, typography } from "../../design-system";
 import { formatMoney } from "../../utils/money";
 
 type PriceSummaryProps = {
@@ -42,8 +42,8 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.cardBackground, borderRadius: borderRadius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, paddingVertical: 6 },
-  label: { flexShrink: 1, color: colors.textMuted, fontSize: 15, fontFamily: "Inter" },
-  value: { color: colors.text, fontSize: 15, fontWeight: "700", fontFamily: "Inter" },
-  strong: { color: colors.text, fontSize: 17, fontWeight: "800" },
+  label: { ...typography.body, flexShrink: 1, color: colors.textMuted },
+  value: { ...typography.bodyStrong, color: colors.text },
+  strong: { color: colors.text, fontSize: 17, fontWeight: "700" },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
 });

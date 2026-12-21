@@ -3,11 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { getCategories, getProducts } from "../../api/catalog";
 
 const PRODUCT_COUNT = 50;
+/** Repeats a failed request quickly, so that a customer without a connection sees "Try Again" after seconds. */
+export const CATALOGUE_RETRY_DELAY = 700;
 
 /** Categories and the first products of the catalogue, for Home and Categories. */
 export function useCatalogue() {
-  const categories = useQuery({ queryKey: ["product-categories"], queryFn: getCategories });
-  const products = useQuery({ queryKey: ["products", "overview"], queryFn: () => getProducts({ pageSize: PRODUCT_COUNT }) });
+  const categories = useQuery({ queryKey: ["product-categories"], queryFn: getCategories, retryDelay: CATALOGUE_RETRY_DELAY });
+  const products = useQuery({ queryKey: ["products", "overview"], queryFn: () => getProducts({ pageSize: PRODUCT_COUNT }), retryDelay: CATALOGUE_RETRY_DELAY });
   return { categories, products };
 }
 

@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { CartItem } from "../../api/cart";
-import { borderRadius, colors, LineIcon, spacing } from "../../design-system";
+import { borderRadius, colors, LineIcon, spacing, Stepper, typography } from "../../design-system";
 import { formatPrice } from "../../utils/money";
 import { ProductImage } from "../samagri/ProductImage";
 import { PriceChangeNotice } from "./PriceChangeNotice";
@@ -27,15 +27,17 @@ export function CartItemCard({ item, currency, shortage, changes }: { item: Cart
           <Text style={styles.unitPrice}>{formatPrice(item.unitPrice, currency)} each</Text>
           {problem ? <Text style={styles.problem}>{problem}</Text> : null}
           <View style={styles.bottom}>
-            <View style={styles.stepper}>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${item.name}`} accessibilityState={{ disabled: lessDisabled }} disabled={lessDisabled} onPress={() => changes.changeQuantity(item, item.quantity - 1)} style={[styles.step, lessDisabled && styles.dimmed]}>
-                <LineIcon name="minus" size={18} color={colors.primary} />
-              </Pressable>
-              <Text style={styles.quantity} testID={`cart-quantity-${item.id}`} accessibilityLabel={`Quantity ${item.quantity}`} accessibilityLiveRegion="polite">{item.quantity}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${item.name}`} accessibilityState={{ disabled }} disabled={disabled} onPress={() => changes.changeQuantity(item, item.quantity + 1)} style={[styles.step, disabled && styles.dimmed]}>
-                <LineIcon name="plus" size={18} color={colors.primary} />
-              </Pressable>
-            </View>
+            <Stepper
+              quantity={item.quantity}
+              quantityLabel={`Quantity ${item.quantity}`}
+              quantityTestID={`cart-quantity-${item.id}`}
+              lessLabel={`Decrease ${item.name}`}
+              lessDisabled={lessDisabled}
+              onLess={() => changes.changeQuantity(item, item.quantity - 1)}
+              moreLabel={`Increase ${item.name}`}
+              moreDisabled={disabled}
+              onMore={() => changes.changeQuantity(item, item.quantity + 1)}
+            />
             <Text style={styles.lineTotal} testID={`cart-line-total-${item.id}`}>{formatPrice(item.subtotal, currency)}</Text>
           </View>
         </View>
@@ -51,14 +53,11 @@ const styles = StyleSheet.create({
   image: { width: 88, height: 88, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamDark },
   content: { flex: 1, minWidth: 0, paddingLeft: 12 },
   titleRow: { flexDirection: "row", alignItems: "flex-start" },
-  name: { flex: 1, fontFamily: "Inter", color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: "700" },
+  name: { ...typography.bodyStrong, flex: 1, color: colors.text },
   remove: { width: 44, height: 44, marginTop: -11, marginRight: -11, marginBottom: -11, alignItems: "center", justifyContent: "center" },
-  unitPrice: { fontFamily: "Inter", color: colors.textMuted, fontSize: 14, marginTop: 2 },
-  problem: { fontFamily: "Inter", color: colors.errorText, fontSize: 13, fontWeight: "700", marginTop: spacing.xs },
+  unitPrice: { ...typography.body, color: colors.textMuted, marginTop: 2 },
+  problem: { ...typography.label, color: colors.errorText, marginTop: spacing.xs },
   bottom: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm },
-  stepper: { minWidth: 128, minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md },
-  step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   dimmed: { opacity: 0.35 },
-  quantity: { minWidth: 28, textAlign: "center", fontFamily: "Inter", color: colors.text, fontSize: 16, fontWeight: "700" },
-  lineTotal: { fontFamily: "Inter", color: colors.text, fontSize: 17, fontWeight: "800" },
+  lineTotal: { ...typography.price, color: colors.text },
 });

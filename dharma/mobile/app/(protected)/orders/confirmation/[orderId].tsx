@@ -8,7 +8,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { getErrorStatus } from "../../../../src/api/errors";
 import { getOrder, type OrderAddress, type OrderCreated } from "../../../../src/api/orders";
 import { useAuthStore } from "../../../../src/auth/store";
-import { borderRadius, colors, DharmaButton, DharmaStatusBadge, ErrorState, LineIcon, Skeleton, spacing } from "../../../../src/design-system";
+import { borderRadius, colors, decorative, DharmaButton, DharmaStatusBadge, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../../src/design-system";
 import { createdOrderKey } from "../../../../src/features/orders/createdOrder";
 import { formatCountry, formatOrderDate } from "../../../../src/features/orders/orderFormat";
 import { getOrderStatusPresentation, isCancelledOrder } from "../../../../src/features/orders/orderStatus";
@@ -95,7 +95,7 @@ export default function OrderConfirmationScreen() {
 function Result({ title, text, success = false }: { title: string; text: string; success?: boolean }) {
   return (
     <View style={styles.result} accessibilityLiveRegion="polite">
-      <Svg width={96} height={96} viewBox="0 0 96 96" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={96} height={96} viewBox="0 0 96 96" {...decorative}>
         <Circle cx={48} cy={48} r={46} fill={success ? colors.greenLight : colors.warmCreamDark} />
         <Circle cx={48} cy={48} r={34} fill={success ? colors.green : colors.textSubtle} />
         <Path d={success ? "M33 49l10.5 10.5L64 38" : "M37 37l22 22M59 37L37 59"} stroke={colors.white} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -148,16 +148,16 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: spacing.md, gap: spacing.md },
   group: { gap: spacing.md },
   result: { alignItems: "center", paddingTop: spacing.xl, paddingBottom: spacing.sm },
-  title: { fontFamily: "Inter", color: colors.text, fontSize: 23, fontWeight: "800", textAlign: "center", marginTop: spacing.md },
-  text: { fontFamily: "Inter", color: colors.textMuted, fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: spacing.sm },
+  title: { ...typography.display, color: colors.text, textAlign: "center", marginTop: spacing.md },
+  text: { ...typography.body, color: colors.textMuted, textAlign: "center", marginTop: spacing.sm },
   card: { padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: spacing.sm, paddingVertical: 6 },
-  label: { fontFamily: "Inter", color: colors.textMuted, fontSize: 15 },
-  value: { flexShrink: 1, fontFamily: "Inter", color: colors.text, fontSize: 15, fontWeight: "700" },
-  strong: { color: colors.text, fontSize: 18, fontWeight: "800" },
+  label: { ...typography.body, color: colors.textMuted },
+  value: { ...typography.bodyStrong, flexShrink: 1, color: colors.text },
+  strong: { color: colors.text, fontSize: 18, fontWeight: "700" },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
   addressTitle: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.sm },
-  sectionTitle: { fontFamily: "Inter", color: colors.text, fontSize: 16, fontWeight: "800" },
-  addressLine: { fontFamily: "Inter", color: colors.text, fontSize: 15, lineHeight: 22 },
+  sectionTitle: { ...typography.bodyStrong, color: colors.text },
+  addressLine: { ...typography.body, color: colors.text },
   actions: { gap: 12, paddingHorizontal: spacing.md, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
 });

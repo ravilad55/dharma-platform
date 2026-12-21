@@ -1,203 +1,66 @@
 import React from "react";
-import { StyleSheet, Text, View, ViewStyle } from "react-native";
+import { StyleSheet, View, ViewStyle } from "react-native";
+import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
+
+import { decorative } from "./decorative";
+import { symbolPaths, wordPath, wordWidth } from "./logoPaths";
 import { colors, spacing } from "./tokens";
+
+type LogoVariant = "default" | "light";
 
 interface DharmaLogoProps {
   size?: "small" | "medium" | "large";
-  variant?: "default" | "light";
+  /** "light" is for a burgundy background. */
+  variant?: LogoVariant;
+  /** Symbol above the name, or beside it for a header. */
+  layout?: "stacked" | "row";
   style?: ViewStyle;
 }
 
-export function DharmaLogo({ size = "medium", variant = "default", style }: DharmaLogoProps) {
-  const isSmall = size === "small";
-  const isLarge = size === "large";
-  const isLight = variant === "light";
+const stacked = { small: { symbol: 64, word: 16 }, medium: { symbol: 92, word: 22 }, large: { symbol: 124, word: 28 } } as const;
+const row = { small: { symbol: 30, word: 11 }, medium: { symbol: 40, word: 15 }, large: { symbol: 52, word: 20 } } as const;
 
-  const scale = isSmall ? 0.75 : isLarge ? 1.25 : 1;
-  const wordmarkSize = isSmall ? 20 : isLarge ? 30 : 24;
+const mainColor = (variant: LogoVariant) => (variant === "light" ? colors.white : colors.primary);
 
+/** A flame in a lotus over a diya. `size` is the width. */
+export function DharmaSymbol({ size, variant = "default" }: { size: number; variant?: LogoVariant }) {
   return (
-    <View style={[styles.container, style]} accessibilityRole="header">
-      {/* Diya / Lamp Visual Motif */}
-      <View
-        style={[
-          styles.diyaContainer,
-          {
-            width: 52 * scale,
-            height: 48 * scale,
-          },
-        ]}
-      >
-        {/* Outer Radiant Glow */}
-        <View
-          style={[
-            styles.radiantGlow,
-            {
-              width: 32 * scale,
-              height: 32 * scale,
-              borderRadius: (32 * scale) / 2,
-              top: 2 * scale,
-              backgroundColor: isLight ? "#FEF08A" : colors.saffronLight,
-              opacity: isLight ? 0.45 : 0.6,
-            },
-          ]}
-        />
+    <Svg width={size} height={(size * 272) / 360} viewBox="0 0 360 272" {...decorative}>
+      <Defs>
+        <LinearGradient id="dharma-lotus" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#F2700C" />
+          <Stop offset="1" stopColor={colors.saffron} />
+        </LinearGradient>
+        <LinearGradient id="dharma-flame" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#F9A60F" />
+          <Stop offset="1" stopColor="#E9650A" />
+        </LinearGradient>
+      </Defs>
+      <Path d={symbolPaths.lotus} fill="url(#dharma-lotus)" />
+      <Path d={symbolPaths.flame} fill="url(#dharma-flame)" />
+      <Path d={symbolPaths.core} fill="#FDE68A" />
+      <Path d={symbolPaths.leaf} fill={mainColor(variant)} />
+      <Path d={symbolPaths.body} fill={mainColor(variant)} />
+      <Path d={symbolPaths.swoosh} fill={colors.saffron} />
+    </Svg>
+  );
+}
 
-        {/* Flame - Outer Saffron */}
-        <View
-          style={[
-            styles.flameOuter,
-            {
-              width: 14 * scale,
-              height: 20 * scale,
-              borderTopLeftRadius: 7 * scale,
-              borderTopRightRadius: 7 * scale,
-              borderBottomLeftRadius: 10 * scale,
-              borderBottomRightRadius: 10 * scale,
-              top: 6 * scale,
-            },
-          ]}
-        >
-          {/* Flame - Inner Golden Core */}
-          <View
-            style={[
-              styles.flameInner,
-              {
-                width: 7 * scale,
-                height: 11 * scale,
-                borderTopLeftRadius: 4 * scale,
-                borderTopRightRadius: 4 * scale,
-                borderBottomLeftRadius: 5 * scale,
-                borderBottomRightRadius: 5 * scale,
-                bottom: 2 * scale,
-              },
-            ]}
-          />
-        </View>
-
-        {/* Diya Vessel / Bowl */}
-        <View
-          style={[
-            styles.diyaBowl,
-            {
-              width: 44 * scale,
-              height: 15 * scale,
-              borderBottomLeftRadius: 22 * scale,
-              borderBottomRightRadius: 22 * scale,
-              top: 22 * scale,
-              backgroundColor: isLight ? colors.saffron : colors.primary,
-            },
-          ]}
-        >
-          {/* Diya Rim Highlight */}
-          <View
-            style={[
-              styles.diyaRim,
-              {
-                height: 3 * scale,
-                backgroundColor: isLight ? "#FEF08A" : colors.saffron,
-              },
-            ]}
-          />
-        </View>
-
-        {/* Diya Base Stand */}
-        <View
-          style={[
-            styles.diyaBase,
-            {
-              width: 18 * scale,
-              height: 4 * scale,
-              borderRadius: 2 * scale,
-              top: 36 * scale,
-              backgroundColor: isLight ? "#B45309" : colors.saffronDark,
-            },
-          ]}
-        />
-      </View>
-
-      {/* DHARMA Wordmark */}
-      <View style={styles.wordmarkContainer}>
-        <Text
-          style={[
-            styles.wordmark,
-            {
-              fontSize: wordmarkSize,
-              letterSpacing: isSmall ? 2.5 : 4,
-              color: isLight ? colors.warmCream : colors.primary,
-            },
-          ]}
-        >
-          DHARMA
-        </Text>
-        <View style={styles.accentDot} />
-      </View>
+/** The logo of the app. Screen readers read the name once. */
+export function DharmaLogo({ size = "medium", variant = "default", layout = "stacked", style }: DharmaLogoProps) {
+  const inRow = layout === "row";
+  const { symbol, word } = (inRow ? row : stacked)[size];
+  return (
+    <View style={[inRow ? styles.row : styles.stacked, style]} accessible accessibilityRole="header" accessibilityLabel="Dharma">
+      <DharmaSymbol size={symbol} variant={variant} />
+      <Svg width={(word * wordWidth) / 100} height={word * 1.06} viewBox={`0 -3 ${wordWidth} 106`} {...decorative}>
+        <Path d={wordPath} fill={mainColor(variant)} />
+      </Svg>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  diyaContainer: {
-    alignItems: "center",
-    justifyContent: "flex-start",
-    position: "relative",
-  },
-  radiantGlow: {
-    position: "absolute",
-    backgroundColor: colors.saffronLight,
-    opacity: 0.6,
-  },
-  flameOuter: {
-    position: "absolute",
-    backgroundColor: colors.saffron,
-    alignItems: "center",
-    justifyContent: "flex-end",
-    shadowColor: colors.saffronDark,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  flameInner: {
-    backgroundColor: "#FEF08A",
-  },
-  diyaBowl: {
-    position: "absolute",
-    backgroundColor: colors.primary,
-    borderTopLeftRadius: 3,
-    borderTopRightRadius: 3,
-    overflow: "hidden",
-  },
-  diyaRim: {
-    width: "100%",
-    backgroundColor: colors.saffron,
-    opacity: 0.85,
-  },
-  diyaBase: {
-    position: "absolute",
-    backgroundColor: colors.saffronDark,
-  },
-  wordmarkContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: spacing.xs,
-  },
-  wordmark: {
-    fontFamily: "Inter",
-    fontWeight: "800",
-    color: colors.primary,
-  },
-  accentDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: colors.saffron,
-    marginLeft: 3,
-    marginBottom: 4,
-  },
+  stacked: { alignItems: "center", gap: spacing.sm + 2 },
+  row: { flexDirection: "row", alignItems: "center", gap: 6 },
 });

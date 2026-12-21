@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { borderRadius, colors, shadows, spacing } from "./tokens";
+import { typography } from "./typography";
 
 export interface OtpInputProps {
   value: string;
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     backgroundColor: colors.cardBackground,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     alignItems: "center",
     justifyContent: "center",
     ...shadows.sm,
@@ -150,9 +151,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   digitText: {
-    fontFamily: "Inter",
-    fontSize: 22,
-    fontWeight: "700",
+    ...typography.title,
     color: colors.text,
     textAlign: "center",
   },
@@ -160,8 +159,7 @@ const styles = StyleSheet.create({
     color: colors.textSubtle,
   },
   errorText: {
-    fontFamily: "Inter",
-    fontSize: 12,
+    ...typography.caption,
     color: colors.error,
     marginTop: spacing.sm,
     textAlign: "center",

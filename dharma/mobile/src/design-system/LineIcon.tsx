@@ -2,6 +2,7 @@ import React from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
+import { decorative } from "./decorative";
 import { colors } from "./tokens";
 
 /** Outlines on a 24 x 24 grid, all with the same stroke. */
@@ -15,6 +16,7 @@ const paths = {
   search: "M10.8 17.6a6.8 6.8 0 1 0 0-13.6 6.8 6.8 0 0 0 0 13.6M15.8 15.8l4.7 4.7",
   pin: "M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
   "chevron-down": "M6 9.5l6 6 6-6",
+  "chevron-left": "M14.5 5.5L8 12l6.5 6.5",
   "chevron-right": "M9.5 6l6 6-6 6",
   close: "M6 6l12 12M18 6L6 18",
   plus: "M12 5.5v13M5.5 12h13",
@@ -28,7 +30,7 @@ export type LineIconName = keyof typeof paths;
 /** Decorative: the control around it carries the label. */
 export function LineIcon({ name, size = 24, color = colors.text, filled = false, style }: { name: LineIconName; size?: number; color?: string; filled?: boolean; style?: StyleProp<ViewStyle> }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} {...decorative}>
       <Path d={paths[name]} stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill={filled ? color : "none"} fillOpacity={filled ? 0.14 : 0} />
     </Svg>
   );

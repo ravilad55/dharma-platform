@@ -11,6 +11,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LineIcon, type LineIconName } from "./LineIcon";
 import { borderRadius, colors, shadows, spacing } from "./tokens";
+import { typography } from "./typography";
 import {
   CalendarIcon,
   ChevronRightIcon,
@@ -159,6 +160,8 @@ export interface DharmaSearchBarProps {
   /** Voice search. Without it no microphone is shown. */
   onMicPress?: () => void;
   onSubmit?: () => void;
+  /** For screen readers; the placeholder if it is left out. */
+  accessibilityLabel?: string;
   style?: ViewStyle;
 }
 
@@ -168,24 +171,25 @@ export function DharmaSearchBar({
   placeholder = "Search Dharma...",
   onMicPress,
   onSubmit,
+  accessibilityLabel,
   style,
 }: DharmaSearchBarProps) {
   return (
     <View style={[styles.searchBarContainer, style]}>
-      <LineIcon name="search" size={20} color={colors.textMuted} style={styles.searchIcon} />
+      <LineIcon name="search" size={20} color={colors.textOnSoft} style={styles.searchIcon} />
       <TextInput
         style={styles.searchInput}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.textSubtle}
+        placeholderTextColor={colors.textOnSoft}
         onSubmitEditing={onSubmit}
         returnKeyType="search"
-        accessibilityLabel="Search Dharma services and products"
+        accessibilityLabel={accessibilityLabel ?? placeholder}
       />
       {value ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChangeText?.("")} style={styles.micButton}>
-          <LineIcon name="close" size={18} color={colors.textMuted} />
+          <LineIcon name="close" size={18} color={colors.textOnSoft} />
         </Pressable>
       ) : null}
       {onMicPress ? (
@@ -432,10 +436,8 @@ const styles = StyleSheet.create({
   },
   locationIcon: { flexShrink: 0 },
   locationText: {
+    ...typography.label,
     flexShrink: 1,
-    fontFamily: "Inter",
-    fontSize: 13,
-    fontWeight: "700",
     color: colors.text,
     marginHorizontal: spacing.xs,
   },
@@ -465,9 +467,7 @@ const styles = StyleSheet.create({
     borderColor: colors.white,
   },
   notificationBadgeText: {
-    fontFamily: "Inter",
-    fontSize: 9,
-    fontWeight: "800",
+    ...typography.caption,
     color: colors.white,
   },
   greetingHeroContainer: {
@@ -484,17 +484,13 @@ const styles = StyleSheet.create({
     paddingRight: spacing.sm,
   },
   greetingTitle: {
-    fontFamily: "Inter",
-    fontSize: 20,
-    fontWeight: "800",
+    ...typography.title,
     color: colors.text,
   },
   greetingSubtitle: {
-    fontFamily: "Inter",
-    fontSize: 14,
+    ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.xs - 2,
-    lineHeight: 20,
   },
   greetingArtSection: {
     width: 95,
@@ -518,24 +514,21 @@ const styles = StyleSheet.create({
   searchBarContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.cardBackground,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-    minHeight: 50,
+    backgroundColor: colors.warmCreamLight,
+    borderRadius: borderRadius.md,
+    paddingLeft: 14,
+    paddingRight: spacing.xs,
+    minHeight: 48,
     marginHorizontal: spacing.md,
     marginBottom: spacing.lg,
-    ...shadows.sm,
   },
   searchIcon: {
     marginRight: spacing.sm,
   },
   searchInput: {
+    ...typography.input,
     flex: 1,
     minHeight: 48,
-    fontFamily: "Inter",
-    fontSize: 14,
     color: colors.text,
   },
   micButton: {
@@ -556,15 +549,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   sectionTitle: {
-    fontFamily: "Inter",
-    fontSize: 18,
-    fontWeight: "700",
+    ...typography.heading,
     color: colors.text,
   },
   viewAllText: {
-    fontFamily: "Inter",
-    fontSize: 13,
-    fontWeight: "700",
+    ...typography.buttonSmall,
     color: colors.primary,
   },
   servicesGrid: {
@@ -602,12 +591,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs + 2,
   },
   serviceCardLabel: {
-    fontFamily: "Inter",
-    fontSize: 11,
-    fontWeight: "700",
+    ...typography.caption,
     color: colors.text,
     textAlign: "center",
-    lineHeight: 14,
   },
   upcomingBookingSection: {
     width: "100%",
@@ -639,9 +625,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bookingPoojaTitle: {
-    fontFamily: "Inter",
-    fontSize: 15,
-    fontWeight: "700",
+    ...typography.bodyStrong,
     color: colors.text,
     marginBottom: 4,
   },
@@ -651,8 +635,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   bookingMetaText: {
-    fontFamily: "Inter",
-    fontSize: 12,
+    ...typography.caption,
     color: colors.textMuted,
     marginLeft: 4,
   },
@@ -665,9 +648,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   statusPillText: {
-    fontFamily: "Inter",
-    fontSize: 11,
-    fontWeight: "700",
+    ...typography.caption,
     color: colors.greenText,
   },
   bookingChevron: {
@@ -694,14 +675,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   emptyBookingTitle: {
-    fontFamily: "Inter",
-    fontSize: 15,
-    fontWeight: "700",
+    ...typography.bodyStrong,
     color: colors.text,
   },
   emptyBookingSubtitle: {
-    fontFamily: "Inter",
-    fontSize: 13,
+    ...typography.small,
     color: colors.textMuted,
     textAlign: "center",
     marginTop: spacing.xs - 2,
@@ -716,9 +694,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   emptyExploreButtonText: {
-    fontFamily: "Inter",
-    fontSize: 13,
-    fontWeight: "700",
+    ...typography.buttonSmall,
     color: colors.primary,
   },
   bottomTabBar: {
@@ -755,13 +731,11 @@ const styles = StyleSheet.create({
     fontFamily: "Inter",
     fontSize: 10,
     lineHeight: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: colors.white,
   },
   tabLabel: {
-    fontFamily: "Inter",
-    fontSize: 11,
-    fontWeight: "500",
+    ...typography.caption,
     color: colors.textMuted,
     marginTop: 3,
   },

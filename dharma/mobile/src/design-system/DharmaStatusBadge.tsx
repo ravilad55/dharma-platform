@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, Text, View, ViewStyle } from "react-native";
 
 import { borderRadius, colors, spacing } from "./tokens";
+import { typography } from "./typography";
 
 export type StatusTone =
   | "pending"
@@ -25,7 +26,7 @@ const tonePalettes: Record<StatusTone, { background: string; border: string; tex
   progress: { background: colors.warmCreamDark, border: colors.borderHover, text: colors.text },
   delivered: { background: colors.greenLight, border: colors.green, text: colors.greenText },
   cancelled: { background: colors.errorLight, border: colors.error, text: colors.errorText },
-  neutral: { background: colors.warmCreamDark, border: colors.border, text: colors.textMuted },
+  neutral: { background: colors.warmCreamDark, border: colors.border, text: colors.textOnSoft },
 };
 
 /**
@@ -68,8 +69,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   label: {
-    fontFamily: "Inter",
-    fontSize: 13,
-    fontWeight: "700",
+    ...typography.label,
   },
 });

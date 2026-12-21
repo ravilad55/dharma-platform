@@ -30,59 +30,21 @@ describe("Dharma Login Screen (Screen #4)", () => {
     });
   });
 
-  it("renders all visual elements from the Dharma design reference", async () => {
+  it("asks only for the mobile number", async () => {
     const screen = await render(<LoginScreen />);
-
-    // Branding & Header
-    expect(screen.getByText("DHARMA")).toBeTruthy();
-    expect(screen.getByText("Welcome Back!")).toBeTruthy();
-    expect(screen.getByText("Login to continue")).toBeTruthy();
-
-    // Fields
+    expect(screen.getByLabelText("Dharma")).toBeTruthy();
+    expect(screen.getByText("Login or Sign Up")).toBeTruthy();
     expect(screen.getByText("Mobile Number")).toBeTruthy();
     expect(screen.getByText("+91")).toBeTruthy();
     expect(screen.getByPlaceholderText("Enter mobile number")).toBeTruthy();
-    expect(screen.getByText("Password")).toBeTruthy();
-    expect(screen.getByPlaceholderText("Enter your password")).toBeTruthy();
-
-    // Options
-    expect(screen.getByText("Remember me")).toBeTruthy();
-    expect(screen.getByText("Forgot Password?")).toBeTruthy();
-
-    // CTAs & Divider
-    expect(screen.getByText("Login")).toBeTruthy();
-    expect(screen.getByText("or")).toBeTruthy();
     expect(screen.getByText("Continue with OTP")).toBeTruthy();
-
-    // Footer
-    expect(screen.getByText("Sign Up")).toBeTruthy();
+    expect(screen.getByText(/Your account is created when you verify/)).toBeTruthy();
   });
 
-  it("toggles password visibility when eye icon is pressed", async () => {
+  it("offers nothing that the server does not support", async () => {
     const screen = await render(<LoginScreen />);
-    const passwordInput = screen.getByPlaceholderText("Enter your password");
-    const toggleButton = screen.getByLabelText("Show password");
-
-    // Initially secure
-    expect(passwordInput.props.secureTextEntry).toBe(true);
-
-    // Toggle to visible
-    await fireEvent.press(toggleButton);
-    expect(passwordInput.props.secureTextEntry).toBe(false);
-
-    // Toggle back to hidden
-    const hideButton = screen.getByLabelText("Hide password");
-    await fireEvent.press(hideButton);
-    expect(passwordInput.props.secureTextEntry).toBe(true);
-  });
-
-  it("toggles the Remember me checkbox", async () => {
-    const screen = await render(<LoginScreen />);
-    const checkbox = screen.getByTestId("remember-me-checkbox");
-
-    expect(checkbox.props.accessibilityState.checked).toBe(false);
-    await fireEvent.press(checkbox);
-    expect(checkbox.props.accessibilityState.checked).toBe(true);
+    expect(screen.queryByPlaceholderText(/password/i)).toBeNull();
+    for (const text of ["Login", "Remember me", "Forgot Password?", "Sign Up"]) expect(screen.queryByText(text)).toBeNull();
   });
 
   it("validates empty phone number when attempting Continue with OTP", async () => {
@@ -152,57 +114,5 @@ describe("Dharma Login Screen (Screen #4)", () => {
         screen.getByText("Too many OTP requests. Please wait before trying again.")
       ).toBeTruthy();
     });
-  });
-
-  it("handles password login button by validating fields and advising OTP flow", async () => {
-    const screen = await render(<LoginScreen />);
-    const phoneInput = screen.getByPlaceholderText("Enter mobile number");
-    const passwordInput = screen.getByPlaceholderText("Enter your password");
-    const loginButton = screen.getByTestId("login-button");
-
-    // Attempt with empty phone
-    await fireEvent.press(loginButton);
-    expect(screen.getByText("Please enter your mobile number.")).toBeTruthy();
-
-    // Enter valid phone but empty password
-    await fireEvent.changeText(phoneInput, "9876543210");
-    await fireEvent.press(loginButton);
-    expect(screen.getByText("Please enter your password.")).toBeTruthy();
-
-    // Enter password and press Login
-    await fireEvent.changeText(passwordInput, "secret123");
-    await fireEvent.press(loginButton);
-
-    expect(
-      screen.getByText(
-        'Password authentication is currently not enabled for your account. Please use "Continue with OTP" to log in securely.'
-      )
-    ).toBeTruthy();
-  });
-
-  it("handles Forgot Password action safely", async () => {
-    const screen = await render(<LoginScreen />);
-    const forgotButton = screen.getByLabelText("Forgot Password?");
-
-    await fireEvent.press(forgotButton);
-
-    expect(
-      screen.getByText(
-        "Password reset is not enabled. Please sign in using OTP verification."
-      )
-    ).toBeTruthy();
-  });
-
-  it("handles Sign Up link click", async () => {
-    const screen = await render(<LoginScreen />);
-    const signUpLink = screen.getByText("Sign Up");
-
-    await fireEvent.press(signUpLink);
-
-    expect(
-      screen.getByText(
-        'New accounts are registered automatically via OTP verification. Enter your mobile number and tap "Continue with OTP".'
-      )
-    ).toBeTruthy();
   });
 });

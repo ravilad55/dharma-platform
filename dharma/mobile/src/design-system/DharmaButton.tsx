@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { borderRadius, colors, shadows, spacing } from "./tokens";
+import { typography } from "./typography";
 
 export interface DharmaButtonProps {
   title: string;
@@ -102,12 +103,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     width: "100%",
   },
+  // Minimum heights: with a large system font the text decides.
   sizeMedium: {
-    height: 44,
+    minHeight: 44,
+    paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
   },
   sizeLarge: {
-    height: 52,
+    minHeight: 52,
+    paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
   primaryBase: {
@@ -125,22 +129,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warmCreamDark,
   },
   secondaryBase: {
-    backgroundColor: colors.primaryLight,
+    backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.primary,
   },
   secondaryPressed: {
-    backgroundColor: colors.warmCreamDark,
+    backgroundColor: colors.primaryLight,
   },
   outlineBase: {
     backgroundColor: colors.cardBackground,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    ...shadows.sm,
+    borderWidth: 1,
+    borderColor: colors.controlBorder,
   },
   outlinePressed: {
     backgroundColor: colors.warmCreamLight,
-    borderColor: colors.borderHover,
   },
   textBase: {
     backgroundColor: colors.transparent,
@@ -155,22 +157,15 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   baseText: {
-    fontFamily: "Inter",
-    fontWeight: "600",
     textAlign: "center",
   },
-  textMedium: {
-    fontSize: 15,
-  },
-  textLarge: {
-    fontSize: 16,
-  },
+  textMedium: typography.buttonSmall,
+  textLarge: typography.button,
   primaryText: {
     color: colors.white,
   },
   creamText: {
     color: colors.primary,
-    fontWeight: "700",
   },
   secondaryText: {
     color: colors.primary,
@@ -182,6 +177,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   disabledText: {
-    color: colors.textSubtle,
+    color: colors.textOnSoft,
   },
 });

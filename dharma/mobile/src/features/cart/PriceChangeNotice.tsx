@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import type { CartItem } from "../../api/cart";
-import { borderRadius, colors, DharmaButton, spacing } from "../../design-system";
+import { borderRadius, colors, DharmaButton, spacing, typography } from "../../design-system";
 import { formatMoney } from "../../utils/money";
 import type { CartChanges } from "./useCartChanges";
 
@@ -51,11 +51,11 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 
 const styles = StyleSheet.create({
   notice: { backgroundColor: colors.saffronLight, borderRadius: borderRadius.md, padding: 12, marginTop: 12, gap: spacing.xs },
-  title: { fontFamily: "Inter", color: colors.saffronText, fontSize: 14, fontWeight: "800", marginBottom: spacing.xs },
+  title: { ...typography.bodyStrong, color: colors.saffronText, marginBottom: spacing.xs },
   row: { flexDirection: "row", justifyContent: "space-between", gap: spacing.sm },
-  text: { fontFamily: "Inter", color: colors.text, fontSize: 14 },
+  text: { ...typography.body, color: colors.text },
   label: { flexShrink: 1 },
-  strong: { fontWeight: "800" },
+  strong: { fontWeight: "700" },
   accept: { marginTop: spacing.sm },
-  error: { fontFamily: "Inter", color: colors.errorText, fontSize: 13, fontWeight: "700", marginTop: spacing.xs },
+  error: { ...typography.label, color: colors.errorText, marginTop: spacing.xs },
 });

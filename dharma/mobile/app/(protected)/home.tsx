@@ -1,19 +1,19 @@
 import React, { useState } from "react";
-import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Redirect, router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 
 import { getAddresses } from "../../src/api/addresses";
 import { useAuthStore } from "../../src/auth/store";
-import { borderRadius, colors, DharmaSearchBar, EmptyState, ErrorState, LineIcon, Skeleton, spacing } from "../../src/design-system";
+import { borderRadius, colors, DharmaSearchBar, EmptyState, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../src/design-system";
 import { useCartQuantities } from "../../src/features/cart/useCartQuantities";
 import { CategoryCard } from "../../src/features/marketplace/CategoryCard";
 import { categoryImage, findCategories, selectDailyEssentials, selectFestivalProducts } from "../../src/features/marketplace/homeSections";
 import { MarketplaceHeader } from "../../src/features/marketplace/MarketplaceHeader";
 import { MarketplaceTabBar } from "../../src/features/marketplace/MarketplaceTabBar";
-import { ProductCard } from "../../src/features/marketplace/ProductCard";
 import { ProductCarousel } from "../../src/features/marketplace/ProductCarousel";
+import { ProductGrid, ProductGridSkeleton } from "../../src/features/marketplace/ProductGrid";
 import { PromotionalBanner } from "../../src/features/marketplace/PromotionalBanner";
 import { SectionHeader } from "../../src/features/marketplace/SectionHeader";
 import { productListRoute, useCatalogue } from "../../src/features/marketplace/useCatalogue";
@@ -21,20 +21,13 @@ import { selectPreferredAddress } from "../../src/features/orders/orderReview";
 import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
 import { PendingOrderNotice } from "../../src/features/orders/PendingOrderNotice";
 
-const CAROUSEL_LIMIT = 10;
-const GRID_GAP = 12;
-
-function showNotifications() {
-  const message = "Notifications are not available yet. You can follow your orders under Orders.";
-  // Alert does nothing on the web.
-  if (Platform.OS === "web") globalThis.alert(message);
-  else Alert.alert("Notifications", message);
-}
+const EXPLORE_LIMIT = 6;
+const CATEGORY_GAP = 12;
+const CATEGORIES_IN_VIEW = 4;
 
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const status = useAuthStore((state) => state.status);
-  const user = useAuthStore((state) => state.user);
   const selectedAddressId = useOrderReviewStore((state) => state.selectedAddressId);
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
@@ -46,12 +39,13 @@ export default function HomeScreen() {
   if (status === "unauthenticated") return <Redirect href="/(public)/login" />;
 
   const allProducts = products.data?.items ?? [];
-  const daily = selectDailyEssentials(allProducts);
-  const festival = selectFestivalProducts(allProducts);
+  const explore = allProducts.slice(0, EXPLORE_LIMIT);
+  // Further sections show only products that are not on the page yet.
+  const daily = selectDailyEssentials(allProducts.slice(EXPLORE_LIMIT));
+  const festival = selectFestivalProducts(allProducts.slice(EXPLORE_LIMIT).filter((product) => !daily.includes(product)));
   const address = selectPreferredAddress(addresses.data ?? [], selectedAddressId);
-  const location = address ? `${address.city}, ${address.state}` : addresses.data ? "Add address" : "Delivery address";
-  const columns = Math.max(2, Math.floor((width - spacing.md * 2 + GRID_GAP) / (180 + GRID_GAP)));
-  const cellWidth = Math.floor((width - spacing.md * 2 - GRID_GAP * (columns - 1)) / columns);
+  const location = address ? [address.label, address.city].filter(Boolean).join(" · ") : addresses.data ? "Add address" : "Delivery address";
+  const categoryWidth = Math.min(110, Math.floor((width - spacing.md * 2 - CATEGORY_GAP * (CATEGORIES_IN_VIEW - 1)) / CATEGORIES_IN_VIEW));
 
   const openProducts = (params?: { categoryId?: string; search?: string }) => {
     Keyboard.dismiss();
@@ -80,14 +74,12 @@ export default function HomeScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} colors={[colors.primary]} tintColor={colors.primary} />}
         >
           <MarketplaceHeader
-            displayName={user?.displayName}
             location={location}
             // The address of an order that may exist must not change.
             locationDisabled={cart.locked}
             onLocationPress={() => router.push("/(protected)/address-select?from=home")}
-            onNotificationPress={showNotifications}
           />
-          <DharmaSearchBar value={search} onChangeText={setSearch} onSubmit={submitSearch} placeholder="Search pooja samagri..." style={styles.search} />
+          <DharmaSearchBar value={search} onChangeText={setSearch} onSubmit={submitSearch} placeholder="Search pooja samagri" style={styles.search} />
           {search.trim() ? (
             <View style={styles.suggestions} testID="search-suggestions">
               <Suggestion label={`Search for “${search.trim()}”`} icon="search" onPress={submitSearch} />
@@ -105,7 +97,7 @@ export default function HomeScreen() {
           <View style={styles.section}>
             <SectionHeader title="Shop by Category" onViewAll={() => router.navigate("/(protected)/categories")} />
             {categories.isPending ? (
-              <LoadingRow testID="categories-loading" width={92} height={92} />
+              <LoadingRow testID="categories-loading" width={categoryWidth} height={categoryWidth} />
             ) : !categories.data ? (
               <ErrorState testID="categories-error" title="Categories could not be loaded" message="Please check your connection." onRetry={() => void categories.refetch()} style={styles.state} />
             ) : categories.data.length === 0 ? (
@@ -113,7 +105,7 @@ export default function HomeScreen() {
             ) : (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.categories}>
                 {categories.data.map((category) => (
-                  <CategoryCard key={category.id} category={category} imageReference={categoryImage(category.id, allProducts)} onPress={() => openProducts({ categoryId: category.id })} />
+                  <CategoryCard key={category.id} category={category} imageReference={categoryImage(category.id, allProducts)} onPress={() => openProducts({ categoryId: category.id })} style={{ width: categoryWidth }} />
                 ))}
               </ScrollView>
             )}
@@ -122,7 +114,7 @@ export default function HomeScreen() {
           {products.isPending ? (
             <View style={styles.section}>
               <SectionHeader title="Explore Products" />
-              <LoadingRow testID="products-loading" width={164} height={240} />
+              <ProductGridSkeleton testID="products-loading" />
             </View>
           ) : !products.data ? (
             <ErrorState testID="products-error" title="Products could not be loaded" message="Please check your connection." onRetry={() => void products.refetch()} style={styles.section} />
@@ -132,16 +124,12 @@ export default function HomeScreen() {
             <>
               <View style={styles.section}>
                 <SectionHeader title="Explore Products" onViewAll={() => openProducts()} />
-                <ProductCarousel testID="products-carousel" products={allProducts.slice(0, CAROUSEL_LIMIT)} actions={cart} />
+                <ProductGrid testID="products-grid" products={explore} actions={cart} />
               </View>
               {daily.length > 0 ? (
                 <View style={styles.section} testID="daily-section">
                   <SectionHeader title="Daily Pooja Essentials" />
-                  <View style={styles.grid}>
-                    {daily.map((product) => (
-                      <ProductCard key={product.id} product={product} quantity={cart.quantityOf(product.id)} disabled={cart.disabled} onChangeQuantity={(change) => cart.changeQuantity(product.id, change)} style={{ width: cellWidth }} />
-                    ))}
-                  </View>
+                  <ProductGrid products={daily} actions={cart} />
                 </View>
               ) : null}
               {festival.length > 0 ? (
@@ -173,7 +161,7 @@ function Suggestion({ label, icon, onPress }: { label: string; icon: "search" | 
 function LoadingRow({ width, height, testID }: { width: number; height: number; testID: string }) {
   return (
     <View testID={testID} style={styles.loadingRow}>
-      {[0, 1, 2, 3].map((index) => <Skeleton key={index} width={width} height={height} radius={borderRadius.lg} />)}
+      {[0, 1, 2, 3].map((index) => <Skeleton key={index} width={width} height={height} radius={borderRadius.md} />)}
     </View>
   );
 }
@@ -182,16 +170,15 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.white },
   fill: { flex: 1 },
   content: { flexGrow: 1, paddingBottom: spacing.lg },
-  search: { marginBottom: spacing.md },
+  search: { marginBottom: 12 },
   suggestions: { marginHorizontal: spacing.md, marginTop: -spacing.sm, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, overflow: "hidden" },
   suggestion: { minHeight: 46, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, backgroundColor: colors.white },
-  suggestionText: { flex: 1, fontFamily: "Inter", fontSize: 14, color: colors.text },
+  suggestionText: { ...typography.body, flex: 1, color: colors.text },
   notice: { paddingHorizontal: spacing.md },
-  section: { marginTop: spacing.lg },
+  section: { marginTop: spacing.md },
   state: { paddingVertical: spacing.sm },
-  categories: { gap: 12, paddingHorizontal: spacing.md },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: GRID_GAP, paddingHorizontal: spacing.md },
+  categories: { gap: CATEGORY_GAP, paddingHorizontal: spacing.md },
   festival: { paddingVertical: spacing.md, backgroundColor: colors.primaryLight },
   loadingRow: { flexDirection: "row", gap: 12, paddingHorizontal: spacing.md, overflow: "hidden" },
-  cartError: { fontFamily: "Inter", fontSize: 14, color: colors.errorText, backgroundColor: colors.errorLight, textAlign: "center", padding: 12 },
+  cartError: { ...typography.body, color: colors.errorText, backgroundColor: colors.errorLight, textAlign: "center", padding: 12 },
 });

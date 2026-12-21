@@ -141,7 +141,7 @@ describe("product details: what is shown", () => {
     expect(mockApi.addCartItem).not.toHaveBeenCalled();
   });
 
-  it("says Out of Stock only if the API says that the product is not available, and then does not sell it", async () => {
+  it("says Out of stock only if the API says that the product is not available, and then does not sell it", async () => {
     mockApi.getProduct.mockResolvedValue(details({ isAvailable: false }));
     const screen = await show();
     expect(await screen.findByTestId("product-unavailable")).toBeTruthy();
@@ -380,18 +380,19 @@ describe("product details: ways in and out", () => {
 
   it("opens from a product on Home", async () => {
     const screen = await showScreen(<HomeScreen />);
-    await fireEvent.press(within(await screen.findByTestId("products-carousel")).getByTestId("open-product-kit-1"));
+    await fireEvent.press(within(await screen.findByTestId("products-grid")).getByTestId("open-product-kit-1"));
     expect(mockRouter.push).toHaveBeenCalledTimes(1);
     expect(mockRouter.push).toHaveBeenCalledWith(route);
     expect(mockApi.addCartItem).not.toHaveBeenCalled();
   });
 
-  it("opens from the product list by the image and by the text", async () => {
+  it("opens from the product list by the card, which includes the photo", async () => {
     mockParams = {};
     const screen = await showScreen(<SamagriScreen />);
-    await fireEvent.press(await screen.findByLabelText("Griha Pravesh Kit, ₹749, view details"));
-    await fireEvent.press(screen.getByTestId("open-image-kit-1", { includeHiddenElements: true }));
-    expect(mockRouter.push.mock.calls).toEqual([[route], [route]]);
+    const card = await screen.findByLabelText("Griha Pravesh Kit, ₹749, view details");
+    expect(within(card).getByTestId(/photo|image-placeholder/, { includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(card);
+    expect(mockRouter.push.mock.calls).toEqual([[route]]);
   });
 
   it("opens from Categories through the list of the category", async () => {

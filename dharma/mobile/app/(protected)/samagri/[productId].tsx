@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { CartItem } from "../../../src/api/cart";
 import type { ProductDetails } from "../../../src/api/catalog";
 import { useAuthStore } from "../../../src/auth/store";
-import { borderRadius, colors, DharmaButton, EmptyState, ErrorState, LineIcon, Skeleton, spacing } from "../../../src/design-system";
+import { borderRadius, colors, DharmaButton, EmptyState, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../src/design-system";
 import { useCartQuantities } from "../../../src/features/cart/useCartQuantities";
 import { ProductCarousel } from "../../../src/features/marketplace/ProductCarousel";
 import { ProductGallery } from "../../../src/features/marketplace/ProductGallery";
@@ -131,7 +131,7 @@ function Details({ product, cart }: { product: ProductDetails; cart: ReturnType<
           ) : (
             <Text style={styles.noPrice}>The price is not available at the moment.</Text>
           )}
-          {product.isAvailable ? null : <Text testID="product-unavailable" style={styles.unavailable}>Out of Stock</Text>}
+          {product.isAvailable ? null : <Text testID="product-unavailable" style={styles.unavailable}>Out of stock</Text>}
         </View>
 
         {canBuy ? (
@@ -191,8 +191,8 @@ function Details({ product, cart }: { product: ProductDetails; cart: ReturnType<
           <View style={styles.barButton}>
             <DharmaButton
               testID="add-to-cart"
-              title={product.isAvailable ? "Add to Cart" : "Out of Stock"}
-              accessibilityLabel={product.isAvailable ? `Add ${quantity} ${product.name} to cart` : "Out of Stock"}
+              title={product.isAvailable ? "Add to Cart" : "Out of stock"}
+              accessibilityLabel={product.isAvailable ? `Add ${quantity} ${product.name} to cart` : "Out of stock"}
               loading={adding}
               disabled={!adding && (cart.disabled || !canBuy)}
               onPress={add}
@@ -233,35 +233,35 @@ const styles = StyleSheet.create({
   notice: { paddingHorizontal: spacing.md },
   content: { paddingBottom: spacing.lg },
   summary: { paddingHorizontal: spacing.md, paddingTop: spacing.lg },
-  category: { fontFamily: "Inter", fontSize: 13, fontWeight: "600", color: colors.textMuted },
-  name: { fontFamily: "Inter", fontSize: 24, lineHeight: 31, fontWeight: "800", color: colors.text, marginTop: spacing.xs },
-  price: { fontFamily: "Inter", fontSize: 28, fontWeight: "800", color: colors.primary, marginTop: spacing.sm },
-  noPrice: { fontFamily: "Inter", fontSize: 15, color: colors.textMuted, marginTop: spacing.sm },
-  unavailable: { alignSelf: "flex-start", overflow: "hidden", fontFamily: "Inter", fontSize: 14, fontWeight: "700", color: colors.errorText, backgroundColor: colors.errorLight, borderRadius: borderRadius.full, paddingHorizontal: 12, paddingVertical: 6, marginTop: 12 },
+  category: { ...typography.label, color: colors.textMuted },
+  name: { ...typography.display, color: colors.text, marginTop: spacing.xs },
+  price: { ...typography.priceLarge, color: colors.primary, marginTop: spacing.sm },
+  noPrice: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
+  unavailable: { ...typography.label, alignSelf: "flex-start", overflow: "hidden", color: colors.errorText, backgroundColor: colors.errorLight, borderRadius: borderRadius.full, paddingHorizontal: 12, paddingVertical: 6, marginTop: 12 },
   quantityRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginHorizontal: spacing.md, marginTop: spacing.lg, paddingVertical: spacing.md, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
   quantityText: { flexShrink: 1 },
-  quantityLabel: { fontFamily: "Inter", fontSize: 16, fontWeight: "700", color: colors.text },
-  inCart: { fontFamily: "Inter", fontSize: 13, fontWeight: "600", color: colors.greenText, marginTop: 2 },
+  quantityLabel: { ...typography.bodyStrong, color: colors.text },
+  inCart: { ...typography.buttonSmall, color: colors.greenText, marginTop: 2 },
   section: { paddingHorizontal: spacing.md, marginTop: spacing.lg },
-  sectionTitle: { fontFamily: "Inter", fontSize: 18, fontWeight: "700", color: colors.text, marginBottom: spacing.sm },
-  description: { fontFamily: "Inter", fontSize: 15, lineHeight: 23, color: colors.text },
+  sectionTitle: { ...typography.heading, color: colors.text, marginBottom: spacing.sm },
+  description: { ...typography.body, color: colors.text },
   fact: { flexDirection: "row", gap: spacing.md, paddingVertical: 6 },
-  factLabel: { width: 96, fontFamily: "Inter", fontSize: 14, color: colors.textMuted },
-  factValue: { flex: 1, fontFamily: "Inter", fontSize: 14, fontWeight: "600", color: colors.text },
+  factLabel: { ...typography.body, width: 96, color: colors.textMuted },
+  factValue: { ...typography.label, flex: 1, color: colors.text },
   related: { marginTop: spacing.lg },
   bar: { gap: 12, paddingHorizontal: spacing.md, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white },
   barRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   barPrice: { flexShrink: 1, minWidth: 84 },
-  barCaption: { fontFamily: "Inter", fontSize: 12, color: colors.textMuted },
-  barAmount: { fontFamily: "Inter", fontSize: 20, fontWeight: "800", color: colors.text },
+  barCaption: { ...typography.caption, color: colors.textMuted },
+  barAmount: { ...typography.priceLarge, color: colors.text },
   barButton: { flex: 1, minWidth: 150 },
   message: { borderRadius: borderRadius.md, paddingHorizontal: 12, paddingVertical: spacing.xs, minHeight: 48, flexDirection: "row", alignItems: "center", gap: spacing.sm },
   success: { backgroundColor: colors.greenLight },
-  successText: { flex: 1, fontFamily: "Inter", fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.greenText },
+  successText: { ...typography.label, flex: 1, color: colors.greenText },
   failure: { backgroundColor: colors.errorLight },
-  failureText: { flex: 1, fontFamily: "Inter", fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.errorText },
+  failureText: { ...typography.label, flex: 1, color: colors.errorText },
   viewCart: { minHeight: 44, minWidth: 44, justifyContent: "center" },
-  viewCartText: { fontFamily: "Inter", fontSize: 14, fontWeight: "700", color: colors.primary },
+  viewCartText: { ...typography.buttonSmall, color: colors.primary },
   loading: { paddingHorizontal: spacing.md, gap: 14 },
   loadingImage: { alignSelf: "center", marginBottom: spacing.sm },
 });

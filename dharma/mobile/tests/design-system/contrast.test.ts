@@ -12,18 +12,24 @@ const contrast = (a: string, b: string) => {
 /** Text and the backgrounds it is used on. WCAG 2.2, criterion 1.4.3: 4.5:1 for small text. */
 const pairs: [keyof typeof colors, (keyof typeof colors)[]][] = [
   ["text", ["white", "warmCreamLight", "warmCreamDark", "saffronLight"]],
-  ["textMuted", ["white", "warmCreamLight", "warmCreamDark", "primaryLight"]],
-  ["textSubtle", ["white", "warmCreamLight"]],
+  ["textMuted", ["white"]],
+  ["textOnSoft", ["white", "warmCreamLight", "warmCreamDark", "primaryLight"]],
+  ["textSubtle", ["white"]],
   ["primary", ["white", "warmCreamLight", "primaryLight"]],
+  ["saffron", ["primary"]],
   ["white", ["primary", "textSubtle", "error"]],
   ["greenText", ["white", "greenLight"]],
   ["saffronText", ["white", "saffronLight"]],
-  ["error", ["white", "warmCreamLight"]],
+  ["error", ["white"]],
   ["errorText", ["white", "warmCreamLight", "errorLight", "saffronLight"]],
 ];
 
 describe("text contrast", () => {
   it.each(pairs.flatMap(([text, backgrounds]) => backgrounds.map((background) => [text, background] as const)))("%s on %s is at least 4.5:1", (text, background) => {
     expect(contrast(colors[text], colors[background])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the outline of a control is at least 3:1 on white", () => {
+    expect(contrast(colors.controlBorder, colors.white)).toBeGreaterThanOrEqual(3);
   });
 });

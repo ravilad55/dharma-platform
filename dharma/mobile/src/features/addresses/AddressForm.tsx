@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { CreateAddressRequest, CustomerAddress } from "../../api/addresses";
-import { borderRadius, colors, DharmaButton, DharmaCheckbox, spacing } from "../../design-system";
+import { borderRadius, colors, DharmaButton, DharmaCheckbox, spacing, typography } from "../../design-system";
 import { ScreenHeader } from "../marketplace/ScreenHeader";
 
 type FormValues = {
@@ -185,11 +185,11 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.white },
   form: { paddingHorizontal: spacing.md, paddingBottom: spacing.xxxl, paddingTop: spacing.sm },
   field: { marginBottom: spacing.md },
-  label: { fontFamily: "Inter", fontSize: 14, fontWeight: "600", color: colors.text, marginBottom: spacing.xs + 2 },
-  input: { minHeight: 52, backgroundColor: colors.cardBackground, borderWidth: 1.5, borderColor: colors.border, borderRadius: borderRadius.md, paddingHorizontal: spacing.md, fontFamily: "Inter", fontSize: 15, color: colors.text },
+  label: { ...typography.label, color: colors.text, marginBottom: spacing.xs + 2 },
+  input: { ...typography.input, minHeight: 52, backgroundColor: colors.cardBackground, borderWidth: 1, borderColor: colors.controlBorder, borderRadius: borderRadius.md, paddingHorizontal: spacing.md, color: colors.text },
   inputError: { borderColor: colors.borderError },
-  errorText: { fontFamily: "Inter", fontSize: 12, color: colors.error, marginTop: spacing.xs },
+  errorText: { ...typography.caption, color: colors.error, marginTop: spacing.xs },
   defaultRow: { marginVertical: spacing.sm },
-  defaultText: { fontFamily: "Inter", fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  errorBanner: { color: colors.error, fontSize: 14, fontWeight: "700", fontFamily: "Inter", marginBottom: spacing.md, textAlign: "center" },
+  defaultText: { ...typography.body, color: colors.textMuted },
+  errorBanner: { ...typography.label, color: colors.error, marginBottom: spacing.md, textAlign: "center" },
 });

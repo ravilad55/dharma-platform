@@ -3,7 +3,7 @@ import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } fro
 import { router } from "expo-router";
 
 import type { Product } from "../../api/catalog";
-import { borderRadius, colors, shadows, spacing } from "../../design-system";
+import { borderRadius, colors, spacing, typography } from "../../design-system";
 import { formatPrice } from "../../utils/money";
 import { ProductImage } from "../samagri/ProductImage";
 import { QuantityControl } from "./QuantityControl";
@@ -28,25 +28,26 @@ export function ProductCard({ product, quantity, disabled, onChangeQuantity, sty
         <View style={styles.image}>
           <ProductImage imageReference={product.imageUrl} />
         </View>
-        <View style={styles.text}>
-          <Text style={styles.name} numberOfLines={2}>{product.name}</Text>
-          <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
-        </View>
+        <Text style={styles.name} numberOfLines={2}>{product.name}</Text>
       </Pressable>
-      <View style={styles.control}>
-        <QuantityControl product={product} quantity={quantity} disabled={disabled} onChangeQuantity={onChangeQuantity} />
+      <View style={styles.row}>
+        <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
+        <View style={styles.control}>
+          <QuantityControl product={product} quantity={quantity} disabled={disabled} onChangeQuantity={onChangeQuantity} />
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { width: 164, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, ...shadows.sm },
-  image: { width: "100%", aspectRatio: 1, borderTopLeftRadius: borderRadius.lg - 1, borderTopRightRadius: borderRadius.lg - 1, overflow: "hidden", backgroundColor: colors.warmCreamLight },
+  card: { width: 164 },
   open: { flexGrow: 1 },
   pressed: { opacity: 0.85 },
-  text: { flexGrow: 1, paddingHorizontal: 12, paddingTop: 12 },
-  control: { paddingHorizontal: 12, paddingBottom: 12 },
-  name: { flexGrow: 1, fontFamily: "Inter", fontSize: 14, lineHeight: 19, minHeight: 38, fontWeight: "600", color: colors.text },
-  price: { fontFamily: "Inter", fontSize: 17, fontWeight: "800", color: colors.text, marginTop: spacing.xs, marginBottom: 10 },
+  image: { width: "100%", aspectRatio: 1, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamLight },
+  name: { ...typography.label, color: colors.text, marginTop: spacing.sm },
+  // A long price or a large system font puts the button on its own line.
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: spacing.xs, marginTop: spacing.xs },
+  price: { ...typography.price, color: colors.text },
+  control: { marginLeft: "auto" },
 });

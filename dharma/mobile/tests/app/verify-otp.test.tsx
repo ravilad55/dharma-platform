@@ -43,7 +43,7 @@ describe("Verify OTP Screen", () => {
   it("renders the verification screen with masked phone number and 6-digit input", async () => {
     const screen = await render(<VerifyOtpScreen />);
 
-    expect(screen.getByText("DHARMA")).toBeTruthy();
+    expect(screen.getByLabelText("Dharma")).toBeTruthy();
     expect(screen.getByText("Verify Phone")).toBeTruthy();
     expect(screen.getByText("+919******10")).toBeTruthy();
     expect(screen.getByText("Verify")).toBeTruthy();

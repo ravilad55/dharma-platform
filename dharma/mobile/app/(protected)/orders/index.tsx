@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { getErrorMessage } from "../../../src/api/errors";
 import { useAuthStore } from "../../../src/auth/store";
-import { borderRadius, colors, EmptyState, ErrorState, LineIcon, Skeleton, spacing } from "../../../src/design-system";
+import { borderRadius, colors, EmptyState, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../src/design-system";
 import { MarketplaceTabBar } from "../../../src/features/marketplace/MarketplaceTabBar";
 import { OrderCard } from "../../../src/features/orders/OrderCard";
 import { OrderStatusFilter } from "../../../src/features/orders/OrderStatusFilter";
@@ -129,12 +129,12 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.white },
   content: { flex: 1 },
   centred: { flex: 1, justifyContent: "center" },
-  title: { fontFamily: "Inter", fontSize: 22, fontWeight: "800", color: colors.text, padding: spacing.md },
+  title: { ...typography.title, color: colors.text, padding: spacing.md },
   list: { gap: 12, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.lg },
   footer: { minHeight: 60, alignItems: "center", justifyContent: "center", gap: spacing.xs },
-  footerText: { fontFamily: "Inter", color: colors.textMuted, fontSize: 14, textAlign: "center" },
+  footerText: { ...typography.body, color: colors.textMuted, textAlign: "center" },
   retry: { minWidth: 44, minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.md },
-  retryText: { fontFamily: "Inter", color: colors.primary, fontSize: 15, fontWeight: "700" },
+  retryText: { ...typography.button, color: colors.primary },
   skeletonCard: { gap: 14, padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border },
   skeletonRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 });
