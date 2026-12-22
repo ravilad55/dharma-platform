@@ -1,0 +1,41 @@
+Test run for C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:01:53.26]     Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [SKIP]
+  Skipped Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [1 ms]
+[xUnit.net 00:04:24.62]     Dharma.Admin.Api.Tests.StaffOrderListMySqlTests.ListSummaryAndDetails_AgreeForBothRoles_AndChangeNothing [FAIL]
+  Failed Dharma.Admin.Api.Tests.StaffOrderListMySqlTests.ListSummaryAndDetails_AgreeForBothRoles_AndChangeNothing [5 s]
+  Error Message:
+   Microsoft.EntityFrameworkCore.DbUpdateException : An error occurred while saving the entity changes. See the inner exception for details.
+---- MySqlConnector.MySqlException : Duplicate entry '90a16f67-ab1e-4a0b-92ea-f5c5493814ac' for key 'carts.IX_carts_CustomerId'
+  Stack Trace:
+     at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Dharma.Admin.Api.Tests.ShopApiDriver.<>c__DisplayClass23_0.<<SeedTradeAsync>b__0>d.MoveNext() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\ShopApiDriver.cs:line 187
+--- End of stack trace from previous location ---
+   at Dharma.Admin.Api.Tests.ShopApiDriver.ExecuteAsync(Func`2 action) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\ShopApiDriver.cs:line 232
+   at Dharma.Admin.Api.Tests.ShopApiDriver.ExecuteAsync(Func`2 action) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\ShopApiDriver.cs:line 232
+   at Dharma.Admin.Api.Tests.ShopApiDriver.SeedTradeAsync(Guid shopId, Guid customerId) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\ShopApiDriver.cs:line 171
+   at Dharma.Admin.Api.Tests.StaffOrderListMySqlTests.SeedOrderAsync(Guid shop, Guid customer) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\StaffOrderListMySqlTests.cs:line 105
+   at Dharma.Admin.Api.Tests.StaffOrderListMySqlTests.ListSummaryAndDetails_AgreeForBothRoles_AndChangeNothing() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\StaffOrderListMySqlTests.cs:line 34
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 894
+   at MySqlConnector.Core.ResultSet.ReadResultSetHeaderAsync(IOBehavior ioBehavior) in /_/src/MySqlConnector/Core/ResultSet.cs:line 37
+   at MySqlConnector.MySqlDataReader.ActivateResultSet(CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlDataReader.cs:line 130
+   at MySqlConnector.MySqlDataReader.InitAsync(CommandListPosition commandListPosition, ICommandPayloadCreator payloadCreator, IDictionary`2 cachedProcedures, IMySqlCommand command, CommandBehavior behavior, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlDataReader.cs:line 483
+   at MySqlConnector.Core.CommandExecutor.ExecuteReaderAsync(CommandListPosition commandListPosition, ICommandPayloadCreator payloadCreator, CommandBehavior behavior, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/CommandExecutor.cs:line 56
+   at MySqlConnector.MySqlCommand.ExecuteReaderAsync(CommandBehavior behavior, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlCommand.cs:line 357
+   at MySqlConnector.MySqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlCommand.cs:line 350
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+Results File: C:/Data/TestProjects/dharma-platform/dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Admin.Api.trx
+
+Failed!  - Failed:     1, Passed:   860, Skipped:     1, Total:   862, Duration: 7 m 30 s - Dharma.Admin.Api.Tests.dll (net8.0)

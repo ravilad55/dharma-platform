@@ -23,7 +23,7 @@ export interface DharmaStatusBadgeProps {
 const tonePalettes: Record<StatusTone, { background: string; border: string; text: string }> = {
   pending: { background: colors.saffronLight, border: colors.saffron, text: colors.saffronText },
   confirmed: { background: colors.primaryLight, border: colors.primary, text: colors.primary },
-  progress: { background: colors.warmCreamDark, border: colors.borderHover, text: colors.text },
+  progress: { background: colors.primaryLight, border: colors.primary, text: colors.primary },
   delivered: { background: colors.greenLight, border: colors.green, text: colors.greenText },
   cancelled: { background: colors.errorLight, border: colors.error, text: colors.errorText },
   neutral: { background: colors.warmCreamDark, border: colors.border, text: colors.textOnSoft },

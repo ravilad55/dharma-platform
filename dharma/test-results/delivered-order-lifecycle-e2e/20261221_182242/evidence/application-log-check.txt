@@ -1,0 +1,15 @@
+Application log check (raw logs are not kept; they held sign-in codes of the test-only code sender)
+== admin API: 26907 lines; 22 sign-in code lines counted apart
+recipient names: 0
+recipient addresses: 0
+any phone number used: 0
+tokens: 0
+passwords: 0
+warnings and errors: 1
+== customer API: 9119 lines; 13 sign-in code lines counted apart
+recipient names: 0
+recipient addresses: 0
+any phone number used: 0
+tokens: 0
+passwords: 0
+warnings and errors: 0

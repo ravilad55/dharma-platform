@@ -1,5 +1,6 @@
 import React from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { router } from "expo-router";
 
 import OnboardingScreen1 from "../../app/(onboarding)/onboarding-1";
@@ -50,6 +51,13 @@ describe("Dharma Onboarding Experience (Screens 1 and 2)", () => {
       expect(screen.getByLabelText("Step 1 of 2")).toBeTruthy();
       expect(screen.getByText("Get Started")).toBeTruthy();
       expect(screen.getByText("Login")).toBeTruthy();
+    });
+
+    it("lets the photo fill a frame, so its own height cannot push the buttons off a low screen", async () => {
+      const screen = await render(<OnboardingScreen1 />);
+      const [photo] = screen.getByTestId("onboarding-photo").children;
+      if (typeof photo === "string") throw new Error("no photo");
+      expect(StyleSheet.flatten(photo.props.style)).toMatchObject({ position: "absolute", height: "100%" });
     });
 
     it("navigates to Screen 2 when Get Started is pressed", async () => {

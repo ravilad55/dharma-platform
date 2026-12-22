@@ -1,0 +1,63 @@
+feature/admin-panel-project
+6c88062ac3196e5d385da4238f55a9204755defd
+staged: 0
+stash@{0}: On developer: include file
+stash@{1}: On feature/slice-1-authentication: hardcoded otp
+ M admin/README.md
+ M admin/src/api/errors.ts
+ M admin/src/app/routes.test.tsx
+ M admin/src/app/routes.tsx
+ M admin/src/components/FormDialog.tsx
+ M admin/src/features/dashboard/metrics.tsx
+ M admin/src/features/planned/modules.ts
+ M admin/src/layout/Sidebar.test.tsx
+ M admin/src/layout/navigation.tsx
+ M backend/src/Dharma.Admin.Api/Controllers/AdminOrdersController.cs
+ M backend/src/Dharma.Admin.Api/Controllers/OrderEndpoint.cs
+ M backend/src/Dharma.Admin.Api/Controllers/PartnerOrdersController.cs
+ M backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M backend/src/Dharma.Infrastructure/Persistence/EfOrderActionStore.cs
+ M backend/src/Order/Application/OrderActionContracts.cs
+ M backend/src/Order/Application/OrderActionStore.cs
+ M backend/src/Order/Application/OrderActions.cs
+ M backend/tests/Dharma.Admin.Api.Tests/AdminApiFactory.cs
+ M backend/tests/Dharma.Admin.Api.Tests/AdminEndpointPolicyTests.cs
+ M backend/tests/Dharma.Admin.Api.Tests/Dharma.Admin.Api.Tests.csproj
+ M backend/tests/Dharma.Admin.Api.Tests/OrderActionApiMySqlTests.cs
+ M docs/AI_PROJECT_STATUS.md
+ M docs/architecture/05-api-contract.md
+ M docs/architecture/28-inventory-management.md
+?? admin/src/features/orders/CancelOrderDialog.tsx
+?? admin/src/features/orders/MyShopOrderDetailPage.tsx
+?? admin/src/features/orders/MyShopOrdersPage.tsx
+?? admin/src/features/orders/OrderActionPanel.tsx
+?? admin/src/features/orders/OrderActions.test.tsx
+?? admin/src/features/orders/OrderDetail.test.tsx
+?? admin/src/features/orders/OrderDetailPage.tsx
+?? admin/src/features/orders/OrderDetailView.tsx
+?? admin/src/features/orders/OrderFilters.tsx
+?? admin/src/features/orders/OrderList.test.tsx
+?? admin/src/features/orders/OrderListView.tsx
+?? admin/src/features/orders/OrderSections.tsx
+?? admin/src/features/orders/OrderStatusChip.tsx
+?? admin/src/features/orders/OrderSummaryCards.tsx
+?? admin/src/features/orders/OrdersPage.tsx
+?? admin/src/features/orders/api.test.ts
+?? admin/src/features/orders/api.ts
+?? admin/src/features/orders/filters.ts
+?? admin/src/features/orders/format.ts
+?? admin/src/features/orders/hooks.ts
+?? admin/src/features/orders/rules.test.ts
+?? admin/src/features/orders/rules.ts
+?? admin/src/features/orders/testData.ts
+?? admin/src/features/orders/types.ts
+?? admin/src/features/orders/useNow.ts
+?? admin/src/features/orders/useOrderActions.ts
+?? backend/src/Dharma.Admin.Api/Controllers/AdminOrderListController.cs
+?? backend/src/Dharma.Admin.Api/Controllers/PartnerOrderListController.cs
+?? backend/src/Order/Application/StaffOrderQueries.cs
+?? backend/tests/Dharma.Admin.Api.Tests/InMemoryOrders.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderApiTests.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderListMySqlTests.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderSqlTests.cs
+?? backend/tests/Dharma.Unit.Tests/StaffOrderQueryTests.cs

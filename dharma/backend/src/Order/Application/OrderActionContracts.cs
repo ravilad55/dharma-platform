@@ -15,7 +15,9 @@ public enum OrderAction
     Cancel = 4,
     Dispatch = 5,
     /// <summary>Only by the system: an order that was not confirmed in time, or whose shop is inactive.</summary>
-    Expire = 6
+    Expire = 6,
+    /// <summary>The parcel was handed over. It changes no stock and says nothing about payment.</summary>
+    Deliver = 7
 }
 
 /// <summary>Who performed an order action. Stored by name in <c>order_action_requests.ActorType</c>.</summary>
@@ -38,6 +40,7 @@ public static class OrderActionCodes
         OrderAction.Cancel => "cancel",
         OrderAction.Dispatch => "dispatch",
         OrderAction.Expire => "expire",
+        OrderAction.Deliver => "deliver",
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown order action.")
     };
 
@@ -49,6 +52,7 @@ public static class OrderActionCodes
         "cancel" => OrderAction.Cancel,
         "dispatch" => OrderAction.Dispatch,
         "expire" => OrderAction.Expire,
+        "deliver" => OrderAction.Deliver,
         _ => throw new ArgumentOutOfRangeException(nameof(code), code, "Unknown order action code.")
     };
 
@@ -60,6 +64,7 @@ public static class OrderActionCodes
         OrderAction.MarkReady => OrderStatus.ReadyForDelivery,
         OrderAction.Cancel or OrderAction.Expire => OrderStatus.Cancelled,
         OrderAction.Dispatch => OrderStatus.OutForDelivery,
+        OrderAction.Deliver => OrderStatus.Delivered,
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown order action.")
     };
 
@@ -71,6 +76,7 @@ public static class OrderActionCodes
         OrderAction.MarkReady => "order.ready",
         OrderAction.Cancel => "order.cancel",
         OrderAction.Dispatch => "order.dispatch",
+        OrderAction.Deliver => "order.deliver",
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown order action.")
     };
 
@@ -143,7 +149,10 @@ public sealed record OrderActionDto(
     string Version,
     DateTimeOffset OccurredAtUtc);
 
-/// <summary>An order as staff see it (doc 28 §20.1). No customer contact data.</summary>
+/// <summary>
+/// One order as staff see it (doc 28 §20.1). <see cref="Delivery"/> is the customer's contact data: for administrators, and for the owner of the
+/// order's shop (approved 2026-12-21). It belongs in no list, log or error message.
+/// </summary>
 public sealed record StaffOrderDto(
     Guid Id,
     string OrderNumber,
@@ -156,7 +165,28 @@ public sealed record StaffOrderDto(
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc,
     IReadOnlyList<StaffOrderItemDto> Items,
-    IReadOnlyList<StaffOrderHistoryDto> History);
+    IReadOnlyList<StaffOrderHistoryDto> History,
+    string ShopName,
+    decimal TaxAmount,
+    decimal DiscountAmount,
+    decimal DeliveryCharge,
+    DateTimeOffset? ConfirmBeforeUtc,
+    StaffOrderDeliveryDto? Delivery);
+
+/// <summary>Who receives the order, and where: the copy that was stored when it was placed, not the customer's account or current addresses.</summary>
+public sealed record StaffOrderDeliveryDto(
+    string ContactName,
+    string ContactPhone,
+    string AddressLine1,
+    string? AddressLine2,
+    string City,
+    string State,
+    string PostalCode,
+    string Country)
+{
+    /// <summary>Without its values, so that a logged object never shows them. The same goes for <see cref="StaffOrderDto"/>, which prints this.</summary>
+    public override string ToString() => nameof(StaffOrderDeliveryDto);
+}
 
 public sealed record StaffOrderItemDto(Guid ProductId, string ProductName, string Sku, int Quantity, decimal UnitPrice, decimal LineTotal);
 

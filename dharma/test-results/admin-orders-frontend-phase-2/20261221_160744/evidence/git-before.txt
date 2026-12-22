@@ -1,0 +1,4 @@
+feature/admin-panel-project
+6c88062ac3196e5d385da4238f55a9204755defd
+stash@{0}: On developer: include file
+stash@{1}: On feature/slice-1-authentication: hardcoded otp

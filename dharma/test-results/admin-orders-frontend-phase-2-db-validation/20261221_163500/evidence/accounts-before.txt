@@ -1,0 +1,9 @@
+dharma_rt_20261216_153521	172.19.0.1	caching_sha2_password	N
+dharma_rt_f4802de113364d92919a	%	caching_sha2_password	N
+dharma_rt_feae3703ebef4958bc18	%	caching_sha2_password	N
+mysql.infoschema	localhost	caching_sha2_password	Y
+mysql.session	localhost	caching_sha2_password	Y
+mysql.sys	localhost	caching_sha2_password	Y
+root	%	caching_sha2_password	N
+root	localhost	caching_sha2_password	N
+digest of all accounts incl. credentials: 50dbea0923c2b7849c08c9aad40238c6ce5349f4c6fe71650d8cd2d6cbd33d9c

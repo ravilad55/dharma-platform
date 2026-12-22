@@ -17,6 +17,7 @@ export function FormDialog({
   open,
   title,
   submitLabel,
+  cancelLabel = "Cancel",
   tone = "default",
   pending = false,
   submitDisabled = false,
@@ -28,6 +29,8 @@ export function FormDialog({
   open: boolean;
   title: string;
   submitLabel: string;
+  /** E.g. "Keep order" where "Cancel" would be ambiguous. */
+  cancelLabel?: string;
   /** "danger" for a form whose submission takes something away, as in ConfirmDialog. */
   tone?: "default" | "danger";
   pending?: boolean;
@@ -56,7 +59,7 @@ export function FormDialog({
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={close} disabled={pending}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button
             type="submit"

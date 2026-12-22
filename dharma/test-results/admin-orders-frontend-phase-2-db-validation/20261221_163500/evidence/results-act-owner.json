@@ -1,0 +1,260 @@
+[
+ {
+  "area": "actions, shop owner",
+  "name": "Confirm order: saved by the server and shown",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Confirm order: one correct request",
+  "result": "PASS",
+  "detail": "If-Match \"o1\", answer 200"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Confirm order: the order was read again",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Start processing: saved by the server and shown",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Start processing: one correct request",
+  "result": "PASS",
+  "detail": "If-Match \"o2\", answer 200"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Start processing: the order was read again",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Mark ready: saved by the server and shown",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Mark ready: one correct request",
+  "result": "PASS",
+  "detail": "If-Match \"o3\", answer 200"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Mark ready: the order was read again",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "dispatching asks first and sends nothing yet",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "\"Not yet\" leaves the order alone",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Dispatch order: saved by the server and shown",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Dispatch order: one correct request",
+  "result": "PASS",
+  "detail": "If-Match \"o4\", answer 200"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "Dispatch order: the order was read again",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "a dispatched order offers no action",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "history: each step once, by the right role",
+  "result": "PASS",
+  "detail": "customer,partner,partner,partner,partner"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "four requests with four different keys",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of owner-dispatched",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "counts follow the action",
+  "result": "PASS",
+  "detail": "Pending 7 to 6, Dispatched 4 to 5"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "cancelling needs a reason",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "reason Other needs a note",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "a phone number in the note is refused",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of owner-cancel-dialog",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "\"Keep order\" leaves the order alone",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "cancelling with a reason: saved by the server and shown",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "cancelling: one request with reason and note",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "a cancelled order offers no action",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "while waiting: progress shown, buttons disabled, no success claimed",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "three clicks at once: one request, one change",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "answer lost after saving: the page shows what the server has",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "the server answers a repetition of that request with the first result and changes nothing",
+  "result": "PASS",
+  "detail": "version sent o1, answer 200"
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "request lost: the page says so and still shows the old status",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of owner-lost-request",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "the retry has the same key and version, and is carried out once",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "order not readable: outcome called unknown, every action blocked",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "\"Check again\" finds the real status",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, shop owner",
+  "name": "time limit: nothing claimed while waiting, then the server's status",
+  "result": "PASS",
+  "detail": "15.2 s"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "a page that is out of date: refused, explained, real status shown",
+  "result": "PASS",
+  "detail": "answer 412 version_mismatch"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "five steps that the status does not allow are refused by the API and change nothing",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "actions, shop owner",
+  "name": "requests without key or version are refused",
+  "result": "PASS",
+  "detail": "400 idempotency_key_invalid, 428 precondition_required"
+ },
+ {
+  "area": "privacy",
+  "name": "actions, shop owner: the console holds only the browser's notes about failed requests, without customer data",
+  "result": "PASS",
+  "detail": "7 notes"
+ },
+ {
+  "area": "privacy",
+  "name": "actions, shop owner: action answers hold no customer data",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "privacy",
+  "name": "actions, shop owner: no customer data in list and summary answers",
+  "result": "PASS",
+  "detail": "28 answers"
+ }
+]

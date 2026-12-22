@@ -1,0 +1,82 @@
+Build after3 (final):
+== A
+ok    login explains a missing number
+ok    Login: controls are at least 44 x 44 and named
+ok    a wrong code is explained
+ok    OTP: controls are at least 44 x 44 and named
+ok    Verify stays above the keyboard  [[63, 1473, 1017, 1609]]
+ok    signed in
+6 passed, 0 failed
+== F
+ok    Resend code is centred  [([63, 1652, 1017, 1788], [424, 1693, 656, 1746])]
+== G
+ok    a new code is sent and said so
+ok    the server got two requests
+2 passed, 0 failed
+== D-2
+ok    Cart: controls are at least 44 x 44 and named
+ok    Checkout: controls are at least 44 x 44 and named
+ok    Confirmation: controls are at least 44 x 44 and named
+ok    Cancel question: controls are at least 44 x 44 and named
+ok    Back keeps the order
+5 passed, 0 failed
+== D-3
+ok    Orders: controls are at least 44 x 44 and named
+ok    Profile: controls are at least 44 x 44 and named
+ok    Saved addresses: controls are at least 44 x 44 and named
+ok    Address form: controls are at least 44 x 44 and named
+4 passed, 0 failed
+
+Build after2 (differs from the final build only in the resend section of verify-otp.tsx):
+== A2
+ok    Home: controls are at least 44 x 44 and named
+ok    Home shows real products
+ok    Categories: controls are at least 44 x 44 and named
+ok    Product list: controls are at least 44 x 44 and named
+ok    Product details: controls are at least 44 x 44 and named
+ok    two units are in the cart on the server
+6 passed, 0 failed
+== B1
+ok    Cart: controls are at least 44 x 44 and named
+ok    total beside the button
+ok    Back closes the question and keeps the cart
+ok    no single total while a price waits
+ok    accepted price on the server
+ok    Checkout: controls are at least 44 x 44 and named
+ok    address locked, no total beside Try Again
+ok    Confirmation: controls are at least 44 x 44 and named
+ok    repeated with the same key
+ok    one order on the server
+10 passed, 0 failed
+== B2
+ok    Order details: controls are at least 44 x 44 and named
+ok    Back keeps the order
+ok    cancelled on the server
+ok    no progress for a cancelled order
+4 passed, 0 failed
+== C1
+ok    Orders: controls are at least 44 x 44 and named
+ok    filter shows Delivered
+ok    Profile: controls are at least 44 x 44 and named
+ok    Saved addresses: controls are at least 44 x 44 and named
+ok    Keep Address keeps it
+5 passed, 0 failed
+== C2
+ok    Address form: controls are at least 44 x 44 and named
+ok    the keyboard goes to the next field  [address-contact-name]
+ok    Save goes to the first missing field  [address-contact-phone]
+ok    nothing was saved
+4 passed, 0 failed
+== E
+ok    Orders without a connection: controls are at least 44 x 44 and named
+ok    a way to try again
+ok    Start without a connection: controls are at least 44 x 44 and named
+ok    still signed in, not sent to Login
+ok    continues when the connection is back
+5 passed, 0 failed
+== D-1
+ok    Get Started is on the first screen
+ok    Continue is on the second screen
+ok    Login: controls are at least 44 x 44 and named
+ok    Continue with OTP is above the keyboard
+== continuation of D-1 after its time limit: Verify is above the keyboard; Home, Categories and Product list targets: 4 passed

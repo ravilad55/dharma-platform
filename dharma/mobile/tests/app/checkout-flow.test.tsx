@@ -83,7 +83,9 @@ describe("placing the order", () => {
   it("shows the server's amounts and keeps the answer for the confirmation", async () => {
     mockApi.createOrder.mockResolvedValue(order);
     const screen = await showReady();
-    for (const text of ["₹305.50", "₹41.00", "₹12.50", "₹999.75", "₹222.22", "Total Payable"]) expect(screen.getByText(text)).toBeTruthy();
+    for (const text of ["₹305.50", "₹41", "₹12.50", "₹222.22", "Total Payable"]) expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.getAllByText("₹999.75")).toHaveLength(2);
+    expect(screen.getByTestId("bar-total")).toHaveTextContent("₹999.75");
     await fireEvent.press(screen.getByTestId("place-order"));
     await waitFor(() => expect(mockRouter.replace.mock.calls).toEqual([["/(protected)/orders/confirmation/order-1"]]));
     expect(queryClient.getQueryData(createdOrderKey("order-1"))).toEqual(order);
@@ -198,6 +200,7 @@ describe("a new address", () => {
     const screen = await show(<AddressCreateScreen />);
     await fireEvent.press(screen.getByTestId("save-address"));
     expect(screen.getByText("Please enter the postal code.")).toBeTruthy();
+    expect(screen.getByText("India")).toBeTruthy();
     expect(mockApi.createAddress).not.toHaveBeenCalled();
   });
 

@@ -120,6 +120,20 @@ public static class IdentityDependencyInjection
         // Scoped: it must use the request's role store (and, with MySQL, its DbContext and transaction).
         services.AddScoped<IShopOwnerEligibilityCheck, ShopOwnerEligibilityService>();
         services.AddScoped<IUserSummaryQuery, UserSummaryQuery>();
+
+        // Admin username and password sign-in (additive; the OTP sign-in above is unchanged).
+        services.AddOptions<PasswordLoginOptions>()
+            .Bind(configuration.GetSection(PasswordLoginOptions.SectionName))
+            .Validate(options => options.MaxAttemptsPerUsername > 0 && options.MaxAttemptsPerIpAddress > 0
+                    && options.AttemptWindow > TimeSpan.Zero,
+                "Authentication:PasswordLogin limits and window must be greater than zero.")
+            .ValidateOnStart();
+        services.AddSingleton(sp => sp.GetRequiredService<IOptions<PasswordLoginOptions>>().Value);
+        services.AddSingleton<ICredentialHasher, AspNetCoreCredentialHasher>();
+        // Dharma.Infrastructure replaces this with the MySQL store when a database is configured.
+        services.AddSingleton<IPasswordCredentialStore, InMemoryPasswordCredentialStore>();
+        services.AddScoped<IAdminPasswordAuthService, AdminPasswordAuthService>();
+        services.AddScoped<AdminCredentialService>();
         return services;
     }
 }

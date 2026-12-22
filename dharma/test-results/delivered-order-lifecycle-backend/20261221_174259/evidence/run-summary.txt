@@ -1,0 +1,4 @@
+Architecture exit=0 seconds=10 Passed!  - Failed:     0, Passed:    46, Skipped:     0, Total:    46, Duration: 4 s - Dharma.Architecture.Tests.dll (net8.0)
+Unit exit=0 seconds=17 Passed!  - Failed:     0, Passed:   888, Skipped:     0, Total:   888, Duration: 8 s - Dharma.Unit.Tests.dll (net8.0)
+Admin.Api exit=0 seconds=563 Passed!  - Failed:     0, Passed:   873, Skipped:     1, Total:   874, Duration: 9 m 13 s - Dharma.Admin.Api.Tests.dll (net8.0)
+Integration exit=0 seconds=261 Passed!  - Failed:     0, Passed:   214, Skipped:     0, Total:   214, Duration: 4 m 2 s - Dharma.Integration.Tests.dll (net8.0)

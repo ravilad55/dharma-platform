@@ -1,0 +1,267 @@
+#pragma warning disable CA1861
+using System.Net;
+using System.Text.Json;
+using Dharma.Identity.Domain;
+using Dharma.Infrastructure.Persistence;
+using Dharma.Order.Domain;
+using Dharma.PoojaSamagri.Application;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using static Dharma.Admin.Api.Tests.ShopApiDriver;
+
+namespace Dharma.Admin.Api.Tests;
+
+/// <summary>
+/// Supplementary validation of Admin Orders phase 1 on real MySQL, run from a throwaway copy of the backend and not part of the repository:
+/// the points of the validation brief that the repository proves only on the in-memory host. The production code is the unchanged copy.
+/// </summary>
+public sealed class StaffOrderSupplementMySqlTests(AdminMySqlFactory factory) : IClassFixture<AdminMySqlFactory>
+{
+    private const string AdminOrders = "/api/v1/admin/orders";
+    private static readonly DateTimeOffset Start = new(2026, 11, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly string[] ContactData = ["Ravindra Doorstep", "9812345678", "42 Hidden Lotus Lane", "Behind the Secret Temple", "Kothrudville", "411998"];
+    private readonly ShopApiDriver api = new(factory, "+91931");
+
+    /// <summary>The owner's 105 orders are one hour apart, with the seven statuses in turn (15 each); a second owner has three, Dharma's shop two.</summary>
+    private sealed record World(string Tag, string Admin, string Owner, string OtherOwner, Guid Shop, Guid OtherShop, Guid DharmaShop, Guid[] Own, Guid[] Others, Guid[] Dharma)
+    {
+        public string Mine => $"{PartnerShops}/{Shop}/orders";
+    }
+
+    [Fact]
+    public async Task Listing_Paging_Order_AndScope()
+    {
+        var w = await SeedAsync();
+        var newestFirst = w.Own.Reverse().ToArray();
+        foreach (var (url, token) in new[] { ($"{AdminOrders}?shopId={w.Shop}&", w.Admin), ($"{w.Mine}?", w.Owner) })
+        {
+            var first = await GetAsync($"{url}page=1&pageSize=100", token);
+            var second = await GetAsync($"{url}page=2&pageSize=100", token);
+            Assert.Equal((100, 5, 105, 105), (Ids(first).Length, Ids(second).Length, Total(first), Total(second)));
+            Assert.Equal(newestFirst, Ids(first).Concat(Ids(second)));
+            Assert.Equal(newestFirst[..20], Ids(await GetAsync(url, token)));
+            Assert.Equal(newestFirst[..1], Ids(await GetAsync($"{url}pageSize=1", token)));
+            Assert.Empty(Ids(await GetAsync($"{url}page=3&pageSize=100", token)));
+            foreach (var bad in new[] { "pageSize=101", "pageSize=0", "page=0", "page=-1" })
+                AssertProblem(await GetAsync(url + bad, token, HttpStatusCode.BadRequest), HttpStatusCode.BadRequest, "orders_query_invalid");
+        }
+        // Administrators: every shop, without a filter and by the tag of this test.
+        Assert.Equal(await api.QueryAsync(db => db.Orders.CountAsync()), Total(await GetAsync(AdminOrders, w.Admin)));
+        var all = await GetAsync($"{AdminOrders}?search={w.Tag}", w.Admin);
+        Assert.Equal(110, Total(all));
+        Assert.Equal([.. w.Dharma.Reverse(), .. w.Others.Reverse()], Ids(all)[..5]);
+        Assert.Equal(w.Dharma.Reverse(), Ids(await GetAsync($"{AdminOrders}?shopId={w.DharmaShop}", w.Admin)));
+    }
+
+    [Fact]
+    public async Task Search_Status_Dates_AndSummary()
+    {
+        var w = await SeedAsync();
+        foreach (var (list, join, token) in new[] { (AdminOrders, $"?shopId={w.Shop}&", w.Admin), (w.Mine, "?", w.Owner) })
+        {
+            Assert.Equal([w.Own[41]], Ids(await GetAsync($"{list}{join}search={w.Tag}-A042", token)));
+            Assert.Equal([w.Own[41]], Ids(await GetAsync($"{list}{join}search={w.Tag.ToLowerInvariant()}-a042", token)));
+            Assert.Equal(0, Total(await GetAsync($"{list}{join}search={w.Tag}-B", token)));
+            for (var status = 1; status <= 7; status++)
+            {
+                var reply = await GetAsync($"{list}{join}status={status}&pageSize=100", token);
+                Assert.Equal(15, Total(reply));
+                Assert.All(Items(reply), item => Assert.Equal(status, item.GetProperty("status").GetInt32()));
+            }
+            Assert.Equal(45, Total(await GetAsync($"{list}{join}status=1,3&status=7", token)));
+            // Orders 11 to 20: the start belongs to the period, the end does not.
+            var period = $"from={Time(Start.AddHours(10))}&to={Time(Start.AddHours(20))}";
+            Assert.Equal(w.Own[10..20].Reverse(), Ids(await GetAsync($"{list}{join}{period}", token)));
+            Assert.Equal(w.Own[10..20].Reverse(), Ids(await GetAsync($"{list}{join}from=2026-11-01T15:30:00%2B05:30&to=2026-11-02T01:30:00%2B05:30", token)));
+            Assert.Equal([w.Own[14]], Ids(await GetAsync($"{list}{join}{period}&status=1&search={w.Tag}-A01", token))[..1]);
+
+            Assert.Equal((105, "15,15,15,15,15,15,15"), Counts(await GetAsync($"{list}/summary{join}", token)));
+            Assert.Equal((10, "1,1,1,2,2,2,1"), Counts(await GetAsync($"{list}/summary{join}{period}", token)));
+            foreach (var (bad, field) in new[] { ("status=8", "status"), ("from=2026-11-01", "from"), ("search=%2B919812345678", "search"), ($"from={Time(Start)}&to={Time(Start)}", "to") })
+            {
+                var reply = await GetAsync($"{list}{join}{bad}", token, HttpStatusCode.BadRequest);
+                AssertProblem(reply, HttpStatusCode.BadRequest, "orders_query_invalid");
+                Assert.Equal([field], reply.Body.GetProperty("errors").EnumerateObject().Select(error => error.Name));
+                Assert.DoesNotContain("9812345678", reply.Body.GetRawText(), StringComparison.Ordinal);
+            }
+        }
+        Assert.Equal((110, "18,16,16,15,15,15,15"), Counts(await GetAsync($"{AdminOrders}/summary?search={w.Tag}", w.Admin)));
+    }
+
+    [Fact]
+    public async Task Details_Amounts_Deadline_Contact_AndNoStore()
+    {
+        var w = await SeedAsync();
+        foreach (var (url, token) in new[] { ($"{AdminOrders}/{w.Own[0]}", w.Admin), ($"{w.Mine}/{w.Own[0]}", w.Owner) })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.Authorization = new("Bearer", token);
+            using var response = await api.Client.SendAsync(request);
+            Assert.Equal((HttpStatusCode.OK, true, "\"o1\""), (response.StatusCode, response.Headers.CacheControl?.NoStore, response.Headers.ETag?.Tag));
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var order = document.RootElement;
+            Assert.Equal([200m, 18.36m, 10.25m, 40m, 248.11m], new[] { "subtotal", "taxAmount", "discountAmount", "deliveryCharge", "total" }.Select(name => order.GetProperty(name).GetDecimal()));
+            Assert.Equal(($"Mine {w.Tag}", Start.AddHours(24)), (order.GetProperty("shopName").GetString(), order.GetProperty("confirmBeforeUtc").GetDateTimeOffset()));
+            var delivery = order.GetProperty("delivery");
+            Assert.Equal(["Ravindra Doorstep", "+919812345678", "42 Hidden Lotus Lane", "Behind the Secret Temple", "Kothrudville", "MH", "411998", "IN"],
+                new[] { "contactName", "contactPhone", "addressLine1", "addressLine2", "city", "state", "postalCode", "country" }.Select(name => delivery.GetProperty(name).GetString()!));
+            Assert.Equal((1, 1), (order.GetProperty("items").GetArrayLength(), order.GetProperty("history").GetArrayLength()));
+        }
+    }
+
+    [Fact]
+    public async Task Access_IsRefused_ForOtherShops_AndOtherRoles_WithoutCustomerData()
+    {
+        var w = await SeedAsync();
+        foreach (var url in new[] { $"{PartnerShops}/{w.OtherShop}/orders", $"{PartnerShops}/{w.OtherShop}/orders/summary", $"{PartnerShops}/{w.OtherShop}/orders/{w.Others[0]}", $"{PartnerShops}/{w.DharmaShop}/orders", $"{PartnerShops}/{Guid.NewGuid()}/orders" })
+            await RefusedAsync(url, w.Owner, HttpStatusCode.NotFound, "shop_not_found");
+        foreach (var order in new[] { w.Others[0], w.Dharma[0], Guid.NewGuid() }) await RefusedAsync($"{w.Mine}/{order}", w.Owner, HttpStatusCode.NotFound, "order_not_found");
+        await RefusedAsync($"{AdminOrders}/{Guid.NewGuid()}", w.Admin, HttpStatusCode.NotFound, "order_not_found");
+        Assert.Equal(105, Total(await GetAsync($"{w.Mine}?shopId={w.OtherShop}", w.Owner)));
+        Assert.Equal(3, Total(await GetAsync($"{PartnerShops}/{w.OtherShop}/orders", w.OtherOwner)));
+        foreach (var order in new[] { w.Own[0], w.Others[0], w.Dharma[0] }) await GetAsync($"{AdminOrders}/{order}", w.Admin);
+
+        var (customer, customerToken) = await api.SignInAnyAsync();
+        var (forged, _) = await api.MintAsync(customer, [RoleCodes.Admin, RoleCodes.PoojaShop]);
+        foreach (var path in new[] { "", "/summary", $"/{w.Own[0]}" })
+        {
+            await GetAsync(AdminOrders + path, w.Owner, HttpStatusCode.Forbidden);
+            await GetAsync(w.Mine + path, w.Admin, HttpStatusCode.Forbidden);
+            foreach (var url in new[] { AdminOrders + path, w.Mine + path })
+            {
+                await GetAsync(url, forged, HttpStatusCode.Forbidden);
+                await GetAsync(url, customerToken, HttpStatusCode.Forbidden);
+                await GetAsync(url, null, HttpStatusCode.Unauthorized);
+            }
+        }
+
+        async Task RefusedAsync(string url, string token, HttpStatusCode status, string code)
+        {
+            var reply = await GetAsync(url, token, status);
+            AssertProblem(reply, status, code);
+            Assert.All(ContactData, value => Assert.DoesNotContain(value, reply.Body.GetRawText(), StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    [Fact]
+    public async Task Logs_WithTheShippedLevels_ShowNoCustomerData_AndNoSearchText()
+    {
+        var w = await SeedAsync();
+        using var logs = new CapturedLogs();
+        // The same host on the same database, whose log is also recorded from Debug up, MySQL statements included.
+        await using var host = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<ILoggerProvider>(logs);
+            services.AddLogging(logging => logging.AddFilter<CapturedLogs>(null, LogLevel.Debug));
+        }));
+        using var client = host.CreateClient();
+        // This host has a signing key of its own, so it issues the tokens itself. Roles are read from the database.
+        var owner = (await api.ShopAsync(w.Shop)).OwnerUserId!.Value;
+        var administrator = await api.QueryAsync(db => db.IdentityUserRoles.Where(role => role.RoleId == Role.Admin.Id).Select(role => role.UserId).FirstAsync());
+        async Task<string> TokenAsync(Guid id, string role)
+        {
+            await using var scope = host.Services.CreateAsyncScope();
+            var store = scope.ServiceProvider.GetRequiredService<Dharma.Identity.Application.IIdentityStore>();
+            var session = new Session { UserId = id, ExpiresAt = DateTimeOffset.UtcNow.AddHours(1) };
+            await store.SaveSessionAsync(session, default);
+            return scope.ServiceProvider.GetRequiredService<Dharma.Identity.Application.ITokenService>().CreateAccessToken((await store.GetUserAsync(id, default))!, session, [role]).Token;
+        }
+        foreach (var (list, token) in new[] { (AdminOrders, await TokenAsync(administrator, RoleCodes.Admin)), (w.Mine, await TokenAsync(owner, RoleCodes.PoojaShop)) })
+        {
+            foreach (var path in new[] { "?pageSize=100", "/summary" })
+            {
+                var reply = await SendAsync(client, HttpMethod.Get, list + path, token);
+                Assert.Equal(HttpStatusCode.OK, reply.Status);
+                Assert.All(ContactData, value => Assert.DoesNotContain(value, reply.Body.GetRawText(), StringComparison.OrdinalIgnoreCase));
+            }
+            Assert.Equal(HttpStatusCode.OK, (await SendAsync(client, HttpMethod.Get, $"{list}/{w.Own[0]}", token)).Status);
+            // A phone number typed into the search: refused with a plus sign, a search without a match as plain digits.
+            Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, HttpMethod.Get, $"{list}?search=%2B919812345678", token)).Status);
+            Assert.Equal(0, Total(await SendAsync(client, HttpMethod.Get, $"{list}?search=9812345678", token)));
+        }
+        var entries = logs.Entries.ToArray();
+        Assert.Contains(entries, entry => entry.Text.Contains("order_addresses", StringComparison.Ordinal)); // the statements were recorded
+        var shipped = entries.Where(entry => entry.Level >= (entry.Category.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal) ? LogLevel.Warning : LogLevel.Information)).ToArray();
+        Assert.NotEmpty(shipped);
+        Assert.DoesNotContain(shipped, entry => ContactData.Any(value => entry.Text.Contains(value, StringComparison.OrdinalIgnoreCase)));
+        // Below the shipped levels, only ASP.NET Core's own note of the request address holds what was typed.
+        var categories = entries.Where(entry => ContactData.Any(value => entry.Text.Contains(value, StringComparison.OrdinalIgnoreCase))).Select(entry => $"{entry.Category}/{entry.Level}").Distinct().ToArray();
+        Assert.Equal(["Microsoft.AspNetCore.Hosting.Diagnostics/Information"], categories);
+    }
+
+    // ---- helpers ----
+
+    private async Task<World> SeedAsync()
+    {
+        var tag = $"V{Guid.NewGuid().ToString("N")[..10].ToUpperInvariant()}";
+        var (_, admin) = await api.SignInAsync(RoleCodes.Admin);
+        var (owner, ownerToken) = await api.SignInAsync(RoleCodes.PoojaShop);
+        var (other, otherToken) = await api.SignInAsync(RoleCodes.PoojaShop);
+        var (customer, _) = await api.SeedUserAsync(true, RoleCodes.Customer);
+        var mine = await api.SeedShopAsync(ShopOperatedBy.Partner, owner, true, $"Mine {tag}");
+        var foreign = await api.SeedShopAsync(ShopOperatedBy.Partner, other, true, $"Other {tag}");
+        var dharma = await api.SeedShopAsync(ShopOperatedBy.Dharma, null, true, $"Dharma {tag}");
+        // One real product per shop, because order lines refer to products.
+        var products = new Dictionary<Guid, Guid>();
+        foreach (var shop in new[] { mine, foreign, dharma })
+        {
+            var trade = await api.SeedTradeAsync(shop, (await api.SeedUserAsync(true, RoleCodes.Customer)).Id);
+            products[shop] = trade.ProductId;
+            await api.ExecuteAsync(async db =>
+            {
+                await db.OrderItems.Where(item => item.OrderId == trade.OrderId).ExecuteDeleteAsync();
+                await db.Orders.Where(order => order.Id == trade.OrderId).ExecuteDeleteAsync();
+            });
+        }
+        var own = new Guid[105];
+        for (var i = 0; i < own.Length; i++) own[i] = Guid.NewGuid();
+        Guid[] others = [Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()], central = [Guid.NewGuid(), Guid.NewGuid()];
+        await api.ExecuteAsync(async db =>
+        {
+            for (var i = 0; i < own.Length; i++) Add(db, own[i], mine, $"{tag}-A{i + 1:D3}", (OrderStatus)(i % 7 + 1), Start.AddHours(i));
+            for (var i = 0; i < 3; i++) Add(db, others[i], foreign, $"{tag}-B{i + 1}", i == 2 ? OrderStatus.Confirmed : OrderStatus.Pending, Start.AddHours(200 + i));
+            Add(db, central[0], dharma, $"{tag}-C1", OrderStatus.Pending, Start.AddHours(300));
+            Add(db, central[1], dharma, $"{tag}-C2", OrderStatus.Processing, Start.AddHours(301));
+            await db.SaveChangesAsync();
+        });
+        return new World(tag, admin, ownerToken, otherToken, mine, foreign, dharma, own, others, central);
+
+        void Add(DharmaDbContext db, Guid id, Guid shop, string number, OrderStatus status, DateTimeOffset at)
+        {
+            db.Orders.Add(new OrderRecord
+            {
+                Id = id, OrderNumber = number, CustomerId = customer, ShopId = shop, Status = status, Subtotal = 200m, TaxAmount = 18.36m, DiscountAmount = 10.25m, DeliveryFee = 40m,
+                TotalAmount = 248.11m, CreatedAtUtc = at, UpdatedAtUtc = at, ReservationExpiresAtUtc = status == OrderStatus.Pending ? at.AddHours(24) : null
+            });
+            db.OrderItems.Add(new OrderItemRecord { Id = Guid.NewGuid(), OrderId = id, ProductId = products[shop], ProductNameSnapshot = "Diya", SkuSnapshot = "DIYA", Quantity = 2, UnitPrice = 100m, LineTotal = 200m, Currency = "INR" });
+            db.OrderAddresses.Add(new OrderAddressRecord { Id = Guid.NewGuid(), OrderId = id, ContactName = "Ravindra Doorstep", ContactPhone = "+919812345678", AddressLine1 = "42 Hidden Lotus Lane", AddressLine2 = "Behind the Secret Temple", City = "Kothrudville", State = "MH", PostalCode = "411998" });
+            db.OrderStatusHistory.Add(new OrderStatusHistoryRecord { Id = Guid.NewGuid(), OrderId = id, ToStatus = OrderStatus.Pending, Actor = "customer", CreatedAtUtc = at });
+        }
+    }
+
+    private async Task<ApiReply> GetAsync(string url, string? token, HttpStatusCode expected = HttpStatusCode.OK)
+    {
+        var reply = await api.SendAsync(HttpMethod.Get, url, token);
+        Assert.True(reply.Status == expected, $"GET {url}: {reply}");
+        return reply;
+    }
+
+    private static string Time(DateTimeOffset time) => Uri.EscapeDataString(time.ToString("O"));
+    private static JsonElement[] Items(ApiReply reply) => reply.Body.GetProperty("items").EnumerateArray().ToArray();
+    private static Guid[] Ids(ApiReply reply) => Items(reply).Select(item => item.GetProperty("id").GetGuid()).ToArray();
+    private static int Total(ApiReply reply) => reply.Body.GetProperty("totalCount").GetInt32();
+    private static (int, string) Counts(ApiReply reply) =>
+        (reply.Body.GetProperty("totalCount").GetInt32(), string.Join(",", reply.Body.GetProperty("statuses").EnumerateArray().Select(entry => entry.GetProperty("count").GetInt32())));
+}
+
+internal static class SupplementSignIn
+{
+    /// <summary>A customer with a token of this host. The portal itself refuses customers at sign-in.</summary>
+    public static async Task<(Guid Id, string Token)> SignInAnyAsync(this ShopApiDriver api)
+    {
+        var (id, _) = await api.SeedUserAsync(true, RoleCodes.Customer);
+        return (id, (await api.MintAsync(id, [RoleCodes.Customer])).Token);
+    }
+}

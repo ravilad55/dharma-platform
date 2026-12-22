@@ -63,7 +63,7 @@ describe("a changed price in the cart", () => {
   it("shows both prices, the difference and the new totals as the server calculated them, and blocks checkout", async () => {
     const screen = await show(<CartScreen />);
     expect(await screen.findByTestId("price-change-a")).toBeTruthy();
-    for (const text of ["Previous price", "₹100.00", "New price", "₹120.07", "More per unit", "₹20.07", "New total for 3", "₹361.22", "Accept ₹120.07", "Total with new prices", "₹371.33"])
+    for (const text of ["Previous price", "₹100", "New price", "₹120.07", "More per unit", "₹20.07", "New total for 3", "₹361.22", "Accept ₹120.07", "Total with new prices", "₹371.33"])
       expect(screen.getByText(text)).toBeTruthy();
     expect(screen.getByText("Accept the new prices first")).toBeTruthy();
     expect(screen.getByLabelText("Proceed to Checkout")).toBeDisabled();
@@ -124,7 +124,7 @@ describe("a changed price in the cart", () => {
     await waitFor(() => expect(button).not.toBeDisabled());
     mockApi.getCart.mockResolvedValue(cart(line("a", 100, 140)));
     await fireEvent.press(button);
-    expect(await screen.findByText("Accept ₹140.00")).toBeTruthy();
+    expect(await screen.findByText("Accept ₹140")).toBeTruthy();
     expect(screen.getByText("The price has changed again. Please check the new price.")).toBeTruthy();
     expect(mockApi.acceptCartItemPrice).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText("Proceed to Checkout")).toBeDisabled();
@@ -137,7 +137,7 @@ describe("a changed price in the cart", () => {
     await waitFor(() => expect(button).not.toBeDisabled());
     await fireEvent.press(button);
     await waitFor(() => expect(screen.getByTestId("accept-price-a")).not.toBeDisabled());
-    expect(screen.getByText("₹100.00")).toBeTruthy();
+    expect(screen.getByText("₹100")).toBeTruthy();
     mockApi.acceptCartItemPrice.mockResolvedValue(cart(line("a", 120.07, 120.07)));
     await fireEvent.press(screen.getByTestId("accept-price-a"));
     await waitFor(() => expect(screen.queryByTestId("price-change-a")).toBeNull());

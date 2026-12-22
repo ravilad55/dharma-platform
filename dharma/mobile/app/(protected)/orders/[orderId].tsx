@@ -7,16 +7,17 @@ import { useQuery } from "@tanstack/react-query";
 import { getErrorMessage, getErrorStatus } from "../../../src/api/errors";
 import { getOrder, type OrderDetails, type OrderItem } from "../../../src/api/orders";
 import { useAuthStore } from "../../../src/auth/store";
-import { borderRadius, colors, DharmaButton, DharmaStatusBadge, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../src/design-system";
+import { borderRadius, colors, ConfirmDialog, DharmaButton, DharmaStatusBadge, ErrorState, Notice, Skeleton, spacing, typography } from "../../../src/design-system";
+import { AddressText } from "../../../src/features/addresses/AddressText";
 import { PriceSummary } from "../../../src/features/cart/PriceSummary";
 import { ScreenHeader } from "../../../src/features/marketplace/ScreenHeader";
 import { useProduct } from "../../../src/features/marketplace/useProduct";
-import { buildAddressLines } from "../../../src/features/orders/addressFormat";
 import { formatOrderDate, formatQuantityLine } from "../../../src/features/orders/orderFormat";
+import { OrderProgress } from "../../../src/features/orders/OrderProgress";
 import { canCustomerCancel, getOrderStatusDescription, getOrderStatusPresentation, isCancelledOrder } from "../../../src/features/orders/orderStatus";
 import { useCancelOrder } from "../../../src/features/orders/useCancelOrder";
 import { ProductImage } from "../../../src/features/samagri/ProductImage";
-import { formatMoney } from "../../../src/utils/money";
+import { formatPrice } from "../../../src/utils/money";
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace("/(protected)/orders"));
 
@@ -60,7 +61,6 @@ function Details({ order, outdated, refreshing, onRefresh }: { order: OrderDetai
   const status = getOrderStatusPresentation(order.status);
   const created = formatOrderDate(order.createdAtUtc);
   const updated = formatOrderDate(order.updatedAtUtc);
-  const [name, ...addressLines] = buildAddressLines(order.address);
   return (
     <ScrollView
       testID="order-details"
@@ -68,13 +68,14 @@ function Details({ order, outdated, refreshing, onRefresh }: { order: OrderDetai
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />}
     >
-      {outdated ? <Text style={styles.warning} testID="order-outdated" accessibilityRole="alert">This order could not be updated. Its status may have changed. Pull down to try again.</Text> : null}
+      {outdated ? <Notice tone="warning" testID="order-outdated" message="This order could not be updated. Its status may have changed. Pull down to try again." /> : null}
       <View style={styles.card}>
         <Text style={styles.number} accessibilityRole="header">Order #{order.orderNumber}</Text>
         <Text style={styles.muted}>{created}</Text>
         <View style={styles.status} accessibilityLiveRegion="polite">
           <DharmaStatusBadge label={status.label} tone={status.tone} testID="order-status" />
           <Text style={styles.description}>{getOrderStatusDescription(order.status)}</Text>
+          <OrderProgress status={order.status} />
           {updated && updated !== created ? <Text style={styles.muted}>Last updated on {updated}</Text> : null}
         </View>
         <Cancellation order={order} />
@@ -90,11 +91,7 @@ function Details({ order, outdated, refreshing, onRefresh }: { order: OrderDetai
 
       <Text style={styles.sectionTitle} accessibilityRole="header">Delivery Address</Text>
       <View style={styles.card}>
-        <View style={styles.addressName}>
-          <LineIcon name="pin" size={20} color={colors.primary} />
-          <Text style={styles.name}>{name}</Text>
-        </View>
-        {addressLines.map((line, index) => <Text key={index} style={styles.addressLine}>{line}</Text>)}
+        <AddressText address={order.address} />
       </View>
     </ScrollView>
   );
@@ -106,19 +103,22 @@ function Cancellation({ order }: { order: OrderDetails }) {
   const [asking, setAsking] = useState(false);
   const cancelled = isCancelledOrder(order.status);
 
-  if (cancelled) return succeeded ? <Text style={styles.success} testID="cancel-success" accessibilityRole="alert">Your order was cancelled.</Text> : null;
+  if (cancelled) return succeeded ? <Notice tone="success" testID="cancel-success" message="Your order was cancelled." style={styles.message} /> : null;
   return (
     <>
-      {errorMessage ? <Text style={styles.error} testID="cancel-error" accessibilityRole="alert">{errorMessage}</Text> : null}
-      {!canCustomerCancel(order.status) ? null : asking || pending ? (
-        <View style={styles.question}>
-          <Text style={styles.questionText}>Do you want to cancel this order? This cannot be undone.</Text>
-          <DharmaButton title="Yes, Cancel Order" testID="cancel-confirm" size="medium" loading={pending} onPress={() => { setAsking(false); cancel(); }} />
-          <DharmaButton title="Keep Order" testID="cancel-keep" variant="outline" size="medium" disabled={pending} onPress={() => setAsking(false)} />
-        </View>
-      ) : (
-        <DharmaButton title="Cancel Order" testID="cancel-order" variant="outline" size="medium" style={styles.cancel} onPress={() => setAsking(true)} />
-      )}
+      {errorMessage ? <Notice tone="error" testID="cancel-error" message={errorMessage} style={styles.message} /> : null}
+      {canCustomerCancel(order.status) ? <DharmaButton title="Cancel Order" testID="cancel-order" variant="outline" size="medium" style={styles.cancel} loading={pending} onPress={() => setAsking(true)} /> : null}
+      <ConfirmDialog
+        visible={asking && !pending && canCustomerCancel(order.status)}
+        title="Cancel this order?"
+        message="This cannot be undone."
+        confirmLabel="Yes, Cancel Order"
+        cancelLabel="Keep Order"
+        confirmTestID="cancel-confirm"
+        cancelTestID="cancel-keep"
+        onConfirm={() => { setAsking(false); cancel(); }}
+        onCancel={() => setAsking(false)}
+      />
     </>
   );
 }
@@ -131,10 +131,9 @@ function ItemRow({ item, first }: { item: OrderItem; first: boolean }) {
       <View style={styles.image}><ProductImage imageReference={product?.imageUrl} /></View>
       <View style={styles.fill}>
         <Text style={styles.itemName} numberOfLines={2}>{item.productName}</Text>
-        <Text style={styles.muted} numberOfLines={1}>{item.sku}</Text>
         <View style={styles.amounts}>
           <Text style={styles.muted}>{formatQuantityLine(item.quantity, item.unitPrice, item.currency)}</Text>
-          <Text style={styles.itemTotal}>{formatMoney(item.lineTotal, item.currency)}</Text>
+          <Text style={styles.itemTotal}>{formatPrice(item.lineTotal, item.currency)}</Text>
         </View>
       </View>
     </View>
@@ -169,25 +168,18 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.lg, gap: 12 },
   card: { padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   number: { ...typography.heading, color: colors.text },
-  muted: { ...typography.body, color: colors.textMuted, marginTop: 2 },
-  status: { marginTop: 12, gap: 6 },
+  muted: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  status: { marginTop: 12, gap: spacing.sm },
   description: { ...typography.body, color: colors.text },
   cancel: { marginTop: spacing.md },
-  question: { marginTop: spacing.md, gap: spacing.sm },
-  questionText: { ...typography.bodyStrong, color: colors.text },
-  success: { ...typography.label, marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.greenLight, color: colors.greenText },
-  error: { ...typography.label, marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.errorLight, color: colors.errorText },
-  warning: { ...typography.body, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.saffronLight, color: colors.saffronText },
+  message: { marginTop: 12 },
   sectionTitle: { ...typography.heading, color: colors.text, marginTop: spacing.sm },
   item: { flexDirection: "row", gap: 12 },
   itemBorder: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   image: { width: 64, height: 64, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamDark },
-  itemName: { ...typography.bodyStrong, color: colors.text },
+  itemName: { ...typography.label, color: colors.text },
   itemTotal: { ...typography.price, color: colors.text },
   amounts: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: spacing.sm },
-  addressName: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xs },
-  name: { ...typography.bodyStrong, flexShrink: 1, color: colors.text },
-  addressLine: { ...typography.body, color: colors.text },
   skeleton: { gap: 10 },
   skeletonItem: { flexDirection: "row", gap: 12 },
 });

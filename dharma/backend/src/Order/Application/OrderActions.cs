@@ -29,6 +29,12 @@ public interface IOrderActionService
     /// </summary>
     Task<OrderActionDto> DispatchAsync(OrderActionAccess access, Guid orderId, string? ifMatch, string? idempotencyKey, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// <c>OutForDelivery</c> → <c>Delivered</c>, for good. Staff only. It says that the parcel was handed over, and nothing about payment. No stock
+    /// is read or changed: dispatching has settled it (doc 28 §20.8).
+    /// </summary>
+    Task<OrderActionDto> DeliverAsync(OrderActionAccess access, Guid orderId, string? ifMatch, string? idempotencyKey, CancellationToken cancellationToken = default);
+
     /// <summary>Staff: from <c>Pending</c> up to <c>ReadyForDelivery</c> (T9), with a reason. Releases the reserved stock.</summary>
     Task<OrderActionDto> CancelAsync(OrderActionAccess access, Guid orderId, OrderCancellationInput input, string? ifMatch, string? idempotencyKey, CancellationToken cancellationToken = default);
 
@@ -72,6 +78,9 @@ public sealed partial class OrderActionService(IServiceScopeFactory scopes, ISta
     public Task<OrderActionDto> DispatchAsync(OrderActionAccess access, Guid orderId, string? ifMatch, string? idempotencyKey, CancellationToken cancellationToken = default) =>
         StaffAsync(access, orderId, OrderAction.Dispatch, ifMatch, idempotencyKey, cancellationToken);
 
+    public Task<OrderActionDto> DeliverAsync(OrderActionAccess access, Guid orderId, string? ifMatch, string? idempotencyKey, CancellationToken cancellationToken = default) =>
+        StaffAsync(access, orderId, OrderAction.Deliver, ifMatch, idempotencyKey, cancellationToken);
+
     public Task<OrderActionDto> CancelAsync(OrderActionAccess access, Guid orderId, OrderCancellationInput input, string? ifMatch, string? idempotencyKey, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -109,15 +118,18 @@ public sealed partial class OrderActionService(IServiceScopeFactory scopes, ISta
 
     public async Task<StaffOrderDto> GetAsync(OrderActionAccess access, Guid orderId, CancellationToken cancellationToken = default)
     {
+        await RequireReadAccessAsync(access, reads, cancellationToken);
+        // The store reads nothing of an order of another shop, not even the customer's contact data.
+        return await reads.GetAsync(orderId, access.RouteShopId, cancellationToken) ?? throw OrderNotFound();
+    }
+
+    /// <summary>For every staff read: administrators reach every shop, a shop owner only the shop of the route, if it is theirs.</summary>
+    internal static async Task RequireReadAccessAsync(OrderActionAccess access, IStaffOrderReadStore reads, CancellationToken cancellationToken)
+    {
         RequireStaff(access);
-        if (access.RouteShopId is { } shopId)
-        {
-            var (exists, owner) = await reads.GetShopOwnerAsync(shopId, cancellationToken);
-            if (!exists || owner != access.Actor.UserId) throw ShopNotFound();
-        }
-        var order = await reads.GetAsync(orderId, cancellationToken);
-        if (order is null || (access.RouteShopId is { } routeShop && order.ShopId != routeShop)) throw OrderNotFound();
-        return order;
+        if (access.RouteShopId is not { } shopId) return;
+        var (exists, owner) = await reads.GetShopOwnerAsync(shopId, cancellationToken);
+        if (!exists || owner != access.Actor.UserId) throw ShopNotFound();
     }
 
     private Task<OrderActionDto> StaffAsync(OrderActionAccess access, Guid orderId, OrderAction action, string? ifMatch, string? idempotencyKey, CancellationToken cancellationToken)
@@ -316,6 +328,7 @@ public sealed partial class OrderActionService(IServiceScopeFactory scopes, ISta
                 OrderAction.StartProcessing => "moved to processing",
                 OrderAction.MarkReady => "marked ready",
                 OrderAction.Dispatch => "dispatched",
+                OrderAction.Deliver => "marked delivered",
                 _ => "cancelled"
             }}.", audited: true);
 

@@ -1,0 +1,92 @@
+cores=8 runtime=8.0.30
+
+A. OTP hash cost (PBKDF2-SHA256 120,000), sequential
+PBKDF2                                                     n= 60 median=   50.7 p95=   71.0 max=   86.4 ms | 
+
+B. OTP request. DB delay injected 5 ms per store call; admin minimum 2000 ms (configured value)
+admin eligible, provider 300 ms                            n= 40 median= 2014.2 p95= 2054.5 max= 2607.3 ms | ok; store calls/request=4
+admin unknown, provider 300 ms                             n= 40 median= 2013.0 p95= 2136.6 max= 2619.2 ms | ok; store calls/request=3
+admin wrong role, provider 300 ms                          n= 40 median= 2010.8 p95= 2140.6 max= 2253.2 ms | ok; store calls/request=4
+admin inactive, provider 300 ms                            n= 40 median= 2007.6 p95= 2028.2 max= 2717.7 ms | ok; store calls/request=3
+admin eligible, provider 2500 ms                           n= 40 median= 2011.7 p95= 2028.1 max= 2504.9 ms | ok; store calls/request=4
+admin unknown, provider 2500 ms                            n= 40 median= 2008.8 p95= 2029.3 max= 2053.0 ms | ok; store calls/request=3
+admin wrong role, provider 2500 ms                         n= 40 median= 2008.0 p95= 2022.0 max= 2033.2 ms | ok; store calls/request=4
+admin inactive, provider 2500 ms                           n= 40 median= 2007.7 p95= 2021.7 max= 2025.7 ms | ok; store calls/request=3
+admin eligible, provider rejects after 300 ms              n= 40 median= 2021.5 p95= 3283.1 max= 3369.8 ms | ok; store calls/request=4
+admin unknown, provider rejects after 300 ms               n= 40 median= 2015.0 p95= 3039.7 max= 3212.4 ms | ok; store calls/request=3
+admin wrong role, provider rejects after 300 ms            n= 40 median= 2016.1 p95= 3050.8 max= 3273.4 ms | ok; store calls/request=4
+admin inactive, provider rejects after 300 ms              n= 40 median= 2008.2 p95= 2083.1 max= 2305.7 ms | ok; store calls/request=3
+admin eligible, provider throws after 5000 ms (timeout)    n= 40 median= 2009.9 p95= 2053.3 max= 2116.2 ms | ok; store calls/request=4
+admin unknown, provider throws after 5000 ms (timeout)     n= 40 median= 2006.4 p95= 2039.5 max= 2067.2 ms | ok; store calls/request=3
+admin wrong role, provider throws after 5000 ms (timeout)  n= 40 median= 2008.2 p95= 2017.5 max= 2116.1 ms | ok; store calls/request=4
+admin inactive, provider throws after 5000 ms (timeout)    n= 40 median= 2005.8 p95= 2017.2 max= 2027.2 ms | ok; store calls/request=3
+customer known, provider 300 ms                            n= 40 median=  480.8 p95= 1125.7 max= 1150.7 ms | ok; store calls/request=2
+customer unknown, provider 300 ms                          n= 40 median=  494.3 p95= 1121.2 max= 1186.5 ms | ok; store calls/request=2
+customer inactive, provider 300 ms                         n= 40 median=  476.8 p95= 1033.4 max= 1120.5 ms | ok; store calls/request=2
+customer known, provider 2500 ms                           n= 40 median= 2717.3 p95= 2920.2 max= 2937.2 ms | ok; store calls/request=2
+customer unknown, provider 2500 ms                         n= 40 median= 2701.3 p95= 2836.4 max= 2980.8 ms | ok; store calls/request=2
+customer inactive, provider 2500 ms                        n= 40 median= 2709.4 p95= 2936.4 max= 2952.2 ms | ok; store calls/request=2
+customer unknown, provider rejects after 300 ms            n= 40 median=  612.2 p95= 1333.1 max= 1358.2 ms | 503 otp_provider_unavailable; store calls/request=3
+customer known, provider rejects after 300 ms              n= 40 median=  578.7 p95= 1318.4 max= 1406.6 ms | 503 otp_provider_unavailable; store calls/request=3
+customer inactive, provider rejects after 300 ms           n= 40 median=  584.0 p95= 1206.9 max= 1337.0 ms | 503 otp_provider_unavailable; store calls/request=3
+customer unknown, provider throws after 5000 ms (timeout)  n= 40 median= 5173.5 p95= 5237.6 max= 5277.6 ms | TaskCanceledException (unhandled -> 500); store calls/request=2
+customer inactive, provider throws after 5000 ms (timeout) n= 40 median= 5167.9 p95= 5214.7 max= 5269.0 ms | TaskCanceledException (unhandled -> 500); store calls/request=2
+customer known, provider throws after 5000 ms (timeout)    n= 40 median= 5167.6 p95= 5236.0 max= 5258.7 ms | TaskCanceledException (unhandled -> 500); store calls/request=2
+
+C. Admin with no floor at all (1 ms minimum), provider 0 ms: raw app-time difference
+admin eligible                                             n= 40 median=  106.7 p95=  135.6 max=  144.2 ms | ok; store calls/request=4
+admin unknown                                              n= 40 median=  109.1 p95=  142.0 max=  142.9 ms | ok; store calls/request=3
+admin wrong role                                           n= 40 median=  111.4 p95=  135.2 max=  153.0 ms | ok; store calls/request=4
+admin inactive                                             n= 40 median=   92.6 p95=  110.9 max=  116.1 ms | ok; store calls/request=3
+
+D. Verification (customer unless stated), DB delay 5 ms per call, sequential
+correct code, existing customer                            n= 30 median=  139.7 p95=  195.7 max=  405.9 ms | ok
+correct code, new customer (registers)                     n= 30 median=  199.7 p95=  217.1 max=  229.3 ms | ok
+correct code, inactive customer                            n= 30 median=   94.1 p95=  118.1 max=  120.3 ms | 403 account_inactive
+wrong code                                                 n= 30 median=   80.2 p95=  126.8 max=  129.3 ms | 401 otp_invalid
+unknown challenge id                                       n= 30 median=   13.5 p95=   16.5 max=   21.5 ms | 401 otp_invalid
+time-expired correct code                                  n= 30 median=   16.0 p95=   18.2 max=   20.0 ms | 401 otp_attempts_exceeded
+already used code (replay)                                 n= 30 median=   15.5 p95=   17.6 max=   17.6 ms | 401 otp_attempts_exceeded
+old code after resend                                      n= 30 median=   16.0 p95=   21.8 max=   25.6 ms | 409 otp_superseded
+locked after 5 wrong, then correct                         n= 30 median=   15.8 p95=   17.1 max=   17.7 ms | 429 otp_attempts_exceeded
+ADMIN eligible, wrong code                                 n= 30 median=   78.8 p95=  100.8 max=  108.4 ms | 401 otp_invalid
+ADMIN unknown phone, wrong code                            n= 30 median=   76.3 p95=   95.4 max=   97.3 ms | 401 otp_invalid
+
+E. Rate-limit behaviour with an in-memory limiter that counts like RedisAuthRateLimiter
+  attacker IP, own phone 0: ok
+  attacker IP, own phone 1: ok
+  attacker IP, own phone 2: ok
+  attacker IP, own phone 3: ok
+  attacker IP, own phone 4: ok
+  attacker IP (already blocked), victim phone, try 1: 429 rate_limited
+  attacker IP (already blocked), victim phone, try 2: 429 rate_limited
+  attacker IP (already blocked), victim phone, try 3: 429 rate_limited
+  attacker IP (already blocked), victim phone, try 4: 429 rate_limited
+  attacker IP (already blocked), victim phone, try 5: 429 rate_limited
+  SMS sent during those 5 tries: 0
+  VICTIM, own IP, first request: 429 rate_limited
+  ADMIN on admin host after 5 tries for that phone on the CUSTOMER host: 429 rate_limited
+  digit variant 0 of one number: ok
+  digit variant 1 of one number: ok
+  digit variant 2 of one number: ok
+  digit variant 3 of one number: ok
+  digit variant 4 of one number: ok
+  distinct phone keys: 5, SMS handed to provider: 5
+  30 different users behind one apparent IP (load balancer): 5 succeeded, 25 blocked
+
+F. Environment name decides the sender
+  Production: accepted=False, wrote phone and code to console=False
+  Staging: accepted=False, wrote phone and code to console=False
+  Test: accepted=True, wrote phone and code to console=True
+
+G. TCP connect to an own listener bound to 127.0.0.1 only (as Docker/WSL port forwards usually are for IPv4)
+127.0.0.1 [v4]                                             n= 10 median=    0.8 p95=   15.9 max=   15.9 ms | 
+localhost [v6,v4]                                          n= 10 median= 2039.4 p95= 2107.5 max= 2107.5 ms | 
+
+H. Physical connections opened by the real AddDbContext expression, against an own fake MySQL handshake server (no database)
+127.0.0.1: resolve DbContext in a new scope                n= 10 median=    4.6 p95=   24.4 max=   24.4 ms | first=939 ms; connections opened=11 for 11 scopes, 0 queries by us
+localhost: resolve DbContext in a new scope                n= 10 median= 2035.2 p95= 2053.6 max= 2053.6 ms | first=2048 ms; connections opened=11 for 11 scopes, 0 queries by us
+
+real	2m38.707s
+user	0m0.046s
+sys	0m0.015s

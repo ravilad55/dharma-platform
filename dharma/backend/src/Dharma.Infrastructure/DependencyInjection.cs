@@ -63,6 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IOrderHistoryService, OrderHistoryService>();
         services.AddScoped<IOrderActionStore, EfOrderActionStore>();
         services.AddScoped<IStaffOrderReadStore, EfStaffOrderReadStore>();
+        services.AddScoped<IStaffOrderQueryService, StaffOrderQueryService>();
         services.AddScoped<IOrderActionService, OrderActionService>();
         // The worker that calls it runs only in Dharma.Api (doc 28-B §9).
         services.AddScoped<IReservationExpiryStore, EfReservationExpiryStore>();
@@ -79,6 +80,7 @@ public static class DependencyInjection
             services.AddScoped<IOutboxStore, EfOutboxStore>();
             services.AddScoped<IEventPublisher, JsonEventPublisher>();
             services.AddScoped<IIdentityStore, EfIdentityStore>();
+            services.AddScoped<IPasswordCredentialStore, EfPasswordCredentialStore>();
             services.AddScoped<IAuditPublisher, EfAuditPublisher>();
             services.AddScoped<IRoleAdministrationStore, EfRoleAdministrationStore>();
             services.AddScoped<IAdminAuditTrail, EfAdminAuditTrail>();

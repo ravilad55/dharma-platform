@@ -47,6 +47,7 @@ public sealed class OrderActionContractTests
     [InlineData(OrderAction.MarkReady, "ready", "order.ready", OrderStatus.ReadyForDelivery)]
     [InlineData(OrderAction.Cancel, "cancel", "order.cancel", OrderStatus.Cancelled)]
     [InlineData(OrderAction.Dispatch, "dispatch", "order.dispatch", OrderStatus.OutForDelivery)]
+    [InlineData(OrderAction.Deliver, "deliver", "order.deliver", OrderStatus.Delivered)]
     public void Codes_AreFixed(OrderAction action, string code, string auditCode, OrderStatus target)
     {
         Assert.Equal((code, auditCode, target), (OrderActionCodes.Of(action), OrderActionCodes.AuditActionOf(action), OrderActionCodes.TargetOf(action)));

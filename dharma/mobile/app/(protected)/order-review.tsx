@@ -13,17 +13,18 @@ import {
   colors,
   DharmaButton,
   ErrorState,
-  MapPinIcon,
+  Notice,
   Skeleton,
   spacing,
   typography,
 } from "../../src/design-system";
+import { AddressText, AddressTitle } from "../../src/features/addresses/AddressText";
 import { EmptyCart } from "../../src/features/cart/EmptyCart";
 import { PriceChangeNotice } from "../../src/features/cart/PriceChangeNotice";
 import { PriceSummary } from "../../src/features/cart/PriceSummary";
+import { TotalBar } from "../../src/features/cart/TotalBar";
 import { type CartChanges, useCartChanges } from "../../src/features/cart/useCartChanges";
 import { ScreenHeader } from "../../src/features/marketplace/ScreenHeader";
-import { buildAddressLines } from "../../src/features/orders/addressFormat";
 import { useCheckout, type CheckoutResult } from "../../src/features/orders/checkoutStore";
 import { getOrderCreateErrorMessage, getShortageText, selectPreferredAddress } from "../../src/features/orders/orderReview";
 import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
@@ -31,11 +32,11 @@ import { formatQuantityLine } from "../../src/features/orders/orderFormat";
 import { createdOrderKey } from "../../src/features/orders/createdOrder";
 import { PendingOrderNotice } from "../../src/features/orders/PendingOrderNotice";
 import { ProductImage } from "../../src/features/samagri/ProductImage";
-import { formatMoney } from "../../src/utils/money";
+import { formatPrice } from "../../src/utils/money";
 
-function ReviewItemRow({ item, currency, shortage, changes, onAccepted }: { item: CartItem; currency: string; shortage: string | null; changes: CartChanges; onAccepted: () => void }) {
+function ReviewItemRow({ item, first, currency, shortage, changes, onAccepted }: { item: CartItem; first: boolean; currency: string; shortage: string | null; changes: CartChanges; onAccepted: () => void }) {
   return (
-    <View style={styles.itemCard} testID={`review-item-${item.id}`}>
+    <View style={[styles.item, !first && styles.itemBorder]} testID={`review-item-${item.id}`}>
       <View style={styles.itemRow}>
         <View style={styles.itemImage}>
           <ProductImage imageReference={item.imageUrl} />
@@ -46,7 +47,7 @@ function ReviewItemRow({ item, currency, shortage, changes, onAccepted }: { item
           </Text>
           <View style={styles.itemAmounts}>
             <Text style={styles.itemQty}>{formatQuantityLine(item.quantity, item.unitPrice, currency)}</Text>
-            <Text style={styles.itemTotal}>{formatMoney(item.subtotal, currency)}</Text>
+            <Text style={styles.itemTotal}>{formatPrice(item.subtotal, currency)}</Text>
           </View>
           {!item.available || shortage ? <Text style={styles.itemShortage}>{item.available ? shortage : "Currently unavailable"}</Text> : null}
         </View>
@@ -56,37 +57,18 @@ function ReviewItemRow({ item, currency, shortage, changes, onAccepted }: { item
   );
 }
 
-function AddressCard({ address, onChangeLabel, onChange }: { address: CustomerAddress; onChangeLabel: string; onChange?: () => void }) {
-  const lines = buildAddressLines(address);
+function AddressCard({ address, onChange }: { address: CustomerAddress; onChange?: () => void }) {
   return (
     <View style={styles.card}>
       <View style={styles.addressHeader}>
-        <View style={styles.addressHeaderLeft}>
-          <MapPinIcon size={18} color={colors.primary} />
-          {address.label ? (
-            <Text style={styles.addressLabel} numberOfLines={1}>
-              {address.label}
-            </Text>
-          ) : null}
-          {address.isDefault ? <Text style={styles.defaultBadge}>Default</Text> : null}
-        </View>
+        <AddressTitle label={address.label} isDefault={address.isDefault} />
         {onChange ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={onChangeLabel}
-            hitSlop={8}
-            onPress={onChange}
-            style={styles.changeButton}
-          >
-            <Text style={styles.changeText}>{onChangeLabel}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Change Address" onPress={onChange} style={styles.changeButton}>
+            <Text style={styles.changeText}>Change</Text>
           </Pressable>
         ) : null}
       </View>
-      {lines.map((line, index) => (
-        <Text key={index} style={index === 0 ? styles.addressName : styles.addressLine}>
-          {line}
-        </Text>
-      ))}
+      <AddressText address={address} />
     </View>
   );
 }
@@ -225,16 +207,15 @@ export default function OrderReviewScreen() {
         </View>
       );
     }
-    return <AddressCard address={selectedAddress} onChangeLabel="Change Address" onChange={checkout.locked ? undefined : () => router.push("/(protected)/address-select")} />;
+    return <AddressCard address={selectedAddress} onChange={checkout.locked ? undefined : () => router.push("/(protected)/address-select")} />;
   };
 
   const renderItems = () => {
     if (cartQuery.isPending) {
       return (
-        <View>
-          <Skeleton width={120} height={17} accessibilityLabel="Loading items section" />
+        <View style={styles.card}>
           {[0, 1].map((index) => (
-            <View key={index} style={[styles.itemCard, styles.itemRow]}>
+            <View key={index} style={[styles.item, styles.itemRow, index > 0 && styles.itemBorder]}>
               <Skeleton width={56} height={64} radius={borderRadius.md} accessibilityLabel="Loading product image" />
               <View style={styles.itemContent}>
                 <Skeleton width="75%" height={16} accessibilityLabel="Loading product name" />
@@ -245,7 +226,9 @@ export default function OrderReviewScreen() {
         </View>
       );
     }
-    return cartData?.items.map((item) => <ReviewItemRow key={item.id} item={item} currency={cartData.currency} shortage={getShortageText(checkout.shortages, item.productId, item.quantity)} changes={changes} onAccepted={() => setError(null)} />) ?? null;
+    if (!cartData) return null;
+    const rows = cartData.items.map((item, index) => <ReviewItemRow key={item.id} item={item} first={index === 0} currency={cartData.currency} shortage={getShortageText(checkout.shortages, item.productId, item.quantity)} changes={changes} onAccepted={() => setError(null)} />);
+    return <View style={styles.card}>{rows}</View>;
   };
 
   const renderContent = () => {
@@ -297,16 +280,12 @@ export default function OrderReviewScreen() {
         />
 
         {hasPriceChanges && cartData ? (
-          <View style={styles.invalidNotice} testID="review-price-changes">
-            <Text style={styles.invalidNoticeText}>Prices in your cart have changed. Please accept the new prices before placing the order.</Text>
-          </View>
+          <Notice tone="warning" testID="review-price-changes" message="Prices in your cart have changed. Please accept the new prices before placing the order." style={styles.notice} />
         ) : null}
 
         {hasInvalidItems ? (
-          <View style={styles.invalidNotice} testID="review-invalid-items">
-            <Text style={styles.invalidNoticeText}>
-              Some items are currently unavailable. Please review your cart before placing the order.
-            </Text>
+          <View testID="review-invalid-items" style={styles.group}>
+            <Notice tone="warning" message="Some items are currently unavailable. Please review your cart before placing the order." style={styles.notice} />
             <DharmaButton title="Review Cart" variant="outline" size="medium" onPress={() => router.dismissTo("/(protected)/cart")} />
           </View>
         ) : null}
@@ -321,12 +300,12 @@ export default function OrderReviewScreen() {
 
         <View style={styles.content}>{renderContent()}</View>
 
-        <View style={styles.bottomBar}>
-          {error ? (
-            <Text style={styles.error} testID="review-order-error" accessibilityRole="alert">
-              {getOrderCreateErrorMessage(error)}
-            </Text>
-          ) : null}
+        <TotalBar
+          // Only the total of an order that this button would place: not for an open one, and not while prices wait for an answer.
+          total={cartData && !isEmptyCart && !cartQuery.isError && !hasPriceChanges && !unresolved ? cartData.total : null}
+          currency={cartData?.currency ?? "INR"}
+          messages={error ? <Notice tone="error" testID="review-order-error" message={getOrderCreateErrorMessage(error)} /> : null}
+        >
           <DharmaButton
             title={attempt ? "Try Again" : "Place Order"}
             testID="place-order"
@@ -334,7 +313,7 @@ export default function OrderReviewScreen() {
             disabled={!canPlaceOrder && !checkout.submitting && !finished}
             onPress={() => void handlePlaceOrder()}
           />
-        </View>
+        </TotalBar>
       </View>
     </SafeAreaView>
   );
@@ -345,31 +324,26 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { flex: 1 },
   scrollContent: { paddingHorizontal: spacing.md, paddingBottom: spacing.lg },
-  sectionTitle: { ...typography.heading, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.sm },
+  sectionTitle: { ...typography.heading, color: colors.text, marginTop: spacing.md, marginBottom: spacing.sm },
   card: { backgroundColor: colors.cardBackground, borderRadius: borderRadius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
-  addressHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.sm },
-  addressHeaderLeft: { flexDirection: "row", alignItems: "center", gap: spacing.xs, flexShrink: 1 },
-  addressLabel: { ...typography.bodyStrong, color: colors.text, flexShrink: 1 },
-  defaultBadge: { ...typography.caption, flexShrink: 0, color: colors.saffronText, backgroundColor: colors.saffronLight, borderRadius: borderRadius.full, paddingHorizontal: spacing.sm, paddingVertical: 2, overflow: "hidden" },
-  changeButton: { minHeight: 44, justifyContent: "center" },
-  changeText: { ...typography.button, color: colors.primary },
-  addressName: { ...typography.bodyStrong, color: colors.text },
-  addressLine: { ...typography.body, color: colors.text, marginTop: 2 },
+  addressHeader: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginTop: -spacing.sm },
+  changeButton: { minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" },
+  changeText: { ...typography.buttonSmall, color: colors.primary },
+  addressLine: { ...typography.body, color: colors.text },
   noAddressCard: { alignItems: "flex-start" },
   noAddressTitle: { ...typography.heading, color: colors.text },
   noAddressText: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs, marginBottom: spacing.md },
-  itemCard: { padding: 12, backgroundColor: colors.white, borderRadius: borderRadius.lg, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.border },
+  item: { paddingVertical: 2 },
+  itemBorder: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   itemRow: { flexDirection: "row" },
   itemAmounts: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: spacing.sm, marginTop: spacing.xs },
   itemImage: { width: 64, height: 64, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamDark, alignItems: "center", justifyContent: "center" },
   itemContent: { flex: 1, minWidth: 0, paddingLeft: 12, justifyContent: "center" },
-  itemName: { ...typography.bodyStrong, color: colors.text },
-  itemQty: { ...typography.body, color: colors.textMuted },
+  itemName: { ...typography.label, color: colors.text },
+  itemQty: { ...typography.small, color: colors.textMuted },
   itemTotal: { ...typography.price, color: colors.text },
   itemShortage: { ...typography.label, color: colors.errorText, marginTop: spacing.xs },
   skeletonLine: { marginTop: spacing.sm },
-  invalidNotice: { backgroundColor: colors.saffronLight, borderRadius: borderRadius.md, padding: spacing.md, marginTop: spacing.md, gap: spacing.sm },
-  invalidNoticeText: { ...typography.label, color: colors.saffronText },
-  bottomBar: { paddingHorizontal: spacing.md, paddingVertical: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
-  error: { ...typography.label, color: colors.errorText, backgroundColor: colors.errorLight, borderRadius: borderRadius.md, overflow: "hidden", padding: 12, marginBottom: spacing.sm, textAlign: "center" },
+  notice: { marginTop: spacing.md },
+  group: { gap: spacing.sm },
 });

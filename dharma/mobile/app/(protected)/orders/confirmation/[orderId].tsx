@@ -9,10 +9,11 @@ import { getErrorStatus } from "../../../../src/api/errors";
 import { getOrder, type OrderAddress, type OrderCreated } from "../../../../src/api/orders";
 import { useAuthStore } from "../../../../src/auth/store";
 import { borderRadius, colors, decorative, DharmaButton, DharmaStatusBadge, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../../src/design-system";
+import { AddressText } from "../../../../src/features/addresses/AddressText";
 import { createdOrderKey } from "../../../../src/features/orders/createdOrder";
-import { formatCountry, formatOrderDate } from "../../../../src/features/orders/orderFormat";
+import { formatOrderDate } from "../../../../src/features/orders/orderFormat";
 import { getOrderStatusPresentation, isCancelledOrder } from "../../../../src/features/orders/orderStatus";
-import { formatMoney } from "../../../../src/utils/money";
+import { formatPrice } from "../../../../src/utils/money";
 
 const openShop = () => router.replace("/(protected)/samagri");
 
@@ -52,7 +53,7 @@ export default function OrderConfirmationScreen() {
               <DharmaStatusBadge label={status.label} tone={status.tone} />
             </View>
             <View style={styles.divider} />
-            <Row label="Order Total" value={formatMoney(data.total, data.currency)} strong />
+            <Row label="Order Total" value={formatPrice(data.total, data.currency)} strong />
           </View>
           <Address address={data.address} />
         </>
@@ -66,7 +67,7 @@ export default function OrderConfirmationScreen() {
             <Row label="Order Number" value={created.orderNumber} />
             <Row label="Order Date" value={formatOrderDate(created.createdAtUtc)} />
             <View style={styles.divider} />
-            <Row label="Order Total" value={formatMoney(created.total, created.currency)} strong />
+            <Row label="Order Total" value={formatPrice(created.total, created.currency)} strong />
           </View>
           <DharmaButton title="Try Again" variant="outline" size="medium" loading={order.isFetching} onPress={() => void order.refetch()} />
         </View>
@@ -116,15 +117,13 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 }
 
 function Address({ address }: { address: OrderAddress }) {
-  const lines = [address.contactPhone, address.addressLine1, address.addressLine2, `${address.city}, ${address.state} ${address.postalCode}`, formatCountry(address.country)].filter((line) => line?.trim());
   return (
     <View style={styles.card} testID="confirmation-address">
       <View style={styles.addressTitle}>
         <LineIcon name="pin" size={20} color={colors.primary} />
         <Text style={styles.sectionTitle} accessibilityRole="header">Delivery Address</Text>
       </View>
-      <Text style={styles.value}>{address.contactName}</Text>
-      {lines.map((line, index) => <Text key={index} style={styles.addressLine}>{line}</Text>)}
+      <AddressText address={address} />
     </View>
   );
 }
@@ -154,10 +153,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: spacing.sm, paddingVertical: 6 },
   label: { ...typography.body, color: colors.textMuted },
   value: { ...typography.bodyStrong, flexShrink: 1, color: colors.text },
-  strong: { color: colors.text, fontSize: 18, fontWeight: "700" },
+  strong: { ...typography.priceTotal, color: colors.text },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
   addressTitle: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.sm },
   sectionTitle: { ...typography.bodyStrong, color: colors.text },
-  addressLine: { ...typography.body, color: colors.text },
   actions: { gap: 12, paddingHorizontal: spacing.md, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
 });

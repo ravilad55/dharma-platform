@@ -1,0 +1,6 @@
+server_uuid|version|hostname|current_user|port-in-container
+d6dc0ba2-f774-11f1-8877-26da3485ed0e	8.4.11	49a79c8ff135	root@localhost	3306
+3306/tcp -> 127.0.0.1:3307
+6379/tcp -> 127.0.0.1:6380
+/dharma-test-mysql-1 id=49a79c8ff135 project=dharma-test started=2026-12-21T05:10:28.811813906Z mounts=dharma-test_test_mysql_data 
+/dharma-test-redis-1 id=5338c329d5c0 project=dharma-test started=2026-12-21T05:10:31.497811164Z mounts=dharma-test_test_redis_data 

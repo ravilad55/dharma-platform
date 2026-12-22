@@ -1,11 +1,12 @@
-import React, { useState } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useRef, useState } from "react";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { CreateAddressRequest, CustomerAddress } from "../../api/addresses";
-import { borderRadius, colors, DharmaButton, DharmaCheckbox, spacing, typography } from "../../design-system";
+import { borderRadius, colors, DharmaButton, DharmaCheckbox, Notice, spacing, typography } from "../../design-system";
 import { ScreenHeader } from "../marketplace/ScreenHeader";
+import { formatCountry } from "../orders/orderFormat";
 
 type FormValues = {
   label: string;
@@ -46,47 +47,41 @@ const valuesOf = (address: CustomerAddress): FormValues => ({
 /** The fields that a position on the map belongs to. */
 const placeFields = ["addressLine1", "addressLine2", "city", "state", "postalCode", "country"] as const;
 
-function FormField({
-  label,
-  value,
-  onChangeText,
-  placeholder,
-  error,
-  keyboardType,
-  autoCapitalize,
-  testID,
-  textContentType,
-}: {
+/** In the order of the form. The keyboard goes from one to the next. */
+const fieldOrder: (keyof FormValues)[] = ["label", "contactName", "contactPhone", "addressLine1", "addressLine2", "city", "state", "postalCode", "country"];
+
+type FormFieldProps = Pick<TextInputProps, "placeholder" | "keyboardType" | "autoCapitalize" | "autoComplete" | "textContentType" | "testID"> & {
+  name: keyof FormValues;
   label: string;
   value: string;
-  onChangeText: (text: string) => void;
-  placeholder?: string;
-  error?: string | null;
-  keyboardType?: "default" | "phone-pad" | "email-address";
-  autoCapitalize?: "none" | "sentences" | "words" | "characters";
-  testID?: string;
-  textContentType?: "name" | "fullStreetAddress" | "postalCode" | "telephoneNumber" | "countryName" | "addressCity" | "addressState" | "organizationName";
-}) {
+  error?: string;
+  hint?: string;
+  onChange: (name: keyof FormValues, text: string) => void;
+  onInput: (name: keyof FormValues, input: TextInput | null) => void;
+  onNext: (name: keyof FormValues) => void;
+};
+
+function FormField({ name, label, error, hint, onChange, onInput, onNext, ...input }: FormFieldProps) {
+  const last = name === fieldOrder[fieldOrder.length - 1];
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        testID={testID}
-        style={[styles.input, Boolean(error) && styles.inputError]}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
+        {...input}
+        ref={(element) => onInput(name, element)}
+        style={[styles.input, focused && styles.inputFocused, Boolean(error) && styles.inputError]}
         placeholderTextColor={colors.textSubtle}
-        autoCapitalize={autoCapitalize ?? "sentences"}
-        keyboardType={keyboardType ?? "default"}
-        textContentType={textContentType}
+        onChangeText={(text) => onChange(name, text)}
+        returnKeyType={last ? "done" : "next"}
+        submitBehavior={last ? "blurAndSubmit" : "submit"}
+        onSubmitEditing={() => onNext(name)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         accessibilityLabel={label}
+        accessibilityHint={error ?? hint}
       />
-      {error ? (
-        <Text style={styles.errorText} accessibilityRole="alert">
-          {error}
-        </Text>
-      ) : null}
+      {error ? <Text style={styles.errorText} accessibilityRole="alert">{error}</Text> : hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
 }
@@ -107,7 +102,9 @@ export function AddressForm({ title, testID, address, saving, errorMessage, onSa
   const [isDefault, setIsDefault] = useState(address ? address.isDefault : true);
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
 
-  const setField = (field: keyof FormValues) => (text: string) => {
+  const inputs = useRef<Partial<Record<keyof FormValues, TextInput | null>>>({});
+
+  const setField = (field: keyof FormValues, text: string) => {
     setValues((current) => ({ ...current, [field]: text }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   };
@@ -127,7 +124,10 @@ export function AddressForm({ title, testID, address, saving, errorMessage, onSa
     if (!country) next.country = "Please enter the country code (for example IN).";
     else if (country.length !== 2) next.country = "Country must be a 2-letter code (for example IN).";
     setErrors(next);
-    return Object.keys(next).length === 0;
+    // Goes to the first field with a problem; the form scrolls to it.
+    const first = fieldOrder.find((field) => next[field]);
+    if (first) inputs.current[first]?.focus();
+    return first === undefined;
   };
 
   const handleSave = () => {
@@ -142,21 +142,41 @@ export function AddressForm({ title, testID, address, saving, errorMessage, onSa
     });
   };
 
+  const setInput = (name: keyof FormValues, input: TextInput | null) => {
+    inputs.current[name] = input;
+  };
+  const focusNext = (name: keyof FormValues) => {
+    const next = fieldOrder[fieldOrder.indexOf(name) + 1];
+    if (next) inputs.current[next]?.focus();
+  };
+  const common = { onChange: setField, onInput: setInput, onNext: focusNext };
+  const country = formatCountry(values.country);
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right", "bottom"]}>
       {/* Also on Android: an app that draws behind the system bars is no longer made smaller for the keyboard. */}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScreenHeader title={title} onBack={() => router.back()} />
         <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} testID={testID}>
-          <FormField label="Address Label" value={values.label} onChangeText={setField("label")} placeholder="Home / Work" error={errors.label} testID="address-label" autoCapitalize="words" textContentType="organizationName" />
-          <FormField label="Contact Name" value={values.contactName} onChangeText={setField("contactName")} placeholder="Full name" error={errors.contactName} testID="address-contact-name" autoCapitalize="words" textContentType="name" />
-          <FormField label="Contact Phone" value={values.contactPhone} onChangeText={setField("contactPhone")} placeholder="+91 mobile number" error={errors.contactPhone} testID="address-contact-phone" keyboardType="phone-pad" autoCapitalize="none" textContentType="telephoneNumber" />
-          <FormField label="Address Line 1" value={values.addressLine1} onChangeText={setField("addressLine1")} placeholder="Flat, house number, street" error={errors.addressLine1} testID="address-line-1" textContentType="fullStreetAddress" />
-          <FormField label="Address Line 2 (optional)" value={values.addressLine2} onChangeText={setField("addressLine2")} placeholder="Area, landmark" testID="address-line-2" />
-          <FormField label="City" value={values.city} onChangeText={setField("city")} placeholder="City" error={errors.city} testID="address-city" textContentType="addressCity" />
-          <FormField label="State" value={values.state} onChangeText={setField("state")} placeholder="State" error={errors.state} testID="address-state" textContentType="addressState" />
-          <FormField label="Postal Code" value={values.postalCode} onChangeText={setField("postalCode")} placeholder="PIN code" error={errors.postalCode} testID="address-postal-code" keyboardType="phone-pad" autoCapitalize="none" textContentType="postalCode" />
-          <FormField label="Country" value={values.country} onChangeText={setField("country")} placeholder="IN" error={errors.country} testID="address-country" autoCapitalize="characters" textContentType="countryName" />
+          <FormField {...common} name="label" value={values.label} error={errors.label} label="Address Label" placeholder="Home / Work" testID="address-label" autoCapitalize="words" />
+
+          <Text style={styles.section} accessibilityRole="header">Contact</Text>
+          <FormField {...common} name="contactName" value={values.contactName} error={errors.contactName} label="Contact Name" placeholder="Full name" testID="address-contact-name" autoCapitalize="words" autoComplete="name" textContentType="name" />
+          <FormField {...common} name="contactPhone" value={values.contactPhone} error={errors.contactPhone} label="Contact Phone" placeholder="+91 mobile number" testID="address-contact-phone" keyboardType="phone-pad" autoCapitalize="none" autoComplete="tel" textContentType="telephoneNumber" />
+
+          <Text style={styles.section} accessibilityRole="header">Address</Text>
+          <FormField {...common} name="addressLine1" value={values.addressLine1} error={errors.addressLine1} label="Address Line 1" placeholder="Flat, house number, street" testID="address-line-1" autoComplete="street-address" textContentType="fullStreetAddress" />
+          <FormField {...common} name="addressLine2" value={values.addressLine2} error={errors.addressLine2} label="Address Line 2 (optional)" placeholder="Area, landmark" testID="address-line-2" />
+          <FormField {...common} name="city" value={values.city} error={errors.city} label="City" placeholder="City" testID="address-city" autoCapitalize="words" textContentType="addressCity" />
+          <FormField {...common} name="state" value={values.state} error={errors.state} label="State" placeholder="State" testID="address-state" autoCapitalize="words" textContentType="addressState" />
+          <View style={styles.pair}>
+            <View style={styles.half}>
+              <FormField {...common} name="postalCode" value={values.postalCode} error={errors.postalCode} label="Postal Code" placeholder="PIN code" testID="address-postal-code" keyboardType="phone-pad" autoCapitalize="none" autoComplete="postal-code" textContentType="postalCode" />
+            </View>
+            <View style={styles.half}>
+              <FormField {...common} name="country" value={values.country} error={errors.country} label="Country Code" placeholder="IN" hint={country !== values.country.trim().toUpperCase() ? country : undefined} testID="address-country" autoCapitalize="characters" textContentType="countryName" />
+            </View>
+          </View>
 
           <View style={styles.defaultRow}>
             {address?.isDefault ? (
@@ -168,9 +188,7 @@ export function AddressForm({ title, testID, address, saving, errorMessage, onSa
           </View>
 
           {errorMessage ? (
-            <Text style={styles.errorBanner} testID="address-create-error" accessibilityRole="alert">
-              {errorMessage}
-            </Text>
+            <Notice tone="error" testID="address-create-error" message={errorMessage} style={styles.errorBanner} />
           ) : null}
 
           <DharmaButton title="Save Address" testID="save-address" loading={saving} onPress={handleSave} />
@@ -187,9 +205,15 @@ const styles = StyleSheet.create({
   field: { marginBottom: spacing.md },
   label: { ...typography.label, color: colors.text, marginBottom: spacing.xs + 2 },
   input: { ...typography.input, minHeight: 52, backgroundColor: colors.cardBackground, borderWidth: 1, borderColor: colors.controlBorder, borderRadius: borderRadius.md, paddingHorizontal: spacing.md, color: colors.text },
+  inputFocused: { borderColor: colors.borderFocus },
   inputError: { borderColor: colors.borderError },
-  errorText: { ...typography.caption, color: colors.error, marginTop: spacing.xs },
+  errorText: { ...typography.small, color: colors.errorText, marginTop: spacing.xs },
+  hint: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
+  section: { ...typography.heading, color: colors.text, marginTop: spacing.sm, marginBottom: 12 },
+  // Beside each other, or below each other with a large system font.
+  pair: { flexDirection: "row", flexWrap: "wrap", columnGap: 12 },
+  half: { flexGrow: 1, flexBasis: 140 },
   defaultRow: { marginVertical: spacing.sm },
   defaultText: { ...typography.body, color: colors.textMuted },
-  errorBanner: { ...typography.label, color: colors.error, marginBottom: spacing.md, textAlign: "center" },
+  errorBanner: { marginBottom: spacing.md },
 });

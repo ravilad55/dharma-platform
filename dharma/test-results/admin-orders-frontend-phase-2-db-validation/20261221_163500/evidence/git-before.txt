@@ -1,0 +1,166 @@
+feature/admin-panel-project
+6c88062ac3196e5d385da4238f55a9204755defd
+staged: 0
+stash@{0} ee619f5f9d011aad6e6dbaef58c044efc3f2255a On developer: include file
+stash@{1} 372a026e41298cbb8ab434efbcf2f675ccf40f70 On feature/slice-1-authentication: hardcoded otp
+ M admin/README.md
+ M admin/src/api/errors.ts
+ M admin/src/app/routes.test.tsx
+ M admin/src/app/routes.tsx
+ M admin/src/components/FormDialog.tsx
+ M admin/src/features/dashboard/metrics.tsx
+ M admin/src/features/planned/modules.ts
+ M admin/src/layout/Sidebar.test.tsx
+ M admin/src/layout/navigation.tsx
+ M backend/src/Dharma.Admin.Api/Controllers/AdminOrdersController.cs
+ M backend/src/Dharma.Admin.Api/Controllers/OrderEndpoint.cs
+ M backend/src/Dharma.Admin.Api/Controllers/PartnerOrdersController.cs
+ M backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M backend/src/Dharma.Infrastructure/Persistence/EfOrderActionStore.cs
+ M backend/src/Order/Application/OrderActionContracts.cs
+ M backend/src/Order/Application/OrderActionStore.cs
+ M backend/src/Order/Application/OrderActions.cs
+ M backend/tests/Dharma.Admin.Api.Tests/AdminApiFactory.cs
+ M backend/tests/Dharma.Admin.Api.Tests/AdminEndpointPolicyTests.cs
+ M backend/tests/Dharma.Admin.Api.Tests/Dharma.Admin.Api.Tests.csproj
+ M backend/tests/Dharma.Admin.Api.Tests/OrderActionApiMySqlTests.cs
+ M docs/AI_PROJECT_STATUS.md
+ M docs/architecture/05-api-contract.md
+ M docs/architecture/28-inventory-management.md
+?? admin/src/features/orders/CancelOrderDialog.tsx
+?? admin/src/features/orders/MyShopOrderDetailPage.tsx
+?? admin/src/features/orders/MyShopOrdersPage.tsx
+?? admin/src/features/orders/OrderActionPanel.tsx
+?? admin/src/features/orders/OrderActions.test.tsx
+?? admin/src/features/orders/OrderDetail.test.tsx
+?? admin/src/features/orders/OrderDetailPage.tsx
+?? admin/src/features/orders/OrderDetailView.tsx
+?? admin/src/features/orders/OrderFilters.tsx
+?? admin/src/features/orders/OrderList.test.tsx
+?? admin/src/features/orders/OrderListView.tsx
+?? admin/src/features/orders/OrderSections.tsx
+?? admin/src/features/orders/OrderStatusChip.tsx
+?? admin/src/features/orders/OrderSummaryCards.tsx
+?? admin/src/features/orders/OrdersPage.tsx
+?? admin/src/features/orders/api.test.ts
+?? admin/src/features/orders/api.ts
+?? admin/src/features/orders/filters.ts
+?? admin/src/features/orders/format.ts
+?? admin/src/features/orders/hooks.ts
+?? admin/src/features/orders/rules.test.ts
+?? admin/src/features/orders/rules.ts
+?? admin/src/features/orders/testData.ts
+?? admin/src/features/orders/types.ts
+?? admin/src/features/orders/useNow.ts
+?? admin/src/features/orders/useOrderActions.ts
+?? backend/src/Dharma.Admin.Api/Controllers/AdminOrderListController.cs
+?? backend/src/Dharma.Admin.Api/Controllers/PartnerOrderListController.cs
+?? backend/src/Order/Application/StaffOrderQueries.cs
+?? backend/tests/Dharma.Admin.Api.Tests/InMemoryOrders.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderApiTests.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderListMySqlTests.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderSqlTests.cs
+?? backend/tests/Dharma.Unit.Tests/StaffOrderQueryTests.cs
+?? test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/git-before.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/README.md
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/browser-checks.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/build.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/format.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/git-after.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/git-before.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/lint.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/non-portal-hash-before.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/typecheck.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/vitest-full.txt
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-01-list.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-02-list-pending.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-03-details-pending.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-04-cancel-dialog.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-05-uncertain-answer.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-06-details-confirmed.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-07-details-late.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-08-list-empty.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-tablet-landscape-01-list.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-tablet-landscape-02-details.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-tablet-portrait-01-list.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-tablet-portrait-02-details.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/owner-desktop-01-list.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/owner-desktop-02-dispatch-dialog.png
+?? test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/owner-desktop-03-details-dispatched.png
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/README.md
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Admin.Api.log
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Admin.Api.trx.gz
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Architecture.log
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Architecture.trx
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Integration.log
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Integration.trx.gz
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/StaffOrderListMySqlTests.scratch-setup.diff.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/StaffOrderSupplementMySqlTests.cs.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Supplement.log
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Supplement.trx
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Unit.log
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Unit.trx
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/accounts-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/accounts-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/checksums-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/checksums-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/comparison.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/databases-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/databases-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/dev-container-counters-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/dev-container-counters-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/dev-port-watch.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/git-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/git-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/globals-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/globals-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/grants-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/grants-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/identity-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/identity-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/redis-identity-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/redis-identity-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/redis-keys-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/redis-keys-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/run-suites.sh
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/run-summary.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/schema-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/schema-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/snapshot.sh
+?? test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/worktree-hash-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/README.md
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/StaffOrderListMySqlTests.log
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/StaffOrderListMySqlTests.trx
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/accounts-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/accounts-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/build.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/change.diff.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/checksums-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/checksums-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/comparison.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/databases-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/databases-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/dev-container-counters-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/dev-container-counters-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/dev-port-watch.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/git-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/globals-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/globals-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/grants-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/grants-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/identity-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/identity-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/other-files-hash-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/redis-identity-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/redis-identity-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/redis-keys-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/redis-keys-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/schema-after.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/schema-before.txt
+?? test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/snapshot.sh
+?? test-results/admin-orders-phase-1/20261221_150321/README.md
+?? test-results/admin-orders-readiness/20261221_144511/README.md
+tracked diff:
+de9d7b0db570d0ceb36f11c83a3ff5f1194a7dd94c2ea00746fcad2ba3a81556 *-
+untracked files (without this report folder):
+7beb11180cb249b87e317afeec61f7370537c657fbce9938bb75a7a1a4c33438 *-

@@ -1,0 +1,103 @@
+HEAD 6c88062ac3196e5d385da4238f55a9204755defd
+stash@{0}: On developer: include file
+stash@{1}: On feature/slice-1-authentication: hardcoded otp
+Staged: 0
+ M docs/AI_PROJECT_STATUS.md
+ M docs/ux/design-system.md
+ M docs/ux/screen-inventory.md
+ M mobile/app/(onboarding)/onboarding-1.tsx
+ M mobile/app/(onboarding)/onboarding-2.tsx
+ M mobile/app/(protected)/address-select.tsx
+ M mobile/app/(protected)/addresses/index.tsx
+ M mobile/app/(protected)/cart.tsx
+ M mobile/app/(protected)/categories.tsx
+ M mobile/app/(protected)/order-review.tsx
+ M mobile/app/(protected)/orders/[orderId].tsx
+ M mobile/app/(protected)/orders/confirmation/[orderId].tsx
+ M mobile/app/(protected)/orders/index.tsx
+ M mobile/app/(protected)/profile.tsx
+ M mobile/app/(public)/login.tsx
+ M mobile/app/(public)/verify-otp.tsx
+ M mobile/src/design-system/DharmaCheckbox.tsx
+ M mobile/src/design-system/DharmaStatusBadge.tsx
+ M mobile/src/design-system/HomeComponents.tsx
+ M mobile/src/design-system/LineIcon.tsx
+ M mobile/src/design-system/OtpInput.tsx
+ M mobile/src/design-system/index.ts
+ M mobile/src/features/addresses/AddressForm.tsx
+ M mobile/src/features/cart/CartItemCard.tsx
+ M mobile/src/features/cart/PriceChangeNotice.tsx
+ M mobile/src/features/cart/PriceSummary.tsx
+ M mobile/src/features/marketplace/CategoryCard.tsx
+ M mobile/src/features/orders/OrderCard.tsx
+ M mobile/src/features/orders/addressFormat.ts
+ M mobile/src/features/orders/orderFormat.ts
+ M mobile/src/features/orders/orderStatus.ts
+ M mobile/src/features/session/LogOut.tsx
+ M mobile/src/utils/money.ts
+ M mobile/tests/app/cart-changes.test.tsx
+ M mobile/tests/app/checkout-flow.test.tsx
+ M mobile/tests/app/checkout-screens.test.tsx
+ M mobile/tests/app/home-pandits-nav.test.tsx
+ M mobile/tests/app/onboarding.test.tsx
+ M mobile/tests/app/order-review-helpers.test.ts
+ M mobile/tests/app/orders-flow.test.tsx
+ M mobile/tests/app/orders-screens.test.tsx
+ M mobile/tests/app/price-change.test.tsx
+ M mobile/tests/app/verify-otp.test.tsx
+?? mobile/src/design-system/ConfirmDialog.tsx
+?? mobile/src/design-system/DefaultBadge.tsx
+?? mobile/src/design-system/Notice.tsx
+?? mobile/src/design-system/useLowScreen.ts
+?? mobile/src/features/addresses/AddressText.tsx
+?? mobile/src/features/cart/TotalBar.tsx
+?? mobile/src/features/marketplace/TabHeader.tsx
+?? mobile/src/features/orders/OrderProgress.tsx
+?? mobile/tests/design-system/dialog-notice.test.tsx
+?? test-results/mobile-ui-modernisation/20261221_203228/
+
+ dharma/docs/ux/design-system.md                    |  25 +++-
+ dharma/docs/ux/screen-inventory.md                 |   7 +-
+ dharma/mobile/app/(onboarding)/onboarding-1.tsx    |   9 +-
+ dharma/mobile/app/(onboarding)/onboarding-2.tsx    |  13 ++-
+ dharma/mobile/app/(protected)/address-select.tsx   |  30 ++---
+ dharma/mobile/app/(protected)/addresses/index.tsx  |  78 +++++--------
+ dharma/mobile/app/(protected)/cart.tsx             |  81 ++++++++-----
+ dharma/mobile/app/(protected)/categories.tsx       |  19 ++--
+ dharma/mobile/app/(protected)/order-review.tsx     | 104 +++++++----------
+ dharma/mobile/app/(protected)/orders/[orderId].tsx |  60 +++++-----
+ .../(protected)/orders/confirmation/[orderId].tsx  |  16 ++-
+ dharma/mobile/app/(protected)/orders/index.tsx     |   4 +-
+ dharma/mobile/app/(protected)/profile.tsx          |  30 +----
+ dharma/mobile/app/(public)/login.tsx               |  18 +--
+ dharma/mobile/app/(public)/verify-otp.tsx          |  83 ++++----------
+ dharma/mobile/src/design-system/DharmaCheckbox.tsx |  13 ++-
+ .../mobile/src/design-system/DharmaStatusBadge.tsx |   2 +-
+ dharma/mobile/src/design-system/HomeComponents.tsx |   2 +-
+ dharma/mobile/src/design-system/LineIcon.tsx       |   4 +
+ dharma/mobile/src/design-system/OtpInput.tsx       |  11 +-
+ dharma/mobile/src/design-system/index.ts           |   4 +
+ .../mobile/src/features/addresses/AddressForm.tsx  | 126 ++++++++++++---------
+ dharma/mobile/src/features/cart/CartItemCard.tsx   |  10 +-
+ .../mobile/src/features/cart/PriceChangeNotice.tsx |  10 +-
+ dharma/mobile/src/features/cart/PriceSummary.tsx   |  21 ++--
+ .../src/features/marketplace/CategoryCard.tsx      |  12 +-
+ dharma/mobile/src/features/orders/OrderCard.tsx    |  25 ++--
+ dharma/mobile/src/features/orders/addressFormat.ts |  27 ++---
+ dharma/mobile/src/features/orders/orderFormat.ts   |   6 +-
+ dharma/mobile/src/features/orders/orderStatus.ts   |   6 +
+ dharma/mobile/src/features/session/LogOut.tsx      |  34 +++---
+ dharma/mobile/src/utils/money.ts                   |   2 +-
+ dharma/mobile/tests/app/cart-changes.test.tsx      |  24 +++-
+ dharma/mobile/tests/app/checkout-flow.test.tsx     |   5 +-
+ dharma/mobile/tests/app/checkout-screens.test.tsx  |   2 +
+ dharma/mobile/tests/app/home-pandits-nav.test.tsx  |   4 +-
+ dharma/mobile/tests/app/onboarding.test.tsx        |   8 ++
+ .../mobile/tests/app/order-review-helpers.test.ts  |  20 ++--
+ dharma/mobile/tests/app/orders-flow.test.tsx       |  14 ++-
+ dharma/mobile/tests/app/orders-screens.test.tsx    |  11 +-
+ dharma/mobile/tests/app/price-change.test.tsx      |   6 +-
+ dharma/mobile/tests/app/verify-otp.test.tsx        |   4 +-
+ 42 files changed, 498 insertions(+), 492 deletions(-)
+
+Must be empty (unchanged logic):

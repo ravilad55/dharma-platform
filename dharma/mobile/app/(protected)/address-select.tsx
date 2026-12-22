@@ -1,5 +1,5 @@
 import React from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
@@ -13,11 +13,11 @@ import {
   DharmaButton,
   EmptyState,
   ErrorState,
-  MapPinIcon,
+  LineIcon,
   Skeleton,
   spacing,
-  typography,
 } from "../../src/design-system";
+import { AddressText, AddressTitle } from "../../src/features/addresses/AddressText";
 import { ScreenHeader } from "../../src/features/marketplace/ScreenHeader";
 import { buildAddressLines } from "../../src/features/orders/addressFormat";
 import { useCheckout } from "../../src/features/orders/checkoutStore";
@@ -42,17 +42,8 @@ function AddressRow({ address, selected, disabled, onSelect }: { address: Custom
         {selected ? <View style={styles.radioDot} /> : null}
       </View>
       <View style={styles.cardBody}>
-        <View style={styles.titleRow}>
-          <Text style={styles.addressLabel} numberOfLines={1}>
-            {address.label}
-          </Text>
-          {address.isDefault ? <Text style={styles.defaultBadge}>Default</Text> : null}
-        </View>
-        {lines.map((line, index) => (
-          <Text key={index} style={index === 0 ? styles.contactName : styles.addressLine}>
-            {line}
-          </Text>
-        ))}
+        <AddressTitle label={address.label} isDefault={address.isDefault} />
+        <AddressText address={address} />
       </View>
     </Pressable>
   );
@@ -113,7 +104,7 @@ export default function AddressSelectScreen() {
           testID="addresses-empty"
           title="No saved addresses"
           message="Add a delivery address so your pooja samagri can reach you."
-          icon={<MapPinIcon size={24} color={colors.primary} />}
+          icon={<LineIcon name="pin" size={28} color={colors.primary} />}
           actionLabel="Add Address"
           onAction={addAddress}
         />
@@ -160,15 +151,10 @@ const styles = StyleSheet.create({
   card: { flexDirection: "row", alignItems: "flex-start", backgroundColor: colors.cardBackground, borderRadius: borderRadius.lg, padding: spacing.md, borderWidth: 1.5, borderColor: colors.border, minHeight: 72 },
   cardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   cardDisabled: { opacity: 0.5 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.textSubtle, alignItems: "center", justifyContent: "center", marginRight: 12 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.controlBorder, alignItems: "center", justifyContent: "center", marginRight: 12 },
   radioSelected: { borderColor: colors.primary },
   radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary },
-  cardBody: { flex: 1, minWidth: 0 },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  addressLabel: { ...typography.bodyStrong, color: colors.text, flexShrink: 1 },
-  defaultBadge: { ...typography.caption, flexShrink: 0, color: colors.saffronText, backgroundColor: colors.saffronLight, borderRadius: borderRadius.full, paddingHorizontal: spacing.sm, paddingVertical: 2, overflow: "hidden" },
-  contactName: { ...typography.bodyStrong, color: colors.text, marginTop: spacing.xs },
-  addressLine: { ...typography.body, color: colors.textOnSoft },
+  cardBody: { flex: 1, minWidth: 0, gap: spacing.xs },
   skeletonLine: { marginTop: spacing.sm },
   bottomBar: { paddingHorizontal: spacing.md, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white },
 });

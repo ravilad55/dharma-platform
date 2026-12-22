@@ -118,13 +118,16 @@ const styles = StyleSheet.create({
   },
   cellsContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "center",
+    gap: spacing.sm,
     width: "100%",
-    maxWidth: 340,
+    maxWidth: 344,
   },
   cell: {
-    width: 48,
-    height: 54,
+    // Six cells also fit on a narrow phone.
+    flex: 1,
+    maxWidth: 50,
+    minHeight: 54,
     borderRadius: borderRadius.md,
     backgroundColor: colors.cardBackground,
     borderWidth: 1.5,

@@ -1,0 +1,13 @@
+
+> dharma-mobile@0.1.0 lint
+> eslint . --ext .js,.jsx,.ts,.tsx
+
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\tests\app\cart.test.tsx
+  65:17  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Data\TestProjects\dharma-platform\dharma\mobile\tests\app\home-pandits-nav.test.tsx
+  4:55  warning  'within' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 2 problems (0 errors, 2 warnings)
+

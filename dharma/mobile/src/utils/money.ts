@@ -17,5 +17,5 @@ export function formatMoney(amount: number, currency = "INR"): string {
   return symbol ? `${symbol}${formatted}` : `${currency} ${formatted}`;
 }
 
-/** A catalogue price: like {@link formatMoney}, but without ".00". */
+/** Every amount of the shop, from the catalogue to an order: like {@link formatMoney}, but without ".00", so one price looks the same on every screen. */
 export const formatPrice = (amount: number, currency = "INR") => formatMoney(amount, currency).replace(/\.00$/, "");

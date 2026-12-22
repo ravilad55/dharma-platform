@@ -69,8 +69,14 @@ public interface IOrderActionStore
 /// <summary>Reads orders for staff. No locks, no writes.</summary>
 public interface IStaffOrderReadStore
 {
-    /// <summary>Null if the order does not exist.</summary>
-    Task<StaffOrderDto?> GetAsync(Guid orderId, CancellationToken cancellationToken);
+    /// <summary>Null if the order does not exist, or belongs to another shop than <paramref name="shopId"/> (null: any shop).</summary>
+    Task<StaffOrderDto?> GetAsync(Guid orderId, Guid? shopId, CancellationToken cancellationToken);
+
+    /// <summary>One page and the number of all matches, in <paramref name="shopId"/> only (null: every shop). The shop of the filter is not looked at.</summary>
+    Task<(IReadOnlyList<StaffOrderListItemDto> Items, int TotalCount)> ListAsync(StaffOrderListQuery query, Guid? shopId, CancellationToken cancellationToken);
+
+    /// <summary>The number of matches per status, without statuses that have none. Neither the statuses nor the shop of the filter are looked at.</summary>
+    Task<IReadOnlyDictionary<OrderStatus, int>> CountByStatusAsync(StaffOrderFilter filter, Guid? shopId, CancellationToken cancellationToken);
 
     /// <summary>Whether the shop exists, and its owner.</summary>
     Task<(bool Exists, Guid? OwnerUserId)> GetShopOwnerAsync(Guid shopId, CancellationToken cancellationToken);

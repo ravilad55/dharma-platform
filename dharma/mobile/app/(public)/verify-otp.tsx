@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,17 +13,19 @@ import { Redirect, router } from "expo-router";
 import { useAuthStore } from "../../src/auth/store";
 import { getErrorMessage } from "../../src/api/errors";
 import {
-  borderRadius,
   colors,
   DharmaButton,
   DharmaLogo,
+  LineIcon,
+  Notice,
   OtpInput,
-  shadows,
   spacing,
   typography,
+  useLowScreen,
 } from "../../src/design-system";
 
 export default function VerifyOtpScreen() {
+  const lowScreen = useLowScreen();
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
@@ -104,19 +107,19 @@ export default function VerifyOtpScreen() {
         behavior="padding"
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, lowScreen && styles.low]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.cardContainer}>
+          <View style={[styles.cardContainer, lowScreen && styles.low]}>
             {/* Logo */}
             <View style={styles.logoSection}>
-              <DharmaLogo size="large" />
+              <DharmaLogo size={lowScreen ? "medium" : "large"} layout={lowScreen ? "row" : "stacked"} />
             </View>
 
             {/* Header Titles */}
             <View style={styles.titleSection}>
-              <Text style={styles.title}>Verify Phone</Text>
+              <Text style={styles.title} accessibilityRole="header">Verify Phone</Text>
               <Text style={styles.subtitle}>
                 Enter the 6-digit verification code sent to{"\n"}
                 <Text style={styles.phoneHighlight}>{displayPhone}</Text>
@@ -124,17 +127,8 @@ export default function VerifyOtpScreen() {
             </View>
 
             {/* Alerts */}
-            {error ? (
-              <View style={styles.errorBanner} accessibilityRole="alert">
-                <Text style={styles.errorBannerText}>{error}</Text>
-              </View>
-            ) : null}
-
-            {infoMessage ? (
-              <View style={styles.infoBanner} accessibilityRole="text">
-                <Text style={styles.infoBannerText}>{infoMessage}</Text>
-              </View>
-            ) : null}
+            {error ? <Notice tone="error" message={error} style={styles.notice} /> : null}
+            {infoMessage ? <Notice tone="success" message={infoMessage} style={styles.notice} /> : null}
 
             {/* OTP Input */}
             <View style={styles.formSection}>
@@ -184,13 +178,10 @@ export default function VerifyOtpScreen() {
 
             {/* Change Number Footer */}
             <View style={styles.footerSection}>
-              <Text
-                style={styles.changePhoneLink}
-                accessibilityRole="link"
-                onPress={() => router.replace("/(public)/login")}
-              >
-                ← Change mobile number
-              </Text>
+              <Pressable accessibilityRole="link" accessibilityLabel="Change mobile number" onPress={() => router.replace("/(public)/login")} style={styles.changePhone}>
+                <LineIcon name="chevron-left" size={18} color={colors.primary} />
+                <Text style={styles.changePhoneLink}>Change mobile number</Text>
+              </Pressable>
             </View>
           </View>
         </ScrollView>
@@ -218,13 +209,10 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 420,
     backgroundColor: colors.cardBackground,
-    borderRadius: borderRadius.xl,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
-    ...shadows.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.lg,
   },
+  low: { paddingVertical: spacing.xs },
   logoSection: {
     alignItems: "center",
     marginBottom: spacing.md,
@@ -256,16 +244,19 @@ const styles = StyleSheet.create({
   verifyButton: {
     marginTop: spacing.xl,
   },
+  // Full width: in a section as wide as its content, Android places the text of the button off its centre.
   resendSection: {
-    alignItems: "center",
+    width: "100%",
     marginTop: spacing.lg,
   },
   resendLabel: {
     ...typography.small,
+    textAlign: "center",
     color: colors.textMuted,
   },
   cooldownText: {
     ...typography.label,
+    textAlign: "center",
     color: colors.saffronText,
     marginTop: spacing.xs,
   },
@@ -284,32 +275,6 @@ const styles = StyleSheet.create({
     ...typography.buttonSmall,
     color: colors.primary,
   },
-  errorBanner: {
-    backgroundColor: colors.errorLight,
-    borderWidth: 1,
-    borderColor: colors.borderError,
-    borderRadius: borderRadius.sm,
-    padding: spacing.sm,
-    marginBottom: spacing.md,
-    width: "100%",
-  },
-  errorBannerText: {
-    ...typography.small,
-    color: colors.error,
-    textAlign: "center",
-  },
-  infoBanner: {
-    backgroundColor: colors.saffronLight,
-    borderWidth: 1,
-    borderColor: colors.saffron,
-    borderRadius: borderRadius.sm,
-    padding: spacing.sm,
-    marginBottom: spacing.md,
-    width: "100%",
-  },
-  infoBannerText: {
-    ...typography.small,
-    color: colors.text,
-    textAlign: "center",
-  },
+  changePhone: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.sm },
+  notice: { marginBottom: spacing.md },
 });

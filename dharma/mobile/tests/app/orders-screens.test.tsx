@@ -128,7 +128,7 @@ describe("Orders screens", () => {
     expect(screen.getByText("Order #DHM-20260915-0001")).toBeTruthy();
     expect(screen.getByText("15 Sep 2026")).toBeTruthy();
     expect(within(screen.getByTestId("order-card-order-1")).getByText("Pending")).toBeTruthy();
-    expect(screen.getByText("₹798.00")).toBeTruthy();
+    expect(screen.getByText("₹798")).toBeTruthy();
   });
 
   it("navigates to order details when an order card is pressed", async () => {
@@ -185,13 +185,14 @@ describe("Orders screens", () => {
 
     expect(screen.getByText("Order #DHM-20260915-0001")).toBeTruthy();
     expect(screen.getByText("Brass Diya Set")).toBeTruthy();
-    expect(screen.getByText("DIY-BR-001")).toBeTruthy();
-    expect(screen.getByText("Qty 2 × ₹399.00")).toBeTruthy();
+    // The internal article number means nothing to a customer.
+    expect(screen.queryByText("DIY-BR-001")).toBeNull();
+    expect(screen.getByText("Qty 2 × ₹399")).toBeTruthy();
     expect(screen.getByText("Delivery Address")).toBeTruthy();
     expect(screen.getByText("Ravi Sharma")).toBeTruthy();
-    expect(screen.getByText("Thane")).toBeTruthy();
+    expect(screen.getByText(/^Thane, /)).toBeTruthy();
     expect(screen.getByText("Price Summary")).toBeTruthy();
-    expect(screen.getAllByText("₹798.00").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("₹798").length).toBeGreaterThanOrEqual(2);
   });
 
   it("renders an unknown future status safely", async () => {

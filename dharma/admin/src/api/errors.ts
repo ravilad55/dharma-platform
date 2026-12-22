@@ -78,6 +78,17 @@ const codeMessages: Record<string, string> = {
     "This stock is being changed by someone else right now. Send the same request again in a moment.",
   inventory_outcome_unknown:
     "It is not known yet whether this change was saved. Send the same request again to find out.",
+  // Staff orders (Dharma.Admin.Api order endpoints).
+  orders_query_invalid: "Please check the search and filters and try again.",
+  order_invalid: "Please check the highlighted fields and try again.",
+  order_not_found: "The order was not found, or you have no access to it.",
+  order_state_conflict: "The order's current status does not allow this. Check the order.",
+  order_expired: "The time to confirm this order has passed, so the order was cancelled.",
+  reservation_missing:
+    "No stock is reserved for this order any more, so it cannot move on. Check the order.",
+  shop_inactive: "The shop is inactive, so this order cannot move on.",
+  order_busy: "This order is being changed by someone else right now. Try again in a moment.",
+  order_outcome_unknown: "It is not known yet whether this change was saved. Check the order.",
 };
 
 const statusMessages: Record<number, string> = {

@@ -3,12 +3,14 @@ using Dharma.Identity.Application;
 using Dharma.Identity.Domain;
 using Dharma.Identity.Infrastructure;
 using Dharma.Infrastructure.Persistence;
+using Dharma.Order.Application;
 using Dharma.PoojaSamagri.Application;
 using Dharma.Tests.Catalog;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Dharma.Admin.Api.Tests;
@@ -31,6 +33,8 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
     public InMemoryShopStore Shops { get; }
     public InMemoryCatalogAdminStore Catalog { get; } = new();
     public TempDirectoryImageStorage Images { get; } = new();
+    public InMemoryOrders Orders { get; } = new();
+    public CapturedLogs Logs { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -49,6 +53,9 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IProductAdminStore>(Catalog);
             services.AddSingleton<IProductImageStorage>(Images);
             services.AddSingleton<ICatalogQueryService, StubCatalog>();
+            services.AddScoped<IStaffOrderReadStore>(_ => Orders.NewStore());
+            services.AddSingleton<ILoggerProvider>(Logs);
+            services.AddLogging(logging => logging.AddFilter<CapturedLogs>(null, LogLevel.Debug)); // more than any configuration writes
         });
     }
 

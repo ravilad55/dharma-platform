@@ -66,7 +66,10 @@ describe("what the cart shows", () => {
     expect(await screen.findByText("Shree Pooja Bhandar")).toBeTruthy();
     expect(screen.getByText("3 items")).toBeTruthy();
     expect(screen.getByTestId("cart-line-total-a")).toHaveTextContent("₹313.50");
-    for (const text of ["₹777.25", "₹41", "₹12.50", "₹901.75", "Total Payable"]) expect(screen.getByText(text)).toBeTruthy();
+    for (const text of ["₹777.25", "₹41", "₹12.50", "Total Payable"]) expect(screen.getByText(text)).toBeTruthy();
+    // In the summary and beside the button.
+    expect(screen.getAllByText("₹901.75")).toHaveLength(2);
+    expect(screen.getByTestId("bar-total")).toHaveTextContent("₹901.75");
     expect(screen.queryByText("Total with new prices")).toBeNull();
   });
 
@@ -118,7 +121,7 @@ describe("changing the cart", () => {
     await fireEvent.press(await screen.findByLabelText("Increase Diya a"));
     await waitFor(() => expect(screen.getByTestId("cart-quantity-a")).toHaveTextContent("3"));
     expect(mockApi.updateCartItem.mock.calls).toEqual([["a", 3]]);
-    expect(screen.getByText("₹1,000.01")).toBeTruthy();
+    expect(screen.getByTestId("bar-total")).toHaveTextContent("₹1,000.01");
     expect(screen.getByText("4 items")).toBeTruthy();
   });
 
@@ -173,6 +176,19 @@ describe("changing the cart", () => {
     mockApi.removeCartItem.mockResolvedValue(cart([]));
     await act(async () => result.current.remove(line("a", 3)));
     expect(mockApi.removeCartItem).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before it clears the cart", async () => {
+    mockApi.clearCart.mockResolvedValue(cart([], { subtotal: 0, total: 0 }));
+    const screen = await show();
+    await fireEvent.press(await screen.findByLabelText("Clear cart"));
+    await fireEvent.press(screen.getByTestId("clear-keep"));
+    expect(screen.queryByTestId("clear-confirm")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Clear cart"));
+    expect(mockApi.clearCart).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("clear-confirm"));
+    expect(await screen.findByText("Your cart is empty")).toBeTruthy();
+    expect(mockApi.clearCart).toHaveBeenCalledTimes(1);
   });
 
   it("loads the cart again if it is not known whether the change was saved", async () => {
@@ -234,7 +250,9 @@ describe("accepting a price", () => {
 
     mockApi.getCart.mockResolvedValue(cart([line("a", 2, { unitPrice: 120, priceChanged: true, currentUnitPrice: 90, unitPriceDifference: -30 })]));
     await act(async () => void (await queryClient.refetchQueries({ queryKey: ["cart"] })));
-    expect(await screen.findByText("Accept ₹90.00")).toBeTruthy();
+    expect(await screen.findByText("Accept ₹90")).toBeTruthy();
+    // Two totals are possible now, so the bar names neither.
+    expect(screen.queryByTestId("bar-total")).toBeNull();
     expect(screen.getByText("The price of this product has gone down")).toBeTruthy();
     expect(screen.getByLabelText("Proceed to Checkout")).toBeDisabled();
     expect(mockApi.acceptCartItemPrice).toHaveBeenCalledTimes(1);

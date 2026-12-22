@@ -402,7 +402,7 @@ export function BottomTabBar({ activeTab = "home", cartCount = 0, onTabPress, st
                   </View>
                 ) : null}
               </View>
-              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.8}>
                 {tab.label}
               </Text>
             </Pressable>

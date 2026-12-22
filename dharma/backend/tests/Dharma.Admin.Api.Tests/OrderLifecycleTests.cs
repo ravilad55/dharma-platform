@@ -22,7 +22,7 @@ public sealed class OrderLifecycleTests(TwoHosts hosts, ITestOutputHelper output
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task FromCartToDispatch_EveryStepIsVisibleToTheCustomer_AndRepetitionsChangeNothing(bool admin)
+    public async Task FromCartToDelivery_EveryStepIsVisibleToTheCustomer_AndRepetitionsChangeNothing(bool admin)
     {
         var shop = await hosts.NewShopAsync();
         var (one, two) = (await hosts.NewProductAsync(shop, 10), await hosts.NewProductAsync(shop, 5));
@@ -56,6 +56,16 @@ public sealed class OrderLifecycleTests(TwoHosts hosts, ITestOutputHelper output
         AssertProblem(await hosts.ActAsync(shop, order, "cancel", admin: admin), HttpStatusCode.Conflict, "order_state_conflict");
 
         await AssertCustomerSeesAsync(customer, order, OrderStatus.OutForDelivery);
+        Assert.Equal(((7, 0), (3, 0)), (await hosts.BalanceAsync(shop, one), await hosts.BalanceAsync(shop, two)));
+
+        var delivered = AssertOk(await hosts.ActAsync(shop, order, "deliver", dispatched.ETag, admin, "deliver-key"));
+        Assert.Equal(delivered.Body.GetRawText(), AssertOk(await hosts.ActAsync(shop, order, "deliver", dispatched.ETag, admin, "deliver-key")).Body.GetRawText());
+        Assert.False(AssertOk(await hosts.ActAsync(shop, order, "deliver", admin: admin)).Body.GetProperty("changed").GetBoolean());
+        AssertProblem(await hosts.ActAsync(shop, order, "cancel", admin: admin), HttpStatusCode.Conflict, "order_state_conflict");
+        AssertProblem(await hosts.CancelAsync(customer, order, "after-delivery"), HttpStatusCode.Conflict, "order_state_conflict");
+        await AssertCustomerSeesAsync(customer, order, OrderStatus.Delivered);
+
+        // The delivery added nothing to the stock history.
         Assert.Equal(((7, 0), (3, 0)), (await hosts.BalanceAsync(shop, one), await hosts.BalanceAsync(shop, two)));
         Assert.Equal(["opening_stock 10/0", "reserved 0/3", "dispatched -3/-3"], await hosts.LedgerAsync(shop, one));
         Assert.Equal(["opening_stock 5/0", "reserved 0/2", "dispatched -2/-2"], await hosts.LedgerAsync(shop, two));

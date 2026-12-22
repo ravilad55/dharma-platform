@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { AuthContext, type AuthContextValue } from "@/features/auth/authContext";
@@ -6,6 +7,14 @@ import { PortalRole } from "@/features/auth/roles";
 import { productAdminApi, shopApi } from "@/features/catalog/api";
 import { paged } from "@/features/catalog/testData";
 import { inventoryApi } from "@/features/inventory/api";
+import { orderApi } from "@/features/orders/api";
+import {
+  orderDetail,
+  orderRow,
+  orderSummary,
+  otherShopId,
+  shopId,
+} from "@/features/orders/testData";
 import { shopAdminApi } from "@/features/shops/api";
 import { partnerRow } from "@/features/shops/testData";
 import { createTestQueryClient } from "@/test/render";
@@ -21,6 +30,9 @@ vi.mock("@/features/catalog/api", () => ({
 }));
 vi.mock("@/features/inventory/api", () => ({
   inventoryApi: { get: vi.fn(), listMovements: vi.fn() },
+}));
+vi.mock("@/features/orders/api", () => ({
+  orderApi: { list: vi.fn(), summary: vi.fn(), get: vi.fn(), act: vi.fn() },
 }));
 
 /** The portal's real route table, opened by a signed-in user with the given role. */
@@ -41,6 +53,7 @@ function openAs(role: PortalRole, path: string) {
       </AuthContext.Provider>
     </AppProviders>,
   );
+  return router;
 }
 
 describe("routes: /shops", () => {
@@ -93,5 +106,64 @@ describe("routes: product pages and their stock details", () => {
     openAs(PortalRole.Admin, "/catalog/products");
     expect(await screen.findByRole("heading", { level: 1, name: "Products" })).toBeInTheDocument();
     expect(await screen.findByText("No products found")).toBeInTheDocument();
+  });
+});
+
+describe("routes: orders", () => {
+  const owned = [{ id: shopId, name: "Lakshmi Stores", isActive: true }] as Awaited<
+    ReturnType<typeof shopApi.listOwned>
+  >;
+
+  beforeEach(() => {
+    vi.mocked(orderApi.list)
+      .mockReset()
+      .mockResolvedValue(paged([orderRow()]));
+    vi.mocked(orderApi.summary).mockReset().mockResolvedValue(orderSummary());
+    vi.mocked(orderApi.get).mockReset().mockResolvedValue(orderDetail());
+    vi.mocked(shopApi.listAll).mockReset().mockResolvedValue([]);
+    vi.mocked(shopApi.listOwned).mockReset().mockResolvedValue(owned);
+  });
+
+  it.each([
+    [PortalRole.Admin, "/orders?status=2", "/orders/order-1"],
+    [
+      PortalRole.PoojaShop,
+      `/my-shop/orders?status=2&shopId=${shopId}`,
+      `/my-shop/orders/${shopId}/order-1`,
+    ],
+  ])(
+    "leads %s from the list to an order and back to the same filters",
+    async (role, list, path) => {
+      const router = openAs(role, list);
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole("link", { name: "DRM-0001" }));
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Order DRM-0001" }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe(path);
+      expect(router.state.location.search).toBe("");
+      await user.click(screen.getByRole("link", { name: "Back to orders" }));
+      await waitFor(() =>
+        expect(router.state.location.pathname + router.state.location.search).toBe(list),
+      );
+    },
+  );
+
+  it.each([
+    [PortalRole.PoojaShop, "/orders"],
+    [PortalRole.PoojaShop, "/orders/order-1"],
+    [PortalRole.Admin, "/my-shop/orders"],
+    [PortalRole.Admin, `/my-shop/orders/${shopId}/order-1`],
+  ])("refuses %s the page %s before asking the server", async (role, path) => {
+    openAs(role, path);
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeInTheDocument();
+    expect(orderApi.list).not.toHaveBeenCalled();
+    expect(orderApi.get).not.toHaveBeenCalled();
+  });
+
+  it("does not ask for an order of a shop the owner does not own", async () => {
+    openAs(PortalRole.PoojaShop, `/my-shop/orders/${otherShopId}/order-1`);
+    expect(await screen.findByText("Order not available")).toBeInTheDocument();
+    expect(orderApi.get).not.toHaveBeenCalled();
   });
 });

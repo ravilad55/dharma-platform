@@ -1,0 +1,369 @@
+dharma_it_devcopy_20261216_153521	__EFMigrationsHistory	MigrationId	1	varchar(150)	NO	~	
+dharma_it_devcopy_20261216_153521	__EFMigrationsHistory	ProductVersion	2	varchar(32)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	OccurredAtUtc	2	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	ActorUserId	3	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	ActorSessionId	4	char(36)	YES	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	Action	5	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	TargetType	6	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	TargetId	7	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	Outcome	8	varchar(20)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	Reason	9	varchar(100)	YES	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	CorrelationId	10	varchar(128)	NO	~	
+dharma_it_devcopy_20261216_153521	admin_audit_events	Changes	11	json	YES	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	EventType	2	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	UserId	3	char(36)	YES	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	SessionId	4	char(36)	YES	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	ChallengeId	5	char(36)	YES	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	Outcome	6	varchar(50)	NO	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	Reason	7	varchar(100)	YES	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	CorrelationId	8	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	OccurredAt	9	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	auth_audit_events	SafeMetadata	10	varchar(1000)	YES	~	
+dharma_it_devcopy_20261216_153521	booking_slots	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	booking_slots	PanditId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	booking_slots	ServiceId	3	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	booking_slots	StartAtUtc	4	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	booking_slots	EndAtUtc	5	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	booking_slots	Status	6	int	NO	~	
+dharma_it_devcopy_20261216_153521	booking_slots	CreatedAtUtc	7	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	booking_slots	UpdatedAtUtc	8	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	cart_items	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	cart_items	CartId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	cart_items	ProductId	3	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	cart_items	Quantity	4	int	NO	~	
+dharma_it_devcopy_20261216_153521	cart_items	UnitPrice	5	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	cart_items	Currency	6	varchar(3)	NO	~	
+dharma_it_devcopy_20261216_153521	cart_items	CreatedAtUtc	7	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	cart_items	UpdatedAtUtc	8	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	carts	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	carts	CustomerId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	carts	ShopId	3	char(36)	YES	~	
+dharma_it_devcopy_20261216_153521	carts	Currency	4	varchar(3)	NO	~	
+dharma_it_devcopy_20261216_153521	carts	Status	5	int	NO	~	
+dharma_it_devcopy_20261216_153521	carts	CreatedAtUtc	6	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	carts	UpdatedAtUtc	7	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	CustomerId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	DefaultForCustomerId	3	char(36)	YES	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	Label	4	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	ContactName	5	varchar(200)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	ContactPhone	6	varchar(32)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	AddressLine1	7	varchar(300)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	AddressLine2	8	varchar(300)	YES	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	City	9	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	State	10	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	PostalCode	11	varchar(20)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	Country	12	varchar(2)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	Latitude	13	decimal(9,6)	YES	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	Longitude	14	decimal(9,6)	YES	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	IsDefault	15	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	CreatedAtUtc	16	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_addresses	UpdatedAtUtc	17	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_profiles	UserId	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_profiles	Preferences	2	varchar(4000)	YES	~	
+dharma_it_devcopy_20261216_153521	customer_profiles	CreatedAt	3	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	customer_profiles	UpdatedAt	4	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	inbox_messages	EventId	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	inbox_messages	Consumer	2	varchar(250)	NO	~	
+dharma_it_devcopy_20261216_153521	inbox_messages	ProcessedAt	3	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_items	ProductId	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_items	OnHandQuantity	2	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_items	ReservedQuantity	3	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_items	Unit	4	varchar(10)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_items	LowStockThreshold	5	int	YES	~	
+dharma_it_devcopy_20261216_153521	inventory_items	LastMovementNumber	6	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_items	CreatedAtUtc	7	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_items	UpdatedAtUtc	8	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	ProductId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	MovementNumber	3	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	ShopId	4	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	Type	5	varchar(30)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	ReasonCode	6	varchar(50)	YES	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	OnHandBefore	7	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	OnHandDelta	8	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	OnHandAfter	9	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	ReservedDelta	10	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	ReservedAfter	11	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	ReferenceNumber	12	varchar(100)	YES	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	Note	13	varchar(500)	YES	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	ActorType	14	varchar(20)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	ActorUserId	15	char(36)	YES	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	RequestKey	16	varchar(120)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	RequestLine	17	int	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	RequestFingerprint	18	varchar(64)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	CorrelationId	19	varchar(128)	NO	~	
+dharma_it_devcopy_20261216_153521	inventory_movements	OccurredAtUtc	20	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	OrderId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	ContactName	3	varchar(200)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	ContactPhone	4	varchar(32)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	AddressLine1	5	varchar(300)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	AddressLine2	6	varchar(300)	YES	~	
+dharma_it_devcopy_20261216_153521	order_addresses	City	7	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	State	8	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	PostalCode	9	varchar(20)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	Country	10	varchar(2)	NO	~	
+dharma_it_devcopy_20261216_153521	order_addresses	Latitude	11	decimal(9,6)	YES	~	
+dharma_it_devcopy_20261216_153521	order_addresses	Longitude	12	decimal(9,6)	YES	~	
+dharma_it_devcopy_20261216_153521	order_idempotency_records	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_idempotency_records	CustomerId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_idempotency_records	Key	3	varchar(250)	NO	~	
+dharma_it_devcopy_20261216_153521	order_idempotency_records	RequestFingerprint	4	varchar(64)	NO	~	
+dharma_it_devcopy_20261216_153521	order_idempotency_records	OrderId	5	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_idempotency_records	CreatedAtUtc	6	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	OrderId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	ProductId	3	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	ProductNameSnapshot	4	varchar(200)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	SkuSnapshot	5	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	Quantity	6	int	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	UnitPrice	7	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	TaxAmount	8	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	DiscountAmount	9	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	LineTotal	10	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	order_items	Currency	11	varchar(3)	NO	~	
+dharma_it_devcopy_20261216_153521	order_status_history	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_status_history	OrderId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	order_status_history	FromStatus	3	int	YES	~	
+dharma_it_devcopy_20261216_153521	order_status_history	ToStatus	4	int	NO	~	
+dharma_it_devcopy_20261216_153521	order_status_history	Actor	5	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	order_status_history	Reason	6	varchar(1000)	YES	~	
+dharma_it_devcopy_20261216_153521	order_status_history	CreatedAtUtc	7	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	OrderNumber	2	varchar(32)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	CustomerId	3	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	ShopId	4	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	Status	5	int	NO	~	
+dharma_it_devcopy_20261216_153521	orders	Currency	6	varchar(3)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	Subtotal	7	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	TaxAmount	8	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	DiscountAmount	9	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	DeliveryFee	10	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	TotalAmount	11	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	CreatedAtUtc	12	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	orders	UpdatedAtUtc	13	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	PhoneNormalized	2	varchar(32)	NO	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	CodeHash	3	varchar(512)	NO	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	State	4	int	NO	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	AttemptCount	5	int	NO	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	ExpiresAt	6	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	ResendAvailableAt	7	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	ConsumedAt	8	datetime(6)	YES	~	
+dharma_it_devcopy_20261216_153521	otp_challenges	CreatedAt	9	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	outbox_messages	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	outbox_messages	EventType	2	varchar(250)	NO	~	
+dharma_it_devcopy_20261216_153521	outbox_messages	Payload	3	longtext	NO	~	
+dharma_it_devcopy_20261216_153521	outbox_messages	OccurredAt	4	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	outbox_messages	PublishedAt	5	datetime(6)	YES	~	
+dharma_it_devcopy_20261216_153521	outbox_messages	IdempotencyKey	6	varchar(250)	YES	~	
+dharma_it_devcopy_20261216_153521	pandit_services	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	pandit_services	PanditId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	pandit_services	Name	3	varchar(200)	NO	~	
+dharma_it_devcopy_20261216_153521	pandit_services	Description	4	varchar(2000)	YES	~	
+dharma_it_devcopy_20261216_153521	pandit_services	DurationMinutes	5	int	NO	~	
+dharma_it_devcopy_20261216_153521	pandit_services	Price	6	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	pandit_services	Currency	7	varchar(3)	NO	~	
+dharma_it_devcopy_20261216_153521	pandit_services	IsActive	8	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	pandit_services	CreatedAtUtc	9	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	pandit_services	UpdatedAtUtc	10	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	DisplayName	2	varchar(200)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	ImageUrl	3	varchar(500)	YES	~	
+dharma_it_devcopy_20261216_153521	pandits	ShortDescription	4	varchar(2000)	YES	~	
+dharma_it_devcopy_20261216_153521	pandits	ExperienceYears	5	int	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	City	6	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	State	7	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	Languages	8	varchar(500)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	Rating	9	decimal(3,2)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	ReviewCount	10	int	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	IsAvailable	11	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	IsActive	12	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	CreatedAtUtc	13	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	pandits	UpdatedAtUtc	14	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	OwnerUserId	2	char(36)	YES	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	Name	3	varchar(200)	NO	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	IsActive	4	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	CreatedAtUtc	5	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	UpdatedAtUtc	6	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	OperatedBy	7	varchar(20)	NO	Partner	
+dharma_it_devcopy_20261216_153521	pooja_shops	Description	8	varchar(500)	YES	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	ContactPhone	9	varchar(32)	YES	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	ContactEmail	10	varchar(254)	YES	~	
+dharma_it_devcopy_20261216_153521	pooja_shops	City	11	varchar(100)	YES	~	
+dharma_it_devcopy_20261216_153521	product_categories	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	product_categories	Name	2	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	product_categories	Description	3	varchar(500)	YES	~	
+dharma_it_devcopy_20261216_153521	product_categories	SortOrder	4	int	NO	~	
+dharma_it_devcopy_20261216_153521	product_categories	IsActive	5	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	product_categories	CreatedAtUtc	6	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	product_categories	UpdatedAtUtc	7	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	products	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	products	PoojaShopId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	products	CategoryId	3	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	products	Name	4	varchar(200)	NO	~	
+dharma_it_devcopy_20261216_153521	products	Description	5	varchar(2000)	YES	~	
+dharma_it_devcopy_20261216_153521	products	Price	6	decimal(18,2)	NO	~	
+dharma_it_devcopy_20261216_153521	products	Currency	7	varchar(3)	NO	~	
+dharma_it_devcopy_20261216_153521	products	Sku	8	varchar(100)	NO	~	
+dharma_it_devcopy_20261216_153521	products	ImageUrl	9	varchar(500)	YES	~	
+dharma_it_devcopy_20261216_153521	products	IsActive	10	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	products	IsAvailable	11	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	products	CreatedAtUtc	12	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	products	UpdatedAtUtc	13	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	products	ApprovalStatus	14	varchar(20)	NO	Approved	
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	SessionId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	FamilyId	3	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	TokenHash	4	varchar(128)	NO	~	
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	ExpiresAt	5	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	ConsumedAt	6	datetime(6)	YES	~	
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	RevokedAt	7	datetime(6)	YES	~	
+dharma_it_devcopy_20261216_153521	roles	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	roles	Code	2	varchar(50)	NO	~	
+dharma_it_devcopy_20261216_153521	roles	Description	3	varchar(200)	YES	~	
+dharma_it_devcopy_20261216_153521	sessions	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	sessions	UserId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	sessions	FamilyId	3	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	sessions	State	4	int	NO	~	
+dharma_it_devcopy_20261216_153521	sessions	CreatedAt	5	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	sessions	LastSeenAt	6	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	sessions	ExpiresAt	7	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	user_roles	UserId	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	user_roles	RoleId	2	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	user_roles	AssignedAt	3	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	users	Id	1	char(36)	NO	~	
+dharma_it_devcopy_20261216_153521	users	PhoneNormalized	2	varchar(32)	NO	~	
+dharma_it_devcopy_20261216_153521	users	PhoneLookupHash	3	varchar(128)	NO	~	
+dharma_it_devcopy_20261216_153521	users	DisplayName	4	varchar(200)	YES	~	
+dharma_it_devcopy_20261216_153521	users	IsActive	5	tinyint(1)	NO	~	
+dharma_it_devcopy_20261216_153521	users	CreatedAt	6	datetime(6)	NO	~	
+dharma_it_devcopy_20261216_153521	users	CreatedBy	7	varchar(100)	YES	~	
+dharma_it_devcopy_20261216_153521	users	UpdatedBy	8	varchar(100)	YES	~	
+dharma_it_devcopy_20261216_153521	users	UpdatedAt	9	datetime(6)	NO	2026-09-13 20:05:41.032218	
+dharma_it_devcopy_20261216_153521	dharma_grant_runtime_privileges	40b68edc498dedcba74ee26424cf3add
+dharma_it_devcopy_20261216_153521	__EFMigrationsHistory	PRIMARY	1	MigrationId	0
+dharma_it_devcopy_20261216_153521	admin_audit_events	IX_admin_audit_events_ActorUserId_OccurredAtUtc	1	ActorUserId	1
+dharma_it_devcopy_20261216_153521	admin_audit_events	IX_admin_audit_events_ActorUserId_OccurredAtUtc	2	OccurredAtUtc	1
+dharma_it_devcopy_20261216_153521	admin_audit_events	IX_admin_audit_events_CorrelationId	1	CorrelationId	1
+dharma_it_devcopy_20261216_153521	admin_audit_events	IX_admin_audit_events_OccurredAtUtc	1	OccurredAtUtc	1
+dharma_it_devcopy_20261216_153521	admin_audit_events	IX_admin_audit_events_TargetType_TargetId_OccurredAtUtc	1	TargetType	1
+dharma_it_devcopy_20261216_153521	admin_audit_events	IX_admin_audit_events_TargetType_TargetId_OccurredAtUtc	2	TargetId	1
+dharma_it_devcopy_20261216_153521	admin_audit_events	IX_admin_audit_events_TargetType_TargetId_OccurredAtUtc	3	OccurredAtUtc	1
+dharma_it_devcopy_20261216_153521	admin_audit_events	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	auth_audit_events	IX_auth_audit_events_CorrelationId	1	CorrelationId	1
+dharma_it_devcopy_20261216_153521	auth_audit_events	IX_auth_audit_events_EventType_OccurredAt	1	EventType	1
+dharma_it_devcopy_20261216_153521	auth_audit_events	IX_auth_audit_events_EventType_OccurredAt	2	OccurredAt	1
+dharma_it_devcopy_20261216_153521	auth_audit_events	IX_auth_audit_events_UserId_OccurredAt	1	UserId	1
+dharma_it_devcopy_20261216_153521	auth_audit_events	IX_auth_audit_events_UserId_OccurredAt	2	OccurredAt	1
+dharma_it_devcopy_20261216_153521	auth_audit_events	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	booking_slots	IX_booking_slots_PanditId_ServiceId_StartAtUtc	1	PanditId	1
+dharma_it_devcopy_20261216_153521	booking_slots	IX_booking_slots_PanditId_ServiceId_StartAtUtc	2	ServiceId	1
+dharma_it_devcopy_20261216_153521	booking_slots	IX_booking_slots_PanditId_ServiceId_StartAtUtc	3	StartAtUtc	1
+dharma_it_devcopy_20261216_153521	booking_slots	IX_booking_slots_ServiceId_Status	1	ServiceId	1
+dharma_it_devcopy_20261216_153521	booking_slots	IX_booking_slots_ServiceId_Status	2	Status	1
+dharma_it_devcopy_20261216_153521	booking_slots	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	cart_items	IX_cart_items_CartId	1	CartId	1
+dharma_it_devcopy_20261216_153521	cart_items	IX_cart_items_CartId_ProductId	1	CartId	0
+dharma_it_devcopy_20261216_153521	cart_items	IX_cart_items_CartId_ProductId	2	ProductId	0
+dharma_it_devcopy_20261216_153521	cart_items	IX_cart_items_ProductId	1	ProductId	1
+dharma_it_devcopy_20261216_153521	cart_items	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	carts	IX_carts_CustomerId	1	CustomerId	0
+dharma_it_devcopy_20261216_153521	carts	IX_carts_ShopId_Status	1	ShopId	1
+dharma_it_devcopy_20261216_153521	carts	IX_carts_ShopId_Status	2	Status	1
+dharma_it_devcopy_20261216_153521	carts	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	customer_addresses	IX_customer_addresses_CustomerId_IsDefault_CreatedAtUtc	1	CustomerId	1
+dharma_it_devcopy_20261216_153521	customer_addresses	IX_customer_addresses_CustomerId_IsDefault_CreatedAtUtc	2	IsDefault	1
+dharma_it_devcopy_20261216_153521	customer_addresses	IX_customer_addresses_CustomerId_IsDefault_CreatedAtUtc	3	CreatedAtUtc	1
+dharma_it_devcopy_20261216_153521	customer_addresses	IX_customer_addresses_DefaultForCustomerId	1	DefaultForCustomerId	0
+dharma_it_devcopy_20261216_153521	customer_addresses	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	customer_profiles	PRIMARY	1	UserId	0
+dharma_it_devcopy_20261216_153521	inbox_messages	PRIMARY	1	EventId	0
+dharma_it_devcopy_20261216_153521	inbox_messages	PRIMARY	2	Consumer	0
+dharma_it_devcopy_20261216_153521	inventory_items	PRIMARY	1	ProductId	0
+dharma_it_devcopy_20261216_153521	inventory_movements	IX_inventory_movements_ProductId_MovementNumber	1	ProductId	0
+dharma_it_devcopy_20261216_153521	inventory_movements	IX_inventory_movements_ProductId_MovementNumber	2	MovementNumber	0
+dharma_it_devcopy_20261216_153521	inventory_movements	IX_inventory_movements_ProductId_RequestKey_RequestLine	1	ProductId	0
+dharma_it_devcopy_20261216_153521	inventory_movements	IX_inventory_movements_ProductId_RequestKey_RequestLine	2	RequestKey	0
+dharma_it_devcopy_20261216_153521	inventory_movements	IX_inventory_movements_ProductId_RequestKey_RequestLine	3	RequestLine	0
+dharma_it_devcopy_20261216_153521	inventory_movements	IX_inventory_movements_ShopId_OccurredAtUtc	1	ShopId	1
+dharma_it_devcopy_20261216_153521	inventory_movements	IX_inventory_movements_ShopId_OccurredAtUtc	2	OccurredAtUtc	1
+dharma_it_devcopy_20261216_153521	inventory_movements	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	order_addresses	IX_order_addresses_OrderId	1	OrderId	0
+dharma_it_devcopy_20261216_153521	order_addresses	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	order_idempotency_records	IX_order_idempotency_records_CustomerId_Key	1	CustomerId	0
+dharma_it_devcopy_20261216_153521	order_idempotency_records	IX_order_idempotency_records_CustomerId_Key	2	Key	0
+dharma_it_devcopy_20261216_153521	order_idempotency_records	IX_order_idempotency_records_OrderId	1	OrderId	1
+dharma_it_devcopy_20261216_153521	order_idempotency_records	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	order_items	IX_order_items_OrderId	1	OrderId	1
+dharma_it_devcopy_20261216_153521	order_items	IX_order_items_ProductId	1	ProductId	1
+dharma_it_devcopy_20261216_153521	order_items	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	order_status_history	IX_order_status_history_OrderId_CreatedAtUtc	1	OrderId	1
+dharma_it_devcopy_20261216_153521	order_status_history	IX_order_status_history_OrderId_CreatedAtUtc	2	CreatedAtUtc	1
+dharma_it_devcopy_20261216_153521	order_status_history	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	orders	IX_orders_CustomerId_CreatedAtUtc	1	CustomerId	1
+dharma_it_devcopy_20261216_153521	orders	IX_orders_CustomerId_CreatedAtUtc	2	CreatedAtUtc	1
+dharma_it_devcopy_20261216_153521	orders	IX_orders_CustomerId_Status_CreatedAtUtc	1	CustomerId	1
+dharma_it_devcopy_20261216_153521	orders	IX_orders_CustomerId_Status_CreatedAtUtc	2	Status	1
+dharma_it_devcopy_20261216_153521	orders	IX_orders_CustomerId_Status_CreatedAtUtc	3	CreatedAtUtc	1
+dharma_it_devcopy_20261216_153521	orders	IX_orders_OrderNumber	1	OrderNumber	0
+dharma_it_devcopy_20261216_153521	orders	IX_orders_ShopId_Status_CreatedAtUtc	1	ShopId	1
+dharma_it_devcopy_20261216_153521	orders	IX_orders_ShopId_Status_CreatedAtUtc	2	Status	1
+dharma_it_devcopy_20261216_153521	orders	IX_orders_ShopId_Status_CreatedAtUtc	3	CreatedAtUtc	1
+dharma_it_devcopy_20261216_153521	orders	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	otp_challenges	IX_otp_challenges_PhoneNormalized_CreatedAt	1	PhoneNormalized	1
+dharma_it_devcopy_20261216_153521	otp_challenges	IX_otp_challenges_PhoneNormalized_CreatedAt	2	CreatedAt	1
+dharma_it_devcopy_20261216_153521	otp_challenges	IX_otp_challenges_State_ExpiresAt	1	State	1
+dharma_it_devcopy_20261216_153521	otp_challenges	IX_otp_challenges_State_ExpiresAt	2	ExpiresAt	1
+dharma_it_devcopy_20261216_153521	otp_challenges	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	outbox_messages	IX_outbox_messages_PublishedAt_OccurredAt	1	PublishedAt	1
+dharma_it_devcopy_20261216_153521	outbox_messages	IX_outbox_messages_PublishedAt_OccurredAt	2	OccurredAt	1
+dharma_it_devcopy_20261216_153521	outbox_messages	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	pandit_services	IX_pandit_services_PanditId_IsActive	1	PanditId	1
+dharma_it_devcopy_20261216_153521	pandit_services	IX_pandit_services_PanditId_IsActive	2	IsActive	1
+dharma_it_devcopy_20261216_153521	pandit_services	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	pandits	IX_pandits_IsActive_City_IsAvailable	1	IsActive	1
+dharma_it_devcopy_20261216_153521	pandits	IX_pandits_IsActive_City_IsAvailable	2	City	1
+dharma_it_devcopy_20261216_153521	pandits	IX_pandits_IsActive_City_IsAvailable	3	IsAvailable	1
+dharma_it_devcopy_20261216_153521	pandits	IX_pandits_IsActive_State	1	IsActive	1
+dharma_it_devcopy_20261216_153521	pandits	IX_pandits_IsActive_State	2	State	1
+dharma_it_devcopy_20261216_153521	pandits	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	pooja_shops	IX_pooja_shops_Name	1	Name	1
+dharma_it_devcopy_20261216_153521	pooja_shops	IX_pooja_shops_OperatedBy_IsActive_Name	1	OperatedBy	1
+dharma_it_devcopy_20261216_153521	pooja_shops	IX_pooja_shops_OperatedBy_IsActive_Name	2	IsActive	1
+dharma_it_devcopy_20261216_153521	pooja_shops	IX_pooja_shops_OperatedBy_IsActive_Name	3	Name	1
+dharma_it_devcopy_20261216_153521	pooja_shops	IX_pooja_shops_OwnerUserId	1	OwnerUserId	1
+dharma_it_devcopy_20261216_153521	pooja_shops	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	product_categories	IX_product_categories_IsActive_SortOrder	1	IsActive	1
+dharma_it_devcopy_20261216_153521	product_categories	IX_product_categories_IsActive_SortOrder	2	SortOrder	1
+dharma_it_devcopy_20261216_153521	product_categories	IX_product_categories_Name	1	Name	0
+dharma_it_devcopy_20261216_153521	product_categories	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	products	IX_products_CategoryId_IsActive_IsAvailable	1	CategoryId	1
+dharma_it_devcopy_20261216_153521	products	IX_products_CategoryId_IsActive_IsAvailable	2	IsActive	1
+dharma_it_devcopy_20261216_153521	products	IX_products_CategoryId_IsActive_IsAvailable	3	IsAvailable	1
+dharma_it_devcopy_20261216_153521	products	IX_products_PoojaShopId_Sku	1	PoojaShopId	0
+dharma_it_devcopy_20261216_153521	products	IX_products_PoojaShopId_Sku	2	Sku	0
+dharma_it_devcopy_20261216_153521	products	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	IX_refresh_token_nodes_FamilyId_ExpiresAt	1	FamilyId	1
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	IX_refresh_token_nodes_FamilyId_ExpiresAt	2	ExpiresAt	1
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	IX_refresh_token_nodes_SessionId	1	SessionId	1
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	IX_refresh_token_nodes_TokenHash	1	TokenHash	0
+dharma_it_devcopy_20261216_153521	refresh_token_nodes	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	roles	IX_roles_Code	1	Code	0
+dharma_it_devcopy_20261216_153521	roles	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	sessions	IX_sessions_FamilyId_State	1	FamilyId	1
+dharma_it_devcopy_20261216_153521	sessions	IX_sessions_FamilyId_State	2	State	1
+dharma_it_devcopy_20261216_153521	sessions	IX_sessions_UserId_State_LastSeenAt	1	UserId	1
+dharma_it_devcopy_20261216_153521	sessions	IX_sessions_UserId_State_LastSeenAt	2	State	1
+dharma_it_devcopy_20261216_153521	sessions	IX_sessions_UserId_State_LastSeenAt	3	LastSeenAt	1
+dharma_it_devcopy_20261216_153521	sessions	PRIMARY	1	Id	0
+dharma_it_devcopy_20261216_153521	user_roles	IX_user_roles_RoleId	1	RoleId	1
+dharma_it_devcopy_20261216_153521	user_roles	PRIMARY	1	UserId	0
+dharma_it_devcopy_20261216_153521	user_roles	PRIMARY	2	RoleId	0
+dharma_it_devcopy_20261216_153521	users	IX_users_PhoneLookupHash	1	PhoneLookupHash	0
+dharma_it_devcopy_20261216_153521	users	IX_users_PhoneNormalized	1	PhoneNormalized	0
+dharma_it_devcopy_20261216_153521	users	PRIMARY	1	Id	0

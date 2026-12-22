@@ -24,8 +24,11 @@ public sealed class OrderActionApiMySqlTests(AdminMySqlFactory factory) : IClass
     private const string OutOfStock = """{"reason":"out_of_stock"}""";
     private static readonly string[] ActionFields = ["action", "changed", "fromStatus", "occurredAtUtc", "orderId", "orderNumber", "shopId", "status", "version"];
     private static readonly string[] OrderFields =
-        ["createdAtUtc", "currency", "history", "id", "items", "orderNumber", "shopId", "status", "subtotal", "total", "updatedAtUtc", "version"];
-    private static readonly string[] Actions = ["confirm", "start-processing", "ready", "dispatch", "cancel"];
+    [
+        "confirmBeforeUtc", "createdAtUtc", "currency", "delivery", "deliveryCharge", "discountAmount", "history", "id", "items", "orderNumber", "shopId", "shopName", "status",
+        "subtotal", "taxAmount", "total", "updatedAtUtc", "version"
+    ];
+    private static readonly string[] Actions = ["confirm", "start-processing", "ready", "dispatch", "deliver", "cancel"];
     private static readonly string[] AuditOnly = ["admin_audit_events"];
     private readonly ShopApiDriver api = new(factory, "+9195");
 
@@ -99,6 +102,75 @@ public sealed class OrderActionApiMySqlTests(AdminMySqlFactory factory) : IClass
         AssertOrderProblem(await SendAsync(HttpMethod.Post, $"{url}/cancel", token, OutOfStock, "c", "\"o5\""), HttpStatusCode.Conflict, "order_state_conflict");
         DatabaseState.AssertSame(before, await api.CaptureAsync(), "after the second dispatch", AuditOnly);
         Assert.Equal(AdminAuditOutcome.Denied, Assert.Single(await api.AuditAsync(second.CorrelationId)).Outcome);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Deliver_CompletesADispatchedOrder_AndChangesNothingElse(bool byAdministrator)
+    {
+        var (_, admin) = await api.SignInAsync(RoleCodes.Admin);
+        var (owner, partner) = await api.SignInAsync(RoleCodes.PoojaShop);
+        var (shop, order) = await SeedAsync(owner);
+        var (url, token) = byAdministrator ? ($"{AdminOrders}/{order}", admin) : (PartnerUrl(shop, order), partner);
+        var list = byAdministrator ? AdminOrders : $"{PartnerShops}/{shop}/orders";
+        foreach (var (action, version) in new[] { ("confirm", "\"o1\""), ("start-processing", "\"o2\""), ("ready", "\"o3\"") })
+            Assert.Equal(HttpStatusCode.OK, (await SendAsync(HttpMethod.Post, $"{url}/{action}", token, key: "k", ifMatch: version)).Status);
+        AssertOrderProblem(await SendAsync(HttpMethod.Post, $"{url}/deliver", token, key: "e", ifMatch: "\"o4\""), HttpStatusCode.Conflict, "order_state_conflict");
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(HttpMethod.Post, $"{url}/dispatch", token, key: "d", ifMatch: "\"o4\"")).Status);
+
+        AssertOrderProblem(await SendAsync(HttpMethod.Post, $"{url}/deliver", token, ifMatch: "\"o5\""), HttpStatusCode.BadRequest, "idempotency_key_invalid");
+        AssertOrderProblem(await SendAsync(HttpMethod.Post, $"{url}/deliver", token, key: "v"), HttpStatusCode.PreconditionRequired, "precondition_required");
+        AssertOrderProblem(await SendAsync(HttpMethod.Post, $"{url}/deliver", token, key: "v", ifMatch: "\"o4\""), HttpStatusCode.PreconditionFailed, "version_mismatch");
+        var dispatched = await api.CaptureAsync();
+        var delivered = await SendAsync(HttpMethod.Post, $"{url}/deliver", token, key: "v", ifMatch: "\"o5\"");
+        AssertAction(delivered, "deliver", OrderStatus.OutForDelivery, OrderStatus.Delivered, changed: true, "o6");
+        Assert.Equal(ActionFields, Names(delivered.Body));
+        // Four tables and no others: above all no table of the stock.
+        var before = await api.CaptureAsync();
+        DatabaseState.AssertSame(dispatched, before, "after the delivery", ["orders", "order_status_history", "order_action_requests", .. AuditOnly]);
+
+        var repeated = await SendAsync(HttpMethod.Post, $"{url}/deliver", token, key: "v", ifMatch: "\"o5\"");
+        Assert.Equal((HttpStatusCode.OK, delivered.ETag, delivered.Body.GetRawText()), (repeated.Status, repeated.ETag, repeated.Body.GetRawText()));
+        DatabaseState.AssertSame(before, await api.CaptureAsync(), "after the repetition");
+        AssertAction(await SendAsync(HttpMethod.Post, $"{url}/deliver", token, key: "v-2", ifMatch: "\"o5\""), "deliver", OrderStatus.Delivered, OrderStatus.Delivered, changed: false, "o6");
+        DatabaseState.AssertSame(before, await api.CaptureAsync(), "after another request", ["order_action_requests"]);
+        AssertOrderProblem(await SendAsync(HttpMethod.Post, $"{url}/cancel", token, OutOfStock, "c", "\"o6\""), HttpStatusCode.Conflict, "order_state_conflict");
+
+        // Details, list and counts, with the fields they had.
+        var read = await SendAsync(HttpMethod.Get, url, token);
+        Assert.Equal(OrderFields, Names(read.Body));
+        Assert.Equal(("\"o6\"", (int)OrderStatus.Delivered), (read.ETag, read.Body.GetProperty("status").GetInt32()));
+        var last = read.Body.GetProperty("history").EnumerateArray().Last();
+        Assert.Equal((5, 6, byAdministrator ? "admin" : "partner"), (last.GetProperty("fromStatus").GetInt32(), last.GetProperty("toStatus").GetInt32(), last.GetProperty("actor").GetString()));
+        var filter = $"search={read.Text("orderNumber")}";
+        var row = Assert.Single((await SendAsync(HttpMethod.Get, $"{list}?{filter}&status=6", token)).Body.GetProperty("items").EnumerateArray());
+        Assert.Equal((order, 6), (row.GetProperty("id").GetGuid(), row.GetProperty("status").GetInt32()));
+        Assert.Equal(0, (await SendAsync(HttpMethod.Get, $"{list}?{filter}&status=5", token)).Body.GetProperty("totalCount").GetInt32());
+        var counts = (await SendAsync(HttpMethod.Get, $"{list}/summary?{filter}", token)).Body.GetProperty("statuses").EnumerateArray().ToDictionary(e => e.GetProperty("status").GetInt32(), e => e.GetProperty("count").GetInt32());
+        Assert.Equal((0, 1), (counts[5], counts[6]));
+        Assert.Equal(1, (await api.AuditOfTargetAsync(order)).Count(e => e.Action == "order.deliver" && e.Outcome == AdminAuditOutcome.Succeeded));
+    }
+
+    /// <summary>The shop changes hands while the order is on its way: only the new owner can complete it.</summary>
+    [Fact]
+    public async Task AFormerOwner_CannotDeliver_AndTheNewOwnerCan()
+    {
+        var (former, formerToken) = await api.SignInAsync(RoleCodes.PoojaShop);
+        var (next, nextToken) = await api.SignInAsync(RoleCodes.PoojaShop);
+        var (shop, order) = await SeedAsync(former);
+        var url = PartnerUrl(shop, order);
+        foreach (var (action, version) in new[] { ("confirm", "\"o1\""), ("start-processing", "\"o2\""), ("ready", "\"o3\""), ("dispatch", "\"o4\"") })
+            Assert.Equal(HttpStatusCode.OK, (await SendAsync(HttpMethod.Post, $"{url}/{action}", formerToken, key: "k", ifMatch: version)).Status);
+        await api.ExecuteAsync(db => db.PoojaShops.Where(row => row.Id == shop).ExecuteUpdateAsync(set => set.SetProperty(row => row.OwnerUserId, next)));
+
+        var before = await api.CaptureAsync();
+        var refused = await SendAsync(HttpMethod.Post, $"{url}/deliver", formerToken, key: "v", ifMatch: "\"o5\"");
+        AssertOrderProblem(refused, HttpStatusCode.NotFound, "shop_not_found");
+        DatabaseState.AssertSame(before, await api.CaptureAsync(), "after the former owner's attempt", AuditOnly);
+        var audit = Assert.Single(await api.AuditAsync(refused.CorrelationId));
+        Assert.Equal((AdminAuditOutcome.Denied, "shop_not_owned", former), (audit.Outcome, audit.Reason, audit.ActorUserId));
+        AssertAction(await SendAsync(HttpMethod.Post, $"{url}/deliver", nextToken, key: "v", ifMatch: "\"o5\""), "deliver", OrderStatus.OutForDelivery, OrderStatus.Delivered, changed: true, "o6");
     }
 
     [Fact]

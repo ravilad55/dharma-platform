@@ -69,6 +69,7 @@ src/
     access-control/  Users: search, filter by role, grant and remove roles
     catalog/         Product categories and products
     shops/           Shop management: list, details, create, edit, ownership, activation
+    orders/          Orders of both roles: list, counts, details and actions up to delivery
     planned/         Pages for modules that still need backend APIs
     errors/          Not found / access denied
   layout/            Responsive shell: sidebar, header, navigation config

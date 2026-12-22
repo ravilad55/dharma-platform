@@ -1,0 +1,480 @@
+ M dharma/admin/README.md
+ M dharma/admin/src/api/errors.ts
+ M dharma/admin/src/app/routes.test.tsx
+ M dharma/admin/src/app/routes.tsx
+ M dharma/admin/src/components/ConfirmDialog.test.tsx
+ M dharma/admin/src/components/ConfirmDialog.tsx
+ M dharma/admin/src/components/FormDialog.tsx
+ M dharma/admin/src/features/dashboard/metrics.tsx
+ M dharma/admin/src/features/planned/modules.ts
+ M dharma/admin/src/layout/Sidebar.test.tsx
+ M dharma/admin/src/layout/navigation.tsx
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/AdminOrdersController.cs
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/OrderEndpoint.cs
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerOrdersController.cs
+ M dharma/backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/DharmaDbContext.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfOrderActionStore.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/DharmaDbContextModelSnapshot.cs
+ M dharma/backend/src/Order/Application/OrderActionContracts.cs
+ M dharma/backend/src/Order/Application/OrderActionStore.cs
+ M dharma/backend/src/Order/Application/OrderActions.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/AdminApiFactory.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/AdminEndpointPolicyTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/Dharma.Admin.Api.Tests.csproj
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/MixedActionTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/OrderActionApiMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/OrderActionMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/OrderLifecycleTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/OrderStockActionMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/ReservationMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/OrderActionContractTests.cs
+ M dharma/docs/AI_PROJECT_STATUS.md
+ M dharma/docs/architecture/05-api-contract.md
+ M dharma/docs/architecture/24-ecommerce-admin-gap-analysis.md
+ M dharma/docs/architecture/28-inventory-management.md
+ M dharma/docs/architecture/28-stage-b-reservation-design.md
+ M dharma/docs/ux/design-system.md
+ M dharma/docs/ux/screen-inventory.md
+ M dharma/mobile/app/(onboarding)/onboarding-1.tsx
+ M dharma/mobile/app/(onboarding)/onboarding-2.tsx
+ M dharma/mobile/app/(protected)/address-select.tsx
+ M dharma/mobile/app/(protected)/addresses/index.tsx
+ M dharma/mobile/app/(protected)/cart.tsx
+ M dharma/mobile/app/(protected)/categories.tsx
+ M dharma/mobile/app/(protected)/order-review.tsx
+ M dharma/mobile/app/(protected)/orders/[orderId].tsx
+ M dharma/mobile/app/(protected)/orders/confirmation/[orderId].tsx
+ M dharma/mobile/app/(protected)/orders/index.tsx
+ M dharma/mobile/app/(protected)/profile.tsx
+ M dharma/mobile/app/(public)/login.tsx
+ M dharma/mobile/app/(public)/verify-otp.tsx
+ M dharma/mobile/src/design-system/DharmaCheckbox.tsx
+ M dharma/mobile/src/design-system/DharmaStatusBadge.tsx
+ M dharma/mobile/src/design-system/HomeComponents.tsx
+ M dharma/mobile/src/design-system/LineIcon.tsx
+ M dharma/mobile/src/design-system/OtpInput.tsx
+ M dharma/mobile/src/design-system/index.ts
+ M dharma/mobile/src/features/addresses/AddressForm.tsx
+ M dharma/mobile/src/features/cart/CartItemCard.tsx
+ M dharma/mobile/src/features/cart/PriceChangeNotice.tsx
+ M dharma/mobile/src/features/cart/PriceSummary.tsx
+ M dharma/mobile/src/features/marketplace/CategoryCard.tsx
+ M dharma/mobile/src/features/orders/OrderCard.tsx
+ M dharma/mobile/src/features/orders/addressFormat.ts
+ M dharma/mobile/src/features/orders/orderFormat.ts
+ M dharma/mobile/src/features/orders/orderStatus.ts
+ M dharma/mobile/src/features/session/LogOut.tsx
+ M dharma/mobile/src/utils/money.ts
+ M dharma/mobile/tests/app/cart-changes.test.tsx
+ M dharma/mobile/tests/app/checkout-flow.test.tsx
+ M dharma/mobile/tests/app/checkout-screens.test.tsx
+ M dharma/mobile/tests/app/home-pandits-nav.test.tsx
+ M dharma/mobile/tests/app/onboarding.test.tsx
+ M dharma/mobile/tests/app/order-review-helpers.test.ts
+ M dharma/mobile/tests/app/orders-flow.test.tsx
+ M dharma/mobile/tests/app/orders-screens.test.tsx
+ M dharma/mobile/tests/app/price-change.test.tsx
+ M dharma/mobile/tests/app/verify-otp.test.tsx
+?? dharma/admin/src/features/orders/CancelOrderDialog.tsx
+?? dharma/admin/src/features/orders/MyShopOrderDetailPage.tsx
+?? dharma/admin/src/features/orders/MyShopOrdersPage.tsx
+?? dharma/admin/src/features/orders/OrderActionPanel.tsx
+?? dharma/admin/src/features/orders/OrderActions.test.tsx
+?? dharma/admin/src/features/orders/OrderDelivery.test.tsx
+?? dharma/admin/src/features/orders/OrderDetail.test.tsx
+?? dharma/admin/src/features/orders/OrderDetailPage.tsx
+?? dharma/admin/src/features/orders/OrderDetailView.tsx
+?? dharma/admin/src/features/orders/OrderFilters.tsx
+?? dharma/admin/src/features/orders/OrderList.test.tsx
+?? dharma/admin/src/features/orders/OrderListView.tsx
+?? dharma/admin/src/features/orders/OrderSections.tsx
+?? dharma/admin/src/features/orders/OrderStatusChip.tsx
+?? dharma/admin/src/features/orders/OrderSummaryCards.tsx
+?? dharma/admin/src/features/orders/OrdersPage.tsx
+?? dharma/admin/src/features/orders/api.test.ts
+?? dharma/admin/src/features/orders/api.ts
+?? dharma/admin/src/features/orders/filters.ts
+?? dharma/admin/src/features/orders/format.ts
+?? dharma/admin/src/features/orders/hooks.ts
+?? dharma/admin/src/features/orders/rules.test.ts
+?? dharma/admin/src/features/orders/rules.ts
+?? dharma/admin/src/features/orders/testData.ts
+?? dharma/admin/src/features/orders/types.ts
+?? dharma/admin/src/features/orders/useNow.ts
+?? dharma/admin/src/features/orders/useOrderActions.ts
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/AdminOrderListController.cs
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerOrderListController.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261221114921_AddDeliverOrderAction.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261221114921_AddDeliverOrderAction.cs
+?? dharma/backend/src/Order/Application/StaffOrderQueries.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/DeliverActionMigrationMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/InMemoryOrders.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/StaffOrderApiTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/StaffOrderListMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/StaffOrderSqlTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/StaffOrderQueryTests.cs
+?? dharma/mobile/src/design-system/ConfirmDialog.tsx
+?? dharma/mobile/src/design-system/DefaultBadge.tsx
+?? dharma/mobile/src/design-system/Notice.tsx
+?? dharma/mobile/src/design-system/useLowScreen.ts
+?? dharma/mobile/src/features/addresses/AddressText.tsx
+?? dharma/mobile/src/features/cart/TotalBar.tsx
+?? dharma/mobile/src/features/marketplace/TabHeader.tsx
+?? dharma/mobile/src/features/orders/OrderProgress.tsx
+?? dharma/mobile/tests/design-system/dialog-notice.test.tsx
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/README.md
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/accounts-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/accounts-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/application-log-check.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/browser-console-access.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/browser-console-act-admin.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/browser-console-act-owner.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/browser-console-read-admin.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/browser-console-read-owner.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/checks.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/checksums-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/checksums-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/cleanup.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/comparison.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/databases-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/databases-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/dev-container-counters-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/dev-container-counters-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/dev-port-watch.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/git-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/git-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/globals-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/globals-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/grants-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/grants-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/identity-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/identity-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/portal-build.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/portal-format-check.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/portal-lint.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/portal-typecheck.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/portal-vitest.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/redis-identity-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/redis-identity-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/redis-keys-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/redis-keys-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/results-access.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/results-act-admin.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/results-act-owner.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/results-read-admin.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/results-read-owner.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/schema-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/schema-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/scripts/access.mjs
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/scripts/act.mjs
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/scripts/read.mjs
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/scripts/ui.mjs
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/snapshot.sh
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/traffic-access.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/traffic-act-admin.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/traffic-act-owner.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/traffic-read-admin.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/evidence/traffic-read-owner.json
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/admin-cancel-dialog.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/admin-details.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/admin-dispatched.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/admin-list.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/admin-lost-request.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/owner-cancel-dialog.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/owner-details.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/owner-dispatched.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/owner-list.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/owner-lost-request.png
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/20261221_163500/screenshots/owner-order-not-available.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/README.md
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/browser-checks.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/build.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/format.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/git-after.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/git-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/lint.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/non-portal-hash-before.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/typecheck.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/evidence/vitest-full.txt
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-01-list.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-02-list-pending.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-03-details-pending.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-04-cancel-dialog.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-05-uncertain-answer.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-06-details-confirmed.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-07-details-late.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-desktop-08-list-empty.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-tablet-landscape-01-list.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-tablet-landscape-02-details.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-tablet-portrait-01-list.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/admin-tablet-portrait-02-details.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/owner-desktop-01-list.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/owner-desktop-02-dispatch-dialog.png
+?? dharma/test-results/admin-orders-frontend-phase-2/20261221_160744/screenshots/owner-desktop-03-details-dispatched.png
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/README.md
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Admin.Api.log
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Admin.Api.trx.gz
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Architecture.log
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Architecture.trx
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Integration.log
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Integration.trx.gz
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/StaffOrderListMySqlTests.scratch-setup.diff.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/StaffOrderSupplementMySqlTests.cs.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Supplement.log
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Supplement.trx
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Unit.log
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Unit.trx
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/accounts-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/accounts-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/checksums-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/checksums-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/comparison.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/databases-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/databases-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/dev-container-counters-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/dev-container-counters-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/dev-port-watch.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/git-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/git-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/globals-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/globals-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/grants-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/grants-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/identity-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/identity-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/redis-identity-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/redis-identity-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/redis-keys-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/redis-keys-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/run-suites.sh
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/run-summary.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/schema-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/schema-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/snapshot.sh
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/worktree-hash-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/README.md
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/StaffOrderListMySqlTests.log
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/StaffOrderListMySqlTests.trx
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/accounts-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/accounts-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/build.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/change.diff.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/checksums-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/checksums-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/comparison.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/databases-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/databases-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/dev-container-counters-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/dev-container-counters-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/dev-port-watch.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/git-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/globals-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/globals-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/grants-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/grants-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/identity-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/identity-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/other-files-hash-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/redis-identity-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/redis-identity-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/redis-keys-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/redis-keys-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/schema-after.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/schema-before.txt
+?? dharma/test-results/admin-orders-phase-1-db-validation/20261221_155634/evidence/snapshot.sh
+?? dharma/test-results/admin-orders-phase-1/20261221_150321/README.md
+?? dharma/test-results/admin-orders-readiness/20261221_144511/README.md
+?? dharma/test-results/delivered-order-lifecycle-audit/20261221_165904/README.md
+?? dharma/test-results/delivered-order-lifecycle-audit/20261221_165904/git-after.txt
+?? dharma/test-results/delivered-order-lifecycle-audit/20261221_165904/git-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/README.md
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/accounts-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/accounts-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/build.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/checksums-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/checksums-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/databases-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/databases-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/dev-container-counters-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/dev-container-counters-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/dev-port-watch.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/files-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/files-changed-by-this-step.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/git-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/git-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/globals-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/globals-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/grants-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/grants-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/identity-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/identity-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/migration-tests-output.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/redis-identity-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/redis-identity-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/redis-keys-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/redis-keys-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/run-summary.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/schema-after.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/schema-before.txt
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/snapshot.sh
+?? dharma/test-results/delivered-order-lifecycle-backend/20261221_174259/evidence/test-list.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/README.md
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/accounts-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/accounts-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/application-log-check.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/browser-console-access-role.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/browser-console-deliver-admin.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/browser-console-deliver-owner.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/checks.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/checksums-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/checksums-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/cleanup.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/comparison.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/database-checks.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/databases-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/databases-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/dev-container-counters-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/dev-container-counters-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/dev-port-watch.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/documents-changed.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/git-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/git-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/globals-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/globals-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/grants-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/grants-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/identity-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/identity-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/migration.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/portal-format.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/portal-lint.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/portal-typecheck.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/portal-vitest.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/redis-identity-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/redis-identity-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/redis-keys-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/redis-keys-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/results-access-role.json
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/results-deliver-admin.json
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/results-deliver-owner.json
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/schema-after.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/schema-before.txt
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/scripts/access-role.mjs
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/scripts/access.mjs
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/scripts/db.mjs
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/scripts/deliver.mjs
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/scripts/seed.mjs
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/scripts/ui.mjs
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/traffic-access-role.json
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/traffic-deliver-admin.json
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/evidence/traffic-deliver-owner.json
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/admin-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/admin-dialog.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/admin-dispatched.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/admin-list-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/admin-lost-request.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/admin-unknown.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/former-owner-refused.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/owner-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/owner-dialog.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/owner-dispatched.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/owner-list-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/owner-lost-request.png
+?? dharma/test-results/delivered-order-lifecycle-e2e/20261221_182242/screenshots/owner-unknown.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/README.md
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/evidence/browser-checks.txt
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/evidence/build.txt
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/evidence/files-changed-by-this-phase.txt
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/evidence/format.txt
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/evidence/git-after.txt
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/evidence/git-before.txt
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/evidence/lint.txt
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/evidence/vitest-full.txt
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-desktop-01-list-dispatched.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-desktop-02-details-dispatched.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-desktop-03-dialog.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-desktop-04-details-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-desktop-05-list-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-desktop-06-lost-not-saved.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-desktop-07-lost-cannot-check.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-desktop-08-lost-but-saved.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-tablet-landscape-01-details-dispatched.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-tablet-landscape-02-dialog.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-tablet-landscape-03-details-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-tablet-portrait-01-details-dispatched.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-tablet-portrait-02-dialog.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/admin-tablet-portrait-03-details-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/owner-desktop-01-list-dispatched.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/owner-desktop-02-details-dispatched.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/owner-desktop-03-dialog.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/owner-desktop-04-details-delivered.png
+?? dharma/test-results/delivered-order-lifecycle-frontend/20261221_180123/screenshots/owner-desktop-05-list-delivered.png
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/README.md
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/01-onboarding-1.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/02-onboarding-2.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/03-login.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/04-otp.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/05-home.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/06-home-products.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/07-categories.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/08-product-list.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/09-product-details.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/10-product-added.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/11-cart.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/12-cart-clear-question.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/13-cart-price-change.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/14-checkout.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/15-checkout-outcome-unknown.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/16-confirmation.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/17-order-details.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/18-order-cancel-question.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/19-order-cancelled.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/20-cart-empty.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/21-orders.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/22-order-delivered.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/23-profile.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/24-logout-question.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/25-addresses.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/26-address-delete-question.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/27-address-form.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/28-address-keyboard.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/29-address-errors.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/30-home-loading.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/31-orders-offline.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/32-start-offline.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/33-address-form-end.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/after/34-resend.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/before/01-home.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/before/02-categories.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/before/05-cart.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/before/07-checkout.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/before/09-orders.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/before/10-order-details.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/before/11-profile.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/logs/android-build.txt
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/logs/emulator-checks.txt
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/logs/files.txt
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/logs/jest.txt
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/logs/lint.txt
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/logs/typescript.txt
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/00-onboarding-1.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/01-onboarding-2.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/02-login.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/03-otp.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/04-home.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/05-home-products.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/06-categories.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/07-product-list.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/08-cart.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/09-cart-end.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/10-checkout.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/11-checkout-end.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/12-confirmation.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/13-order-details.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/14-cancel-question.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/15-orders.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/16-profile.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/17-addresses.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/18-address-form.jpg
+?? dharma/test-results/mobile-ui-modernisation/20261221_203228/small-screen-large-text/19-address-form-end.jpg

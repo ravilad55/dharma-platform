@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { CartItem } from "../../api/cart";
 import { borderRadius, colors, DharmaButton, spacing, typography } from "../../design-system";
-import { formatMoney } from "../../utils/money";
+import { formatPrice } from "../../utils/money";
 import type { CartChanges } from "./useCartChanges";
 
 /** A product that cannot be ordered has to be removed, whatever it costs. */
@@ -17,14 +17,14 @@ export function PriceChangeNotice({ item, currency, changes, onAccepted }: { ite
   if (!needsPriceAcceptance(item)) return null;
 
   const more = item.unitPriceDifference > 0;
-  const newPrice = formatMoney(item.currentUnitPrice, currency);
+  const newPrice = formatPrice(item.currentUnitPrice, currency);
   return (
     <View style={styles.notice} testID={`price-change-${item.id}`} accessibilityRole="alert">
       <Text style={styles.title}>{more ? "The price of this product has gone up" : "The price of this product has gone down"}</Text>
-      <Row label="Previous price" value={formatMoney(item.unitPrice, currency)} />
+      <Row label="Previous price" value={formatPrice(item.unitPrice, currency)} />
       <Row label="New price" value={newPrice} strong />
-      <Row label={more ? "More per unit" : "Less per unit"} value={formatMoney(Math.abs(item.unitPriceDifference), currency)} />
-      <Row label={`New total for ${item.quantity}`} value={formatMoney(item.currentSubtotal, currency)} strong />
+      <Row label={more ? "More per unit" : "Less per unit"} value={formatPrice(Math.abs(item.unitPriceDifference), currency)} />
+      <Row label={`New total for ${item.quantity}`} value={formatPrice(item.currentSubtotal, currency)} strong />
       <DharmaButton
         title={`Accept ${newPrice}`}
         accessibilityLabel={`Accept the new price ${newPrice} for ${item.name}`}

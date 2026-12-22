@@ -1,0 +1,16 @@
+Created by this validation, removed 2026-12-21T16:51:13+05:30
+database dharma_it_e2e_20261221_4a3d15987ba7: 31 tables, 30 orders
+dropped: rc 0
+redis key deleted (1): dharma:otp:request:ip:127.0.0.1
+redis key deleted (1): dharma:otp:request:phone:+91…000001
+redis key deleted (1): dharma:otp:request:phone:+91…000002
+redis key deleted (1): dharma:otp:request:phone:+91…000003
+redis key deleted (1): dharma:otp:request:phone:+91…000004
+redis key deleted (1): dharma:otp:request:phone:+91…000011
+redis key deleted (1): dharma:otp:request:phone:+91…000012
+redis key deleted (1): dharma:otp:verify:+91…000001:127.0.0.1
+redis key deleted (1): dharma:otp:verify:+91…000002:127.0.0.1
+redis key deleted (1): dharma:otp:verify:+91…000003:127.0.0.1
+redis key deleted (1): dharma:otp:verify:+91…000004:127.0.0.1
+redis key deleted (1): dharma:otp:verify:+91…000011:127.0.0.1
+redis key deleted (1): dharma:otp:verify:+91…000012:127.0.0.1

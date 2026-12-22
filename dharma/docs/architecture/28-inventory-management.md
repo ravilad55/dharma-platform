@@ -2,6 +2,8 @@
 
 Phase 6, stage A (order actions without any stock effect, §20) is complete and was accepted for development on 2026-12-19 (§20.6). Stage B has a final design ([28-stage-b-reservation-design.md](28-stage-b-reservation-design.md), §20.7): its decisions and migration are approved, steps B1 (migration and database proofs), B2 (reservation rules and transaction service) and B3 (confirm, cancel, late confirmation and dispatch with reserved stock) are accepted, as is step B4 (expiry worker); step B5 (stock history) is implemented and awaits review; stage C is not started. The paragraph below describes the state before it.
 
+Delivered (2026-12-21): dispatched orders can be marked as delivered, without any effect on stock or payment. Implemented and validated end to end, not deployed: §20.8.
+
 Status (2026-12-18): **step 1 (§15) is implemented, tested and accepted. The design of step 2 is approved. Its parts 1 and 2
 (domain rules, stock-count table), 3A (transaction infrastructure), 3B.1 (opening stock, §19.4), 3B.2 (stock receipts, §19.5) and 3B.3 (stock adjustments, §19.6,
 and write-offs, §19.7) and 3B.4 (physical stock counts, §19.8) are accepted. Part 4, the Admin API endpoints of step 2 (§19.9), is implemented and tested
@@ -551,10 +553,10 @@ Two transitions are new: `ReadyForDelivery → Cancelled` and `OutForDelivery �
 | Confirm | `Pending` | None. Clears the deadline | Shop owner, administrator |
 | Start processing, mark ready | `Confirmed`, `Processing` | None | Shop owner, administrator |
 | Dispatch | `ReadyForDelivery` | Deduct: on hand −, reserved − | Shop owner, administrator |
-| Deliver | `OutForDelivery` | None. COD: cash collected | Shop owner, administrator |
+| Deliver | `OutForDelivery` | None. Built without payment (§20.8). **[Future]** With COD: cash collected | Shop owner, administrator |
 | Cancel | `Pending` to `ReadyForDelivery` | Release | Shop owner, administrator; the customer while `Pending` (B4) |
 | Expire | `Pending`, deadline passed | Release | System |
-| Delivery failed | `OutForDelivery` | None. A return is recorded after inspection | Shop owner, administrator |
+| Delivery failed (**[Future]**, not built, §20.8) | `OutForDelivery` | None. A return is recorded after inspection | Shop owner, administrator |
 
 - **Confirm and dispatch are refused while the order has an open shortage case.**
 - Processing, ready, deliver and delivery failed go slightly beyond D6. They are needed because the existing state
@@ -678,6 +680,9 @@ Cases are only created, moved or closed while the product's inventory row is loc
 
 ## 9. Cash on Delivery
 
+**[Future]** COD and online payment are not built. This section is the target. Until then delivering records only the handover of the parcel, and a refused parcel
+stays `OutForDelivery` (§20.8, approved 2026-12-21).
+
 | Step | Order | Payment status | Stock |
 |---|---|---|---|
 | The customer orders with COD | `Pending`, 24 h | `DueOnDelivery` | Reserved |
@@ -690,10 +695,12 @@ Cases are only created, moved or closed while the product's inventory row is loc
 - COD skips no step. In particular, **an unpaid COD order still needs the shop's confirmation** before it holds stock for longer
   than 24 hours.
 - "Delivered" for a COD order requires the confirmation that the full amount was collected. Partial amounts are not
-  supported.
+  supported. **Applies only once COD is built (amended on 2026-12-21, §20.8).** Until then delivering says only that the parcel was handed over.
 - `POST /orders` gets an optional `paymentMethod`. `cod` is the only accepted value and also the default, so the current app
   keeps working. The method becomes part of the idempotency comparison.
-- Orders from before M2 have no payment method. They can only be cancelled (B10).
+- Orders from before M2 have no payment method. The earlier rule that they can only be cancelled is **superseded (2026-12-21, §20.8):** without a payment method
+  an order with reserved stock can be confirmed, dispatched and delivered; nothing is recorded about its payment. Unchanged: orders from before reservations
+  can only be cancelled, and only while they are not dispatched (B10).
 - The portal lists dispatched orders that were cancelled but whose goods have not been booked back.
 - COD was not part of the decisions in [17](17-approved-v1-decisions.md), which name Stripe only.
 
@@ -834,12 +841,16 @@ For a `NotConfigured` product, `unit` and all quantities are `null`, not 0.
 | `POST {scope}/orders/{orderId}/confirm` | – | `order.confirm` |
 | `POST {scope}/orders/{orderId}/start-processing`, `/ready` | – | `order.process`, `order.ready` |
 | `POST {scope}/orders/{orderId}/dispatch` | `lots?`: list of `productId`, `lotId`, `quantity`. Default: first expiry first | `order.dispatch` |
-| `POST {scope}/orders/{orderId}/deliver` | `cashCollected`, must be `true` for COD | `order.deliver` |
-| `POST {scope}/orders/{orderId}/delivery-failed` | `reason`: `delivery_refused` or `delivery_failed`; `note?` | `order.delivery_failed` |
+| `POST {scope}/orders/{orderId}/deliver` | – (§20.8). **[Future]** `cashCollected`, must be `true` for COD | `order.deliver` |
+| `POST {scope}/orders/{orderId}/delivery-failed` (**[Future]**, not built) | `reason`: `delivery_refused` or `delivery_failed`; `note?` | `order.delivery_failed` |
 | `POST {scope}/orders/{orderId}/cancel` | `reason`: `customer_request`, `out_of_stock`, `address_not_served`, `suspected_abuse` or `other`; `note?`, required for `other` | `order.cancel` |
 | `POST /api/v1/orders/{orderId}/cancel` (customer API) | – | None; the status history records it |
 
 Responses return the order with items, status, payment method and status, deadline, `needsDecision` and `version`.
+
+**State on 2026-12-21 (Admin Orders phase 1, awaiting review):** the two `GET` endpoints exist, and `GET {scope}/orders/summary` with counts per status. The
+filters `paymentMethod` and `needsDecision` do not exist yet: there is no payment. Details show the customer's name, full phone number and delivery address to
+administrators and to the owner of the shop; lists never do (approved 2026-12-21). Contract: [05-api-contract](05-api-contract.md), "Staff order reads".
 
 **A repeated action is harmless.** If the order is already in the requested state, the answer is `200` with the current order. This is
 checked **before** `If-Match`. Otherwise a retry after a timeout would fail with `412`, although the first attempt had succeeded.
@@ -889,7 +900,7 @@ checked **before** `If-Match`. Otherwise a retry after a timeout would fail with
 | Stock count | **Count stock** → counted number → the difference is shown → save. If stock changed in between, the existing conflict message offers a reload |
 | Change in a partner's shop | Like above, with a notice that the owner will see the change, and a required note |
 | Resolve a shortage | Open the case → cancel the order, wait, or choose another order |
-| Handle an order | Confirm → start processing → mark ready → **Dispatch** (summary and batches) → **Delivered** (COD: "Cash collected") |
+| Handle an order | Confirm → start processing → mark ready → **Dispatch** (summary and batches) → **Mark as Delivered** with a confirmation (§20.8; **[Future]** COD: "Cash collected") |
 
 Consistency:
 - Reuse `DataTable`, `SearchFilterBar`, `ActionMenu`, `FormDialog`, `ConfirmDialog`, `StatCard` and `StateViews`, and one shared view for
@@ -1265,7 +1276,7 @@ Still to be changed:
 | T6 | Affected orders | Unconfirmed first, then the newest; staff can choose differently | Technical, to approve |
 | T7 | Batches | Optional mode per product, minimum per category, batch chosen at dispatch | Technical, to approve |
 | T8 | Confirmation after the deadline | Refused, even if the worker has not run yet | Technical, to approve |
-| T9 | Additional order actions | Processing, ready, deliver, delivery failed | Technical, to approve |
+| T9 | Additional order actions | Processing, ready, deliver, delivery failed | Processing and ready: implemented (§20.1). Deliver: **Approved** and implemented (2026-12-21, §20.8). Delivery failed: open |
 | T10 | Order status | No new status codes; payment method and status in separate columns | Technical, to approve |
 | T11 | Whole orders only | Partial dispatch later | Technical, to approve |
 | T12 | Duplicate protection | `Idempotency-Key` for stock changes, stored as a hash of user, operation and key, with a fingerprint of the request (§13.2) | **Approved** with step 2 (2026-12-16) |
@@ -1848,3 +1859,33 @@ Points that the review of the code added, part of the approved migration:
 - Down of the stage A migration is refused while an order action is recorded.
 
 The sections above keep their earlier text. Where they differ, §20.7 and the stage B design apply.
+
+### 20.8 Delivered (implemented and validated end to end on 2026-12-21, not deployed)
+
+Audit and design: `test-results/delivered-order-lifecycle-audit/20261221_165904/`. Decisions approved on 2026-12-21:
+
+| # | Decision |
+|---|---|
+| DL-1 | Delivered is released before COD. It says that the parcel was handed over, and nothing about payment. When COD is built, delivering a COD order requires the cash confirmation of §9. **Supersedes** the rule in §9 that orders without a payment method can only be cancelled, as far as recording the delivery is concerned |
+| DL-2 | Administrators (every shop) and the current owner of the shop mark an order delivered |
+| DL-3 | A refused or failed delivery stays `OutForDelivery` and is never marked delivered. Its units stay deducted, because dispatch has settled the stock. There is no status for failed deliveries, delivery attempts or returns; each needs its own design and approval |
+| DL-4 | Delivered is final: it cannot be cancelled or moved back. The portal asks for confirmation. No proof of delivery, note or reference is recorded |
+
+- **Rule:** only `OutForDelivery` → `Delivered`; anything else is `409 order_state_conflict`. Allowed in an inactive shop, as dispatch is.
+- **Access:** another shop's order, and a former owner after the shop changed hands, get `404`; the attempt is audited as denied.
+- **Repetition:** the same key returns the first answer. An order already delivered answers `200` with `changed: false` and gets no second history row and no second
+  success audit (unlike dispatch, SB-D3).
+- **Stock:** consumed at dispatch, and only there. Delivering reads and writes no inventory table: no movement, no release, no change of on hand or reserved.
+  Reconciliation check 08 already expects dispatched reservations for status 6, so it did not change.
+- **Payment:** delivering marks neither COD as collected nor an online payment as successful, and records no transaction. Collection and reconciliation are
+  **[Future]**; COD and online payment are not built.
+- **Migration `20261221114921_AddDeliverOrderAction`:** adds `deliver` to `CK_order_action_requests_operation` and changes nothing else. Down is refused
+  with `Refused_recorded_deliveries_exist` once a delivery is recorded. Up, Down and Up again, and the refusal, were validated on throwaway databases on port 3307;
+  it was applied nowhere else.
+- **Release:** stop both APIs, migrate, call `dharma_grant_runtime_privileges` (script unchanged), start the backend, then the portal. The portal must not go first.
+  A protected database is migrated only with a separately approved deployment procedure.
+- **Careful:** `Dharma.Api` applies all pending migrations when it starts in Development. According to the project's records five are pending there
+  ([AI_PROJECT_STATUS](../AI_PROJECT_STATUS.md) §5.1). Do not start it from this branch before a migration and deployment plan is approved.
+- **Portal:** "Mark as Delivered" on dispatched orders for both roles, with a confirmation that it is final. "Cancel order" is offered only up to `ReadyForDelivery`.
+  After a lost answer the order is read again before anything is reported, and a retry repeats the same request.
+- **Validated end to end** with the real APIs, both roles, on the isolated test stack: PASS, `test-results/delivered-order-lifecycle-e2e/20261221_182242/`.

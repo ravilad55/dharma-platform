@@ -12,7 +12,9 @@ var hostOptions = new DharmaHostOptions("Dharma Admin API", "Dharma administrati
 
 // `bootstrap-admin` runs a one-off operator command instead of the web server (see AdminBootstrapCommand).
 var bootstrapCommand = AdminBootstrapCommand.TryParse(args);
-var builder = WebApplication.CreateBuilder(bootstrapCommand is null ? args : []);
+// `admin-credentials` gives an administrator a username and password, or rotates it (see AdminCredentialsCommand).
+var credentialsCommand = AdminCredentialsCommand.TryParse(args);
+var builder = WebApplication.CreateBuilder(bootstrapCommand is null && credentialsCommand is null ? args : []);
 builder.AddDharmaHost(hostOptions);
 builder.Services.AddAdminAuthorization();
 // Reads only the five inventory request bodies (InventoryJsonInputFormatter.CanReadType); every other body keeps the framework's formatter.
@@ -31,6 +33,19 @@ if (bootstrapCommand is not null)
     }
 
     Environment.ExitCode = await bootstrapCommand.RunAsync(app.Services, Console.Out);
+    return;
+}
+
+if (credentialsCommand is not null)
+{
+    if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("Default")))
+    {
+        Console.Error.WriteLine($"[{AdminCredentialsCommand.Name}] A database connection string is required; refusing to write credentials into in-memory storage.");
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    Environment.ExitCode = await credentialsCommand.RunAsync(app.Services, new ConsolePasswordInput(Console.Error), Console.Out);
     return;
 }
 

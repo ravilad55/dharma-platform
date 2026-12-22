@@ -1,0 +1,11 @@
+--- before
++++ after
+@@ -31,7 +31,7 @@
+         var (customer, _) = await api.SeedUserAsync(true, RoleCodes.Customer);
+         // Three orders of the same moment, so that only the id orders them.
+         var orders = new List<(Guid Id, string Number)>();
+-        for (var i = 0; i < 3; i++) orders.Add(await SeedOrderAsync(shop, customer));
++        for (var i = 0; i < 3; i++) orders.Add(await SeedOrderAsync(shop, (await api.SeedUserAsync(true, RoleCodes.Customer)).Id));
+         var other = await SeedOrderAsync(foreign, customer);
+         var before = await api.CaptureAsync();
+ 

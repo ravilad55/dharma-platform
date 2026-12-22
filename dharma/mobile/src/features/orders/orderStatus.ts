@@ -27,6 +27,12 @@ const unknownOrderStatus: OrderStatusPresentation = { label: "Status unavailable
 
 export const isCancelledOrder = (status: number) => status === 7;
 
+/** An order passes through the statuses 1 to 6 one after the other; only a cancellation ends it early. */
+export const orderStepCount = 6;
+
+/** The step that an order has reached, or null if its status is no step. */
+export const getOrderStep = (status: number): number | null => (Number.isInteger(status) && status >= 1 && status <= orderStepCount ? status : null);
+
 export function getOrderStatusPresentation(status: number | null | undefined): OrderStatusPresentation {
   if (typeof status !== "number" || !Number.isFinite(status)) return unknownOrderStatus;
   return orderStatusPresentations[status] ?? unknownOrderStatus;

@@ -1,0 +1,4 @@
+105c105
+<         _ = customer; var id = (await api.SeedTradeAsync(shop, (await api.SeedUserAsync(true, RoleCodes.Customer)).Id)).OrderId;
+---
+>         var id = (await api.SeedTradeAsync(shop, customer)).OrderId;

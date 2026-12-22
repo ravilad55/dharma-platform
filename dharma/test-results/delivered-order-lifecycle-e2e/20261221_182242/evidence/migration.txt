@@ -1,0 +1,151 @@
+Database dharma_it_e2e_20261221_eb69d09036c4 on server d6dc0ba2-f774-11f1-8877-26da3485ed0e (127.0.0.1:3307), 2026-12-21T18:24:12+05:30
+
+=== before AddDeliverOrderAction
+18	20261219050736_AddInventoryReservations
+*************************** 1. row ***************************
+order_action_requests
+CREATE TABLE `order_action_requests` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Operation` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `RequestKey` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
+  `RequestFingerprint` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorType` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorUserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `FromStatus` int NOT NULL,
+  `ToStatus` int NOT NULL,
+  `ResultVersion` bigint NOT NULL,
+  `StatusHistoryId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `ReasonCode` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `Note` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `CorrelationId` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `OccurredAtUtc` datetime(6) NOT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_order_action_requests_OrderId_RequestKey` (`OrderId`,`RequestKey`),
+  KEY `IX_order_action_requests_OrderId_OccurredAtUtc` (`OrderId`,`OccurredAtUtc`),
+  KEY `IX_order_action_requests_StatusHistoryId` (`StatusHistoryId`),
+  CONSTRAINT `FK_order_action_requests_order_status_history_StatusHistoryId` FOREIGN KEY (`StatusHistoryId`) REFERENCES `order_status_history` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_order_action_requests_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_order_action_requests_actor` CHECK (((cast(`ActorType` as char charset binary) in (_utf8mb4'Admin',_utf8mb4'Partner',_utf8mb4'Customer',_utf8mb4'System')) and ((`ActorUserId` is null) = (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_history` CHECK (((`StatusHistoryId` is null) = (`FromStatus` = `ToStatus`))),
+  CONSTRAINT `CK_order_action_requests_operation` CHECK (((cast(`Operation` as char charset binary) in (_utf8mb4'confirm',_utf8mb4'start_processing',_utf8mb4'ready',_utf8mb4'dispatch',_utf8mb4'cancel',_utf8mb4'expire')) and ((cast(`Operation` as char charset binary) <> _utf8mb4'expire') or (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_version` CHECK ((`ResultVersion` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+Applying migration '20261221114921_AddDeliverOrderAction'.
+Done.
+
+=== after applying
+19	20261221114921_AddDeliverOrderAction
+*************************** 1. row ***************************
+order_action_requests
+CREATE TABLE `order_action_requests` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Operation` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `RequestKey` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
+  `RequestFingerprint` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorType` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorUserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `FromStatus` int NOT NULL,
+  `ToStatus` int NOT NULL,
+  `ResultVersion` bigint NOT NULL,
+  `StatusHistoryId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `ReasonCode` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `Note` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `CorrelationId` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `OccurredAtUtc` datetime(6) NOT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_order_action_requests_OrderId_RequestKey` (`OrderId`,`RequestKey`),
+  KEY `IX_order_action_requests_OrderId_OccurredAtUtc` (`OrderId`,`OccurredAtUtc`),
+  KEY `IX_order_action_requests_StatusHistoryId` (`StatusHistoryId`),
+  CONSTRAINT `FK_order_action_requests_order_status_history_StatusHistoryId` FOREIGN KEY (`StatusHistoryId`) REFERENCES `order_status_history` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_order_action_requests_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_order_action_requests_actor` CHECK (((cast(`ActorType` as char charset binary) in (_utf8mb4'Admin',_utf8mb4'Partner',_utf8mb4'Customer',_utf8mb4'System')) and ((`ActorUserId` is null) = (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_history` CHECK (((`StatusHistoryId` is null) = (`FromStatus` = `ToStatus`))),
+  CONSTRAINT `CK_order_action_requests_operation` CHECK (((cast(`Operation` as char charset binary) in (_utf8mb4'confirm',_utf8mb4'start_processing',_utf8mb4'ready',_utf8mb4'dispatch',_utf8mb4'deliver',_utf8mb4'cancel',_utf8mb4'expire')) and ((cast(`Operation` as char charset binary) <> _utf8mb4'expire') or (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_version` CHECK ((`ResultVersion` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+Reverting migration '20261221114921_AddDeliverOrderAction'.
+Done.
+
+=== after rolling back
+18	20261219050736_AddInventoryReservations
+*************************** 1. row ***************************
+order_action_requests
+CREATE TABLE `order_action_requests` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Operation` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `RequestKey` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
+  `RequestFingerprint` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorType` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorUserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `FromStatus` int NOT NULL,
+  `ToStatus` int NOT NULL,
+  `ResultVersion` bigint NOT NULL,
+  `StatusHistoryId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `ReasonCode` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `Note` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `CorrelationId` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `OccurredAtUtc` datetime(6) NOT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_order_action_requests_OrderId_RequestKey` (`OrderId`,`RequestKey`),
+  KEY `IX_order_action_requests_OrderId_OccurredAtUtc` (`OrderId`,`OccurredAtUtc`),
+  KEY `IX_order_action_requests_StatusHistoryId` (`StatusHistoryId`),
+  CONSTRAINT `FK_order_action_requests_order_status_history_StatusHistoryId` FOREIGN KEY (`StatusHistoryId`) REFERENCES `order_status_history` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_order_action_requests_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_order_action_requests_actor` CHECK (((cast(`ActorType` as char charset binary) in (_utf8mb4'Admin',_utf8mb4'Partner',_utf8mb4'Customer',_utf8mb4'System')) and ((`ActorUserId` is null) = (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_history` CHECK (((`StatusHistoryId` is null) = (`FromStatus` = `ToStatus`))),
+  CONSTRAINT `CK_order_action_requests_operation` CHECK (((cast(`Operation` as char charset binary) in (_utf8mb4'confirm',_utf8mb4'start_processing',_utf8mb4'ready',_utf8mb4'dispatch',_utf8mb4'cancel',_utf8mb4'expire')) and ((cast(`Operation` as char charset binary) <> _utf8mb4'expire') or (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_version` CHECK ((`ResultVersion` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+Applying migration '20261221114921_AddDeliverOrderAction'.
+Done.
+
+=== after applying again
+19	20261221114921_AddDeliverOrderAction
+*************************** 1. row ***************************
+order_action_requests
+CREATE TABLE `order_action_requests` (
+  `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `Operation` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `RequestKey` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
+  `RequestFingerprint` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorType` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `ActorUserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `FromStatus` int NOT NULL,
+  `ToStatus` int NOT NULL,
+  `ResultVersion` bigint NOT NULL,
+  `StatusHistoryId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  `ReasonCode` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `Note` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `CorrelationId` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `OccurredAtUtc` datetime(6) NOT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_order_action_requests_OrderId_RequestKey` (`OrderId`,`RequestKey`),
+  KEY `IX_order_action_requests_OrderId_OccurredAtUtc` (`OrderId`,`OccurredAtUtc`),
+  KEY `IX_order_action_requests_StatusHistoryId` (`StatusHistoryId`),
+  CONSTRAINT `FK_order_action_requests_order_status_history_StatusHistoryId` FOREIGN KEY (`StatusHistoryId`) REFERENCES `order_status_history` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_order_action_requests_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`Id`) ON DELETE RESTRICT,
+  CONSTRAINT `CK_order_action_requests_actor` CHECK (((cast(`ActorType` as char charset binary) in (_utf8mb4'Admin',_utf8mb4'Partner',_utf8mb4'Customer',_utf8mb4'System')) and ((`ActorUserId` is null) = (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_history` CHECK (((`StatusHistoryId` is null) = (`FromStatus` = `ToStatus`))),
+  CONSTRAINT `CK_order_action_requests_operation` CHECK (((cast(`Operation` as char charset binary) in (_utf8mb4'confirm',_utf8mb4'start_processing',_utf8mb4'ready',_utf8mb4'dispatch',_utf8mb4'deliver',_utf8mb4'cancel',_utf8mb4'expire')) and ((cast(`Operation` as char charset binary) <> _utf8mb4'expire') or (cast(`ActorType` as char charset binary) = _utf8mb4'System')))),
+  CONSTRAINT `CK_order_action_requests_version` CHECK ((`ResultVersion` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+=== whole-schema comparison (columns, checks, indexes, triggers)
+before vs applied:
+300c300
+< CK_order_action_requests_operation	((cast(`Operation` as char charset binary) in (_utf8mb4\\'confirm\\',_utf8mb4\\'start_processing\\',_utf8mb4\\'ready\\',_utf8mb4\\'dispatch\\',_utf8mb4\\'cancel\\',_utf8mb4\\'expire\\')) and ((cast(`Operation` as char charset binary) <> _utf8mb4\\'expire\\') or (cast(`ActorType` as char charset binary) = _utf8mb4\\'System\\')))
+---
+> CK_order_action_requests_operation	((cast(`Operation` as char charset binary) in (_utf8mb4\\'confirm\\',_utf8mb4\\'start_processing\\',_utf8mb4\\'ready\\',_utf8mb4\\'dispatch\\',_utf8mb4\\'deliver\\',_utf8mb4\\'cancel\\',_utf8mb4\\'expire\\')) and ((cast(`Operation` as char charset binary) <> _utf8mb4\\'expire\\') or (cast(`ActorType` as char charset binary) = _utf8mb4\\'System\\')))
+before = after rollback
+applied = applied again
+
+=== rolling back with 17 recorded deliveries
+Check constraint 'Refused_recorded_deliveries_exist' is violated.
+MySqlConnector.MySqlException (0x80004005): Check constraint 'Refused_recorded_deliveries_exist' is violated.
+Reverting migration '20261221114921_AddDeliverOrderAction'.
+exit code 1
+every table, the definition and the migration list are the same as before the attempt

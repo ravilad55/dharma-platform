@@ -156,7 +156,7 @@ public sealed class OrderActionMigrationMySqlTests(ITestOutputHelper output)
         await RefusedAsync($"UPDATE `orders` SET `Version` = -1 WHERE `Id` = '{order}'", Check, OrderPersistenceRules.OrderVersionConstraint);
 
         // Operations and actor types are exact, case included.
-        foreach (var operation in new[] { "'Confirm'", "'deliver'", "''", "'confirm '" })
+        foreach (var operation in new[] { "'Confirm'", "'delivered'", "''", "'confirm '" })
             await RefusedAsync(Action(operation: operation), Check, OrderPersistenceRules.ActionOperationConstraint);
         await RefusedAsync(Action(operation: "NULL"), ShopMigrationKit.ColumnCannotBeNull);
         foreach (var type in new[] { "'admin'", "'Staff'", "''" })

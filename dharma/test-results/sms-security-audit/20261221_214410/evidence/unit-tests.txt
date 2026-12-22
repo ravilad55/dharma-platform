@@ -1,0 +1,1 @@
+Dharma.Unit.Tests, compiled Debug build, database-free authentication classes: Passed 60, Failed 0, Skipped 0, Duration 7 s

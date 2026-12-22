@@ -114,22 +114,18 @@ describe("getOrderCreateErrorMessage", () => {
 });
 
 describe("buildAddressLines", () => {
-  it("renders every delivery-address field in order and formats the country", () => {
-    const lines = buildAddressLines(makeAddress());
-    expect(lines).toEqual([
-      "Ravi Sharma",
-      "+919876543210",
-      "Flat 101",
-      "Thane",
-      "Maharashtra",
-      "400601",
-      "India",
-    ]);
+  it("puts name, street, place with PIN code and phone on one line each", () => {
+    expect(buildAddressLines(makeAddress({ addressLine2: "Station Road" }))).toEqual(["Ravi Sharma", "Flat 101, Station Road", "Thane, Maharashtra 400601", "+919876543210"]);
+  });
+
+  it("names the country only if it is not India", () => {
+    expect(buildAddressLines(makeAddress())).not.toContain("India");
+    expect(buildAddressLines(makeAddress({ country: "NP" }))).toContain("NP");
   });
 
   it("skips empty optional lines", () => {
     const lines = buildAddressLines(makeAddress({ addressLine2: "  " }));
-    expect(lines).not.toContain("");
+    expect(lines).toEqual(["Ravi Sharma", "Flat 101", "Thane, Maharashtra 400601", "+919876543210"]);
   });
 });
 

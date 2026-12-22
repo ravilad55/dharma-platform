@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { OrderSummary } from "../../api/orders";
 import { borderRadius, colors, DharmaStatusBadge, LineIcon, spacing, typography } from "../../design-system";
-import { formatMoney } from "../../utils/money";
+import { formatPrice } from "../../utils/money";
 import { formatOrderDate } from "./orderFormat";
 import { getOrderStatusPresentation } from "./orderStatus";
 
@@ -11,7 +11,7 @@ import { getOrderStatusPresentation } from "./orderStatus";
 export function OrderCard({ order, onPress }: { order: OrderSummary; onPress: () => void }) {
   const status = getOrderStatusPresentation(order.status);
   const date = formatOrderDate(order.createdAtUtc);
-  const total = formatMoney(order.total, order.currency);
+  const total = formatPrice(order.total, order.currency);
   return (
     <Pressable
       testID={`order-card-${order.id}`}
@@ -24,25 +24,26 @@ export function OrderCard({ order, onPress }: { order: OrderSummary; onPress: ()
         <Text style={styles.number}>Order #{order.orderNumber}</Text>
         <DharmaStatusBadge label={status.label} tone={status.tone} />
       </View>
-      <View style={styles.row}>
-        <Text style={styles.date}>{date}</Text>
+      <Text style={styles.date}>{date}</Text>
+      <View style={styles.bottom}>
         <Text style={styles.total}>{total}</Text>
-      </View>
-      <View style={styles.action}>
-        <Text style={styles.actionText}>View Details</Text>
-        <LineIcon name="chevron-right" size={18} color={colors.primary} />
+        <View style={styles.action}>
+          <Text style={styles.actionText}>View Details</Text>
+          <LineIcon name="chevron-right" size={16} color={colors.primary} />
+        </View>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.white, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingTop: spacing.md, gap: spacing.sm },
+  card: { backgroundColor: colors.white, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingTop: spacing.md },
   pressed: { backgroundColor: colors.warmCreamLight },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: spacing.sm, rowGap: spacing.xs },
   number: { ...typography.bodyStrong, flexShrink: 1, color: colors.text },
-  date: { ...typography.body, color: colors.textMuted },
+  date: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   total: { ...typography.price, color: colors.text },
-  action: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: colors.border },
-  actionText: { ...typography.button, color: colors.primary },
+  bottom: { minHeight: 48, flexDirection: "row", flexWrap: "wrap", alignItems: "center", alignContent: "center", justifyContent: "space-between", columnGap: spacing.sm, marginTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  action: { flexDirection: "row", alignItems: "center", gap: 2 },
+  actionText: { ...typography.buttonSmall, color: colors.primary },
 });

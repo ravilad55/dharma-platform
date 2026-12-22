@@ -1,0 +1,362 @@
+[
+ {
+  "area": "delivery, administrator",
+  "name": "the Dispatched filter shows the server's number",
+  "result": "PASS",
+  "detail": "16"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "a dispatched order offers only Mark as Delivered, and no Cancel order",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of admin-dispatched",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "the dialog names the order, asks about the handover and says it is final",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "the dialog starts on Go Back",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of admin-dialog",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "Enter on Go Back, Escape and Go Back send nothing",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "delivered: saved by the server and then shown",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "one correct request",
+  "result": "PASS",
+  "detail": "If-Match \"o5\", answer 200"
+ },
+ {
+  "area": "isolation, administrator",
+  "name": "only order, history, recorded action and audit changed in the whole database",
+  "result": "PASS",
+  "detail": "admin_audit_events, order_action_requests, order_status_history, orders"
+ },
+ {
+  "area": "isolation, administrator",
+  "name": "no stock table changed",
+  "result": "PASS",
+  "detail": "inventory_items, inventory_movements, inventory_reservations, inventory_stock_counts"
+ },
+ {
+  "area": "isolation, administrator",
+  "name": "amounts, items, customer and everything else of the order are the same",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "history: one new entry, Dispatched to Delivered, by the right role",
+  "result": "PASS",
+  "detail": "admin"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "one history row, one recorded action, one audit event",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "the page shows the entry and offers no action",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "the page claims nothing about payment",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of admin-delivered",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "going back keeps the filter, and the order has left it",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "counts come from the server again",
+  "result": "PASS",
+  "detail": "Dispatched 16 to 15, Delivered 0 to 1"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "the order is under the Delivered filter",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of admin-list-delivered",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "while waiting: both buttons disabled, no success claimed",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "three clicks: one request, one delivery",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "answer lost after saving: the page reads the order and shows Delivered",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "the same request again: first answer, nothing recorded twice",
+  "result": "PASS",
+  "detail": "answer 200"
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "another request for a delivered order: 200, unchanged, no second history or audit entry",
+  "result": "PASS",
+  "detail": "changed false"
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "request lost: the page says it is not recorded and still shows Dispatched",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of admin-lost-request",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "the retry asks again before it sends",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "the retry has the same key and version, and counts once",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "order not readable: outcome called unknown, action blocked, no success claimed",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of admin-unknown",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "\"Check again\" finds the delivery",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "time limit: nothing claimed while waiting, then the server's status",
+  "result": "PASS",
+  "detail": "15.4 s"
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "delivered by someone else meanwhile: \"already\", no second record",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: a Pending order cannot be delivered",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "portal: a Pending order offers no delivery",
+  "result": "PASS",
+  "detail": "Confirm order, Cancel order"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: a Confirmed order cannot be delivered",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "portal: a Confirmed order offers no delivery",
+  "result": "PASS",
+  "detail": "Start processing, Cancel order"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: a Processing order cannot be delivered",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "portal: a Processing order offers no delivery",
+  "result": "PASS",
+  "detail": "Mark ready, Cancel order"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: a ReadyForDelivery order cannot be delivered",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "portal: a ReadyForDelivery order offers no delivery",
+  "result": "PASS",
+  "detail": "Dispatch order, Cancel order"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: a Cancelled order cannot be delivered",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "portal: a Cancelled order offers no delivery",
+  "result": "PASS",
+  "detail": "no action"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: cancel on a delivered order",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: dispatch on a delivered order",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: ready on a delivered order",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: confirm on a delivered order",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "the customer cannot cancel a delivered order, and sees it as delivered",
+  "result": "PASS",
+  "detail": "409 order_state_conflict"
+ },
+ {
+  "area": "other actions, administrator",
+  "name": "Confirm order",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "other actions, administrator",
+  "name": "Start processing",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "other actions, administrator",
+  "name": "Mark ready",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "other actions, administrator",
+  "name": "Dispatch order",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "delivery, administrator",
+  "name": "API: missing version, missing key and an old version are refused",
+  "result": "PASS",
+  "detail": "428, 400, 412"
+ },
+ {
+  "area": "recovery, administrator",
+  "name": "ten simultaneous requests of administrator and owner: one delivery",
+  "result": "PASS",
+  "detail": "10 answered 200, 0 busy, 1 changed"
+ },
+ {
+  "area": "other actions, administrator",
+  "name": "Cancel order, with a reason, before dispatch",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: action answers and refusals hold no customer data or server internals",
+  "result": "PASS",
+  "detail": "13 refusals"
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: no customer data in list and summary answers",
+  "result": "PASS",
+  "detail": "66 answers"
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: the console holds only notes about failed requests",
+  "result": "PASS",
+  "detail": ""
+ }
+]

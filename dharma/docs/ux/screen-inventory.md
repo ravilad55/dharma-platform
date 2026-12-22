@@ -244,9 +244,12 @@ Product Detail is implemented (2026-12-20) with what the API has: name, descript
 ## Orders, Profile and Saved Addresses as built (phases 4 and 5)
 
 - My Orders shows number, date, status and total. The order list of the API has no products and no status filter, so the cards name no products, and a chosen status makes the app load the remaining pages and filter them itself.
-- Order Details shows the status, when the order last changed, items, amounts and address. There is no timeline: the API does not return the status history. Photos come from the product catalogue; a product that no longer exists gets the placeholder.
+- Order Details shows the status, when the order last changed, items, amounts and address. "Step 3 of 6" follows from the present status, because an order passes through its statuses in a fixed order. There are no times: the API does not return the status history. The article number (SKU) is not shown. Photos come from the product catalogue; a product that no longer exists gets the placeholder.
 - Cancelling is offered only while an order is Pending, after a confirmation. The server decides; a refusal loads the real status. A status the app does not know is shown as "Status unavailable".
-- Profile shows only the name, because the API returns no phone number and no e-mail address. There are no settings, notifications or help.
+- Profile shows only the name, and a welcome without it, because the API returns no phone number and no e-mail address. There are no settings, notifications or help.
 - Saved Addresses: list, add, edit, delete after a confirmation. All changes are blocked while the outcome of an order is open. Adding an address here does not change the address chosen for the checkout.
 - The default address has no switch to remove the default, because the customer would then have none.
+- Clearing the cart, cancelling an order, deleting an address and logging out ask first, in a dialog. The way out of an order with an unknown outcome stays on the page, in its notice.
+- The cart is a main tab and has no back button.
+- In the address form the keyboard goes from field to field, and Save goes to the first field with a problem.
 - Log out asks first, ends the session on the server and clears everything cached about the customer.

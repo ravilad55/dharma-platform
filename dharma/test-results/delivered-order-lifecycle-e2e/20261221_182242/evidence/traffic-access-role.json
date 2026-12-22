@@ -1,0 +1,32 @@
+[
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6119
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/bbd3471a-f56f-4e13-a020-203380186d80",
+  "query": "",
+  "status": 404,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 342
+ }
+]

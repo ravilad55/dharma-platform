@@ -1,0 +1,4 @@
+redis_version:7.4.11
+run_id:9af0ff5ae4b25287d26c19aa569e662456a4a10a
+tcp_port:6379
+# Keyspace

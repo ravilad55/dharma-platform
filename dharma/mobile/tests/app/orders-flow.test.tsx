@@ -111,7 +111,7 @@ describe("Order details", () => {
   it("shows the amounts, the address and the items as the server stored them", async () => {
     const screen = await render(<OrderDetailsScreen />, { wrapper });
     expect(await screen.findByText("Order #DRM-order-1")).toBeTruthy();
-    for (const text of ["₹777.25", "₹41.00", "₹12.50", "₹901.75", "₹311.50", "Qty 3 × ₹100.00", "Asha Patil", "Waiting for the shop to confirm your order."]) expect(screen.getByText(text)).toBeTruthy();
+    for (const text of ["₹777.25", "₹41", "₹12.50", "₹901.75", "₹311.50", "Qty 3 × ₹100", "Asha Patil", "Waiting for the shop to confirm your order."]) expect(screen.getByText(text)).toBeTruthy();
     expect(screen.queryByText(/tracking|arriv|estimated|paid|payment/i)).toBeNull();
     expect(screen.getByTestId("image-placeholder")).toBeTruthy();
   });
@@ -127,6 +127,18 @@ describe("Order details", () => {
     const screen = await render(<OrderDetailsScreen />, { wrapper });
     expect(await screen.findByText(label)).toBeTruthy();
     expect(screen.queryByTestId("cancel-order")).toBeNull();
+  });
+
+  it.each([[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, null], [99, null]])("with status %s the order is at step %s", async (status, step) => {
+    mockApi.getOrder.mockResolvedValue(order(status));
+    const screen = await render(<OrderDetailsScreen />, { wrapper });
+    await screen.findByTestId("order-status");
+    if (step === null) {
+      expect(screen.queryByTestId("order-progress")).toBeNull();
+      return;
+    }
+    expect(screen.getByText(`Step ${step} of 6`)).toBeTruthy();
+    expect(screen.getAllByTestId("step-done")).toHaveLength(step);
   });
 
   it("goes back to the list when it was opened directly", async () => {

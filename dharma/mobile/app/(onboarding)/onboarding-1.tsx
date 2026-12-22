@@ -12,7 +12,9 @@ export default function OnboardingScreen1() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} bounces={false}>
         <View style={styles.content}>
           <DharmaLogo variant="light" />
-          <Image source={bannerPhoto} style={styles.photo} resizeMode="cover" accessible={false} />
+          <View testID="onboarding-photo" style={styles.photoFrame}>
+            <Image source={bannerPhoto} style={styles.photo} resizeMode="cover" accessible={false} />
+          </View>
           <View style={styles.text}>
             <Text style={styles.headline} accessibilityRole="header">Bring Divinity to Your Home</Text>
             <Text style={styles.subtitle}>Order pooja samagri for your daily pooja and special occasions.</Text>
@@ -34,8 +36,9 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.primary },
   scrollContent: { flexGrow: 1, alignItems: "center", paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
   content: { flex: 1, width: "100%", maxWidth: 420, alignItems: "center", gap: spacing.lg },
-  // Takes the free height; on a low screen the page scrolls instead of squeezing the photo.
-  photo: { width: "100%", flexGrow: 1, flexBasis: 150, minHeight: 150, maxHeight: 420, borderRadius: borderRadius.lg },
+  // The frame takes the free height, at least 150; the photo only fills it. A photo that sizes itself uses its own height and pushes the buttons off a low screen.
+  photoFrame: { width: "100%", flexGrow: 1, flexBasis: 150, minHeight: 150, maxHeight: 420, borderRadius: borderRadius.lg, overflow: "hidden" },
+  photo: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
   text: { width: "100%" },
   headline: { ...typography.display, color: colors.white, textAlign: "center" },
   subtitle: { ...typography.body, color: colors.white, textAlign: "center", marginTop: spacing.sm },

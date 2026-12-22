@@ -12,16 +12,18 @@ import { Redirect, router } from "expo-router";
 import { useAuthStore } from "../../src/auth/store";
 import { getErrorMessage } from "../../src/api/errors";
 import {
-  borderRadius,
   colors,
   DharmaButton,
   DharmaLogo,
+  Notice,
   PhoneInput,
   spacing,
   typography,
+  useLowScreen,
 } from "../../src/design-system";
 
 export default function LoginScreen() {
+  const lowScreen = useLowScreen();
   const [phoneNumber, setPhoneNumber] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -101,13 +103,13 @@ export default function LoginScreen() {
         behavior="padding"
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, lowScreen && styles.low]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.cardContainer}>
+          <View style={[styles.cardContainer, lowScreen && styles.low]}>
             <View style={styles.logoSection}>
-              <DharmaLogo size="large" />
+              <DharmaLogo size={lowScreen ? "medium" : "large"} layout={lowScreen ? "row" : "stacked"} />
             </View>
 
             <View style={styles.titleSection}>
@@ -116,9 +118,7 @@ export default function LoginScreen() {
             </View>
 
             {generalError ? (
-              <View style={styles.errorBanner} accessibilityRole="alert">
-                <Text style={styles.errorBannerText}>{generalError}</Text>
-              </View>
+              <Notice tone="error" message={generalError} style={styles.errorBanner} />
             ) : null}
 
             <View style={styles.formSection}>
@@ -167,6 +167,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.lg,
   },
+  low: { paddingVertical: spacing.xs },
   logoSection: {
     alignItems: "center",
     marginBottom: spacing.md,
@@ -180,6 +181,5 @@ const styles = StyleSheet.create({
   formSection: { width: "100%" },
   otpButton: { marginTop: spacing.lg },
   footerText: { ...typography.small, color: colors.textMuted, textAlign: "center", marginTop: spacing.lg },
-  errorBanner: { backgroundColor: colors.errorLight, borderWidth: 1, borderColor: colors.borderError, borderRadius: borderRadius.md, padding: 12, marginBottom: spacing.md },
-  errorBannerText: { ...typography.label, color: colors.errorText, textAlign: "center" },
+  errorBanner: { marginBottom: spacing.md },
 });

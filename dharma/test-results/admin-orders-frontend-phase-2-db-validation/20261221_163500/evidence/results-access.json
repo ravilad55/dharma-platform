@@ -1,0 +1,236 @@
+[
+ {
+  "area": "access",
+  "name": "API: owner, list of another shop",
+  "result": "PASS",
+  "detail": "404 shop_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, counts of another shop",
+  "result": "PASS",
+  "detail": "404 shop_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, order of another shop",
+  "result": "PASS",
+  "detail": "404 shop_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, foreign order under the own shop",
+  "result": "PASS",
+  "detail": "404 order_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, list of all shops",
+  "result": "PASS",
+  "detail": "403 "
+ },
+ {
+  "area": "access",
+  "name": "API: owner, foreign order on the administrators' route",
+  "result": "PASS",
+  "detail": "403 "
+ },
+ {
+  "area": "access",
+  "name": "API: owner, confirm on a foreign order",
+  "result": "PASS",
+  "detail": "404 order_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, start-processing on a foreign order",
+  "result": "PASS",
+  "detail": "404 order_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, ready on a foreign order",
+  "result": "PASS",
+  "detail": "404 order_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, dispatch on a foreign order",
+  "result": "PASS",
+  "detail": "404 order_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, cancel on a foreign order",
+  "result": "PASS",
+  "detail": "404 order_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: owner, confirm through the other shop",
+  "result": "PASS",
+  "detail": "404 shop_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: administrator on the owners' route",
+  "result": "PASS",
+  "detail": "403 "
+ },
+ {
+  "area": "access",
+  "name": "API: customer's token, list",
+  "result": "PASS",
+  "detail": "401 "
+ },
+ {
+  "area": "access",
+  "name": "API: customer's token, details",
+  "result": "PASS",
+  "detail": "401 "
+ },
+ {
+  "area": "access",
+  "name": "API: without signing in",
+  "result": "PASS",
+  "detail": "401 "
+ },
+ {
+  "area": "access",
+  "name": "API: forged token",
+  "result": "PASS",
+  "detail": "401 "
+ },
+ {
+  "area": "access",
+  "name": "API: owner cannot reach foreign orders by search or a shop filter",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "the foreign order is unchanged after all attempts",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "portal: another shop's order, by its shop and id",
+  "result": "PASS",
+  "detail": "Order not available"
+ },
+ {
+  "area": "access",
+  "name": "portal: another shop's order under the own shop's id",
+  "result": "PASS",
+  "detail": "Order not available"
+ },
+ {
+  "area": "access",
+  "name": "portal: an order that does not exist",
+  "result": "PASS",
+  "detail": "Order not available"
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of owner-order-not-available",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "portal: owner opens /orders",
+  "result": "PASS",
+  "detail": "Access denied"
+ },
+ {
+  "area": "access",
+  "name": "portal: owner opens /orders/{id}",
+  "result": "PASS",
+  "detail": "Access denied"
+ },
+ {
+  "area": "access",
+  "name": "portal: no answer to owner 1 held the foreign order",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "owner 3 sees the customer of an own order before the transfer",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "portal: a former owner's action is refused and the customer data disappears",
+  "result": "PASS",
+  "detail": "POST 404"
+ },
+ {
+  "area": "access",
+  "name": "API: former owner, list",
+  "result": "PASS",
+  "detail": "404 shop_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: former owner, counts",
+  "result": "PASS",
+  "detail": "404 shop_not_found"
+ },
+ {
+  "area": "access",
+  "name": "API: former owner, details",
+  "result": "PASS",
+  "detail": "404 shop_not_found"
+ },
+ {
+  "area": "access",
+  "name": "portal: a former owner sees no orders of the shop any more",
+  "result": "PASS",
+  "detail": "My shop ordersFollow and fulfil the orders of your shop.The order counts could not be loaded. The shop was not found or you do not manage it.Try againTotal orde"
+ },
+ {
+  "area": "access",
+  "name": "the transferred order was not changed",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "portal: the new owner finds the orders and can open them",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "portal: the new owner sees the customer",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "portal: with two shops, returning keeps the chosen shop",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "access",
+  "name": "API: without the owner role, although the token is still valid",
+  "result": "PASS",
+  "detail": "403 "
+ },
+ {
+  "area": "privacy",
+  "name": "none of 21 refusals names a customer or tells server internals",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "privacy",
+  "name": "consoles hold no customer data",
+  "result": "PASS",
+  "detail": ""
+ }
+]

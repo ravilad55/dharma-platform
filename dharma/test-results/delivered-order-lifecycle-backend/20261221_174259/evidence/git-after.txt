@@ -1,0 +1,57 @@
+feature/admin-panel-project
+6c88062ac3196e5d385da4238f55a9204755defd
+stash@{0} ee619f5f9d011aad6e6dbaef58c044efc3f2255a
+stash@{1} 372a026e41298cbb8ab434efbcf2f675ccf40f70
+staged: 0
+ M dharma/admin/README.md
+ M dharma/admin/src/api/errors.ts
+ M dharma/admin/src/app/routes.test.tsx
+ M dharma/admin/src/app/routes.tsx
+ M dharma/admin/src/components/FormDialog.tsx
+ M dharma/admin/src/features/dashboard/metrics.tsx
+ M dharma/admin/src/features/planned/modules.ts
+ M dharma/admin/src/layout/Sidebar.test.tsx
+ M dharma/admin/src/layout/navigation.tsx
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/AdminOrdersController.cs
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/OrderEndpoint.cs
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerOrdersController.cs
+ M dharma/backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/DharmaDbContext.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfOrderActionStore.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/DharmaDbContextModelSnapshot.cs
+ M dharma/backend/src/Order/Application/OrderActionContracts.cs
+ M dharma/backend/src/Order/Application/OrderActionStore.cs
+ M dharma/backend/src/Order/Application/OrderActions.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/AdminApiFactory.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/AdminEndpointPolicyTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/Dharma.Admin.Api.Tests.csproj
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/MixedActionTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/OrderActionApiMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/OrderActionMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/OrderLifecycleTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/OrderStockActionMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/ReservationMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/OrderActionContractTests.cs
+ M dharma/docs/AI_PROJECT_STATUS.md
+ M dharma/docs/architecture/05-api-contract.md
+ M dharma/docs/architecture/28-inventory-management.md
+ M dharma/docs/architecture/28-stage-b-reservation-design.md
+?? dharma/admin/src/features/orders/
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/AdminOrderListController.cs
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerOrderListController.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261221114921_AddDeliverOrderAction.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261221114921_AddDeliverOrderAction.cs
+?? dharma/backend/src/Order/Application/StaffOrderQueries.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/DeliverActionMigrationMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/InMemoryOrders.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/StaffOrderApiTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/StaffOrderListMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/StaffOrderSqlTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/StaffOrderQueryTests.cs
+?? dharma/test-results/admin-orders-frontend-phase-2-db-validation/
+?? dharma/test-results/admin-orders-frontend-phase-2/
+?? dharma/test-results/admin-orders-phase-1-db-validation/
+?? dharma/test-results/admin-orders-phase-1/
+?? dharma/test-results/admin-orders-readiness/
+?? dharma/test-results/delivered-order-lifecycle-audit/
+?? dharma/test-results/delivered-order-lifecycle-backend/

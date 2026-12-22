@@ -1,0 +1,1062 @@
+[
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 191
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6179
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?status=5&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 2163
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/44aa5212-dab4-4506-aae4-b084c7b5e4e8",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1566
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/44aa5212-dab4-4506-aae4-b084c7b5e4e8/deliver",
+  "query": "",
+  "status": 200,
+  "key": "59466020-cb11-42f9-9e18-697f0deae5be",
+  "ifMatch": "\"o5\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o6\"",
+  "bodyBytes": 273
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/44aa5212-dab4-4506-aae4-b084c7b5e4e8",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o6\"",
+  "bodyBytes": 1680
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 191
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?status=5&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 1861
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6179
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-e87e094d72b74d90af38e65fa537",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-e87e094d72b74d90af38e65fa537&status=6&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-12205eab5b3141bb8906fcac043e",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-12205eab5b3141bb8906fcac043e&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/09810118-96c6-4462-8c71-7f633ce4210f",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1736
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/09810118-96c6-4462-8c71-7f633ce4210f/deliver",
+  "query": "",
+  "status": 200,
+  "key": "f37da3d5-0f8d-4fd4-9eb2-96eaefd90405",
+  "ifMatch": "\"o5\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o6\"",
+  "bodyBytes": 273
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/09810118-96c6-4462-8c71-7f633ce4210f",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o6\"",
+  "bodyBytes": 1849
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-12205eab5b3141bb8906fcac043e",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-12205eab5b3141bb8906fcac043e&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6179
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-5ce67ac65e42416a8575dc63de72",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-5ce67ac65e42416a8575dc63de72&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/48482c6e-076b-44f3-97a6-01b2f89c55f5",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1404
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/48482c6e-076b-44f3-97a6-01b2f89c55f5",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o6\"",
+  "bodyBytes": 1517
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-5ce67ac65e42416a8575dc63de72",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-5ce67ac65e42416a8575dc63de72&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6179
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-d8c68b186538458194e155303eb7",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-d8c68b186538458194e155303eb7&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/1eb2db3d-a15c-44d6-b7c3-f58d0f901d4c",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1575
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/1eb2db3d-a15c-44d6-b7c3-f58d0f901d4c",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1575
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/1eb2db3d-a15c-44d6-b7c3-f58d0f901d4c/deliver",
+  "query": "",
+  "status": 200,
+  "key": "74d2d16e-e3b5-4ca3-9951-bab7c157987e",
+  "ifMatch": "\"o5\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o6\"",
+  "bodyBytes": 273
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/1eb2db3d-a15c-44d6-b7c3-f58d0f901d4c",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o6\"",
+  "bodyBytes": 1688
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-d8c68b186538458194e155303eb7",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-d8c68b186538458194e155303eb7&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6179
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-0ac251ad6a0c426db18cfe2b2ea0",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-0ac251ad6a0c426db18cfe2b2ea0&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/fae6e516-22c6-4246-94c9-d473c28d3f4d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1730
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/fae6e516-22c6-4246-94c9-d473c28d3f4d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o6\"",
+  "bodyBytes": 1843
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-0ac251ad6a0c426db18cfe2b2ea0",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-0ac251ad6a0c426db18cfe2b2ea0&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6179
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-03a2808555b743c48b10f319cb67",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-03a2808555b743c48b10f319cb67&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/28aeff9b-408c-4b30-9da6-87c3b6005f58",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1412
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/28aeff9b-408c-4b30-9da6-87c3b6005f58",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o6\"",
+  "bodyBytes": 1525
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-03a2808555b743c48b10f319cb67",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-03a2808555b743c48b10f319cb67&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6179
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-963ff3af099f4ba689a0a77d3be6",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-963ff3af099f4ba689a0a77d3be6&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/ac435627-1dee-4a1e-8db1-2d33d79d67d9",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1568
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/ac435627-1dee-4a1e-8db1-2d33d79d67d9/deliver",
+  "query": "",
+  "status": 200,
+  "key": "b12267d1-5492-491b-8e9b-5c483707b6f4",
+  "ifMatch": "\"o5\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o6\"",
+  "bodyBytes": 274
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/ac435627-1dee-4a1e-8db1-2d33d79d67d9",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o6\"",
+  "bodyBytes": 1681
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-963ff3af099f4ba689a0a77d3be6",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-963ff3af099f4ba689a0a77d3be6&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6179
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-8c64808ce2574593b4b1874a77e1",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-8c64808ce2574593b4b1874a77e1&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 379
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/d21f9ce4-73eb-473a-8baf-d198f2e28ac5",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o1\"",
+  "bodyBytes": 986
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-b05c7b430cfe463e98f426d4d76d",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-b05c7b430cfe463e98f426d4d76d&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/832c9ce2-bae9-4579-9e5a-27f8fa6fc207",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1229
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-c99325c984dd4a77aa89c15cb6ad",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-c99325c984dd4a77aa89c15cb6ad&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/08f7eca7-1431-4219-9a43-9b432184bab9",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o3\"",
+  "bodyBytes": 1511
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-95a28d504d6247618bd948dcb7ed",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-95a28d504d6247618bd948dcb7ed&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/bd715b23-df8d-49d2-b824-db3dfecc28a6",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o4\"",
+  "bodyBytes": 1292
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-9cb09d53c254436cb6dae15ea432",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-9cb09d53c254436cb6dae15ea432&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 350
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/d820e53c-fd3d-4fb3-b036-9452891dce7d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1244
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-4e47b6c0f7d243a8a5cd75a4edb2",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-4e47b6c0f7d243a8a5cd75a4edb2&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 381
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o1\"",
+  "bodyBytes": 983
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8/confirm",
+  "query": "",
+  "status": 200,
+  "key": "d700c83f-d264-4d05-ac60-256ac9b49571",
+  "ifMatch": "\"o1\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o2\"",
+  "bodyBytes": 273
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1066
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8/start-processing",
+  "query": "",
+  "status": 200,
+  "key": "9d937964-c0aa-4506-b8e7-15068b3e491d",
+  "ifMatch": "\"o2\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o3\"",
+  "bodyBytes": 282
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o3\"",
+  "bodyBytes": 1179
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8/ready",
+  "query": "",
+  "status": 200,
+  "key": "ff87fdfa-4f52-4b5a-928e-c36521352c80",
+  "ifMatch": "\"o3\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o4\"",
+  "bodyBytes": 271
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o4\"",
+  "bodyBytes": 1292
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8/dispatch",
+  "query": "",
+  "status": 200,
+  "key": "b613cc9a-fd88-46b6-ba6e-0f97d2e81f84",
+  "ifMatch": "\"o4\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o5\"",
+  "bodyBytes": 274
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1405
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8/deliver",
+  "query": "",
+  "status": 200,
+  "key": "67a575dc-92cc-4495-b664-f5500a820919",
+  "ifMatch": "\"o5\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o6\"",
+  "bodyBytes": 273
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/58dfed06-c553-4aeb-8b1f-05f600e5a3b8",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o6\"",
+  "bodyBytes": 1518
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-4e47b6c0f7d243a8a5cd75a4edb2",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-4e47b6c0f7d243a8a5cd75a4edb2&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6149
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-1cbb8cc441cc490c9e74c4bf7a29",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-1cbb8cc441cc490c9e74c4bf7a29&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 381
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/91da662d-1f52-4f14-b415-13d7ecab6585",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o1\"",
+  "bodyBytes": 1308
+ },
+ {
+  "method": "POST",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/91da662d-1f52-4f14-b415-13d7ecab6585/cancel",
+  "query": "",
+  "status": 200,
+  "key": "b326f000-0ca1-4955-a4bc-bc4da79c0cfd",
+  "ifMatch": "\"o1\"",
+  "request": "{\"reason\":\"customer_request\",\"note\":null}",
+  "cacheControl": null,
+  "etag": "\"o2\"",
+  "bodyBytes": 271
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/91da662d-1f52-4f14-b415-13d7ecab6585",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1403
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "?search=DRM-1cbb8cc441cc490c9e74c4bf7a29",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?search=DRM-1cbb8cc441cc490c9e74c4bf7a29&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/partner/shops/c5515bb4-fc6a-421c-879c-bd8818bbce8e/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6119
+ }
+]

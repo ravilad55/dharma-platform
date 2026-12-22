@@ -47,6 +47,14 @@ describe("ConfirmDialog", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("starts on the button that changes nothing when asked to", async () => {
+    const { onConfirm, onClose } = renderDialog({ cancelLabel: "Go Back", focusCancel: true });
+    expect(screen.getByRole("button", { name: "Go Back" })).toHaveFocus();
+    await userEvent.setup().keyboard("{Enter}");
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
   it("cannot be dismissed or confirmed twice while the action runs", async () => {
     const user = userEvent.setup();
     const { onConfirm, onClose } = renderDialog({ pending: true });

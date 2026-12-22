@@ -1,0 +1,2 @@
+before.log:BUILD SUCCESSFUL in 6m 12s
+after3.log:BUILD SUCCESSFUL in 1m 12s

@@ -121,7 +121,7 @@ describe("Profile", () => {
     const logout = jest.fn().mockResolvedValue(undefined);
     useAuthStore.setState({ logout });
     const screen = await show(<ProfileScreen />);
-    expect(within(screen.getByTestId("profile-name")).getByText("Ravi")).toBeTruthy();
+    expect(screen.getByTestId("profile-name")).toHaveTextContent("Ravi");
     await fireEvent.press(screen.getByTestId("logout"));
     await fireEvent.press(screen.getByTestId("logout-stay"));
     expect(screen.queryByTestId("logout-question")).toBeNull();
@@ -149,7 +149,7 @@ describe("Profile", () => {
   it("leads to the orders and the saved addresses, and invents no details", async () => {
     useAuthStore.setState({ user: { id: "customer-1", scope: "CUSTOMER", sessionId: "s" } });
     const screen = await show(<ProfileScreen />);
-    expect(screen.getByTestId("profile-name").props.accessibilityLabel).toBe("Name: Not provided");
+    expect(screen.queryByTestId("profile-name")).toBeNull();
     for (const absent of [/phone/i, /e-?mail/i, /notification/i]) expect(screen.queryByText(absent)).toBeNull();
     await fireEvent.press(screen.getByLabelText("My Orders"));
     expect(mockRouter.replace).toHaveBeenCalledWith("/(protected)/orders");

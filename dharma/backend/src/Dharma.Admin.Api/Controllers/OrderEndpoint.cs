@@ -40,13 +40,24 @@ internal static class OrderEndpoint
         try
         {
             var order = await query();
+            // The answer holds the customer's contact data: no browser or proxy keeps a copy.
+            controller.Response.Headers.CacheControl = "no-store";
             return controller.OkWithVersion(order, order.Version);
         }
         catch (OrderActionException exception) { return controller.OrderProblem(exception); }
     }
+
+    public static async Task<IActionResult> QueryAsync<T>(ControllerBase controller, Func<Task<T>> query) where T : notnull
+    {
+        try { return controller.Ok(await query()); }
+        catch (OrderActionException exception) { return controller.OrderProblem(exception); }
+    }
 }
 
-/// <summary>A body that cannot be read answers <c>400 order_invalid</c> with the API's own messages, instead of ASP.NET's general 400 without a code.</summary>
+/// <summary>
+/// A request that cannot be read answers 400 with a code and the API's own messages, instead of ASP.NET's general 400 without a code:
+/// <c>order_invalid</c> for the body of an action, <c>orders_query_invalid</c> for a filter of the lists.
+/// </summary>
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class OrderBindingErrorsAttribute : Attribute, IActionFilter, IOrderedFilter
 {
@@ -54,13 +65,15 @@ public sealed class OrderBindingErrorsAttribute : Attribute, IActionFilter, IOrd
 
     public int Order => -3000;
 
+    public string Code { get; init; } = "order_invalid";
+
     public void OnActionExecuting(ActionExecutingContext context)
     {
         if (context.ModelState.IsValid || context.Controller is not ControllerBase controller) return;
         var errors = context.ModelState
             .Where(entry => entry.Value?.Errors.Count > 0)
             .ToDictionary(entry => string.IsNullOrEmpty(entry.Key) ? "body" : entry.Key, _ => WrongFormat, StringComparer.Ordinal);
-        context.Result = controller.OrderProblem(new OrderActionException("order_invalid", 400, "Some fields are invalid.", errors: errors));
+        context.Result = controller.OrderProblem(new OrderActionException(Code, 400, "Some fields are invalid.", errors: errors));
     }
 
     public void OnActionExecuted(ActionExecutedContext context)

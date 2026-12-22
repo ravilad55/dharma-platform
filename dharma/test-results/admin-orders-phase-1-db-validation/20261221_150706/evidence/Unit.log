@@ -1,0 +1,5 @@
+Test run for C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Unit.Tests\bin\Debug\net8.0\Dharma.Unit.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:/Data/TestProjects/dharma-platform/dharma/test-results/admin-orders-phase-1-db-validation/20261221_150706/evidence/Unit.trx
+
+Passed!  - Failed:     0, Passed:   887, Skipped:     0, Total:   887, Duration: 8 s - Dharma.Unit.Tests.dll (net8.0)

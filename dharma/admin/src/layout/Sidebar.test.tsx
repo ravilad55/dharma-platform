@@ -37,9 +37,20 @@ describe("Sidebar", () => {
     expect(navLinks()).not.toContain("ShopsPlanned");
   });
 
+  it("offers orders as available, and bookings still as planned", () => {
+    renderAsSignedIn(<Sidebar />, [PortalRole.Admin]);
+    expect(navLinks()).toContain("Orders");
+    expect(navLinks()).toContain("BookingsPlanned");
+  });
+
+  it("keeps Orders marked while one order is open", () => {
+    renderAsSignedIn(<Sidebar />, [PortalRole.Admin], "/orders/order-1");
+    expect(screen.getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
+  });
+
   it("limits shop owners to their own shop", () => {
     renderAsSignedIn(<Sidebar />, [PortalRole.PoojaShop]);
-    expect(navLinks()).toEqual(["Dashboard", "My shop products", "My shop ordersPlanned"]);
+    expect(navLinks()).toEqual(["Dashboard", "My shop products", "My shop orders"]);
   });
 
   it("groups the links in lists that contain only list items, named after their section", () => {

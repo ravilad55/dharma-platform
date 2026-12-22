@@ -65,11 +65,14 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/adjustments",
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/write-offs",
         "POST api/v1/partner/shops/{shopId:guid}/inventory/{productId:guid}/stock-count",
+        "GET api/v1/partner/shops/{shopId:guid}/orders",
+        "GET api/v1/partner/shops/{shopId:guid}/orders/summary",
         "GET api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}",
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/confirm",
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/start-processing",
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/ready",
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/dispatch",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/deliver",
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/cancel"
     };
 
@@ -93,6 +96,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/start-processing",
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/ready",
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/dispatch",
+        "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/deliver",
         "POST api/v1/partner/shops/{shopId:guid}/orders/{orderId:guid}/cancel"
     };
 
@@ -251,6 +255,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         var shopB = Guid.NewGuid();
         factory.Shops.Add(shopA, ownerA.Id, "Shop A");
         factory.Shops.Add(shopB, ownerB.Id, "Shop B");
+        await factory.Orders.AddShopAsync(shopA, ownerA.Id, "Shop A"); // the order lists read shops from a store of their own
         var category = factory.Catalog.AddCategory($"Policy sweep {Guid.NewGuid():N}");
         // With a stored image, so the image endpoint has something to serve to the right owner.
         var imageKey = PoojaSamagri.Application.ProductImageKeys.New(Guid.NewGuid(), ".png");

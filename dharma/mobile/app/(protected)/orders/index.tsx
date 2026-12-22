@@ -7,6 +7,7 @@ import { getErrorMessage } from "../../../src/api/errors";
 import { useAuthStore } from "../../../src/auth/store";
 import { borderRadius, colors, EmptyState, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../src/design-system";
 import { MarketplaceTabBar } from "../../../src/features/marketplace/MarketplaceTabBar";
+import { TabHeader } from "../../../src/features/marketplace/TabHeader";
 import { OrderCard } from "../../../src/features/orders/OrderCard";
 import { OrderStatusFilter } from "../../../src/features/orders/OrderStatusFilter";
 import { getOrderStatusPresentation } from "../../../src/features/orders/orderStatus";
@@ -98,7 +99,7 @@ export default function OrdersScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      <Text style={styles.title} accessibilityRole="header">My Orders</Text>
+      <TabHeader title="My Orders" />
       <View style={styles.content}>{renderContent()}</View>
       <MarketplaceTabBar activeTab="orders" />
     </SafeAreaView>
@@ -129,7 +130,6 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.white },
   content: { flex: 1 },
   centred: { flex: 1, justifyContent: "center" },
-  title: { ...typography.title, color: colors.text, padding: spacing.md },
   list: { gap: 12, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.lg },
   footer: { minHeight: 60, alignItems: "center", justifyContent: "center", gap: spacing.xs },
   footerText: { ...typography.body, color: colors.textMuted, textAlign: "center" },

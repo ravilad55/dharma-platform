@@ -101,14 +101,14 @@ export const navSections: NavSection[] = [
         path: "/orders",
         icon: <ReceiptLongOutlinedIcon />,
         roles: admin,
-        availability: "planned",
+        availability: "available",
       },
       {
         label: "My shop orders",
         path: "/my-shop/orders",
         icon: <ReceiptLongOutlinedIcon />,
         roles: shopOwner,
-        availability: "planned",
+        availability: "available",
       },
       {
         label: "Bookings",

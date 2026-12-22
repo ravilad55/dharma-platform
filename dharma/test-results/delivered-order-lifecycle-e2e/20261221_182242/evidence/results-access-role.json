@@ -1,0 +1,26 @@
+[
+ {
+  "area": "access",
+  "name": "API: the owner role was removed, the token is still valid",
+  "result": "PASS",
+  "detail": "403"
+ },
+ {
+  "area": "access",
+  "name": "the order is still dispatched after every attempt",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "privacy",
+  "name": "none of 6 refusals names a customer, an order number or server internals",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "privacy",
+  "name": "the console tells nothing about a refused order",
+  "result": "PASS",
+  "detail": "1 notes"
+ }
+]

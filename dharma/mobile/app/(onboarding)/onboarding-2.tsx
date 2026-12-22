@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 
 import { useAuthStore } from "../../src/auth/store";
-import { borderRadius, colors, DharmaButton, LineIcon, type LineIconName, OnboardingPagination, spacing, typography } from "../../src/design-system";
+import { borderRadius, colors, DharmaButton, LineIcon, type LineIconName, OnboardingPagination, spacing, typography, useLowScreen } from "../../src/design-system";
 import { categoryPhoto } from "../../src/features/marketplace/marketplaceImages";
 
 /** Only what the app can do today. */
@@ -17,6 +17,8 @@ const features: { icon: LineIconName; title: string; text: string }[] = [
 export default function OnboardingScreen2() {
   const setOnboardingCompleted = useAuthStore((state) => state.setOnboardingCompleted);
 
+  const lowScreen = useLowScreen();
+
   const finish = async () => {
     await setOnboardingCompleted(true);
     router.replace("/(public)/login");
@@ -24,10 +26,10 @@ export default function OnboardingScreen2() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.content}>
+      <ScrollView contentContainerStyle={[styles.scrollContent, lowScreen && styles.scrollLow]} showsVerticalScrollIndicator={false}>
+        <View style={[styles.content, lowScreen && styles.contentLow]}>
           <View style={styles.photos}>
-            {["Diyas", "Flowers", "Incense"].map((name) => <Image key={name} source={categoryPhoto(name)} style={styles.photo} resizeMode="cover" accessible={false} />)}
+            {["Diyas", "Flowers", "Incense"].map((name) => <Image key={name} source={categoryPhoto(name)} style={[styles.photo, lowScreen && styles.photoLow]} resizeMode="cover" accessible={false} />)}
           </View>
           <Text style={styles.heading} accessibilityRole="header">Pooja samagri made simple</Text>
           <View style={styles.features}>
@@ -55,8 +57,11 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.white },
   scrollContent: { flexGrow: 1, alignItems: "center", paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
   content: { flex: 1, width: "100%", maxWidth: 420, gap: spacing.lg },
+  contentLow: { gap: spacing.md },
+  scrollLow: { paddingVertical: spacing.sm },
   photos: { flexDirection: "row", gap: spacing.sm },
   photo: { flex: 1, height: 150, borderRadius: borderRadius.md },
+  photoLow: { height: 84 },
   heading: { ...typography.display, color: colors.text },
   features: { gap: spacing.lg },
   feature: { flexDirection: "row", alignItems: "center", gap: spacing.md },

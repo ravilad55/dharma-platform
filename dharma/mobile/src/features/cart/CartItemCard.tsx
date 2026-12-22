@@ -21,7 +21,7 @@ export function CartItemCard({ item, currency, shortage, changes }: { item: Cart
           <View style={styles.titleRow}>
             <Text style={styles.name} numberOfLines={2}>{item.name}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} accessibilityState={{ disabled }} disabled={disabled} onPress={() => changes.remove(item)} style={[styles.remove, disabled && styles.dimmed]}>
-              <LineIcon name="close" size={18} color={colors.textMuted} />
+              <LineIcon name="trash" size={20} color={colors.textMuted} />
             </Pressable>
           </View>
           <Text style={styles.unitPrice}>{formatPrice(item.unitPrice, currency)} each</Text>
@@ -48,14 +48,14 @@ export function CartItemCard({ item, currency, shortage, changes }: { item: Cart
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 12, backgroundColor: colors.white, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border },
+  card: { paddingVertical: spacing.md, backgroundColor: colors.white },
   row: { flexDirection: "row" },
-  image: { width: 88, height: 88, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamDark },
+  image: { width: 80, height: 80, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.warmCreamDark },
   content: { flex: 1, minWidth: 0, paddingLeft: 12 },
   titleRow: { flexDirection: "row", alignItems: "flex-start" },
-  name: { ...typography.bodyStrong, flex: 1, color: colors.text },
+  name: { ...typography.label, flex: 1, color: colors.text },
   remove: { width: 44, height: 44, marginTop: -11, marginRight: -11, marginBottom: -11, alignItems: "center", justifyContent: "center" },
-  unitPrice: { ...typography.body, color: colors.textMuted, marginTop: 2 },
+  unitPrice: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   problem: { ...typography.label, color: colors.errorText, marginTop: spacing.xs },
   bottom: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm },
   dimmed: { opacity: 0.35 },

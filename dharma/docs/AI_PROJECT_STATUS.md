@@ -39,6 +39,10 @@
   **Release prerequisite:** the correlation id on the log line of unhandled exceptions (host-wide, a separate task,
   still open; see also R3). Roadmap: doc 28 §15 and §19.1. The inventory migrations are not applied to the development database, so **do not start `Dharma.Api`
   in Development from a version that contains them**: it would apply them. See §21.
+- Order delivery (2026-12-21): staff mark a dispatched order as delivered, in the Admin API and in the portal. Validated end to end on the isolated
+  test stack, **not deployed anywhere**. Done and pending: §14; details: §27.
+- Master roadmap (2026-12-21): mobile UI modernisation, then SMS and sign-in security, payments, production readiness, one after the other. The first is
+  implemented and **awaits review by the product owner**; the others must not start before. See §28.
 
 ---
 
@@ -141,13 +145,13 @@ mobile/src/
 | Customer | Partial | Addresses only. No profile, settings, favorites or support. |
 | PoojaSamagri (shop/product) | Managed (2026-12-15) | Administrators manage shops (§18–§20), categories and products (§16, §17); shop owners manage the products of their own shops. For customers the catalog is read-only, and its `LIKE` search does not escape `%`/`_`. |
 | Inventory | **Started** (2026-12-16) | Step 1 and parts 1–3A of step 2: rules, three tables and the transaction infrastructure (doc 28 §19.1). Opening stock, stock receipts, adjustments, write-offs and physical stock counts (parts 3B.1–3B.4, doc 28 §19.4–§19.8) are accepted. Their Admin API endpoints and the two reads (part 4, §19.9) are accepted. The migrations are **not applied to any development database** (§21). The portal reads stock and history (part 5.1, §22, accepted) and sets opening stock and records receipts (part 5.2, §23, accepted), records adjustments and write-offs (part 5.3, §24, accepted), and records physical stock counts (part 5.4, §25, awaiting review). Checkout does not look at the inventory: there is no stock reservation, so concurrent checkouts can still oversell. |
-| Order | Partial | Staff can confirm, process, mark ready and cancel; customers can cancel while `Pending` (Phase 6 stage A, §27, accepted 2026-12-19, uncommitted). No stock effect, dispatch, expiry or payment yet, and no order pages in the portal or app for these actions. Delivery fee and tax are hard-coded to 0. |
+| Order | Partial | Staff can confirm, process, mark ready and cancel; customers can cancel while `Pending` (Phase 6 stage A, §27, accepted 2026-12-19, uncommitted). Stock is reserved, released and deducted, and dispatch and expiry work (stages B and C). Staff can list, search, filter, count and read orders in the Admin API (Admin Orders phase 1, accepted 2026-12-21). Order pages in the portal: phase 2, accepted 2026-12-21. Administrators and shop owners can mark a dispatched order as delivered, in the Admin API and in the portal (2026-12-21, doc 28 §20.8, validated end to end). Not deployed. No payment, no failed deliveries and no returns yet. Delivery fee and tax are hard-coded to 0. |
 | Pandit | Read-only | Slots come from the dev seeder only. No availability rules or exceptions, no reviews. |
 | Booking | **Missing** | No reservation, hold, state machine or `bookings` table. `booking_slots` has no unique (pandit, start) constraint and no row version. |
 | Payment | **Missing** | No Stripe, payments tables or webhooks. |
 | Restaurant / Delivery / Notification | **Missing** | Empty projects. |
 | Outbox / events | Tables only | `JsonEventPublisher` can enqueue, but nothing calls it. No dispatcher or SNS/SQS. |
-| Admin app | Partial (2026-12-15) | Frontend in `admin/`, backend in `Dharma.Admin.Api`. Done: sign-in and policies (§11, §12), roles and audit trail (§15), categories, products and images (§16, §17), shops (§18–§20). Inventory: stock details and history (§22), opening stock and receipts (§23, awaiting review). Not started: customers, orders, the other inventory changes and the inventory list, payments, delivery, pandits, bookings, dashboard figures. |
+| Admin app | Partial (2026-12-15) | Frontend in `admin/`, backend in `Dharma.Admin.Api`. Done: sign-in and policies (§11, §12), roles and audit trail (§15), categories, products and images (§16, §17), shops (§18–§20). Inventory: stock details and history (§22), opening stock and receipts (§23, awaiting review). Orders: list, counts, details and every order action up to delivery, for administrators and shop owners (§27). Not started: customers, the other inventory changes and the inventory list, payments, delivery, pandits, bookings, dashboard figures. |
 | Partner app | **Missing** | |
 
 ### 3.2 Uncommitted work in progress (working tree, not on any branch)
@@ -277,9 +281,14 @@ MySQL 8.4 via Pomelo. One `DharmaDbContext` (`backend/src/Dharma.Infrastructure/
 | `20261214094716_AddProductApprovalStatus` | `products.ApprovalStatus` (§16) |
 | `20261214144613_AddShopOperatingModel` (corrected by R4 after `7b3c6a3`, §20.4) | `pooja_shops`: `OperatedBy` and the shop profile columns, an optional owner, a check constraint and an index (doc 27 §7.1) |
 
-The local development database has **all 14 migrations** (checked on 2026-12-16 with read-only
+The local development database has **these 14 migrations** (checked on 2026-12-16 with read-only
 queries). The last one, `AddShopOperatingModel`, was applied on 2026-12-16 after a backup (§20.4).
 Starting `Dharma.Api` in Development applies every pending migration to the database it is configured for.
+
+**Pending there, according to these records: five later migrations** (not checked again in the database since 2026-12-16):
+`20261216070847_AddInventoryItemsAndMovements`, `20261216144726_AddInventoryStockCounts` (§21), `20261218195916_AddOrderActions`,
+`20261219050736_AddInventoryReservations` and `20261221114921_AddDeliverOrderAction` (§27). Starting `Dharma.Api` in Development from this branch
+would apply all of them. **Do not start it** until a migration and deployment plan is approved.
 
 ### 5.2 Key constraints
 
@@ -411,7 +420,7 @@ From `17-approved-v1-decisions.md` unless noted:
    - BOOKING-04 slot reservation: unique slot constraint and row version, 10-minute hold, Redis lock,
      idempotency, state machine
    - Payment (Stripe PaymentIntent, webhooks, reconciliation)
-   - Order payment and status transitions
+   - Order payment (the staff status transitions up to Delivered are implemented, §27)
    - Inventory reservation
    - Production SMS OTP provider
 8. **Admin portal:** follow the phased admin scope in §14: E-commerce Admin (roadmap in
@@ -798,6 +807,22 @@ Detailed gap analysis and the E-commerce roadmap are in
 - **3:** payments, webhooks and refunds.
 - **4:** outbox dispatcher, notifications and coupons.
 - **5:** dashboard KPIs, reports, audit viewer, end-to-end tests.
+
+**Marking orders as delivered (part of phase 2), state on 2026-12-21:**
+
+| Work item | State |
+|---|---|
+| Delivered: backend transition and endpoints | Done, accepted |
+| Migration `AddDeliverOrderAction`, validated on the isolated test server | Done, accepted |
+| "Mark as Delivered" in the Admin Portal | Done |
+| Permissions of administrators and shop owners | Done, validated |
+| End-to-end validation with the real APIs | Done: PASS |
+| Production deployment of the migration and the backend | Pending |
+| Production deployment of the Admin Portal, after the backend | Pending |
+| Failed deliveries | Pending: needs its own design and approval |
+| Returned orders | Pending: needs its own design and approval |
+| Cash on delivery: collection and reconciliation | Pending |
+| Online payment gateway | Pending |
 
 **Decisions:** D1–D15 in the gap analysis §9. D15 (admin audit table and role-management API) blocks
 Phase 0.
@@ -1527,7 +1552,44 @@ staff audit. No action changes stock. Design, deviations and test results: [28 �
     No migration, uncommitted.
   - Tests for B5: 7 new MySQL cases over HTTP, 9 unit, 1 architecture, 11 portal, 76 browser checks. Suites: Unit 834, Architecture 36, Admin API 585 passed and 1 skipped,
     Integration 150, portal 512 passed. Evidence: `test-results/stage-b5/20261219_164841/`. Details: design §21.
+- **Delivered, 2026-12-21:** administrators and the current owner of the shop mark a dispatched order as delivered, for good. No stock and no payment
+  effect. Rules, decisions and release order: doc 28 §20.8. Uncommitted, not deployed.
+  - **Backend, accepted:** action `deliver` on both order routes, migration `20261221114921_AddDeliverOrderAction` (one check constraint; isolated test server
+    only, **not** applied to development). Unit 888, Architecture 46, Admin API 873 passed and 1 skipped, Integration 214 passed. Evidence:
+    `test-results/delivered-order-lifecycle-backend/20261221_174259/`.
+  - **Portal, implemented:** "Mark as Delivered" with a confirmation that it is final. After a lost answer the order is read again, and a retry repeats the same request.
+    Details, history, list and counts come from the server. Portal 633 passed. Evidence: `test-results/delivered-order-lifecycle-frontend/20261221_180123/`.
+  - **End-to-end validation with the real APIs, MySQL and Redis: PASS** (140 checks, both roles; isolated test stack). Evidence:
+    `test-results/delivered-order-lifecycle-e2e/20261221_182242/`.
+  - **Not included:** failed deliveries, returns, cash on delivery, online payment, proof of delivery.
 - Stage C (cart and checkout), design `28-stage-c-checkout-design.md`: C1A to C4 accepted. C5 (mobile checkout, with giving up an open order), C6 (final validation)
   and C7 (an empty cart belongs to no shop; a changed price must be accepted) are implemented and await review. Uncommitted, not applied to any Development or
   production database. **Not ready for production:** the blockers are in 28-C §9.5 (largest order quantity: BLOCKED until the product owner confirms it;
   privileges of existing runtime accounts, to be corrected by an operator with the steps of 28-C §9.4).
+
+---
+
+## 28. Master roadmap: mobile UI, security, payments, production (2026-12-21)
+
+One workstream at a time. Each ends with a review by the product owner. Pandit Management and Spiritual Services stay deferred.
+
+| Workstream | Feature status | Approval |
+|---|---|---|
+| 1. Mobile UI modernisation | Implemented, validated on an Android emulator, uncommitted | **Awaiting review (Gate 1)** |
+| 2. SMS provider and sign-in security | Not started | Starts only after Gate 1 |
+| 3. Payments: cash on delivery and online | Not started | – |
+| 4. Production readiness | Not started | – |
+
+**Release readiness: not ready.** A finished feature here is not a released one: nothing is deployed, five migrations are pending on development (§5.1),
+and workstreams 2 to 4 are open.
+
+### 28.1 Workstream 1
+
+- **Scope:** Home, Categories, product list and details, cart, checkout, confirmation, orders, profile, addresses, login, OTP and onboarding. The first part is in
+  commit `6c88062`; the cart, checkout, account and small-screen part is uncommitted. No change to prices, cart, checkout, order or session logic, and no new package.
+- **Tests:** Jest 490 of 490 (42 suites), ESLint clean, Android release build successful. `npx tsc --noEmit` still reports the older TS5101 (`baseUrl`); the app code has no other type error.
+- **Integration:** the whole journey on a Pixel 7 emulator (Android 16) against a stand-in server with synthetic data, also at 360 × 640 with 130 % text.
+  **Not tested:** the real API with this version, a physical phone, iOS, TalkBack.
+- **Evidence:** `test-results/mobile-ui-modernisation/20261221_203228/README.md`.
+- **Open business decisions:** wording of a zero delivery fee, what the checkout says about payment, price shown once or twice in Product Details, own product photos of the shops.
+- **Next task:** review by the product owner. Then workstream 2, beginning with its audit.

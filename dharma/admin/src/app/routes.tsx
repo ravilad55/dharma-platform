@@ -9,6 +9,10 @@ import { MyShopProductsPage } from "@/features/catalog/MyShopProductsPage";
 import { ProductsPage } from "@/features/catalog/ProductsPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { NotFoundPage } from "@/features/errors/NotFoundPage";
+import { MyShopOrderDetailPage } from "@/features/orders/MyShopOrderDetailPage";
+import { MyShopOrdersPage } from "@/features/orders/MyShopOrdersPage";
+import { OrderDetailPage } from "@/features/orders/OrderDetailPage";
+import { OrdersPage } from "@/features/orders/OrdersPage";
 import { PlannedModulePage } from "@/features/planned/PlannedModulePage";
 import { ShopsPage } from "@/features/shops/ShopsPage";
 import { AdminLayout } from "@/layout/AdminLayout";
@@ -69,7 +73,15 @@ export const routes: RouteObject[] = [
             path: "orders",
             element: (
               <RequireRole allowed={admin}>
-                <PlannedModulePage moduleKey="orders" />
+                <OrdersPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "orders/:orderId",
+            element: (
+              <RequireRole allowed={admin}>
+                <OrderDetailPage />
               </RequireRole>
             ),
           },
@@ -101,7 +113,15 @@ export const routes: RouteObject[] = [
             path: "my-shop/orders",
             element: (
               <RequireRole allowed={shopOwner}>
-                <PlannedModulePage moduleKey="myShopOrders" />
+                <MyShopOrdersPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "my-shop/orders/:shopId/:orderId",
+            element: (
+              <RequireRole allowed={shopOwner}>
+                <MyShopOrderDetailPage />
               </RequireRole>
             ),
           },

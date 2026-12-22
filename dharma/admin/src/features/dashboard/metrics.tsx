@@ -15,8 +15,8 @@ export interface DashboardMetric {
   icon: ReactNode;
   roles: readonly PortalRole[];
   /**
-   * Why the figure cannot be shown. Every metric is unavailable today: the API has no admin summary
-   * endpoint, and the customer endpoints are scoped to the signed-in customer. Customer endpoints
+   * Why the figure cannot be shown. Every metric is unavailable today: the API has no summary for the
+   * dashboard (the counts of orders belong to the orders page), and the customer endpoints are scoped to the signed-in customer. Customer endpoints
    * must not be used to approximate platform totals.
    */
   unavailableReason: string;
@@ -53,7 +53,7 @@ export const dashboardMetrics: DashboardMetric[] = [
     label: "Total orders",
     icon: <ReceiptLongOutlinedIcon />,
     roles: everyone,
-    unavailableReason: "Order APIs return only the signed-in customer's orders.",
+    unavailableReason: "Orders are counted on the orders page, not on the dashboard yet.",
   },
   {
     key: "bookings",

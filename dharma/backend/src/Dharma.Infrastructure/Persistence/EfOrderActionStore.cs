@@ -119,18 +119,72 @@ internal sealed class EfOrderActionStore(DharmaDbContext dbContext, TransactionL
 /// <summary>Reads orders for staff. No tracking, no locks, no writes.</summary>
 internal sealed class EfStaffOrderReadStore(DharmaDbContext dbContext) : IStaffOrderReadStore
 {
-    public async Task<StaffOrderDto?> GetAsync(Guid orderId, CancellationToken cancellationToken)
+    public async Task<StaffOrderDto?> GetAsync(Guid orderId, Guid? shopId, CancellationToken cancellationToken)
     {
-        var order = await dbContext.Orders.AsNoTracking().SingleOrDefaultAsync(row => row.Id == orderId, cancellationToken);
+        var order = await InShop(shopId).SingleOrDefaultAsync(row => row.Id == orderId, cancellationToken);
         if (order is null) return null;
+        var shopName = await dbContext.PoojaShops.AsNoTracking().Where(shop => shop.Id == order.ShopId).Select(shop => shop.Name).SingleAsync(cancellationToken);
         var items = await dbContext.OrderItems.AsNoTracking().Where(item => item.OrderId == orderId).OrderBy(item => item.ProductNameSnapshot).ThenBy(item => item.Id)
             .Select(item => new StaffOrderItemDto(item.ProductId, item.ProductNameSnapshot, item.SkuSnapshot, item.Quantity, item.UnitPrice, item.LineTotal))
             .ToListAsync(cancellationToken);
         var history = await dbContext.OrderStatusHistory.AsNoTracking().Where(row => row.OrderId == orderId).OrderBy(row => row.CreatedAtUtc).ThenBy(row => row.Id)
             .Select(row => new StaffOrderHistoryDto(row.FromStatus, row.ToStatus, row.Actor, row.Reason, row.CreatedAtUtc))
             .ToListAsync(cancellationToken);
+        var delivery = await dbContext.OrderAddresses.AsNoTracking().Where(address => address.OrderId == orderId)
+            .Select(address => new StaffOrderDeliveryDto(address.ContactName, address.ContactPhone, address.AddressLine1, address.AddressLine2, address.City,
+                address.State, address.PostalCode, address.Country))
+            .SingleOrDefaultAsync(cancellationToken);
         return new StaffOrderDto(order.Id, order.OrderNumber, order.ShopId, order.Status, OrderVersion.Of(order.Version), order.Subtotal, order.TotalAmount,
-            order.Currency, order.CreatedAtUtc, order.UpdatedAtUtc, items, history);
+            order.Currency, order.CreatedAtUtc, order.UpdatedAtUtc, items, history, shopName, order.TaxAmount, order.DiscountAmount, order.DeliveryFee,
+            order.ReservationExpiresAtUtc, delivery);
+    }
+
+    /// <remarks>Three queries whatever the page size: the count, the page, and one grouped count of the page's order lines.</remarks>
+    public async Task<(IReadOnlyList<StaffOrderListItemDto> Items, int TotalCount)> ListAsync(StaffOrderListQuery query, Guid? shopId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var orders = Matching(query.Filter, shopId);
+        if (query.Filter.Statuses.Count > 0)
+        {
+            var statuses = query.Filter.Statuses.ToArray();
+            orders = orders.Where(order => statuses.Contains(order.Status));
+        }
+        var totalCount = await orders.CountAsync(cancellationToken);
+        if (totalCount <= query.Skip) return ([], totalCount);
+
+        var rows = await (from order in orders
+                          join shop in dbContext.PoojaShops.AsNoTracking() on order.ShopId equals shop.Id
+                          orderby order.CreatedAtUtc descending, order.Id descending
+                          select new { order.Id, order.OrderNumber, order.ShopId, ShopName = shop.Name, order.Status, order.TotalAmount, order.Currency, order.CreatedAtUtc, order.ReservationExpiresAtUtc })
+            .Skip(query.Skip).Take(query.PageSize).ToListAsync(cancellationToken);
+        var ids = rows.Select(row => row.Id).ToArray();
+        var lines = await dbContext.OrderItems.AsNoTracking().Where(item => ids.Contains(item.OrderId)).GroupBy(item => item.OrderId)
+            .Select(group => new { OrderId = group.Key, Count = group.Count() }).ToDictionaryAsync(group => group.OrderId, group => group.Count, cancellationToken);
+        return (rows.Select(row => new StaffOrderListItemDto(row.Id, row.OrderNumber, row.ShopId, row.ShopName, row.Status, row.TotalAmount, row.Currency,
+            lines.GetValueOrDefault(row.Id), row.CreatedAtUtc, row.ReservationExpiresAtUtc)).ToArray(), totalCount);
+    }
+
+    public async Task<IReadOnlyDictionary<OrderStatus, int>> CountByStatusAsync(StaffOrderFilter filter, Guid? shopId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        return await Matching(filter, shopId).GroupBy(order => order.Status).Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(group => group.Status, group => group.Count, cancellationToken);
+    }
+
+    private IQueryable<OrderRecord> InShop(Guid? shopId)
+    {
+        var orders = dbContext.Orders.AsNoTracking();
+        return shopId is { } id ? orders.Where(order => order.ShopId == id) : orders;
+    }
+
+    /// <summary>Everything of the filter except its statuses and its shop: the shop that may be read is decided by the caller.</summary>
+    private IQueryable<OrderRecord> Matching(StaffOrderFilter filter, Guid? shopId)
+    {
+        var orders = InShop(shopId);
+        if (filter.Search is { } search) orders = orders.Where(order => order.OrderNumber.Contains(search));
+        if (filter.From is { } from) orders = orders.Where(order => order.CreatedAtUtc >= from);
+        if (filter.To is { } to) orders = orders.Where(order => order.CreatedAtUtc < to);
+        return orders;
     }
 
     public async Task<(bool Exists, Guid? OwnerUserId)> GetShopOwnerAsync(Guid shopId, CancellationToken cancellationToken)

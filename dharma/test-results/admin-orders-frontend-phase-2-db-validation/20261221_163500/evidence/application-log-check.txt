@@ -1,0 +1,17 @@
+Application log check (raw logs are not kept; they held sign-in codes of the test-only OTP provider)
+== admin API: 23810 lines; 24 lines of [DevelopmentOtpProvider] (staff/customer sign-in phone and code) counted apart
+recipient names: 0
+recipient addresses: 0
+any phone number used: 0
+tokens: 0
+passwords: 0
+cancellation notes: 0
+warnings and errors: 1
+== customer API: 10552 lines; 11 lines of [DevelopmentOtpProvider] (staff/customer sign-in phone and code) counted apart
+recipient names: 0
+recipient addresses: 0
+any phone number used: 0
+tokens: 0
+passwords: 0
+cancellation notes: 0
+warnings and errors: 0

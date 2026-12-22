@@ -1,0 +1,398 @@
+[
+ {
+  "area": "administrator",
+  "name": "list loads with the real number of orders",
+  "result": "PASS",
+  "detail": "1–20 of 30"
+ },
+ {
+  "area": "administrator",
+  "name": "newest first (against the times of creation)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "status of every row is the real one",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "first visit sends one list and one summary request",
+  "result": "PASS",
+  "detail": "2"
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of admin-list",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "page 2 shows the remaining orders",
+  "result": "PASS",
+  "detail": "21–30 of 30"
+ },
+ {
+  "area": "administrator",
+  "name": "page 2 was asked from the server",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "page size 10 starts at page 1 again",
+  "result": "PASS",
+  "detail": "1–10 of 30"
+ },
+ {
+  "area": "administrator",
+  "name": "all pages together hold every order once",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "search by a whole order number",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "search by a part, in capitals",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "search without a match",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "a phone number as search text is refused and not sent",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "clearing restores all orders",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "filter by status Pending",
+  "result": "PASS",
+  "detail": "17 of 17"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by status Confirmed",
+  "result": "PASS",
+  "detail": "4 of 4"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by status Processing",
+  "result": "PASS",
+  "detail": "2 of 2"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by status Ready",
+  "result": "PASS",
+  "detail": "2 of 2"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by status Dispatched",
+  "result": "PASS",
+  "detail": "3 of 3"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by status Delivered",
+  "result": "PASS",
+  "detail": "0 of 0"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by status Cancelled",
+  "result": "PASS",
+  "detail": "2 of 2"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by date: today only",
+  "result": "PASS",
+  "detail": "30; sent ?from=2026-12-21T00:00:00+05:30&to=2026-12-22T00:00:00+05:30&page=1&pageSize=20"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by date: from tomorrow",
+  "result": "PASS",
+  "detail": "0; sent ?from=2026-12-22T00:00:00+05:30"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by date: until yesterday",
+  "result": "PASS",
+  "detail": "0; sent ?to=2026-12-21T00:00:00+05:30"
+ },
+ {
+  "area": "administrator",
+  "name": "filter by date: yesterday to tomorrow",
+  "result": "PASS",
+  "detail": "30; sent ?from=2026-12-20T00:00:00+05:30&to=2026-12-23T00:00:00+05:30&page=1&pageSize=20"
+ },
+ {
+  "area": "administrator",
+  "name": "a period that ends before it starts is refused and not sent",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "filter by shop",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "counts follow the shop filter",
+  "result": "PASS",
+  "detail": "{\"Total orders\":\"4\",\"Pending\":\"3\",\"Confirmed\":\"1\",\"Processing\":\"0\",\"Ready\":\"0\",\"Dispatched\":\"0\",\"Delivered\":\"0\",\"Cancelled\":\"0\"}"
+ },
+ {
+  "area": "administrator",
+  "name": "all filters together",
+  "result": "PASS",
+  "detail": "1–3 of 3"
+ },
+ {
+  "area": "administrator",
+  "name": "address of the order holds no filters or customer data",
+  "result": "PASS",
+  "detail": "/orders/{id}"
+ },
+ {
+  "area": "administrator",
+  "name": "returning from an order keeps the filters",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "eight cards with the real counts",
+  "result": "PASS",
+  "detail": "{\"Total orders\":\"30\",\"Pending\":\"17\",\"Confirmed\":\"4\",\"Processing\":\"2\",\"Ready\":\"2\",\"Dispatched\":\"3\",\"Delivered\":\"0\",\"Cancelled\":\"2\"}"
+ },
+ {
+  "area": "administrator",
+  "name": "cards equal the server's summary",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "card Pending filters the list",
+  "result": "PASS",
+  "detail": "17"
+ },
+ {
+  "area": "administrator",
+  "name": "card Confirmed filters the list",
+  "result": "PASS",
+  "detail": "4"
+ },
+ {
+  "area": "administrator",
+  "name": "card Processing filters the list",
+  "result": "PASS",
+  "detail": "2"
+ },
+ {
+  "area": "administrator",
+  "name": "card Ready filters the list",
+  "result": "PASS",
+  "detail": "2"
+ },
+ {
+  "area": "administrator",
+  "name": "card Dispatched filters the list",
+  "result": "PASS",
+  "detail": "3"
+ },
+ {
+  "area": "administrator",
+  "name": "card Delivered filters the list",
+  "result": "PASS",
+  "detail": "0"
+ },
+ {
+  "area": "administrator",
+  "name": "card Cancelled filters the list",
+  "result": "PASS",
+  "detail": "2"
+ },
+ {
+  "area": "administrator",
+  "name": "card Total orders shows all again",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "details of a Pending order (3 products)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "actions offered in status Pending",
+  "result": "PASS",
+  "detail": "Confirm order, Cancel order"
+ },
+ {
+  "area": "accessibility",
+  "name": "automated check of admin-details",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "details of a Pending order (2 products, no second address line)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "actions offered in status Pending",
+  "result": "PASS",
+  "detail": "Confirm order, Cancel order"
+ },
+ {
+  "area": "administrator",
+  "name": "details of a Confirmed order (1 products)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "actions offered in status Confirmed",
+  "result": "PASS",
+  "detail": "Start processing, Cancel order"
+ },
+ {
+  "area": "administrator",
+  "name": "details of a Processing order (1 products, no second address line)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "actions offered in status Processing",
+  "result": "PASS",
+  "detail": "Mark ready, Cancel order"
+ },
+ {
+  "area": "administrator",
+  "name": "details of a Ready order (3 products, no second address line)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "actions offered in status Ready",
+  "result": "PASS",
+  "detail": "Dispatch order, Cancel order"
+ },
+ {
+  "area": "administrator",
+  "name": "details of a Dispatched order (2 products, no second address line)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "actions offered in status Dispatched",
+  "result": "PASS",
+  "detail": "none"
+ },
+ {
+  "area": "administrator",
+  "name": "details of a Cancelled order (2 products)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "actions offered in status Cancelled",
+  "result": "PASS",
+  "detail": "none"
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: opening an order again reads it from the server, not from a cache",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: every details answer says no-store",
+  "result": "PASS",
+  "detail": "no-store"
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: no customer data in 46 list and summary answers",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: fields of a list row",
+  "result": "PASS",
+  "detail": "id, orderNumber, shopId, shopName, status, total, currency, itemCount, createdAtUtc, confirmBeforeUtc"
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: browser storage holds neither customer data nor tokens",
+  "result": "PASS",
+  "detail": "75 characters"
+ },
+ {
+  "area": "privacy",
+  "name": "administrator: nothing in the browser console",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "area": "administrator",
+  "name": "no unexpected error answers",
+  "result": "PASS",
+  "detail": "200"
+ },
+ {
+  "area": "administrator",
+  "name": "days follow the browser's time zone (Auckland: all orders on 22 December)",
+  "result": "PASS",
+  "detail": "until 21st: 0, from 22nd: 30"
+ },
+ {
+  "area": "administrator",
+  "name": "a period in the middle of the orders splits them exactly (API)",
+  "result": "PASS",
+  "detail": "11 + 19"
+ },
+ {
+  "area": "privacy",
+  "name": "an invalid search is refused without repeating it",
+  "result": "PASS",
+  "detail": "orders_query_invalid"
+ }
+]

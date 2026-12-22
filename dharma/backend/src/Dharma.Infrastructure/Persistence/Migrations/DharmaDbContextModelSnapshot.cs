@@ -82,6 +82,43 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.ToTable("admin_audit_events", (string)null);
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.AdminPasswordCredentialRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("NormalizedUsername")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<DateTimeOffset>("PasswordChangedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("NormalizedUsername")
+                        .IsUnique();
+
+                    b.ToTable("admin_password_credentials", (string)null);
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.AuthAuditEventRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -915,7 +952,7 @@ namespace Dharma.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_order_action_requests_history", "(`StatusHistoryId` IS NULL) = (`FromStatus` = `ToStatus`)");
 
-                            t.HasCheckConstraint("CK_order_action_requests_operation", "CAST(`Operation` AS BINARY) IN ('confirm', 'start_processing', 'ready', 'dispatch', 'cancel', 'expire') AND (CAST(`Operation` AS BINARY) <> 'expire' OR CAST(`ActorType` AS BINARY) = 'System')");
+                            t.HasCheckConstraint("CK_order_action_requests_operation", "CAST(`Operation` AS BINARY) IN ('confirm', 'start_processing', 'ready', 'dispatch', 'deliver', 'cancel', 'expire') AND (CAST(`Operation` AS BINARY) <> 'expire' OR CAST(`ActorType` AS BINARY) = 'System')");
 
                             t.HasCheckConstraint("CK_order_action_requests_version", "`ResultVersion` >= 1");
                         });
@@ -1498,6 +1535,15 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.HasIndex("CategoryId", "IsActive", "IsAvailable");
 
                     b.ToTable("products", (string)null);
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.AdminPasswordCredentialRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.BookingSlotRecord", b =>

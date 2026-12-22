@@ -18,6 +18,7 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     public DbSet<IdentityRefreshTokenRecord> IdentityRefreshTokens => Set<IdentityRefreshTokenRecord>();
     public DbSet<IdentityRoleRecord> IdentityRoles => Set<IdentityRoleRecord>();
     public DbSet<IdentityUserRoleRecord> IdentityUserRoles => Set<IdentityUserRoleRecord>();
+    public DbSet<AdminPasswordCredentialRecord> AdminPasswordCredentials => Set<AdminPasswordCredentialRecord>();
     public DbSet<AuthAuditEventRecord> AuthAuditEvents => Set<AuthAuditEventRecord>();
     public DbSet<AdminAuditEventRecord> AdminAuditEvents => Set<AdminAuditEventRecord>();
     public DbSet<PoojaShopRecord> PoojaShops => Set<PoojaShopRecord>();
@@ -160,7 +161,7 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.ToTable("order_action_requests", table =>
             {
                 table.HasCheckConstraint(OrderPersistenceRules.ActionOperationConstraint,
-                    "CAST(`Operation` AS BINARY) IN ('confirm', 'start_processing', 'ready', 'dispatch', 'cancel', 'expire') " +
+                    "CAST(`Operation` AS BINARY) IN ('confirm', 'start_processing', 'ready', 'dispatch', 'deliver', 'cancel', 'expire') " +
                     "AND (CAST(`Operation` AS BINARY) <> 'expire' OR CAST(`ActorType` AS BINARY) = 'System')");
                 table.HasCheckConstraint(OrderPersistenceRules.ActionActorConstraint,
                     "CAST(`ActorType` AS BINARY) IN ('Admin', 'Partner', 'Customer', 'System') AND (`ActorUserId` IS NULL) = (CAST(`ActorType` AS BINARY) = 'System')");
@@ -334,6 +335,19 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.HasKey(x => new { x.UserId, x.RoleId });
             entity.HasOne<IdentityUserRecord>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<IdentityRoleRecord>().WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Admin username and password (one per account). Only the hash is stored; NormalizedUsername
+        // (lower case) is unique, so usernames are unique without regard to case.
+        modelBuilder.Entity<AdminPasswordCredentialRecord>(entity =>
+        {
+            entity.ToTable("admin_password_credentials");
+            entity.HasKey(x => x.UserId);
+            entity.Property(x => x.Username).HasMaxLength(64).IsRequired();
+            entity.Property(x => x.NormalizedUsername).HasMaxLength(64).IsRequired();
+            entity.Property(x => x.PasswordHash).HasMaxLength(256).IsRequired();
+            entity.HasIndex(x => x.NormalizedUsername).IsUnique();
+            entity.HasOne<IdentityUserRecord>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<AuthAuditEventRecord>(entity =>

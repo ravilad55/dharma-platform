@@ -1,14 +1,14 @@
 import React, { useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 
 import { type CustomerAddress, getAddresses } from "../../../src/api/addresses";
-import { borderRadius, colors, DharmaButton, EmptyState, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../src/design-system";
+import { borderRadius, colors, ConfirmDialog, DharmaButton, EmptyState, ErrorState, LineIcon, Notice, Skeleton, spacing } from "../../../src/design-system";
+import { AddressText, AddressTitle } from "../../../src/features/addresses/AddressText";
 import { useDeleteAddress } from "../../../src/features/addresses/useAddressChanges";
 import { ScreenHeader } from "../../../src/features/marketplace/ScreenHeader";
-import { buildAddressLines } from "../../../src/features/orders/addressFormat";
 import { useCheckout } from "../../../src/features/orders/checkoutStore";
 import { PendingOrderNotice } from "../../../src/features/orders/PendingOrderNotice";
 
@@ -21,6 +21,7 @@ export default function AddressesScreen() {
   const { locked } = useCheckout();
   const { deletingId, failed, remove } = useDeleteAddress();
   const [askingId, setAskingId] = useState<string | null>(null);
+  const asked = addresses.data?.find((address) => address.id === askingId);
 
   const renderContent = () => {
     if (!addresses.data && addresses.isError) {
@@ -47,22 +48,30 @@ export default function AddressesScreen() {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={addresses.isRefetching} onRefresh={() => void addresses.refetch()} colors={[colors.primary]} tintColor={colors.primary} />}
-          ListHeaderComponent={addresses.isError ? <Text style={styles.warning} testID="addresses-outdated" accessibilityRole="alert">Your addresses could not be updated. Pull down to try again.</Text> : null}
+          ListHeaderComponent={addresses.isError ? <Notice tone="warning" testID="addresses-outdated" message="Your addresses could not be updated. Pull down to try again." /> : null}
           renderItem={({ item }) => (
             <AddressCard
               address={item}
               disabled={locked || deletingId !== null}
               deleting={deletingId === item.id}
-              asking={askingId === item.id}
               errorMessage={failed?.addressId === item.id ? failed.message : null}
               onAsk={() => setAskingId(item.id)}
-              onKeep={() => setAskingId(null)}
-              onDelete={() => {
-                setAskingId(null);
-                remove(item.id);
-              }}
             />
           )}
+        />
+        <ConfirmDialog
+          visible={asked !== undefined && !locked && deletingId === null}
+          title={`Delete “${asked?.label ?? ""}”?`}
+          message="Orders that you have placed keep their address."
+          confirmLabel="Yes, Delete"
+          cancelLabel="Keep Address"
+          confirmTestID={`address-delete-confirm-${asked?.id}`}
+          cancelTestID={`address-delete-keep-${asked?.id}`}
+          onConfirm={() => {
+            setAskingId(null);
+            if (asked) remove(asked.id);
+          }}
+          onCancel={() => setAskingId(null)}
         />
         {locked ? null : (
           <View style={styles.bottomBar}>
@@ -86,40 +95,24 @@ type AddressCardProps = {
   address: CustomerAddress;
   disabled: boolean;
   deleting: boolean;
-  asking: boolean;
   errorMessage: string | null;
   onAsk: () => void;
-  onKeep: () => void;
-  onDelete: () => void;
 };
 
-function AddressCard({ address, disabled, deleting, asking, errorMessage, onAsk, onKeep, onDelete }: AddressCardProps) {
-  const [name, ...lines] = buildAddressLines(address);
+function AddressCard({ address, disabled, deleting, errorMessage, onAsk }: AddressCardProps) {
   return (
     <View style={styles.card} testID={`address-card-${address.id}`}>
-      <View style={styles.titleRow}>
-        <Text style={styles.label} accessibilityRole="header">{address.label}</Text>
-        {address.isDefault ? <Text style={styles.badge}>Default</Text> : null}
+      <AddressTitle label={address.label} isDefault={address.isDefault} />
+      <AddressText address={address} />
+      {errorMessage ? <Notice tone="error" message={errorMessage} /> : null}
+      <View style={styles.actions}>
+        <View style={styles.fill}>
+          <DharmaButton title="Edit" accessibilityLabel={`Edit ${address.label}`} variant="outline" size="medium" disabled={disabled} onPress={() => router.push(`/(protected)/addresses/${address.id}`)} />
+        </View>
+        <View style={styles.fill}>
+          <DharmaButton title="Delete" accessibilityLabel={`Delete ${address.label}`} variant="outline" size="medium" loading={deleting} disabled={disabled && !deleting} onPress={onAsk} />
+        </View>
       </View>
-      <Text style={styles.name}>{name}</Text>
-      {lines.map((line, index) => <Text key={index} style={styles.line}>{line}</Text>)}
-      {errorMessage ? <Text style={styles.error} accessibilityRole="alert">{errorMessage}</Text> : null}
-      {asking && !disabled ? (
-        <View style={styles.question}>
-          <Text style={styles.questionText}>Delete this address? Orders that you have placed keep their address.</Text>
-          <DharmaButton title="Yes, Delete" testID={`address-delete-confirm-${address.id}`} size="medium" onPress={onDelete} />
-          <DharmaButton title="Keep Address" testID={`address-delete-keep-${address.id}`} variant="outline" size="medium" onPress={onKeep} />
-        </View>
-      ) : (
-        <View style={styles.actions}>
-          <View style={styles.fill}>
-            <DharmaButton title="Edit" accessibilityLabel={`Edit ${address.label}`} variant="outline" size="medium" disabled={disabled} onPress={() => router.push(`/(protected)/addresses/${address.id}`)} />
-          </View>
-          <View style={styles.fill}>
-            <DharmaButton title="Delete" accessibilityLabel={`Delete ${address.label}`} variant="outline" size="medium" loading={deleting} disabled={disabled && !deleting} onPress={onAsk} />
-          </View>
-        </View>
-      )}
     </View>
   );
 }
@@ -144,17 +137,8 @@ const styles = StyleSheet.create({
   centred: { flex: 1, justifyContent: "center" },
   notice: { paddingHorizontal: spacing.md },
   list: { gap: 12, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.md },
-  card: { padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
-  titleRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xs },
-  label: { ...typography.heading, flexShrink: 1, color: colors.text },
-  badge: { ...typography.caption, flexShrink: 0, color: colors.saffronText, backgroundColor: colors.saffronLight, borderRadius: borderRadius.full, overflow: "hidden", paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  name: { ...typography.bodyStrong, color: colors.text },
-  line: { ...typography.body, color: colors.textMuted },
-  actions: { flexDirection: "row", gap: 12, marginTop: 12 },
-  question: { gap: spacing.sm, marginTop: 12 },
-  questionText: { ...typography.bodyStrong, color: colors.text },
-  error: { ...typography.label, marginTop: 12, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.errorLight, color: colors.errorText },
-  warning: { ...typography.body, padding: 12, borderRadius: borderRadius.md, overflow: "hidden", backgroundColor: colors.saffronLight, color: colors.saffronText },
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  actions: { flexDirection: "row", gap: 12, marginTop: spacing.xs },
   bottomBar: { paddingHorizontal: spacing.md, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.white },
   skeleton: { gap: 10 },
 });

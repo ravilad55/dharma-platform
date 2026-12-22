@@ -487,6 +487,115 @@ public sealed class OrderStockActionMySqlTests(OrderActionFixture fixture, ITest
         await AssertReconciledAsync();
     }
 
+    // ---------------------------------------------------------------- delivery: the order moves on, the stock does not (doc 28 §20.8)
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Delivering_ChangesTheOrderOnce_AndNeitherReadsNorChangesStock(bool byAdministrator)
+    {
+        await using var host = new Host(fixture.Database);
+        var order = await NewDispatchedOrderAsync(host);
+        var access = byAdministrator ? AsAdmin : AsOwner;
+        Assert.Equal("version_mismatch 412", await host.TryAsync(s => s.DeliverAsync(access, order.Id, "o1", "k-1")));
+        Assert.Equal("precondition_required 428", await host.TryAsync(s => s.DeliverAsync(access, order.Id, null, "k-1")));
+        Assert.Equal("idempotency_key_invalid 400", await host.TryAsync(s => s.DeliverAsync(access, order.Id, "o2", null)));
+
+        var (stock, before) = (await StockAsync(order), await OrderAsync(order));
+        host.Statements.Clear();
+        var first = await host.RunAsync(s => s.DeliverAsync(access, order.Id, "o2", "k-1"));
+        Assert.Equal(("deliver", OrderStatus.OutForDelivery, OrderStatus.Delivered, true, "o3"), (first.Action, first.FromStatus, first.Status, first.Changed, first.Version));
+        Assert.Equal(["pooja_shops", "orders"], host.Statements.Where(IsLocking).Select(sql => sql.Split("FROM `")[1].Split('`')[0]));
+        Assert.DoesNotContain(host.Statements, sql => sql.Contains("inventory_", StringComparison.Ordinal));
+
+        // The same request again, and another one by somebody who has not seen the change: no second delivery.
+        Assert.Equal(first, await host.RunAsync(s => s.DeliverAsync(access, order.Id, "o2", "k-1")));
+        var again = await host.RunAsync(s => s.DeliverAsync(access, order.Id, "o2", "k-2"));
+        Assert.Equal((OrderStatus.Delivered, OrderStatus.Delivered, false, "o3"), (again.FromStatus, again.Status, again.Changed, again.Version));
+
+        // Delivered is final, for staff and for the customer.
+        Assert.Equal("order_state_conflict 409", await host.TryAsync(s => s.CancelAsync(access, order.Id, OutOfStock, "o3", "k-3")));
+        Assert.Equal("order_state_conflict 409", await host.TryAsync(s => s.CancelByCustomerAsync(AsCustomer, order.Id, "k-3")));
+        Assert.Equal("order_state_conflict 409", await host.TryAsync(s => s.DispatchAsync(access, order.Id, "o3", "k-3")));
+        Assert.Equal("order_state_conflict 409", await host.TryAsync(s => s.MarkReadyAsync(access, order.Id, "o3", "k-3")));
+
+        await AssertOrderAsync(order, OrderStatus.Delivered, 3);
+        Assert.Equal(stock, await StockAsync(order));
+        var after = await OrderAsync(order);
+        Assert.Equal((before.Subtotal, before.TaxAmount, before.DiscountAmount, before.DeliveryFee, before.TotalAmount, before.Currency, before.CreatedAtUtc),
+            (after.Subtotal, after.TaxAmount, after.DiscountAmount, after.DeliveryFee, after.TotalAmount, after.Currency, after.CreatedAtUtc));
+        var (actor, role) = byAdministrator ? ("admin", "Admin") : ("partner", "Partner");
+        Assert.Equal(["-:Pending:customer:", "ReadyForDelivery:OutForDelivery:partner:", $"OutForDelivery:Delivered:{actor}:"], await HistoryAsync(order));
+        Assert.Equal(["dispatch:Partner:2", $"deliver:{role}:3", $"deliver:{role}:3"], await ActionsAsync(order));
+        Assert.Equal(["order.dispatch:Succeeded:", "order.deliver:Denied:version_mismatch", "order.deliver:Succeeded:", "order.cancel:Denied:order_state_conflict",
+            "order.dispatch:Denied:order_state_conflict", "order.ready:Denied:order_state_conflict"], await AuditsAsync(order));
+        var audit = Assert.Single(await AuditRowsAsync(order), row => row.Action == "order.deliver" && row.Outcome == AdminAuditOutcome.Succeeded);
+        Assert.Equal(access.Actor.UserId, audit.ActorUserId);
+        using var changes = JsonDocument.Parse(audit.Changes!);
+        Assert.Equal(("OutForDelivery", "2"), (changes.RootElement.GetProperty("before").GetProperty("status").GetString(), changes.RootElement.GetProperty("before").GetProperty("version").GetString()));
+        Assert.Equal(("Delivered", "3"), (changes.RootElement.GetProperty("after").GetProperty("status").GetString(), changes.RootElement.GetProperty("after").GetProperty("version").GetString()));
+        Assert.False(changes.RootElement.GetProperty("after").TryGetProperty("stockUnits", out _));
+        await AssertReconciledAsync();
+    }
+
+    [Fact]
+    public async Task OnlyADispatchedOrder_IsDelivered_AlsoInAnInactiveShop()
+    {
+        await using var host = new Host(fixture.Database);
+        foreach (var status in new[] { OrderStatus.Pending, OrderStatus.Confirmed, OrderStatus.Processing, OrderStatus.ReadyForDelivery, OrderStatus.Cancelled })
+        {
+            var order = await NewOrderAsync(status: status, held: status != OrderStatus.Cancelled);
+            var stock = await StockAsync(order);
+            var refusal = await Assert.ThrowsAsync<OrderActionException>(() => host.RunAsync(s => s.DeliverAsync(AsOwner, order.Id, "o1", "k-1")));
+            Assert.Equal(("order_state_conflict", 409, $"An order in status {status} cannot be marked delivered."), (refusal.Code, refusal.Status, refusal.Message));
+            await AssertOrderAsync(order, status, 1, hasDeadline: status == OrderStatus.Pending);
+            Assert.Equal(stock, await StockAsync(order));
+            Assert.Empty(await ActionsAsync(order));
+            Assert.Single(await HistoryAsync(order));
+            Assert.Equal(["order.deliver:Denied:order_state_conflict"], await AuditsAsync(order));
+        }
+        var ofInactiveShop = await NewDispatchedOrderAsync(host, fixture.InactiveShop);
+        Assert.True((await host.RunAsync(s => s.DeliverAsync(AsAdmin, ofInactiveShop.Id, "o2", "k-1"))).Changed);
+    }
+
+    [Fact]
+    public async Task SimultaneousDeliveries_AreRecordedOnce()
+    {
+        await using var host = new Host(fixture.Database);
+        var (same, different) = (await NewDispatchedOrderAsync(host), await NewDispatchedOrderAsync(host));
+        var answers = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => host.TryAsync(s => s.DeliverAsync(AsOwner, same.Id, "o2", "k-1")))));
+        Assert.StartsWith("{", Assert.Single(answers.Distinct()), StringComparison.Ordinal);
+        var rivals = await Task.WhenAll(Enumerable.Range(0, 8).Select(i => Task.Run(() => host.RunAsync(s => s.DeliverAsync(i % 2 == 0 ? AsOwner : AsAdmin, different.Id, "o2", $"k-{i}")))));
+        Assert.Single(rivals, answer => answer.Changed);
+        Assert.All(rivals, answer => Assert.Equal((OrderStatus.Delivered, "o3"), (answer.Status, answer.Version)));
+        foreach (var order in new[] { same, different })
+        {
+            await AssertOrderAsync(order, OrderStatus.Delivered, 3);
+            await AssertStockAsync(order, onHand: 10, reserved: false, taken: true);
+            Assert.Single(await HistoryAsync(order), row => row.StartsWith("OutForDelivery:Delivered", StringComparison.Ordinal));
+            Assert.Single(await AuditsAsync(order), row => row == "order.deliver:Succeeded:");
+        }
+        Assert.Equal(2, (await ActionsAsync(same)).Count);
+        await AssertReconciledAsync();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ADeliveryWithAnUnconfirmedCommit_IsRecordedOnce(bool saved)
+    {
+        await using var host = new Host(fixture.Database);
+        var order = await NewDispatchedOrderAsync(host);
+        LoseOneCommit(host, saved);
+        var answer = await host.RunAsync(s => s.DeliverAsync(AsOwner, order.Id, "o2", "k-1"));
+        Assert.Equal((true, "o3"), (answer.Changed, answer.Version));
+        Assert.IsType<CommitOutcomeUnknownException>(Assert.Single(host.Repeated));
+        await AssertOrderAsync(order, OrderStatus.Delivered, 3);
+        Assert.Equal(3, (await HistoryAsync(order)).Count);
+        Assert.Equal(2, (await ActionsAsync(order)).Count);
+        Assert.Equal(["order.dispatch:Succeeded:", "order.deliver:Succeeded:"], await AuditsAsync(order));
+    }
+
     // ---------------------------------------------------------------- uncertain commits, failures, permissions
 
     [Theory]
@@ -570,11 +679,12 @@ public sealed class OrderStockActionMySqlTests(OrderActionFixture fixture, ITest
             await host.RunAsync(s => s.StartProcessingAsync(AsOwner, sent.Id, "o2", "k-1"));
             await host.RunAsync(s => s.MarkReadyAsync(AsOwner, sent.Id, "o3", "k-1"));
             await host.RunAsync(s => s.DispatchAsync(AsOwner, sent.Id, "o4", "k-1"));
+            await host.RunAsync(s => s.DeliverAsync(AsOwner, sent.Id, "o5", "k-1"));
             await host.RunAsync(s => s.CancelByCustomerAsync(AsCustomer, cancelled.Id, "k-1"));
         }
         await using (var host = new Host(fixture.Database, new FixedClock(Now), runtime.ConnectionString))
             Assert.Equal("order_expired 409", await host.TryAsync(s => s.ConfirmAsync(AsOwner, late.Id, "o1", "k-1")));
-        await AssertOrderAsync(sent, OrderStatus.OutForDelivery, 5);
+        await AssertOrderAsync(sent, OrderStatus.Delivered, 6);
         await AssertExpiredOnceAsync(late);
         await AssertReconciledAsync();
     }
@@ -699,6 +809,14 @@ public sealed class OrderStockActionMySqlTests(OrderActionFixture fixture, ITest
         db.OrderStatusHistory.Add(new OrderStatusHistoryRecord { Id = Guid.NewGuid(), OrderId = order.Id, ToStatus = OrderStatus.Pending, Actor = "customer", CreatedAtUtc = created });
         await db.SaveChangesAsync();
         if (held) await OrderStockSeed.HoldAsync(db, order.Id, deadline);
+        return order;
+    }
+
+    /// <summary>Dispatched by the service, so that its stock is really settled. Version 2.</summary>
+    private async Task<TestOrder> NewDispatchedOrderAsync(Host host, Guid? shop = null)
+    {
+        var order = await NewOrderAsync(shop: shop, status: OrderStatus.ReadyForDelivery);
+        Assert.Equal("o2", (await host.RunAsync(s => s.DispatchAsync(shop is null ? AsOwner : AsAdmin, order.Id, "o1", "k-dispatch"))).Version);
         return order;
     }
 

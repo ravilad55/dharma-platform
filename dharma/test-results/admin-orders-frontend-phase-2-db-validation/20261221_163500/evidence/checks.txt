@@ -1,0 +1,264 @@
+PASS [administrator] list loads with the real number of orders — 1–20 of 30
+PASS [administrator] newest first (against the times of creation)
+PASS [administrator] status of every row is the real one
+PASS [administrator] first visit sends one list and one summary request — 2
+PASS [accessibility] automated check of admin-list
+PASS [administrator] page 2 shows the remaining orders — 21–30 of 30
+PASS [administrator] page 2 was asked from the server
+PASS [administrator] page size 10 starts at page 1 again — 1–10 of 30
+PASS [administrator] all pages together hold every order once
+PASS [administrator] search by a whole order number
+PASS [administrator] search by a part, in capitals
+PASS [administrator] search without a match
+PASS [administrator] a phone number as search text is refused and not sent
+PASS [administrator] clearing restores all orders
+PASS [administrator] filter by status Pending — 17 of 17
+PASS [administrator] filter by status Confirmed — 4 of 4
+PASS [administrator] filter by status Processing — 2 of 2
+PASS [administrator] filter by status Ready — 2 of 2
+PASS [administrator] filter by status Dispatched — 3 of 3
+PASS [administrator] filter by status Delivered — 0 of 0
+PASS [administrator] filter by status Cancelled — 2 of 2
+PASS [administrator] filter by date: today only — 30; sent ?from=2026-12-21T00:00:00+05:30&to=2026-12-22T00:00:00+05:30&page=1&pageSize=20
+PASS [administrator] filter by date: from tomorrow — 0; sent ?from=2026-12-22T00:00:00+05:30
+PASS [administrator] filter by date: until yesterday — 0; sent ?to=2026-12-21T00:00:00+05:30
+PASS [administrator] filter by date: yesterday to tomorrow — 30; sent ?from=2026-12-20T00:00:00+05:30&to=2026-12-23T00:00:00+05:30&page=1&pageSize=20
+PASS [administrator] a period that ends before it starts is refused and not sent
+PASS [administrator] filter by shop
+PASS [administrator] counts follow the shop filter — {"Total orders":"4","Pending":"3","Confirmed":"1","Processing":"0","Ready":"0","Dispatched":"0","Delivered":"0","Cancelled":"0"}
+PASS [administrator] all filters together — 1–3 of 3
+PASS [administrator] address of the order holds no filters or customer data — /orders/{id}
+PASS [administrator] returning from an order keeps the filters
+PASS [administrator] eight cards with the real counts — {"Total orders":"30","Pending":"17","Confirmed":"4","Processing":"2","Ready":"2","Dispatched":"3","Delivered":"0","Cancelled":"2"}
+PASS [administrator] cards equal the server's summary
+PASS [administrator] card Pending filters the list — 17
+PASS [administrator] card Confirmed filters the list — 4
+PASS [administrator] card Processing filters the list — 2
+PASS [administrator] card Ready filters the list — 2
+PASS [administrator] card Dispatched filters the list — 3
+PASS [administrator] card Delivered filters the list — 0
+PASS [administrator] card Cancelled filters the list — 2
+PASS [administrator] card Total orders shows all again
+PASS [administrator] details of a Pending order (3 products)
+PASS [administrator] actions offered in status Pending — Confirm order, Cancel order
+PASS [accessibility] automated check of admin-details
+PASS [administrator] details of a Pending order (2 products, no second address line)
+PASS [administrator] actions offered in status Pending — Confirm order, Cancel order
+PASS [administrator] details of a Confirmed order (1 products)
+PASS [administrator] actions offered in status Confirmed — Start processing, Cancel order
+PASS [administrator] details of a Processing order (1 products, no second address line)
+PASS [administrator] actions offered in status Processing — Mark ready, Cancel order
+PASS [administrator] details of a Ready order (3 products, no second address line)
+PASS [administrator] actions offered in status Ready — Dispatch order, Cancel order
+PASS [administrator] details of a Dispatched order (2 products, no second address line)
+PASS [administrator] actions offered in status Dispatched — none
+PASS [administrator] details of a Cancelled order (2 products)
+PASS [administrator] actions offered in status Cancelled — none
+PASS [privacy] administrator: opening an order again reads it from the server, not from a cache
+PASS [privacy] administrator: every details answer says no-store — no-store
+PASS [privacy] administrator: no customer data in 46 list and summary answers
+PASS [privacy] administrator: fields of a list row — id, orderNumber, shopId, shopName, status, total, currency, itemCount, createdAtUtc, confirmBeforeUtc
+PASS [privacy] administrator: browser storage holds neither customer data nor tokens — 75 characters
+PASS [privacy] administrator: nothing in the browser console
+PASS [administrator] no unexpected error answers — 200
+PASS [administrator] days follow the browser's time zone (Auckland: all orders on 22 December) — until 21st: 0, from 22nd: 30
+PASS [administrator] a period in the middle of the orders splits them exactly (API) — 11 + 19
+PASS [privacy] an invalid search is refused without repeating it — orders_query_invalid
+
+read-admin: 66 passed, 0 failed
+PASS [shop owner] list loads with the real number of orders — 1–20 of 24
+PASS [shop owner] newest first (against the times of creation)
+PASS [shop owner] status of every row is the real one
+PASS [shop owner] first visit sends one list and one summary request — 2
+PASS [shop owner] only orders of the own shop
+PASS [shop owner] no shop filter is offered
+PASS [accessibility] automated check of owner-list
+PASS [shop owner] page 2 shows the remaining orders — 21–24 of 24
+PASS [shop owner] page 2 was asked from the server
+PASS [shop owner] page size 10 starts at page 1 again — 1–10 of 24
+PASS [shop owner] all pages together hold every order once
+PASS [shop owner] search by a whole order number
+PASS [shop owner] search by a part, in capitals
+PASS [shop owner] search without a match
+PASS [shop owner] a phone number as search text is refused and not sent
+PASS [shop owner] clearing restores all orders
+PASS [shop owner] filter by status Pending — 12 of 12
+PASS [shop owner] filter by status Confirmed — 3 of 3
+PASS [shop owner] filter by status Processing — 2 of 2
+PASS [shop owner] filter by status Ready — 2 of 2
+PASS [shop owner] filter by status Dispatched — 3 of 3
+PASS [shop owner] filter by status Delivered — 0 of 0
+PASS [shop owner] filter by status Cancelled — 2 of 2
+PASS [shop owner] filter by date: today only — 24; sent ?from=2026-12-21T00:00:00+05:30&to=2026-12-22T00:00:00+05:30&page=1&pageSize=20
+PASS [shop owner] filter by date: from tomorrow — 0; sent ?from=2026-12-22T00:00:00+05:30
+PASS [shop owner] filter by date: until yesterday — 0; sent ?to=2026-12-21T00:00:00+05:30
+PASS [shop owner] filter by date: yesterday to tomorrow — 24; sent ?from=2026-12-20T00:00:00+05:30&to=2026-12-23T00:00:00+05:30&page=1&pageSize=20
+PASS [shop owner] a period that ends before it starts is refused and not sent
+PASS [shop owner] all filters together — 1–3 of 3
+PASS [shop owner] address of the order holds no filters or customer data — /my-shop/orders/{id}/{id}
+PASS [shop owner] returning from an order keeps the filters
+PASS [shop owner] eight cards with the real counts — {"Total orders":"24","Pending":"12","Confirmed":"3","Processing":"2","Ready":"2","Dispatched":"3","Delivered":"0","Cancelled":"2"}
+PASS [shop owner] cards equal the server's summary
+PASS [shop owner] card Pending filters the list — 12
+PASS [shop owner] card Confirmed filters the list — 3
+PASS [shop owner] card Processing filters the list — 2
+PASS [shop owner] card Ready filters the list — 2
+PASS [shop owner] card Dispatched filters the list — 3
+PASS [shop owner] card Delivered filters the list — 0
+PASS [shop owner] card Cancelled filters the list — 2
+PASS [shop owner] card Total orders shows all again
+PASS [shop owner] details of a Pending order (3 products)
+PASS [shop owner] actions offered in status Pending — Confirm order, Cancel order
+PASS [accessibility] automated check of owner-details
+PASS [shop owner] details of a Pending order (2 products, no second address line)
+PASS [shop owner] actions offered in status Pending — Confirm order, Cancel order
+PASS [shop owner] details of a Confirmed order (1 products)
+PASS [shop owner] actions offered in status Confirmed — Start processing, Cancel order
+PASS [shop owner] details of a Processing order (1 products, no second address line)
+PASS [shop owner] actions offered in status Processing — Mark ready, Cancel order
+PASS [shop owner] details of a Ready order (3 products, no second address line)
+PASS [shop owner] actions offered in status Ready — Dispatch order, Cancel order
+PASS [shop owner] details of a Dispatched order (2 products, no second address line)
+PASS [shop owner] actions offered in status Dispatched — none
+PASS [shop owner] details of a Cancelled order (2 products)
+PASS [shop owner] actions offered in status Cancelled — none
+PASS [privacy] shop owner: opening an order again reads it from the server, not from a cache
+PASS [privacy] shop owner: every details answer says no-store — no-store
+PASS [privacy] shop owner: no customer data in 43 list and summary answers
+PASS [privacy] shop owner: fields of a list row — id, orderNumber, shopId, shopName, status, total, currency, itemCount, createdAtUtc, confirmBeforeUtc
+PASS [privacy] shop owner: browser storage holds neither customer data nor tokens — 75 characters
+PASS [privacy] shop owner: nothing in the browser console
+PASS [shop owner] no unexpected error answers — 200
+
+read-owner: 63 passed, 0 failed
+PASS [actions, administrator] Confirm order: saved by the server and shown
+PASS [actions, administrator] Confirm order: one correct request — If-Match "o1", answer 200
+PASS [actions, administrator] Confirm order: the order was read again
+PASS [actions, administrator] Start processing: saved by the server and shown
+PASS [actions, administrator] Start processing: one correct request — If-Match "o2", answer 200
+PASS [actions, administrator] Start processing: the order was read again
+PASS [actions, administrator] Mark ready: saved by the server and shown
+PASS [actions, administrator] Mark ready: one correct request — If-Match "o3", answer 200
+PASS [actions, administrator] Mark ready: the order was read again
+PASS [actions, administrator] dispatching asks first and sends nothing yet
+PASS [actions, administrator] "Not yet" leaves the order alone
+PASS [actions, administrator] Dispatch order: saved by the server and shown
+PASS [actions, administrator] Dispatch order: one correct request — If-Match "o4", answer 200
+PASS [actions, administrator] Dispatch order: the order was read again
+PASS [actions, administrator] a dispatched order offers no action
+PASS [actions, administrator] history: each step once, by the right role — customer,admin,admin,admin,admin
+PASS [actions, administrator] four requests with four different keys
+PASS [accessibility] automated check of admin-dispatched
+PASS [actions, administrator] counts follow the action — Pending 17 to 16, Dispatched 3 to 4
+PASS [actions, administrator] cancelling needs a reason
+PASS [actions, administrator] reason Other needs a note
+PASS [actions, administrator] a phone number in the note is refused
+PASS [accessibility] automated check of admin-cancel-dialog
+PASS [actions, administrator] "Keep order" leaves the order alone
+PASS [actions, administrator] cancelling with a reason: saved by the server and shown
+PASS [actions, administrator] cancelling: one request with reason and note
+PASS [actions, administrator] a cancelled order offers no action
+PASS [recovery, administrator] while waiting: progress shown, buttons disabled, no success claimed
+PASS [recovery, administrator] three clicks at once: one request, one change
+PASS [recovery, administrator] answer lost after saving: the page shows what the server has
+PASS [recovery, administrator] the server answers a repetition of that request with the first result and changes nothing — version sent o1, answer 200
+PASS [recovery, administrator] request lost: the page says so and still shows the old status
+PASS [accessibility] automated check of admin-lost-request
+PASS [recovery, administrator] the retry has the same key and version, and is carried out once
+PASS [recovery, administrator] order not readable: outcome called unknown, every action blocked
+PASS [recovery, administrator] "Check again" finds the real status
+PASS [recovery, administrator] time limit: nothing claimed while waiting, then the server's status — 15.2 s
+PASS [actions, administrator] a page that is out of date: refused, explained, real status shown — answer 412 version_mismatch
+PASS [actions, administrator] five steps that the status does not allow are refused by the API and change nothing — 409 order_state_conflict
+PASS [actions, administrator] requests without key or version are refused — 400 idempotency_key_invalid, 428 precondition_required
+PASS [privacy] actions, administrator: the console holds only the browser's notes about failed requests, without customer data — 7 notes
+PASS [privacy] actions, administrator: action answers hold no customer data
+PASS [privacy] actions, administrator: no customer data in list and summary answers — 28 answers
+
+act-admin: 43 passed, 0 failed
+PASS [actions, shop owner] Confirm order: saved by the server and shown
+PASS [actions, shop owner] Confirm order: one correct request — If-Match "o1", answer 200
+PASS [actions, shop owner] Confirm order: the order was read again
+PASS [actions, shop owner] Start processing: saved by the server and shown
+PASS [actions, shop owner] Start processing: one correct request — If-Match "o2", answer 200
+PASS [actions, shop owner] Start processing: the order was read again
+PASS [actions, shop owner] Mark ready: saved by the server and shown
+PASS [actions, shop owner] Mark ready: one correct request — If-Match "o3", answer 200
+PASS [actions, shop owner] Mark ready: the order was read again
+PASS [actions, shop owner] dispatching asks first and sends nothing yet
+PASS [actions, shop owner] "Not yet" leaves the order alone
+PASS [actions, shop owner] Dispatch order: saved by the server and shown
+PASS [actions, shop owner] Dispatch order: one correct request — If-Match "o4", answer 200
+PASS [actions, shop owner] Dispatch order: the order was read again
+PASS [actions, shop owner] a dispatched order offers no action
+PASS [actions, shop owner] history: each step once, by the right role — customer,partner,partner,partner,partner
+PASS [actions, shop owner] four requests with four different keys
+PASS [accessibility] automated check of owner-dispatched
+PASS [actions, shop owner] counts follow the action — Pending 7 to 6, Dispatched 4 to 5
+PASS [actions, shop owner] cancelling needs a reason
+PASS [actions, shop owner] reason Other needs a note
+PASS [actions, shop owner] a phone number in the note is refused
+PASS [accessibility] automated check of owner-cancel-dialog
+PASS [actions, shop owner] "Keep order" leaves the order alone
+PASS [actions, shop owner] cancelling with a reason: saved by the server and shown
+PASS [actions, shop owner] cancelling: one request with reason and note
+PASS [actions, shop owner] a cancelled order offers no action
+PASS [recovery, shop owner] while waiting: progress shown, buttons disabled, no success claimed
+PASS [recovery, shop owner] three clicks at once: one request, one change
+PASS [recovery, shop owner] answer lost after saving: the page shows what the server has
+PASS [recovery, shop owner] the server answers a repetition of that request with the first result and changes nothing — version sent o1, answer 200
+PASS [recovery, shop owner] request lost: the page says so and still shows the old status
+PASS [accessibility] automated check of owner-lost-request
+PASS [recovery, shop owner] the retry has the same key and version, and is carried out once
+PASS [recovery, shop owner] order not readable: outcome called unknown, every action blocked
+PASS [recovery, shop owner] "Check again" finds the real status
+PASS [recovery, shop owner] time limit: nothing claimed while waiting, then the server's status — 15.2 s
+PASS [actions, shop owner] a page that is out of date: refused, explained, real status shown — answer 412 version_mismatch
+PASS [actions, shop owner] five steps that the status does not allow are refused by the API and change nothing — 409 order_state_conflict
+PASS [actions, shop owner] requests without key or version are refused — 400 idempotency_key_invalid, 428 precondition_required
+PASS [privacy] actions, shop owner: the console holds only the browser's notes about failed requests, without customer data — 7 notes
+PASS [privacy] actions, shop owner: action answers hold no customer data
+PASS [privacy] actions, shop owner: no customer data in list and summary answers — 28 answers
+
+act-owner: 43 passed, 0 failed
+PASS [access] API: owner, list of another shop — 404 shop_not_found
+PASS [access] API: owner, counts of another shop — 404 shop_not_found
+PASS [access] API: owner, order of another shop — 404 shop_not_found
+PASS [access] API: owner, foreign order under the own shop — 404 order_not_found
+PASS [access] API: owner, list of all shops — 403 
+PASS [access] API: owner, foreign order on the administrators' route — 403 
+PASS [access] API: owner, confirm on a foreign order — 404 order_not_found
+PASS [access] API: owner, start-processing on a foreign order — 404 order_not_found
+PASS [access] API: owner, ready on a foreign order — 404 order_not_found
+PASS [access] API: owner, dispatch on a foreign order — 404 order_not_found
+PASS [access] API: owner, cancel on a foreign order — 404 order_not_found
+PASS [access] API: owner, confirm through the other shop — 404 shop_not_found
+PASS [access] API: administrator on the owners' route — 403 
+PASS [access] API: customer's token, list — 401 
+PASS [access] API: customer's token, details — 401 
+PASS [access] API: without signing in — 401 
+PASS [access] API: forged token — 401 
+PASS [access] API: owner cannot reach foreign orders by search or a shop filter
+PASS [access] the foreign order is unchanged after all attempts
+PASS [access] portal: another shop's order, by its shop and id — Order not available
+PASS [access] portal: another shop's order under the own shop's id — Order not available
+PASS [access] portal: an order that does not exist — Order not available
+PASS [accessibility] automated check of owner-order-not-available
+PASS [access] portal: owner opens /orders — Access denied
+PASS [access] portal: owner opens /orders/{id} — Access denied
+PASS [access] portal: no answer to owner 1 held the foreign order
+PASS [access] owner 3 sees the customer of an own order before the transfer
+PASS [access] portal: a former owner's action is refused and the customer data disappears — POST 404
+PASS [access] API: former owner, list — 404 shop_not_found
+PASS [access] API: former owner, counts — 404 shop_not_found
+PASS [access] API: former owner, details — 404 shop_not_found
+PASS [access] portal: a former owner sees no orders of the shop any more — My shop ordersFollow and fulfil the orders of your shop.The order counts could not be loaded. The shop was not found or you do not manage it.Try againTotal orde
+PASS [access] the transferred order was not changed
+PASS [access] portal: the new owner finds the orders and can open them
+PASS [access] portal: the new owner sees the customer
+PASS [access] portal: with two shops, returning keeps the chosen shop
+PASS [access] API: without the owner role, although the token is still valid — 403 
+PASS [privacy] none of 21 refusals names a customer or tells server internals
+PASS [privacy] consoles hold no customer data
+
+access: 39 passed, 0 failed

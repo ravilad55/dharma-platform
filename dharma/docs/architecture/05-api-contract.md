@@ -92,6 +92,29 @@ Order item prices and names are server snapshots. Client totals are advisory.
 - **Immutable snapshots.** Item names, SKUs, prices, tax, discounts, and line totals come from the order item snapshot written at order creation, and the delivery address comes from the immutable `order_addresses` snapshot. Later catalog or customer-address changes never alter an existing order response, and the live customer address is never returned.
 - **Status.** The stored order status is exposed as-is (newly created orders are `Pending`). These endpoints never mutate status and customers cannot change it.
 
+### Staff order reads (Admin API, 2026-12-21, awaiting review)
+
+Host `Dharma.Admin.Api`. `{scope}` is `/api/v1/admin` (role `ADMIN`, every shop) or `/api/v1/partner/shops/{shopId}` (role `POOJA_SHOP`, only the
+signed-in owner's shop; otherwise `404 shop_not_found`). Read-only.
+
+| Route | Answer |
+|---|---|
+| `GET {scope}/orders` | `{ items, page, pageSize, totalCount }`, newest first. Row: `id, orderNumber, shopId, shopName, status, total, currency, itemCount` (order lines)`, createdAtUtc, confirmBeforeUtc` |
+| `GET {scope}/orders/summary` | `{ totalCount, statuses: [{ status, count }] }`, all seven statuses, also with 0 |
+| `GET {scope}/orders/{orderId}` | The whole order with `shopName`, `confirmBeforeUtc`, amounts, `items`, `history` and `delivery` (`contactName, contactPhone, addressLine1, addressLine2, city, state, postalCode, country`); `ETag`; `Cache-Control: no-store` |
+
+- **Filters** (list and summary): `search` (part of the order number; letters, digits and hyphens, at most 32), `from` (inclusive) and `to` (exclusive),
+  both with `Z` or an offset; `shopId` for administrators only. The list also has `status` (numbers 1 to 7, repeated or separated by commas), `page`
+  (default 1) and `pageSize` (default 20, at most 100). Invalid values: `400 orders_query_invalid`, naming the field and never repeating the value.
+- **Customer data** appears in the details only: never in lists, summaries, errors or application logs.
+
+### Deliver an order (Admin API, 2026-12-21, implemented and validated, not deployed)
+
+`POST {scope}/orders/{orderId}/deliver`, same scopes as above. `OutForDelivery` (5) → `Delivered` (6), final. No body; `If-Match` with the order's version and
+`Idempotency-Key`, as for the other staff actions. Answer: the common answer of the order actions with `action: "deliver"`, and `ETag`. It changes no stock and
+says nothing about payment; no payment method is required. An order already delivered answers `200` with `changed: false`; any other status `409 order_state_conflict`. Rules:
+[28](28-inventory-management.md) §20.8.
+
 ## Delivery
 
 | Method | Route | Auth | Request/response summary |

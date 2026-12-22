@@ -31,29 +31,12 @@ export const plannedModules = {
       "Manage availability slots",
     ],
   },
-  orders: {
-    title: "Orders",
-    summary: "Monitor every order and move orders through fulfilment.",
-    requiredCapabilities: [
-      "List all orders with filters for status, shop and date",
-      "View order details, items, address snapshot and status history",
-      "Change order status through the order state machine (audited)",
-    ],
-  },
   bookings: {
     title: "Bookings",
     summary: "Monitor pandit bookings, reschedules, cancellations and refunds.",
     requiredCapabilities: [
       "Booking module: reservations, booking state machine and payment verification",
       "List and view bookings across pandits",
-    ],
-  },
-  myShopOrders: {
-    title: "My shop orders",
-    summary: "See and fulfil orders placed with your shop.",
-    requiredCapabilities: [
-      "Shop-owner orders API limited to the owner's shop",
-      "Update fulfilment status (audited)",
     ],
   },
 } satisfies Record<string, PlannedModule>;

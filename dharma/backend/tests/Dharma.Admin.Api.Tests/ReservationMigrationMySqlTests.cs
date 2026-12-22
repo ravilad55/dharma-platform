@@ -584,7 +584,8 @@ public sealed class ReservationMigrationMySqlTests(ITestOutputHelper output)
     {
         var proof = new SqlProof("R14", output);
         await using var database = MigrationDatabase.CreateNew("resv");
-        var world = await ReservationWorld.CreateAsync(database);
+        // This migration itself, without later ones: going down past them would already change the schema.
+        var world = await ReservationWorld.CreateAsync(database, ReservationMigration);
         await using var connection = await database.OpenAsync();
         switch (history)
         {
@@ -845,7 +846,7 @@ public sealed class ReservationMigrationMySqlTests(ITestOutputHelper output)
     /// Compares definitions and rows. MySQL lists keys and checks in the order they were added, which carries no meaning, so those lines
     /// are sorted. The order of the columns is compared.
     /// </summary>
-    private static void AssertSameState(DatabaseState expected, DatabaseState actual, string moment) =>
+    internal static void AssertSameState(DatabaseState expected, DatabaseState actual, string moment) =>
         DatabaseState.AssertSame(Sorted(expected), Sorted(actual), moment);
 
     private static DatabaseState Sorted(DatabaseState state) =>

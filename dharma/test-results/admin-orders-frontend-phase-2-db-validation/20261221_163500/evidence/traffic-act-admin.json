@@ -1,0 +1,548 @@
+[
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6617
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-be984ee69f504a69bc22308a6aa8",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-be984ee69f504a69bc22308a6aa8&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 381
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o1\"",
+  "bodyBytes": 990
+ },
+ {
+  "method": "POST",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b/confirm",
+  "query": "",
+  "status": 200,
+  "key": "506c3b8c-7f0e-4bb3-9d36-67a635f9da3c",
+  "ifMatch": "\"o1\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o2\"",
+  "bodyBytes": 273
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1071
+ },
+ {
+  "method": "POST",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b/start-processing",
+  "query": "",
+  "status": 200,
+  "key": "0036ff7d-50c1-44f0-8620-99839fd17e07",
+  "ifMatch": "\"o2\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o3\"",
+  "bodyBytes": 282
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o3\"",
+  "bodyBytes": 1182
+ },
+ {
+  "method": "POST",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b/ready",
+  "query": "",
+  "status": 200,
+  "key": "f15dd311-b7ac-4e5e-8b37-49809a5fd6d8",
+  "ifMatch": "\"o3\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o4\"",
+  "bodyBytes": 271
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o4\"",
+  "bodyBytes": 1293
+ },
+ {
+  "method": "POST",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b/dispatch",
+  "query": "",
+  "status": 200,
+  "key": "bd4c26f2-4a6f-41f9-afa1-3599fe31d695",
+  "ifMatch": "\"o4\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o5\"",
+  "bodyBytes": 274
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/705cb975-d02c-4e15-b480-f91e66be122b",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o5\"",
+  "bodyBytes": 1404
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-be984ee69f504a69bc22308a6aa8",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-be984ee69f504a69bc22308a6aa8&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6587
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-de6565de9e90486eba74326d9bc1",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-de6565de9e90486eba74326d9bc1&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 381
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/cde3a0e4-4b07-49ad-aaed-c70974772857",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o1\"",
+  "bodyBytes": 1146
+ },
+ {
+  "method": "POST",
+  "path": "/admin/orders/cde3a0e4-4b07-49ad-aaed-c70974772857/cancel",
+  "query": "",
+  "status": 200,
+  "key": "32d5c911-1787-4256-a148-e3256521ca1b",
+  "ifMatch": "\"o1\"",
+  "request": "{\"reason\":\"customer_request\",\"note\":\"Asked at the counter\"}",
+  "cacheControl": null,
+  "etag": "\"o2\"",
+  "bodyBytes": 272
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/cde3a0e4-4b07-49ad-aaed-c70974772857",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1241
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-de6565de9e90486eba74326d9bc1",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-de6565de9e90486eba74326d9bc1&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6557
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-d842362e84e640db84c884a2e68f",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-d842362e84e640db84c884a2e68f&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 381
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/0d499429-d558-4ce3-a3dd-ac2febd00111",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o1\"",
+  "bodyBytes": 1315
+ },
+ {
+  "method": "POST",
+  "path": "/admin/orders/0d499429-d558-4ce3-a3dd-ac2febd00111/confirm",
+  "query": "",
+  "status": 200,
+  "key": "d73aaacd-2c58-436f-ba8a-c90df5c0f352",
+  "ifMatch": "\"o1\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o2\"",
+  "bodyBytes": 273
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/0d499429-d558-4ce3-a3dd-ac2febd00111",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1396
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-d842362e84e640db84c884a2e68f",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-d842362e84e640db84c884a2e68f&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6527
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-a7cd25569b994ed1b87ad3280058",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-a7cd25569b994ed1b87ad3280058&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 381
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/c1abff7c-80fe-47b1-b384-0fddcaa65b7d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o1\"",
+  "bodyBytes": 983
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/c1abff7c-80fe-47b1-b384-0fddcaa65b7d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1064
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/c1abff7c-80fe-47b1-b384-0fddcaa65b7d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1064
+ },
+ {
+  "method": "POST",
+  "path": "/admin/orders/c1abff7c-80fe-47b1-b384-0fddcaa65b7d/start-processing",
+  "query": "",
+  "status": 200,
+  "key": "508ff47a-d2f9-4ddd-a4b4-b7ef60500c96",
+  "ifMatch": "\"o2\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": "\"o3\"",
+  "bodyBytes": 282
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/c1abff7c-80fe-47b1-b384-0fddcaa65b7d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o3\"",
+  "bodyBytes": 1175
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/c1abff7c-80fe-47b1-b384-0fddcaa65b7d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o4\"",
+  "bodyBytes": 1284
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-a7cd25569b994ed1b87ad3280058",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-a7cd25569b994ed1b87ad3280058&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 351
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 192
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 6497
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/summary",
+  "query": "?search=DRM-a8d4564d8a83407db1c0f3ad4987",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 190
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders",
+  "query": "?search=DRM-a8d4564d8a83407db1c0f3ad4987&page=1&pageSize=20",
+  "status": 200,
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 381
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/e88d46dd-854a-4197-a65a-1797cf5daf4d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o1\"",
+  "bodyBytes": 1153
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/e88d46dd-854a-4197-a65a-1797cf5daf4d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o2\"",
+  "bodyBytes": 1234
+ },
+ {
+  "method": "POST",
+  "path": "/admin/orders/e88d46dd-854a-4197-a65a-1797cf5daf4d/start-processing",
+  "query": "",
+  "status": 412,
+  "key": "c4a7765e-ab4d-4b52-861d-57306577b6c1",
+  "ifMatch": "\"o2\"",
+  "request": null,
+  "cacheControl": null,
+  "etag": null,
+  "bodyBytes": 359
+ },
+ {
+  "method": "GET",
+  "path": "/admin/orders/e88d46dd-854a-4197-a65a-1797cf5daf4d",
+  "query": "",
+  "status": 200,
+  "request": null,
+  "cacheControl": "no-store",
+  "etag": "\"o3\"",
+  "bodyBytes": 1355
+ }
+]

@@ -1,0 +1,17 @@
+admin-desktop-01-list: overflow 0px; axe violations 0
+admin-desktop-02-list-pending: overflow 0px; axe violations 0
+admin-desktop-03-details-pending: overflow 0px; axe violations 0
+admin-desktop-04-cancel-dialog: overflow 0px; axe violations 0
+admin-desktop console error: Failed to load resource: net::ERR_FAILED
+admin-desktop-05-uncertain-answer: overflow 0px; axe violations 0
+admin-desktop-06-details-confirmed: overflow 0px; axe violations 0
+back leads to /orders?status=1
+admin-desktop-07-details-late: overflow 0px; axe violations 0
+admin-desktop-08-list-empty: overflow 0px; axe violations 0
+admin-tablet-landscape-01-list: overflow 0px; axe violations 0
+admin-tablet-landscape-02-details: overflow 0px; axe violations 0
+admin-tablet-portrait-01-list: overflow 0px; axe violations 0
+admin-tablet-portrait-02-details: overflow 0px; axe violations 0
+owner-desktop-01-list: overflow 0px; axe violations 0
+owner-desktop-02-dispatch-dialog: overflow 0px; axe violations 0
+owner-desktop-03-details-dispatched: overflow 0px; axe violations 0

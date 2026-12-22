@@ -1,0 +1,387 @@
+
+ RUN  v5.1.2 C:/Data/TestProjects/dharma-platform/dharma/admin
+
+ ✓ src/features/orders/OrderActions.test.tsx (31 tests) 20732ms
+   ✓ order actions by status (9)
+     ✓ offers in status 1: ["Confirm order","Cancel order"] 1848ms
+     ✓ offers in status 2: ["Start processing","Cancel order"] 302ms
+   ✓ a successful order action (4)
+     ✓ reads the order again and marks lists, counts and stock for renewal 592ms
+     ✓ sends one request for a double click, and shows progress until the answer is there 475ms
+     ✓ says so when the order was in that status already 452ms
+     ✓ asks before dispatching 862ms
+   ✓ cancelling an order (4)
+     ✓ sends nothing until it is confirmed with a reason 1581ms
+     ✓ needs a note without contact details for another reason 3108ms
+     ✓ sends the reason and closes after the server confirmed it 1861ms
+     ✓ stays open with the server's message on the field 1214ms
+   ✓ a failed order action (8)
+     ✓ 409 order_state_conflict: explains it and shows the order as it is now 365ms
+     ✓ 409 order_expired: explains it and shows the order as it is now 399ms
+     ✓ 409 reservation_missing: explains it and shows the order as it is now 435ms
+     ✓ 409 shop_inactive: explains it and shows the order as it is now 434ms
+     ✓ 409 order_busy: explains it and shows the order as it is now 335ms
+     ✓ 412 version_mismatch: explains it and shows the order as it is now 350ms
+     ✓ hides the order when it is no longer the caller's 307ms
+     ✓ uses a new key for a new request 657ms
+   ✓ an order action without a clear answer (6)
+     ✓ after no connection: shows what the server recorded 416ms
+     ✓ after a timeout: shows what the server recorded 376ms
+     ✓ after an unknown outcome: shows what the server recorded 554ms
+     ✓ reads the order before a retry is possible, and repeats the same request 881ms
+     ✓ does not claim success when the order went another way 531ms
+     ✓ allows nothing while the order cannot be read, and then settles the outcome 717ms
+ ✓ src/features/shops/ShopsPage.test.tsx (11 tests) 19224ms
+   ✓ ShopsPage (11)
+     ✓ lists shops with their type, masked owner phone, states and product count 2408ms
+     ✓ shows the empty state 456ms
+     ✓ shows a safe error and loads again on request 891ms
+     ✓ searches and filters on the server, after checking the search length 3816ms
+     ✓ sorts and pages on the server 3775ms
+     ✓ refreshes the list after an action and reports the result 1434ms
+     ✓ goes back to the last page that has shops when an action empties the current one 2363ms
+     ✓ shows the loading state, not the last empty answer, while another search runs 747ms
+     ✓ offers no changes to someone without the administrator role 603ms
+     ✓ opens the products page filtered to the shop, naming it even beyond the first 100 1201ms
+     ✓ shows a message when the server says the change is not allowed 1522ms
+ ✓ src/features/orders/OrderList.test.tsx (17 tests) 24774ms
+   ✓ orders list (10)
+     ✓ shows each order with links to its details 2736ms
+     ✓ shows no contact data, even if a response carried some 842ms
+     ✓ tells until when a pending order must be confirmed 849ms
+     ✓ asks the server for the next page and for another page size 3028ms
+     ✓ goes to the last page when the asked one no longer exists 1404ms
+     ✓ applies search, status, shop and days to the list, and all but status to the counts 5290ms
+     ✓ sends nothing for unchanged or invalid filters 1289ms
+     ✓ refreshes once, however often the button is pressed 823ms
+     ✓ shows loading, then an error, and loads again on request 937ms
+     ✓ tells an empty list from filters without a match 1171ms
+   ✓ order counts (3)
+     ✓ shows the server's counts, not those of the page, and 0 for statuses without orders 1086ms
+     ✓ filters the list by the chosen card, and shows all again on a second press 1848ms
+     ✓ shows a missing count as a dash, and offers another try after an error 1045ms
+   ✓ a shop owner's orders (4)
+     ✓ asks only for the owned shop and offers no shop filter 614ms
+     ✓ keeps the choice between several own shops in the address 1203ms
+     ✓ never asks for a shop from the address that is not the caller's 509ms
+ ✓ src/features/inventory/InventoryDrawer.test.tsx (26 tests) 31179ms
+   ✓ InventoryDrawer overview (9)
+     ✓ shows the quantities, unit, threshold and status of configured stock 1543ms
+     ✓ shows a product without opening stock as not configured, never as 0 410ms
+     ✓ keeps on-hand and available apart when nothing is available 361ms
+     ✓ shows the low-stock state the server reports 455ms
+     ✓ shows configured stock also when no ETag could be read 331ms
+     ✓ shows an error with a retry, without the server's text 605ms
+     ✓ closes 338ms
+   ✓ InventoryDrawer movement history (10)
+     ✓ shows each movement type with its signed change, reason, note and actor name 2011ms
+     ✓ never shows an actor name to a shop owner 956ms
+     ✓ pages on the server 1523ms
+     ✓ filters by movement type and starts again on page 1 3468ms
+     ✓ sends a time range with the browser's offset 1369ms
+     ✓ refuses a range whose end is not after its start, without asking the server 951ms
+     ✓ explains an empty history 667ms
+     ✓ explains that a product without opening stock has no history 512ms
+     ✓ shows a failure with a retry 1090ms
+     ✓ keeps the filters when switching back to the overview 2279ms
+   ✓ InventoryDrawer movement history with orders (7)
+     ✓ hides reservations at first, shows dispatches, and loads the rest with one request 1845ms
+     ✓ never shows a customer's name to an administrator 1300ms
+     ✓ never shows a customer's name to a shop owner 1114ms
+     ✓ switches reservations on when one of their types is chosen, and gives the type up when they are switched off 1812ms
+     ✓ keeps reservations while filtering and paging, starts on page 1 when switched, and Clear restores the default 3764ms
+     ✓ shows types, reasons and actors it does not know without failing 766ms
+     ✓ explains a failure after switching, and recovers 1286ms
+ ✓ src/features/shops/OwnershipDialog.test.tsx (5 tests) 13517ms
+   ✓ OwnershipDialog (5)
+     ✓ transfers a partner shop to another owner, explaining what stays 5235ms
+     ✓ converts a partner shop to a Dharma shop without an owner 1732ms
+     ✓ converts a Dharma shop to a partner shop, which needs an owner 1599ms
+     ✓ shows why the server refused the owner (409), then recovers from a concurrent change (412) 3258ms
+     ✓ does not blame another administrator when the version did not reach the server (428) 1682ms
+ ✓ src/features/shops/CreateShopDialog.test.tsx (6 tests) 15860ms
+   ✓ CreateShopDialog (6)
+     ✓ creates a Dharma shop without an owner and refreshes the list 6346ms
+     ✓ creates a partner shop with an owner found by server search, never showing a full phone 2727ms
+     ✓ cannot choose a deactivated owner, with a click or from the keyboard 1246ms
+     ✓ lists every owner again after a search without a match was abandoned 1870ms
+     ✓ checks every field like the server before sending anything 1552ms
+     ✓ shows the server's refusal of the owner on the owner field (409) 2081ms
+ ✓ src/features/inventory/StockCount.test.tsx (28 tests) 53159ms
+   ✓ Physical stock count form (13)
+     ✓ is not offered before opening stock 1269ms
+     ✓ is offered to administrators and shop owners for configured stock 996ms
+     ✓ shows the recorded figures read-only and asks only for the counted quantity and a note 1284ms
+     ✓ refuses an empty count instead of reading it as 0 988ms
+     ✓ refuses "1.5" without rounding 1743ms
+     ✓ refuses "-1" without rounding 1174ms
+     ✓ refuses "abc" without rounding 1119ms
+     ✓ refuses "1e2" without rounding 1892ms
+     ✓ refuses "1000001" without rounding 1821ms
+     ✓ previews the difference in words for an increase, a decrease and no difference 1624ms
+     ✓ requires a note for a difference, in the server's words 1685ms
+     ✓ requires an administrator's note in a partner shop even without a difference 1346ms
+     ✓ refuses a count below the reserved units before sending, and allows exactly the reserved units 3686ms
+   ✓ Recording a stock count (5)
+     ✓ confirms the count, sends key and If-Match, then reads the stock and history again 3236ms
+     ✓ sends a shop owner's count of 0 to the owner's route 1671ms
+     ✓ uses the detail's ETag as it was sent, falling back to the body's version 3040ms
+     ✓ records a count without a difference as a success that changed nothing 1741ms
+     ✓ lets several counts without a difference be recorded one after another at the same version 2456ms
+   ✓ Stock count and the stock version (5)
+     ✓ reads the stock again before sending and shows a new confirmation with the new difference 2076ms
+     ✓ returns to the form when the new stock makes an unexplained count differ 1435ms
+     ✓ explains 412, keeps nothing, reads the stock again and asks for a new count without resending 4164ms
+     ✓ explains 428 and keeps nothing 1707ms
+     ✓ shows the server's reserved-stock refusal on the counted quantity 1579ms
+   ✓ Stock count and the shared request lifecycle (5)
+     ✓ keeps an unconfirmed count and resends exactly the same key, body and If-Match 2368ms
+     ✓ keeps a count after a network failure across a reload, with key, body and If-Match 1951ms
+     ✓ reviews a count's key conflict without claiming it failed, and archives it with its key 3254ms
+     ✓ sends nothing while another tab holds the product's lock 1576ms
+ ✓ src/features/inventory/StockOperations.test.tsx (39 tests) 57237ms
+   ✓ Opening stock (9)
+     ✓ is offered only while the product has no opening stock 1488ms
+     ✓ sets 0 packs when 0 is entered, after a confirmation, and then offers receipts instead 2821ms
+     ✓ lets a shop owner set pieces with a threshold through their own shop's route, note optional 1955ms
+     ✓ refuses a missing unit and quantity: missing is not 0 895ms
+     ✓ refuses the quantity 2.5 1239ms
+     ✓ refuses the quantity -4 1725ms
+     ✓ refuses the quantity 1000001 1463ms
+     ✓ refuses an invalid low-stock threshold 1225ms
+     ✓ requires an administrator's note in a partner shop and refuses contact details in it 3131ms
+   ✓ Receipt (8)
+     ✓ refuses the quantity "0" 962ms
+     ✓ refuses the quantity "1.5" 1207ms
+     ✓ refuses the quantity "1000001" 1016ms
+     ✓ refuses the quantity "" 779ms
+     ✓ shows the stock on hand apart from the quantity received, and records the receipt 2882ms
+     ✓ sends an optional note and works through a shop owner's route 1630ms
+     ✓ requires an administrator's note in a partner shop and refuses an invalid one 1195ms
+   ✓ Request keys and unresolved requests (16)
+     ✓ creates one key for one confirmation, however often it is clicked 2237ms
+     ✓ after a timeout keeps the request and sends it again unchanged 1747ms
+     ✓ after a network failure keeps the request and sends it again unchanged 1490ms
+     ✓ after 409 inventory_busy keeps the request and sends it again unchanged 1581ms
+     ✓ after 503 inventory_outcome_unknown keeps the request and sends it again unchanged 1482ms
+     ✓ shows a 500 as unresolved with its support reference and no server detail 1296ms
+     ✓ keeps an unresolved request across a page reload and sends its stored key 583ms
+     ✓ keeps the key when the drawer is closed and opened again 1881ms
+     ✓ settles a request whose drawer was closed before the answer arrived 1406ms
+     ✓ returns to the form after a definitive refusal; the corrected request gets a new key 2760ms
+     ✓ stops on a key conflict, keeps the request locked, and archives it only after a review 3047ms
+     ✓ keeps a conflict across a reload until it is reviewed 367ms
+     ✓ explains and refreshes when opening stock was already set elsewhere 1284ms
+     ✓ explains that opening stock comes first when a receipt finds none 1183ms
+     ✓ shows a refusal without keeping the request 1213ms
+     ✓ shows a refusal without keeping the request 1536ms
+   ✓ Other tabs and old forms (6)
+     ✓ sends nothing while another tab holds the product's lock, and says so 1624ms
+     ✓ shows another tab's request as handled there, then offers to send it again once that tab is gone 954ms
+     ✓ re-checks the stock before sending and asks again when it changed, without making a key 1974ms
+     ✓ closes an opening-stock form that another tab made obsolete, and sends nothing 1271ms
+ ✓ src/features/catalog/ProductCatalogView.test.tsx (11 tests) 20625ms
+   ✓ ProductCatalogView (11)
+     ✓ shows administrators every shop's products with review state and visibility 2704ms
+     ✓ filters by shop and review state 2228ms
+     ✓ approves a pending product after confirmation with the version it showed 1448ms
+     ✓ gives shop owners their shop's products without shop column or review actions 533ms
+     ✓ lets an owner create a product, validating locally and showing a SKU conflict 3847ms
+     ✓ requires administrators to choose the shop of a new product 3004ms
+     ✓ edits a product, keeping its inactive category selectable 1651ms
+     ✓ refuses unsupported or oversized images before uploading 1509ms
+     ✓ shows the server's reason when an upload is refused 1229ms
+     ✓ opens the stock of a product with the administrators' scope 1442ms
+     ✓ opens an owner's stock through the owner's shop 1015ms
+ ✓ src/features/shops/EditShopDialog.test.tsx (5 tests) 13828ms
+   ✓ EditShopDialog (5)
+     ✓ loads the shop, then saves the profile with the version it loaded 6191ms
+     ✓ explains a change by another administrator (412) and reloads their version 2946ms
+     ✓ does not blame another administrator when the version did not reach the server (428) 1669ms
+     ✓ shows the server's field messages (400) 1708ms
+     ✓ offers a retry when the shop cannot be loaded (404), without letting anything be saved 1305ms
+ ✓ src/features/inventory/AdjustmentWriteOff.test.tsx (42 tests) 78792ms
+   ✓ Stock adjustment (21)
+     ✓ is not offered before opening stock, like write-offs 1235ms
+     ✓ records a positive adjustment after a confirmation, then reads the stock and history again 5142ms
+     ✓ records a negative adjustment through a shop owner's own route 2128ms
+     ✓ refuses zero without sending anything 1505ms
+     ✓ refuses negative zero without sending anything 1668ms
+     ✓ refuses a fraction without sending anything 1105ms
+     ✓ refuses a negative fraction without sending anything 1024ms
+     ✓ refuses a quoted numeric string without sending anything 868ms
+     ✓ refuses an exponent without sending anything 1072ms
+     ✓ refuses letters without sending anything 1534ms
+     ✓ refuses more than 1,000,000 without sending anything 1723ms
+     ✓ refuses less than -1,000,000 without sending anything 1781ms
+     ✓ refuses nothing without sending anything 724ms
+     ✓ changes the reasons with the direction and clears a reason that no longer fits 2316ms
+     ✓ requires a note for Other 2336ms
+     ✓ requires a note for Entry error 2284ms
+     ✓ requires an administrator's note in a partner shop and refuses contact details in it 2117ms
+     ✓ refuses to remove reserved units before anything is sent 1395ms
+     ✓ shows the server's reserved-stock refusal, keeps nothing and reads the stock again 1745ms
+     ✓ explains that opening stock comes first when the product has none any more 1700ms
+     ✓ goes back to the form from the confirmation without sending 1349ms
+   ✓ Stock write-off (14)
+     ✓ offers only the damage reasons for damage, and only the wastage reasons for wastage 2310ms
+     ✓ records damage after a confirmation and reads the stock and history again 2990ms
+     ✓ records wastage as wastage through a shop owner's route 1564ms
+     ✓ lets the entire unreserved quantity be written off 2206ms
+     ✓ refuses more than the available quantity before sending 1360ms
+     ✓ shows the server's refusal when more than the available stock is written off 2066ms
+     ✓ refuses zero as the quantity 1800ms
+     ✓ refuses a negative number as the quantity 1986ms
+     ✓ refuses more than 1,000,000 as the quantity 2750ms
+     ✓ refuses a fraction as the quantity 1839ms
+     ✓ refuses a quoted numeric string as the quantity 1691ms
+     ✓ refuses an exponent as the quantity 1761ms
+     ✓ refuses nothing as the quantity 1282ms
+     ✓ requires an administrator's note in a partner shop and refuses an invalid one 3430ms
+   ✓ Adjustments and write-offs share the product's request lifecycle (7)
+     ✓ locks every stock action while an adjustment is unresolved, and sends it again unchanged 1907ms
+     ✓ keeps a write-off after a network failure across a reload, with its key and body 2436ms
+     ✓ reviews a write-off's key conflict against the matching movements before archiving it 2886ms
+     ✓ re-checks the stock before sending and shows the confirmation again with the new figures 1768ms
+     ✓ returns a stale write-off to the form when the new stock no longer allows it 1944ms
+     ✓ sends nothing while another tab holds the product's lock 1716ms
+     ✓ turns adjustments and write-offs off where the browser has no Web Locks 334ms
+ ✓ src/features/access-control/AccessControlPage.test.tsx (8 tests) 12846ms
+   ✓ AccessControlPage (8)
+     ✓ lists users with masked phones, roles and status 2046ms
+     ✓ sends validated filters and server sort to the API 4878ms
+     ✓ grants a role after confirmation, using the row's version, and refreshes 1307ms
+     ✓ removes a role, and cancelling does nothing 1741ms
+     ✓ does not offer self-grants or grants to inactive accounts 453ms
+     ✓ explains a conflict without closing the dialog and refreshes the list 1003ms
+     ✓ reports a stale version (412) as a concurrent change 831ms
+     ✓ shows the empty state and a retryable error 574ms
+ ✓ src/features/catalog/CategoriesPage.test.tsx (7 tests) 12321ms
+   ✓ CategoriesPage (7)
+     ✓ lists active and inactive categories with their product counts 2084ms
+     ✓ filters by status and validates the search 4396ms
+     ✓ creates a category, validating locally and showing the server's field message 2209ms
+     ✓ edits with the category it was opened with (its version) 1419ms
+     ✓ deactivates after confirmation and reports a concurrent change (412) 1399ms
+     ✓ shows a safe error and retries 490ms
+ ✓ src/features/auth/LoginPage.test.tsx (5 tests) 5913ms
+   ✓ LoginPage (5)
+     ✓ validates the phone number before calling the API 1834ms
+     ✓ signs in an ADMIN account and opens the portal 1469ms
+     ✓ rejects a customer account, revokes its session and keeps tokens cleared 1042ms
+     ✓ shows a friendly message for an incorrect code 972ms
+     ✓ disables resend until the server's cooldown has passed 577ms
+ ✓ src/features/shops/ShopStatusDialogs.test.tsx (8 tests) 19166ms
+   ✓ ActivateShopDialog (5)
+     ✓ activates with the version shown, naming the owner check and the recorded reason 3517ms
+     ✓ warns in advance when the owner's account is known to be deactivated 985ms
+     ✓ explains an owner who may no longer own the shop (409) and offers to change the owner 1984ms
+     ✓ after a concurrent change (412), reloads and stops when the shop is already active 1392ms
+     ✓ does not blame another administrator when the version did not reach the server (428) 1336ms
+   ✓ DeactivateShopDialog (3)
+     ✓ requires a reason, shows the consequences and sends the explanation 4403ms
+     ✓ shows the server's explanation rule (400), then tries again on the reloaded version (412) 3815ms
+     ✓ does not blame another administrator when the version did not reach the server (428) 1723ms
+ ✓ src/features/shops/ShopDetailDrawer.test.tsx (6 tests) 13419ms
+   ✓ ShopDetailDrawer (6)
+     ✓ shows the shop, its owner with a masked phone, its products and the actions 3395ms
+     ✓ also opens from the row's menu, and gives focus back when it closes 1631ms
+     ✓ says a Dharma shop has no owner 1054ms
+     ✓ runs an action on the loaded version, then shows the fresh shop and the result 2502ms
+     ✓ leaves the page usable after a dialog was opened over the drawer 3911ms
+     ✓ offers a retry when the shop cannot be loaded 916ms
+ ✓ src/app/routes.test.tsx (12 tests) 10117ms
+   ✓ routes: /shops (2)
+     ✓ opens shop management for administrators 3165ms
+   ✓ routes: product pages and their stock details (3)
+     ✓ still opens the product pages for their own roles 787ms
+   ✓ routes: orders (7)
+     ✓ leads ADMIN from the list to an order and back to the same filters 2962ms
+     ✓ leads POOJA_SHOP from the list to an order and back to the same filters 1693ms
+ ✓ src/features/inventory/crossOperationTabs.test.ts (28 tests) 2052ms
+ ✓ src/components/ActionMenu.test.tsx (4 tests) 2692ms
+   ✓ ActionMenu (4)
+     ✓ opens a named menu from the keyboard and runs the chosen action once, closing the menu 1414ms
+     ✓ gets focus back when a dialog opened by an action closes 873ms
+     ✓ keeps the red of a dangerous action readable while it has the keyboard focus 337ms
+ ✓ src/features/orders/OrderDetail.test.tsx (11 tests) 4910ms
+   ✓ order details (11)
+     ✓ shows the order, its customer, shop, items and prices 1548ms
+     ✓ removes the customer's data from the screen when access ends 599ms
+     ✓ shows loading, then an error, and loads again on request 473ms
+     ✓ does not keep the order in memory after the page is closed 344ms
+     ✓ allows no action after a failed refresh, until the order was read again 894ms
+ ✓ src/components/SearchFilterBar.test.tsx (1 test) 2750ms
+   ✓ SearchFilterBar (1)
+     ✓ applies valid filters, shows validation errors and clears 2712ms
+ ✓ src/features/catalog/MyShopProductsPage.test.tsx (3 tests) 6520ms
+   ✓ MyShopProductsPage (3)
+     ✓ explains when the owner has no shop 392ms
+     ✓ lists the products of the owner's shop and switches between owned shops 3660ms
+     ✓ reads stock only through the shop the owner chose from their own shops 2459ms
+ ✓ src/features/catalog/ProductsPage.test.tsx (4 tests) 6792ms
+   ✓ ProductsPage (4)
+     ✓ opens filtered to the shop in a link, and the filter can be cleared 4250ms
+     ✓ lists every shop's products for "", as before 796ms
+     ✓ lists every shop's products for "?shopId=", as before 901ms
+     ✓ lists every shop's products for "?shopId=not-a-shop-id", as before 835ms
+ ✓ src/layout/Header.test.tsx (6 tests) 2809ms
+   ✓ Header (6)
+     ✓ names the account button after the initials it shows: AA 991ms
+     ✓ opens the account menu with the keyboard and gives the focus back when it closes 979ms
+     ✓ signs out from the account menu 418ms
+ ✓ src/theme/theme.test.tsx (9 tests) 1135ms
+   ✓ theme (9)
+     ✓ shows the text of an outlined default chip with enough contrast on cards and on the page 304ms
+ ✓ src/features/inventory/useStockOperation.test.ts (39 tests) 1106ms
+ ✓ src/components/DataTable.test.tsx (4 tests) 1884ms
+   ✓ DataTable (4)
+     ✓ renders rows and reports server sorting and paging changes 1649ms
+ ✓ src/layout/Sidebar.test.tsx (7 tests) 2346ms
+   ✓ Sidebar (7)
+     ✓ shows every management module to administrators 1147ms
+ ✓ src/features/dashboard/DashboardPage.test.tsx (3 tests) 939ms
+   ✓ DashboardPage (3)
+     ✓ lists all seven metrics as unavailable and shows no figures 694ms
+ ✓ src/components/ConfirmDialog.test.tsx (3 tests) 1059ms
+   ✓ ConfirmDialog (3)
+     ✓ is an accessible dialog that confirms or cancels 848ms
+ ✓ src/features/auth/AuthProvider.test.tsx (2 tests) 665ms
+   ✓ AuthProvider (2)
+     ✓ signs out through the API and clears tokens and cached data 560ms
+ ✓ src/features/auth/schemas.test.ts (7 tests) 48ms
+ ✓ src/features/inventory/adjustmentWriteOffRules.test.ts (53 tests) 173ms
+ ✓ src/features/inventory/api.test.ts (14 tests) 114ms
+ ✓ src/features/inventory/stockCountRules.test.ts (31 tests) 135ms
+ ✓ src/features/catalog/ProductImage.test.tsx (4 tests) 739ms
+   ✓ ProductImage (4)
+     ✓ downloads API images with the user's credentials and shows them 563ms
+ ✓ src/features/auth/guards.test.tsx (3 tests) 682ms
+   ✓ RequireRole (2)
+     ✓ blocks shop owners from admin-only pages 323ms
+ ✓ src/components/PermissionGate.test.tsx (3 tests) 637ms
+   ✓ PermissionGate and PermissionAction (3)
+     ✓ show enabled actions to permitted users 436ms
+ ✓ src/features/shops/useDebouncedValue.test.ts (1 test) 109ms
+ ✓ src/features/inventory/stockRules.test.ts (21 tests) 80ms
+ ✓ src/api/client.test.ts (4 tests) 72ms
+ ✓ src/features/catalog/imageSource.test.ts (2 tests) 53ms
+ ✓ src/features/shops/api.test.ts (7 tests) 39ms
+ ✓ src/features/orders/api.test.ts (9 tests) 67ms
+ ✓ src/features/catalog/api.test.ts (7 tests) 67ms
+ ✓ src/features/auth/roles.test.ts (5 tests) 41ms
+ ✓ src/features/access-control/api.test.ts (3 tests) 39ms
+ ✓ src/features/orders/rules.test.ts (16 tests) 43ms
+ ✓ src/api/errors.test.ts (13 tests) 33ms
+ ✓ src/features/inventory/format.test.ts (8 tests) 25ms
+ ✓ src/features/shops/format.test.ts (3 tests) 13ms
+
+ Test Files  51 passed (51)
+      Tests  605 passed (605)
+   Start at  16:28:04
+   Duration  161.84s (tests 43%, environment 26%, import 24%, setup 7%, transform 1%)
+
+Environment  jsdom was created 51 times · 278.57s total, 26% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

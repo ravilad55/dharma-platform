@@ -47,7 +47,7 @@ describe("Verify OTP Screen", () => {
     expect(screen.getByText("Verify Phone")).toBeTruthy();
     expect(screen.getByText("+919******10")).toBeTruthy();
     expect(screen.getByText("Verify")).toBeTruthy();
-    expect(screen.getByText("← Change mobile number")).toBeTruthy();
+    expect(screen.getByText("Change mobile number")).toBeTruthy();
   });
 
   it("disables the Verify button when fewer than 6 digits are entered", async () => {
@@ -110,7 +110,7 @@ describe("Verify OTP Screen", () => {
 
   it("navigates back to login when change mobile number link is pressed", async () => {
     const screen = await render(<VerifyOtpScreen />);
-    const changePhoneLink = screen.getByText("← Change mobile number");
+    const changePhoneLink = screen.getByText("Change mobile number");
 
     await fireEvent.press(changePhoneLink);
 

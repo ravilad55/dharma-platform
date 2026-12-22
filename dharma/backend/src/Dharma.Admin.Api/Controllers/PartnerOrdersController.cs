@@ -19,7 +19,7 @@ public sealed class PartnerOrdersController(IOrderActionService orders) : Contro
 {
     private OrderActionAccess AccessTo(Guid shopId) => OrderActionAccess.ShopOwner(this.Actor(), shopId);
 
-    /// <summary>The order, with its version as ETag.</summary>
+    /// <summary>The order with the customer's delivery contact and address, and its version as ETag.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(StaffOrderDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -74,6 +74,19 @@ public sealed class PartnerOrdersController(IOrderActionService orders) : Contro
     public Task<IActionResult> Dispatch(Guid shopId, Guid orderId, [FromHeader(Name = "If-Match")] string? ifMatch,
         [FromHeader(Name = OrderEndpoint.IdempotencyKeyHeader)] string? idempotencyKey, CancellationToken cancellationToken) =>
         OrderEndpoint.ActAsync(this, () => orders.DispatchAsync(AccessTo(shopId), orderId, ifMatch, idempotencyKey, cancellationToken));
+
+    /// <summary>The parcel was handed over. Final. No body, no change of stock, and nothing about payment. An order already delivered answers 200 unchanged.</summary>
+    [HttpPost("deliver")]
+    [ProducesResponseType(typeof(OrderActionDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status412PreconditionFailed)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status428PreconditionRequired)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
+    public Task<IActionResult> Deliver(Guid shopId, Guid orderId, [FromHeader(Name = "If-Match")] string? ifMatch,
+        [FromHeader(Name = OrderEndpoint.IdempotencyKeyHeader)] string? idempotencyKey, CancellationToken cancellationToken) =>
+        OrderEndpoint.ActAsync(this, () => orders.DeliverAsync(AccessTo(shopId), orderId, ifMatch, idempotencyKey, cancellationToken));
 
     [HttpPost("cancel")]
     [ProducesResponseType(typeof(OrderActionDto), StatusCodes.Status200OK)]

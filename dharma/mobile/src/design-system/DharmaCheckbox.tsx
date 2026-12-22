@@ -1,7 +1,8 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
-import { CheckmarkIcon } from "./icons";
+import { LineIcon } from "./LineIcon";
 import { borderRadius, colors, spacing } from "./tokens";
+import { typography } from "./typography";
 
 export interface DharmaCheckboxProps {
   checked: boolean;
@@ -41,7 +42,7 @@ export function DharmaCheckbox({
         ]}
       >
         {checked ? (
-          <CheckmarkIcon size={12} color={colors.white} />
+          <LineIcon name="check" size={16} color={colors.white} />
         ) : null}
       </View>
       <Text style={[styles.label, disabled && styles.labelDisabled, labelStyle]}>
@@ -53,6 +54,7 @@ export function DharmaCheckbox({
 
 const styles = StyleSheet.create({
   container: {
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
   },
@@ -61,7 +63,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: borderRadius.xs + 2,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     backgroundColor: colors.cardBackground,
     alignItems: "center",
     justifyContent: "center",
@@ -76,10 +78,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   label: {
-    fontFamily: "Inter",
-    fontSize: 14,
+    ...typography.body,
+    flexShrink: 1,
     color: colors.text,
-    fontWeight: "400",
   },
   labelDisabled: {
     color: colors.textSubtle,

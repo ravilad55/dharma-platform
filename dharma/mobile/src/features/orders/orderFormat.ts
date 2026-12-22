@@ -1,4 +1,4 @@
-import { formatMoney } from "../../utils/money";
+import { formatPrice } from "../../utils/money";
 
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -21,7 +21,7 @@ export function formatCountry(code?: string | null): string {
   return countryNames[key] ?? key;
 }
 
-/** Renders the historical snapshot quantity/price line, for example "Qty 2 × ₹399.00". */
+/** Renders the historical snapshot quantity/price line, for example "Qty 2 × ₹399". */
 export function formatQuantityLine(quantity: number, unitPrice: number, currency: string): string {
-  return `Qty ${quantity} \u00D7 ${formatMoney(unitPrice, currency)}`;
+  return `Qty ${quantity} \u00D7 ${formatPrice(unitPrice, currency)}`;
 }

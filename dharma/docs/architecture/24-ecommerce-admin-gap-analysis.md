@@ -292,6 +292,9 @@ decision T4):
 | Payment gating (confirm only after verified payment) | ⛔ | Blocked on §3.9. Orders stay `Pending` forever today. |
 | Frontend | ❌ | `/orders` and `/my-shop/orders` are placeholders. |
 
+**Update 2026-12-21:** the table shows the state of 2026-12-14. Since then the order lists, details, the staff transitions up to Delivered and both portal pages have been
+implemented (not deployed); see [28](28-inventory-management.md) §20 and §20.8. Payment is still missing, and orders are confirmed and delivered without it.
+
 **Complexity:** L.
 
 ### 3.9 Payments and refunds
@@ -323,7 +326,8 @@ decision T4):
 
 **Recommendation:** start with **shop self-delivery**. The shop marks the order out for delivery and
 delivered; the admin can override. This reuses the existing order states, needs no new tables, and
-defers rider management.
+defers rider management. **Update 2026-12-21:** implemented for dispatching and delivering ([28](28-inventory-management.md) §20.8). Failed deliveries, returns and
+proof of delivery are not.
 
 **Complexity:** S (self-delivery via order transitions) → XL (own rider network).
 

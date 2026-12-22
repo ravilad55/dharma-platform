@@ -738,7 +738,7 @@ No known technical concern prevents a safe implementation. What remains:
 2. **Between stages B and C new orders cannot be confirmed**, because checkout does not reserve yet. Stage B must not be released alone.
 3. **The guarantee in §5 is per reservation.** Uniform outcomes for a whole order rest on the order lock, version and transaction (§5.3).
 4. **Duplicate dispatch differs from the other actions.** Confirm, process, ready and cancel still answer 200 when the order is already in the target status. This follows D3 and changes Doc 28 §13.4.
-5. **Orders end at `OutForDelivery`.** No action sets `Delivered`; a failed delivery or return has no way back into stock yet.
+5. **Orders ended at `OutForDelivery`.** Since 2026-12-21 the action `deliver` sets `Delivered` (doc 28 §20.8); without any stock effect; a failed delivery stays `OutForDelivery`, and it or a return has no way back into stock yet.
 6. **Orders can no longer be deleted**, not even by an administrator with database access, without first removing history. A later data-erasure requirement would need anonymisation instead.
 7. **Partial dispatch or shortages** (M4b) need a schema change, because the index allows one outcome per reservation.
 8. **`inventory_movements` is rebuilt.** The duration grows with the table; measure it on a copy before a production migration.

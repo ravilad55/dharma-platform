@@ -1,0 +1,3 @@
+partial_revokes	0
+mandatory_roles	
+read_only	0

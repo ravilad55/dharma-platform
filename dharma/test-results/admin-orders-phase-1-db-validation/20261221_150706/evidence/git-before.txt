@@ -1,0 +1,30 @@
+feature/admin-panel-project
+6c88062ac3196e5d385da4238f55a9204755defd
+stash@{0}: On developer: include file
+stash@{1}: On feature/slice-1-authentication: hardcoded otp
+ M backend/src/Dharma.Admin.Api/Controllers/AdminOrdersController.cs
+ M backend/src/Dharma.Admin.Api/Controllers/OrderEndpoint.cs
+ M backend/src/Dharma.Admin.Api/Controllers/PartnerOrdersController.cs
+ M backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M backend/src/Dharma.Infrastructure/Persistence/EfOrderActionStore.cs
+ M backend/src/Order/Application/OrderActionContracts.cs
+ M backend/src/Order/Application/OrderActionStore.cs
+ M backend/src/Order/Application/OrderActions.cs
+ M backend/tests/Dharma.Admin.Api.Tests/AdminApiFactory.cs
+ M backend/tests/Dharma.Admin.Api.Tests/AdminEndpointPolicyTests.cs
+ M backend/tests/Dharma.Admin.Api.Tests/Dharma.Admin.Api.Tests.csproj
+ M backend/tests/Dharma.Admin.Api.Tests/OrderActionApiMySqlTests.cs
+ M docs/AI_PROJECT_STATUS.md
+ M docs/architecture/05-api-contract.md
+ M docs/architecture/28-inventory-management.md
+?? backend/src/Dharma.Admin.Api/Controllers/AdminOrderListController.cs
+?? backend/src/Dharma.Admin.Api/Controllers/PartnerOrderListController.cs
+?? backend/src/Order/Application/StaffOrderQueries.cs
+?? backend/tests/Dharma.Admin.Api.Tests/InMemoryOrders.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderApiTests.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderListMySqlTests.cs
+?? backend/tests/Dharma.Admin.Api.Tests/StaffOrderSqlTests.cs
+?? backend/tests/Dharma.Unit.Tests/StaffOrderQueryTests.cs
+?? test-results/admin-orders-phase-1-db-validation/
+?? test-results/admin-orders-phase-1/
+?? test-results/admin-orders-readiness/

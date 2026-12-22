@@ -21,7 +21,7 @@ public sealed class MixedActionTests(TwoHosts hosts, ITestOutputHelper output) :
     private static readonly (string Name, int Weight)[] Mix =
     [
         ("cart-add", 16), ("cart-update", 5), ("cart-remove", 4), ("cart-clear", 2), ("checkout", 24), ("customer-cancel", 4), ("confirm", 11), ("start-processing", 6), ("ready", 5),
-        ("dispatch", 8), ("staff-cancel", 3), ("receipts", 4), ("adjustments", 4), ("write-offs", 2), ("stock-count", 3), ("expire", 1)
+        ("dispatch", 8), ("deliver", 4), ("staff-cancel", 3), ("receipts", 4), ("adjustments", 4), ("write-offs", 2), ("stock-count", 3), ("expire", 1)
     ];
 
     /// <summary>The refusals that each action may get. Anything else, above all a 5xx, fails the run.</summary>
@@ -37,6 +37,7 @@ public sealed class MixedActionTests(TwoHosts hosts, ITestOutputHelper output) :
         ["start-processing"] = ["order_state_conflict", "version_mismatch", "order_busy"],
         ["ready"] = ["order_state_conflict", "version_mismatch", "order_busy"],
         ["dispatch"] = ["order_state_conflict", "version_mismatch", "order_busy"],
+        ["deliver"] = ["order_state_conflict", "version_mismatch", "order_busy"],
         ["staff-cancel"] = ["order_state_conflict", "version_mismatch", "order_busy"],
         ["receipts"] = ["inventory_busy"],
         ["adjustments"] = ["quantity_exceeds_stock", "inventory_busy"],
@@ -171,6 +172,7 @@ public sealed class MixedActionTests(TwoHosts hosts, ITestOutputHelper output) :
                 "start-processing" => [OrderStatus.Confirmed],
                 "ready" => [OrderStatus.Processing],
                 "dispatch" => [OrderStatus.ReadyForDelivery],
+                "deliver" => [OrderStatus.OutForDelivery],
                 "staff-cancel" => [OrderStatus.Confirmed, OrderStatus.Processing, OrderStatus.ReadyForDelivery],
                 _ => [OrderStatus.Pending]
             };

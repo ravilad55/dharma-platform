@@ -1,0 +1,51 @@
+admin-desktop-01-list-dispatched: overflow 0px; axe violations 0
+   counts before: Dispatched6, Delivered16
+   buttons when dispatched: Mark as Delivered
+admin-desktop-02-details-dispatched: overflow 0px; axe violations 0
+   focus in the dialog: Go Back
+admin-desktop-03-dialog: overflow 0px; axe violations 0
+   Enter on the open dialog: 0 requests
+   focus afterwards: The order is now in status Delivered.
+   buttons when delivered: []
+admin-desktop-04-details-delivered: overflow 0px; axe violations 0
+   back at /orders?status=5; counts after: Dispatched5, Delivered17
+admin-desktop-05-list-delivered: overflow 0px; axe violations 0
+admin-desktop console error: Failed to load resource: net::ERR_FAILED
+admin-desktop-06-lost-not-saved: overflow 0px; axe violations 0
+admin-desktop console error: Failed to load resource: net::ERR_FAILED
+admin-desktop console error: Failed to load resource: net::ERR_FAILED
+admin-desktop console error: Failed to load resource: net::ERR_FAILED
+admin-desktop console error: Failed to load resource: net::ERR_FAILED
+admin-desktop-07-lost-cannot-check: overflow 0px; axe violations 0
+admin-desktop-08-lost-but-saved: overflow 0px; axe violations 0
+   requests of the lost answers:
+     /admin/orders/{id}/deliver key=79995e0c if-match="o1" body=null
+     /admin/orders/{id}/deliver key=79995e0c if-match="o1" body=null
+all action requests:
+  /admin/orders/{id}/deliver key=3782b932 if-match="o1" body=null
+  /admin/orders/{id}/deliver key=79995e0c if-match="o1" body=null
+  /admin/orders/{id}/deliver key=79995e0c if-match="o1" body=null
+owner-desktop-01-list-dispatched: overflow 0px; axe violations 0
+   counts before: Dispatched4, Delivered11
+   buttons when dispatched: Mark as Delivered
+owner-desktop-02-details-dispatched: overflow 0px; axe violations 0
+   focus in the dialog: Go Back
+owner-desktop-03-dialog: overflow 0px; axe violations 0
+   Enter on the open dialog: 0 requests
+   focus afterwards: The order is now in status Delivered.
+   buttons when delivered: []
+owner-desktop-04-details-delivered: overflow 0px; axe violations 0
+   back at /my-shop/orders?status=5; counts after: Dispatched3, Delivered12
+owner-desktop-05-list-delivered: overflow 0px; axe violations 0
+all action requests:
+  /partner/shops/{shop}/orders/{id}/deliver key=9bf3dd5e if-match="o1" body=null
+admin-tablet-landscape-01-details-dispatched: overflow 0px; axe violations 0
+admin-tablet-landscape-02-dialog: overflow 0px; axe violations 0
+admin-tablet-landscape-03-details-delivered: overflow 0px; axe violations 0
+all action requests:
+  /admin/orders/{id}/deliver key=66d6c7de if-match="o1" body=null
+admin-tablet-portrait-01-details-dispatched: overflow 0px; axe violations 0
+admin-tablet-portrait-02-dialog: overflow 0px; axe violations 0
+admin-tablet-portrait-03-details-delivered: overflow 0px; axe violations 0
+all action requests:
+  /admin/orders/{id}/deliver key=21ce6595 if-match="o1" body=null

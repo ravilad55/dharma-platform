@@ -1,0 +1,13 @@
+
+ RUN  v5.1.2 C:/Data/TestProjects/dharma-platform/dharma/admin
+
+
+ Test Files  52 passed (52)
+      Tests  633 passed (633)
+   Start at  17:59:15
+   Duration  121.14s (tests 47%, import 23%, environment 23%, setup 6%, transform 1%)
+
+    Isolate  52 workers spawned · ~4.05s startup each (spawn + environment, per file)
+             at least ~26.00s faster with isolate: false — reuses workers across files instead of one per file
+
+exit code: 0

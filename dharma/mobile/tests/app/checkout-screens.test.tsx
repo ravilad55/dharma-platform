@@ -120,6 +120,8 @@ describe("review screen with an open order", () => {
 
     expect(await screen.findByText("Dharma did not answer in time. Please try again.")).toBeTruthy();
     expect(screen.queryByLabelText("Change Address")).toBeNull();
+    // Try Again repeats that order; the total of the cart does not belong beside it.
+    expect(screen.queryByTestId("bar-total")).toBeNull();
   });
 
   it("offers to check again if the device cannot read it, and does not order before", async () => {

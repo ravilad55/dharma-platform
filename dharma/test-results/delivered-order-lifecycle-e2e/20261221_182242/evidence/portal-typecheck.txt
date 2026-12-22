@@ -1,0 +1,5 @@
+
+> dharma-admin@0.1.0 typecheck
+> tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+
+exit code: 0

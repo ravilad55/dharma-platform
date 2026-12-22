@@ -12,6 +12,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- For PasswordHasher<T> (Microsoft.Extensions.Identity.Core), part of the installed ASP.NET Core
+       shared framework: no package is downloaded. Both API hosts already run on this framework. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="8.0.1" />

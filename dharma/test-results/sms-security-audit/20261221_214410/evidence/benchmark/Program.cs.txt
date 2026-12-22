@@ -1,0 +1,83 @@
+using System.Diagnostics; using System.Net; using System.Net.Sockets; using System.Buffers.Binary;
+using Dharma.Identity.Application; using Dharma.Identity.Domain; using Dharma.Identity.Infrastructure;
+using Dharma.Infrastructure.Persistence; using Dharma.SharedKernel.Abstractions; using Dharma.Unit.Tests.TestSupport;
+using Microsoft.EntityFrameworkCore; using Microsoft.Extensions.DependencyInjection; using Microsoft.Extensions.Options;
+
+int step=args.Length>1?int.Parse(args[1]):150; string only=args.Length>0?args[0]:"ALL";
+const string Adm="+15550000001", Cust="+15550000002", Off="+15550000003", Unk="+15550000099";
+double Pct(List<double> a,double p){a.Sort();return a[Math.Min(a.Count-1,(int)Math.Ceiling(p*a.Count)-1)];}
+void Row(string n,List<double> a,string outcome)=>Console.WriteLine($"{n,-58} n={a.Count,3} median={Pct(a,.5),7:F1} p95={Pct(a,.95),7:F1} max={a.Max(),7:F1} ms | {outcome}");
+RollbackIdentityDatabase Db(){var d=new RollbackIdentityDatabase();d.SeedUser(Adm,true,RoleCodes.Admin);d.SeedUser(Cust,true,RoleCodes.Customer);d.SeedUser(Off,false,RoleCodes.Admin);return d;}
+AuthService Svc(RollbackIdentityDatabase d,Mock p,AuthClient c,int minMs,Clock clock,IAuthRateLimiter rl=null,Counter q=null,int dbMs=0){
+ var policy=new AuthPolicyOptions{SigningKey="bench-key-bench-key-bench-key-bench-key",Audience=c==AuthClient.Admin?AuthPolicyOptions.AdminAudience:AuthPolicyOptions.CustomerAudience,Client=c,AdminOtpMinimumResponseTime=TimeSpan.FromMilliseconds(minMs)};
+ var store=System.Reflection.DispatchProxy.Create<IIdentityStore,SlowStore>(); var s=(SlowStore)(object)store; s.Inner=d;s.Q=q??new();s.Ms=dbMs;
+ return new AuthService(store,p,new JwtTokenService(Options.Create(policy)),d,policy,clock,new NoOpDistributedLock(),rl??new NoOpAuthRateLimiter(),d,null);}
+async Task<string> Try(Func<Task> f){try{await f();return "ok";}catch(Exception e){var t=e.GetType();var code=t.GetProperty("Code")?.GetValue(e);var st=t.GetProperty("StatusCode")?.GetValue(e);return code is null?t.Name+" (unhandled -> 500)":$"{st} {code}";}}
+async Task Req(string name,AuthClient c,string phone,Mock p,int min,int n,int db){
+ var a=new List<double>();string o="";var q=new Counter();
+ var tasks=Enumerable.Range(0,n).Select(async i=>{var svc=Svc(Db(),new Mock{Ms=p.Ms,Mode=p.Mode},c,min,new Clock(),null,q,db);await Task.Delay(i*step);var w=Stopwatch.StartNew();
+  var r=await Try(()=>c==AuthClient.Admin?svc.RequestAdminOtpAsync(new OtpRequest(phone,"bench"),null):svc.RequestOtpAsync(new OtpRequest(phone,"bench"),null));lock(a){a.Add(w.Elapsed.TotalMilliseconds);o=r;}});
+ await Task.WhenAll(tasks);Row(name,a,$"{o}; store calls/request={q.N/(double)n:F0}");}
+Console.WriteLine($"cores={Environment.ProcessorCount} runtime={Environment.Version}");
+// warm up
+for(int i=0;i<20;i++) await Svc(Db(),new Mock(),AuthClient.Customer,0,new Clock()).RequestOtpAsync(new OtpRequest(Cust,"bench"),null);
+Console.WriteLine("\nA. OTP hash cost (PBKDF2-SHA256 120,000), sequential");
+{var a=new List<double>();for(int i=0;i<60;i++){var w=Stopwatch.StartNew();System.Security.Cryptography.Rfc2898DeriveBytes.Pbkdf2("123456",new byte[16],120000,System.Security.Cryptography.HashAlgorithmName.SHA256,32);a.Add(w.Elapsed.TotalMilliseconds);}Row("PBKDF2",a,"");}
+if(only is "ALL" or "B"){Console.WriteLine("\nB. OTP request. DB delay injected 5 ms per store call; admin minimum 2000 ms (configured value)");
+foreach(var (n,ms,mode) in new[]{("provider 300 ms",300,""),("provider 2500 ms",2500,""),("provider rejects after 300 ms",300,"reject"),("provider throws after 5000 ms (timeout)",5000,"throw")})
+ await Task.WhenAll(new[]{("eligible",Adm),("unknown",Unk),("wrong role",Cust),("inactive",Off)}.Select(x=>Req($"admin {x.Item1}, {n}",AuthClient.Admin,x.Item2,new Mock{Ms=ms,Mode=mode},2000,40,5)));
+foreach(var (n,ms,mode) in new[]{("provider 300 ms",300,""),("provider 2500 ms",2500,""),("provider rejects after 300 ms",300,"reject"),("provider throws after 5000 ms (timeout)",5000,"throw")})
+ await Task.WhenAll(new[]{("known",Cust),("unknown",Unk),("inactive",Off)}.Select(x=>Req($"customer {x.Item1}, {n}",AuthClient.Customer,x.Item2,new Mock{Ms=ms,Mode=mode},0,40,5)));
+}if(only is "ALL" or "C"){Console.WriteLine("\nC. Admin with no floor at all (1 ms minimum), provider 0 ms: raw app-time difference");
+foreach(var x in new[]{("eligible",Adm),("unknown",Unk),("wrong role",Cust),("inactive",Off)}) await Req("admin "+x.Item1,AuthClient.Admin,x.Item2,new Mock(),1,40,5);
+Console.WriteLine("\nD. Verification (customer unless stated), DB delay 5 ms per call, sequential");
+async Task Ver(string name,Func<AuthService,Mock,Clock,Task<(Guid,string)>> prep,string phone,AuthClient c=AuthClient.Customer){var a=new List<double>();string o="";
+ for(int i=0;i<30;i++){var p=new Mock();var k=new Clock();var s=Svc(Db(),p,c,1,k,null,null,5);var(id,code)=await prep(s,p,k);var w=Stopwatch.StartNew();
+  o=await Try(()=>c==AuthClient.Admin?s.VerifyAdminOtpAsync(new VerifyOtpRequest(id,phone,code,"bench",null),null):s.VerifyOtpAsync(new VerifyOtpRequest(id,phone,code,"bench",null),null));a.Add(w.Elapsed.TotalMilliseconds);}Row(name,a,o);}
+async Task<Guid> R(AuthService s,string ph)=>(await s.RequestOtpAsync(new OtpRequest(ph,"bench"),null)).ChallengeId;
+string Bad(string c)=>c=="111111"?"222222":"111111";
+await Ver("correct code, existing customer",async(s,p,k)=>(await R(s,Cust),p.Code),Cust);
+await Ver("correct code, new customer (registers)",async(s,p,k)=>(await R(s,Unk),p.Code),Unk);
+await Ver("correct code, inactive customer",async(s,p,k)=>(await R(s,Off),p.Code),Off);
+await Ver("wrong code",async(s,p,k)=>(await R(s,Cust),Bad(p.Code)),Cust);
+await Ver("unknown challenge id",(s,p,k)=>Task.FromResult((Guid.NewGuid(),"111111")),Cust);
+await Ver("time-expired correct code",async(s,p,k)=>{var id=await R(s,Cust);k.Skew=TimeSpan.FromMinutes(6);return(id,p.Code);},Cust);
+await Ver("already used code (replay)",async(s,p,k)=>{var id=await R(s,Cust);var c=p.Code;await s.VerifyOtpAsync(new VerifyOtpRequest(id,Cust,c,"bench",null),null);return(id,c);},Cust);
+await Ver("old code after resend",async(s,p,k)=>{var id=await R(s,Cust);var c=p.Code;k.Skew=TimeSpan.FromSeconds(31);await R(s,Cust);return(id,c);},Cust);
+await Ver("locked after 5 wrong, then correct",async(s,p,k)=>{var id=await R(s,Cust);var c=p.Code;for(int i=0;i<5;i++)await Try(()=>s.VerifyOtpAsync(new VerifyOtpRequest(id,Cust,Bad(c),"bench",null),null));return(id,c);},Cust);
+await Ver("ADMIN eligible, wrong code",async(s,p,k)=>((await s.RequestAdminOtpAsync(new OtpRequest(Adm,"bench"),null)).ChallengeId,Bad(p.Code)),Adm,AuthClient.Admin);
+await Ver("ADMIN unknown phone, wrong code",async(s,p,k)=>((await s.RequestAdminOtpAsync(new OtpRequest(Unk,"bench"),null)).ChallengeId,"111111"),Unk,AuthClient.Admin);
+}if(only is "ALL" or "E"){Console.WriteLine("\nE. Rate-limit behaviour with an in-memory limiter that counts like RedisAuthRateLimiter");
+{var l=new Lim();var p=new Mock();var k=new Clock();var d=Db();var s=Svc(d,p,AuthClient.Customer,0,k,l);
+ for(int i=0;i<5;i++)Console.WriteLine($"  attacker IP, own phone {i}: "+await Try(()=>s.RequestOtpAsync(new OtpRequest($"+1555100000{i}","b"),"198.51.100.7")));
+ int before=p.Sent;for(int i=0;i<5;i++)Console.WriteLine($"  attacker IP (already blocked), victim phone, try {i+1}: "+await Try(()=>s.RequestOtpAsync(new OtpRequest(Cust,"b"),"198.51.100.7")));
+ Console.WriteLine($"  SMS sent during those 5 tries: {p.Sent-before}");
+ Console.WriteLine("  VICTIM, own IP, first request: "+await Try(()=>s.RequestOtpAsync(new OtpRequest(Cust,"b"),"203.0.113.20")));
+ var a=Svc(d,p,AuthClient.Admin,1,k,l);for(int i=0;i<5;i++)await Try(()=>s.RequestOtpAsync(new OtpRequest(Adm,"b"),"198.51.100.7"));
+ Console.WriteLine("  ADMIN on admin host after 5 tries for that phone on the CUSTOMER host: "+await Try(()=>a.RequestAdminOtpAsync(new OtpRequest(Adm,"b"),"203.0.113.21")));}
+{var l=new Lim();var p=new Mock();var s=Svc(Db(),p,AuthClient.Customer,0,new Clock(),l);var forms=new[]{"+15550000002","+1555000000\u0662","+1555000\u0660\u0660\u0660\u0662","+1555000000\u0968","+1555000000\uFF12"};
+ for(int i=0;i<forms.Length;i++)Console.WriteLine($"  digit variant {i} of one number: "+await Try(()=>s.RequestOtpAsync(new OtpRequest(forms[i],"b"),$"198.51.100.{i}")));Console.WriteLine($"  distinct phone keys: {l.C.Keys.Count(x=>x.Contains("phone"))}, SMS handed to provider: {p.Sent}");}
+{var l=new Lim();var s=Svc(Db(),new Mock(),AuthClient.Customer,0,new Clock(),l);int ok=0;for(int i=0;i<30;i++)if(await Try(()=>s.RequestOtpAsync(new OtpRequest($"+155520000{i:00}","b"),"10.0.0.5"))=="ok")ok++;Console.WriteLine($"  30 different users behind one apparent IP (load balancer): {ok} succeeded, {30-ok} blocked");}
+Console.WriteLine("\nF. Environment name decides the sender");
+foreach(var e in new[]{"Production","Staging","Test"}){var w=new StringWriter();var o=Console.Out;Console.SetOut(w);var r=await new DevelopmentOtpProvider(new Env{EnvironmentName=e}).SendAsync("+15550000002","000000");Console.SetOut(o);Console.WriteLine($"  {e}: accepted={r.Accepted}, wrote phone and code to console={w.ToString().Contains("000000")}");}
+Console.WriteLine("\nG. TCP connect to an own listener bound to 127.0.0.1 only (as Docker/WSL port forwards usually are for IPv4)");
+{var t=new TcpListener(IPAddress.Loopback,0);t.Start();int port=((IPEndPoint)t.LocalEndpoint).Port;_=Task.Run(async()=>{while(true)(await t.AcceptTcpClientAsync()).Dispose();});
+ foreach(var h in new[]{"127.0.0.1","localhost"}){var a=new List<double>();for(int i=0;i<10;i++){var w=Stopwatch.StartNew();foreach(var ip in await Dns.GetHostAddressesAsync(h)){try{using var c=new Socket(ip.AddressFamily,SocketType.Stream,ProtocolType.Tcp);await c.ConnectAsync(ip,port);break;}catch(SocketException){}}a.Add(w.Elapsed.TotalMilliseconds);}Row(h+" ["+string.Join(",",(await Dns.GetHostAddressesAsync(h)).Select(x=>x.AddressFamily==AddressFamily.InterNetworkV6?"v6":"v4"))+"]",a,"");}}
+Console.WriteLine("\nH. Physical connections opened by the real AddDbContext expression, against an own fake MySQL handshake server (no database)");
+{var f=new FakeMy();foreach(var h in new[]{"127.0.0.1","localhost"}){var cs=$"Server={h};Port={f.Port};User ID=x;Password=x;Database=x;SslMode=None;Connection Timeout=10";var sc=new ServiceCollection();
+ sc.AddDbContext<DharmaDbContext>(o=>o.UseMySql(cs,ServerVersion.AutoDetect(cs)));var sp=sc.BuildServiceProvider();var a=new List<double>();int b=f.N;double first=0;
+ for(int i=0;i<11;i++){using var scope=sp.CreateScope();var w=Stopwatch.StartNew();scope.ServiceProvider.GetRequiredService<DharmaDbContext>();var ms=w.Elapsed.TotalMilliseconds;if(i==0)first=ms;else a.Add(ms);}
+ Row($"{h}: resolve DbContext in a new scope",a,$"first={first:F0} ms; connections opened={f.N-b} for 11 scopes, 0 queries by us");}}
+
+}
+
+class Counter{public int N;}
+class Clock:TimeProvider{public TimeSpan Skew;public override DateTimeOffset GetUtcNow()=>DateTimeOffset.UtcNow+Skew;}
+class Env:Microsoft.Extensions.Hosting.IHostEnvironment{public string EnvironmentName{get;set;}public string ApplicationName{get;set;}public string ContentRootPath{get;set;}public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider{get;set;}}
+class Lim:IAuthRateLimiter{public Dictionary<string,int> C=new();public Task<RateLimitDecision> CheckAsync(string key,int limit,TimeSpan w,CancellationToken ct=default){C[key]=C.GetValueOrDefault(key)+1;return Task.FromResult(new RateLimitDecision(C[key]<=limit,w));}}
+class Mock:IOtpProvider{public int Ms;public string Mode="";public int Sent;public string Code="";public async Task<OtpDeliveryResult> SendAsync(string p,string o,CancellationToken ct=default){if(Ms>0)await Task.Delay(Ms,ct);if(Mode=="throw")throw new TaskCanceledException("mock timeout",new TimeoutException());Sent++;Code=o;return new OtpDeliveryResult(Mode!="reject");}}
+class SlowStore:System.Reflection.DispatchProxy{public IIdentityStore Inner;public Counter Q;public int Ms;protected override object Invoke(System.Reflection.MethodInfo m,object[] a){Interlocked.Increment(ref Q.N);if(Ms>0){var sw=Stopwatch.StartNew();while(sw.Elapsed.TotalMilliseconds<Ms)Thread.Sleep(1);}return m.Invoke(Inner,a);}}
+class FakeMy{public int N;public int Port;public FakeMy(){var t=new TcpListener(IPAddress.Loopback,0);t.Start();Port=((IPEndPoint)t.LocalEndpoint).Port;_=Task.Run(async()=>{while(true){var c=await t.AcceptTcpClientAsync();Interlocked.Increment(ref N);_=Serve(c);}});}
+ static async Task Serve(TcpClient c){try{using(c){var s=c.GetStream();var b=new List<byte>{10};b.AddRange("8.0.36\0"u8.ToArray());b.AddRange(new byte[]{1,0,0,0});b.AddRange("abcdefgh"u8.ToArray());b.Add(0);uint cap=0x00000200|0x00008000|0x00080000|0x00000001|0x00000008|0x00002000;b.Add((byte)cap);b.Add((byte)(cap>>8));b.Add(45);b.Add(2);b.Add(0);b.Add((byte)(cap>>16));b.Add((byte)(cap>>24));b.Add(21);b.AddRange(new byte[10]);b.AddRange("ijklmnopqrst\0"u8.ToArray());b.AddRange("mysql_native_password\0"u8.ToArray());
+  await Send(s,b.ToArray(),0);var h=new byte[4];while(true){await s.ReadExactlyAsync(h);int len=h[0]|h[1]<<8|h[2]<<16;var p=new byte[len];await s.ReadExactlyAsync(p);if(len==1&&p[0]==1)return;await Send(s,new byte[]{0,0,0,2,0,0,0},(byte)(h[3]+1));}}}catch{}}
+ static async Task Send(NetworkStream s,byte[] p,byte seq){var o=new byte[p.Length+4];o[0]=(byte)p.Length;o[1]=(byte)(p.Length>>8);o[3]=seq;p.CopyTo(o,4);await s.WriteAsync(o);}}

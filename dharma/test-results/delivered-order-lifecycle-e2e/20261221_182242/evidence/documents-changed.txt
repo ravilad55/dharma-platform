@@ -1,0 +1,6 @@
+admin/README.md
+docs/AI_PROJECT_STATUS.md
+docs/architecture/05-api-contract.md
+docs/architecture/24-ecommerce-admin-gap-analysis.md
+docs/architecture/28-inventory-management.md
+docs/architecture/28-stage-b-reservation-design.md

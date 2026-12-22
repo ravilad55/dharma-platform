@@ -1,0 +1,39 @@
+cores=8 runtime=8.0.30
+
+A. OTP hash cost (PBKDF2-SHA256 120,000), sequential
+PBKDF2                                                     n= 60 median=   43.8 p95=   62.3 max=   65.7 ms | 
+
+E. Rate-limit behaviour with an in-memory limiter that counts like RedisAuthRateLimiter
+  attacker IP, own phone 0: ok
+  attacker IP, own phone 1: ok
+  attacker IP, own phone 2: ok
+  attacker IP, own phone 3: ok
+  attacker IP, own phone 4: ok
+  attacker IP (already blocked), victim phone, try 1: 429 rate_limited
+  attacker IP (already blocked), victim phone, try 2: 429 rate_limited
+  attacker IP (already blocked), victim phone, try 3: 429 rate_limited
+  attacker IP (already blocked), victim phone, try 4: 429 rate_limited
+  attacker IP (already blocked), victim phone, try 5: 429 rate_limited
+  SMS sent during those 5 tries: 0
+  VICTIM, own IP, first request: 429 rate_limited
+  ADMIN on admin host after 5 tries for that phone on the CUSTOMER host: 429 rate_limited
+  digit variant 0 of one number: ok
+  digit variant 1 of one number: ok
+  digit variant 2 of one number: ok
+  digit variant 3 of one number: ok
+  digit variant 4 of one number: ok
+  distinct phone keys: 5, SMS handed to provider: 5
+  30 different users behind one apparent IP (load balancer): 5 succeeded, 25 blocked
+
+F. Environment name decides the sender
+  Production: accepted=False, wrote phone and code to console=False
+  Staging: accepted=False, wrote phone and code to console=False
+  Test: accepted=True, wrote phone and code to console=True
+
+G. TCP connect to an own listener bound to 127.0.0.1 only (as Docker/WSL port forwards usually are for IPv4)
+127.0.0.1 [v4]                                             n= 10 median=    1.0 p95=   16.2 max=   16.2 ms | 
+localhost [v6,v4]                                          n= 10 median= 2045.7 p95= 2091.8 max= 2091.8 ms | 
+
+H. Physical connections opened by the real AddDbContext expression, against an own fake MySQL handshake server (no database)
+127.0.0.1: resolve DbContext in a new scope                n= 10 median=    2.8 p95=   16.1 max=   16.1 ms | first=457 ms; connections opened=11 for 11 scopes, 0 queries by us
+localhost: resolve DbContext in a new scope                n= 10 median= 2038.6 p95= 2053.0 max= 2053.0 ms | first=2045 ms; connections opened=11 for 11 scopes, 0 queries by us

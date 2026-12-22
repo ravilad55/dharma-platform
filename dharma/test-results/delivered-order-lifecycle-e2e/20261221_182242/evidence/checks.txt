@@ -1,0 +1,140 @@
+PASS [delivery, administrator] the Dispatched filter shows the server's number — 16
+PASS [delivery, administrator] a dispatched order offers only Mark as Delivered, and no Cancel order
+PASS [accessibility] automated check of admin-dispatched
+PASS [delivery, administrator] the dialog names the order, asks about the handover and says it is final
+PASS [delivery, administrator] the dialog starts on Go Back
+PASS [accessibility] automated check of admin-dialog
+PASS [delivery, administrator] Enter on Go Back, Escape and Go Back send nothing
+PASS [delivery, administrator] delivered: saved by the server and then shown
+PASS [delivery, administrator] one correct request — If-Match "o5", answer 200
+PASS [isolation, administrator] only order, history, recorded action and audit changed in the whole database — admin_audit_events, order_action_requests, order_status_history, orders
+PASS [isolation, administrator] no stock table changed — inventory_items, inventory_movements, inventory_reservations, inventory_stock_counts
+PASS [isolation, administrator] amounts, items, customer and everything else of the order are the same
+PASS [delivery, administrator] history: one new entry, Dispatched to Delivered, by the right role — admin
+PASS [delivery, administrator] one history row, one recorded action, one audit event
+PASS [delivery, administrator] the page shows the entry and offers no action
+PASS [delivery, administrator] the page claims nothing about payment
+PASS [accessibility] automated check of admin-delivered
+PASS [delivery, administrator] going back keeps the filter, and the order has left it
+PASS [delivery, administrator] counts come from the server again — Dispatched 16 to 15, Delivered 0 to 1
+PASS [delivery, administrator] the order is under the Delivered filter
+PASS [accessibility] automated check of admin-list-delivered
+PASS [recovery, administrator] while waiting: both buttons disabled, no success claimed
+PASS [recovery, administrator] three clicks: one request, one delivery
+PASS [recovery, administrator] answer lost after saving: the page reads the order and shows Delivered
+PASS [recovery, administrator] the same request again: first answer, nothing recorded twice — answer 200
+PASS [recovery, administrator] another request for a delivered order: 200, unchanged, no second history or audit entry — changed false
+PASS [recovery, administrator] request lost: the page says it is not recorded and still shows Dispatched
+PASS [accessibility] automated check of admin-lost-request
+PASS [recovery, administrator] the retry asks again before it sends
+PASS [recovery, administrator] the retry has the same key and version, and counts once
+PASS [recovery, administrator] order not readable: outcome called unknown, action blocked, no success claimed
+PASS [accessibility] automated check of admin-unknown
+PASS [recovery, administrator] "Check again" finds the delivery
+PASS [recovery, administrator] time limit: nothing claimed while waiting, then the server's status — 15.4 s
+PASS [recovery, administrator] delivered by someone else meanwhile: "already", no second record
+PASS [delivery, administrator] API: a Pending order cannot be delivered — 409 order_state_conflict
+PASS [delivery, administrator] portal: a Pending order offers no delivery — Confirm order, Cancel order
+PASS [delivery, administrator] API: a Confirmed order cannot be delivered — 409 order_state_conflict
+PASS [delivery, administrator] portal: a Confirmed order offers no delivery — Start processing, Cancel order
+PASS [delivery, administrator] API: a Processing order cannot be delivered — 409 order_state_conflict
+PASS [delivery, administrator] portal: a Processing order offers no delivery — Mark ready, Cancel order
+PASS [delivery, administrator] API: a ReadyForDelivery order cannot be delivered — 409 order_state_conflict
+PASS [delivery, administrator] portal: a ReadyForDelivery order offers no delivery — Dispatch order, Cancel order
+PASS [delivery, administrator] API: a Cancelled order cannot be delivered — 409 order_state_conflict
+PASS [delivery, administrator] portal: a Cancelled order offers no delivery — no action
+PASS [delivery, administrator] API: cancel on a delivered order — 409 order_state_conflict
+PASS [delivery, administrator] API: dispatch on a delivered order — 409 order_state_conflict
+PASS [delivery, administrator] API: ready on a delivered order — 409 order_state_conflict
+PASS [delivery, administrator] API: confirm on a delivered order — 409 order_state_conflict
+PASS [delivery, administrator] the customer cannot cancel a delivered order, and sees it as delivered — 409 order_state_conflict
+PASS [other actions, administrator] Confirm order
+PASS [other actions, administrator] Start processing
+PASS [other actions, administrator] Mark ready
+PASS [other actions, administrator] Dispatch order
+PASS [delivery, administrator] API: missing version, missing key and an old version are refused — 428, 400, 412
+PASS [recovery, administrator] ten simultaneous requests of administrator and owner: one delivery — 10 answered 200, 0 busy, 1 changed
+PASS [other actions, administrator] Cancel order, with a reason, before dispatch
+PASS [privacy] administrator: action answers and refusals hold no customer data or server internals — 13 refusals
+PASS [privacy] administrator: no customer data in list and summary answers — 66 answers
+PASS [privacy] administrator: the console holds only notes about failed requests
+PASS [delivery, shop owner] the Dispatched filter shows the server's number — 7
+PASS [delivery, shop owner] a dispatched order offers only Mark as Delivered, and no Cancel order
+PASS [accessibility] automated check of owner-dispatched
+PASS [delivery, shop owner] the dialog names the order, asks about the handover and says it is final
+PASS [delivery, shop owner] the dialog starts on Go Back
+PASS [accessibility] automated check of owner-dialog
+PASS [delivery, shop owner] Enter on Go Back, Escape and Go Back send nothing
+PASS [delivery, shop owner] delivered: saved by the server and then shown
+PASS [delivery, shop owner] one correct request — If-Match "o5", answer 200
+PASS [isolation, shop owner] only order, history, recorded action and audit changed in the whole database — admin_audit_events, order_action_requests, order_status_history, orders
+PASS [isolation, shop owner] no stock table changed — inventory_items, inventory_movements, inventory_reservations, inventory_stock_counts
+PASS [isolation, shop owner] amounts, items, customer and everything else of the order are the same
+PASS [delivery, shop owner] history: one new entry, Dispatched to Delivered, by the right role — partner
+PASS [delivery, shop owner] one history row, one recorded action, one audit event
+PASS [delivery, shop owner] the page shows the entry and offers no action
+PASS [delivery, shop owner] the page claims nothing about payment
+PASS [accessibility] automated check of owner-delivered
+PASS [delivery, shop owner] going back keeps the filter, and the order has left it
+PASS [delivery, shop owner] counts come from the server again — Dispatched 7 to 6, Delivered 8 to 9
+PASS [delivery, shop owner] the order is under the Delivered filter
+PASS [accessibility] automated check of owner-list-delivered
+PASS [recovery, shop owner] while waiting: both buttons disabled, no success claimed
+PASS [recovery, shop owner] three clicks: one request, one delivery
+PASS [recovery, shop owner] answer lost after saving: the page reads the order and shows Delivered
+PASS [recovery, shop owner] the same request again: first answer, nothing recorded twice — answer 200
+PASS [recovery, shop owner] another request for a delivered order: 200, unchanged, no second history or audit entry — changed false
+PASS [recovery, shop owner] request lost: the page says it is not recorded and still shows Dispatched
+PASS [accessibility] automated check of owner-lost-request
+PASS [recovery, shop owner] the retry asks again before it sends
+PASS [recovery, shop owner] the retry has the same key and version, and counts once
+PASS [recovery, shop owner] order not readable: outcome called unknown, action blocked, no success claimed
+PASS [accessibility] automated check of owner-unknown
+PASS [recovery, shop owner] "Check again" finds the delivery
+PASS [recovery, shop owner] time limit: nothing claimed while waiting, then the server's status — 15.3 s
+PASS [recovery, shop owner] delivered by someone else meanwhile: "already", no second record
+PASS [delivery, shop owner] API: a Pending order cannot be delivered — 409 order_state_conflict
+PASS [delivery, shop owner] portal: a Pending order offers no delivery — Confirm order, Cancel order
+PASS [delivery, shop owner] API: a Confirmed order cannot be delivered — 409 order_state_conflict
+PASS [delivery, shop owner] portal: a Confirmed order offers no delivery — Start processing, Cancel order
+PASS [delivery, shop owner] API: a Processing order cannot be delivered — 409 order_state_conflict
+PASS [delivery, shop owner] portal: a Processing order offers no delivery — Mark ready, Cancel order
+PASS [delivery, shop owner] API: a ReadyForDelivery order cannot be delivered — 409 order_state_conflict
+PASS [delivery, shop owner] portal: a ReadyForDelivery order offers no delivery — Dispatch order, Cancel order
+PASS [delivery, shop owner] API: a Cancelled order cannot be delivered — 409 order_state_conflict
+PASS [delivery, shop owner] portal: a Cancelled order offers no delivery — no action
+PASS [delivery, shop owner] API: cancel on a delivered order — 409 order_state_conflict
+PASS [delivery, shop owner] API: dispatch on a delivered order — 409 order_state_conflict
+PASS [delivery, shop owner] API: ready on a delivered order — 409 order_state_conflict
+PASS [delivery, shop owner] API: confirm on a delivered order — 409 order_state_conflict
+PASS [delivery, shop owner] the customer cannot cancel a delivered order, and sees it as delivered — 409 order_state_conflict
+PASS [other actions, shop owner] Confirm order
+PASS [other actions, shop owner] Start processing
+PASS [other actions, shop owner] Mark ready
+PASS [other actions, shop owner] Dispatch order
+PASS [delivery, shop owner] API: missing version, missing key and an old version are refused — 428, 400, 412
+PASS [delivery, shop owner] the whole way of one order ends with the delivery
+PASS [other actions, shop owner] Cancel order, with a reason, before dispatch
+PASS [privacy] shop owner: action answers and refusals hold no customer data or server internals — 13 refusals
+PASS [privacy] shop owner: no customer data in list and summary answers — 66 answers
+PASS [privacy] shop owner: the console holds only notes about failed requests
+PASS [access] API: owner delivers through another shop — 404 shop_not_found
+PASS [access] API: owner delivers a foreign order under the own shop — 404 order_not_found
+PASS [access] API: owner on the administrators' route — 403 
+PASS [access] API: administrator on the owners' route — 403 
+PASS [access] API: customer's token — 401 
+PASS [access] API: without signing in — 401 
+PASS [access] API: forged token — 401 
+PASS [access] API: an order that does not exist — 404 order_not_found
+PASS [access] the foreign order, its history and all stock are unchanged
+PASS [access] portal: another shop's order by its shop and id — Order not available, no button
+PASS [access] portal: another shop's order under the own shop's id — Order not available, no button
+PASS [access] portal: a former owner's delivery is refused and the customer data disappears — answer 404
+PASS [access] nothing was delivered; the attempt is audited as denied
+PASS [accessibility] automated check of former-owner-refused
+PASS [access] API: former owner — 404 shop_not_found
+PASS [access] portal: the new owner delivers the order
+PASS [access] API: the owner role was removed, the token is still valid — 403
+PASS [access] the order is still dispatched after every attempt
+PASS [privacy] none of 6 refusals names a customer, an order number or server internals
+PASS [privacy] the console tells nothing about a refused order — 1 notes
