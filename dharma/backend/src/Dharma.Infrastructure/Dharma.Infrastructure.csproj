@@ -9,6 +9,7 @@
     <ProjectReference Include="..\Order\Domain\Dharma.Order.Domain.csproj" />
     <ProjectReference Include="..\Pandit\Application\Dharma.Pandit.Application.csproj" />
     <ProjectReference Include="..\PoojaSamagri\Application\Dharma.PoojaSamagri.Application.csproj" />
+    <ProjectReference Include="..\Restaurant\Application\Dharma.Restaurant.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,6 +23,9 @@
     </PackageReference>
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.3" />
     <PackageReference Include="StackExchange.Redis" Version="2.8.31" />
+    <!-- Decodes uploads from outside: keep both on the newest version (doc 30 section 6). The files for Windows and macOS come with the first one. -->
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
   </ItemGroup>
 
   <!-- For EfInventoryStore, which is internal like its interface. -->

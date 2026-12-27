@@ -1,0 +1,23 @@
+Copy A: 1 PIN code not served shown as available; 2 removed PIN codes stay stored; 3 guard of the way back without effect; 4 digits of other scripts accepted (unit tests)
+  Dharma.Admin.Api.Tests.FoodCatalogueApiTests.ThePinCode_DecidesAboutDelivery_AndOnlyIfNothingElsePreventsIt [FAIL]
+  Dharma.Admin.Api.Tests.FoodCatalogueApiTests.WithAPinCode_WhatIsAvailableForItComesFirst_AndTheFilterKeepsWhatDeliversThere [FAIL]
+  Dharma.Admin.Api.Tests.FoodDeliveryAreaMySqlTests.AReplacement_WritesOnlyWhatChanged_AndTheAuditRecordTogether [FAIL]
+  Dharma.Admin.Api.Tests.FoodCatalogueMySqlTests.ThePinCodesOfAPartner_DecideAboutDelivery_AndAreNeverLogged [FAIL]
+  Dharma.Admin.Api.Tests.FoodServiceAreaSchemaMySqlTests.Down_IsRefusedAsSoonAsAPinCodeExists_AndChangesNothing [FAIL]
+Failed!  - Failed:     5, Passed:    55, Skipped:     0, Total:    60, Duration: 1 m 22 s - Dharma.Admin.Api.Tests.dll (net8.0)
+
+Copy B: 5 audit list cut off; 6 deliversToPin ignores whether delivery is offered; 7 PIN code written to the request log
+  Dharma.Admin.Api.Tests.FoodDeliveryAreaApiTests.TheAuditRecord_HoldsEveryPinCodeBeforeAndAfter [FAIL]
+  Dharma.Admin.Api.Tests.FoodCatalogueApiTests.WithAPinCode_WhatIsAvailableForItComesFirst_AndTheFilterKeepsWhatDeliversThere [FAIL]
+  Dharma.Admin.Api.Tests.FoodDeliveryAreaMySqlTests.AReplacement_WritesOnlyWhatChanged_AndTheAuditRecordTogether [FAIL]
+  Dharma.Admin.Api.Tests.FoodCatalogueMySqlTests.ThePinCodesOfAPartner_DecideAboutDelivery_AndAreNeverLogged [FAIL]
+Failed!  - Failed:     4, Passed:    56, Skipped:     0, Total:    60, Duration: 1 m 23 s - Dharma.Admin.Api.Tests.dll (net8.0)
+
+Copy C: 8 outlets that do not serve the PIN code sorted as available; 9 partner member treated like an administrator
+  Dharma.Admin.Api.Tests.FoodDeliveryAreaApiTests.AnAdministrator_HasNoWayToChangeTheList [FAIL]
+  Dharma.Admin.Api.Tests.FoodEndpointPolicyTests.EveryPartnerEndpoint_AnswersAsForAnUnknownRecord_ToEverybodyOutside [FAIL]
+  Dharma.Admin.Api.Tests.FoodCatalogueApiTests.WithAPinCode_WhatIsAvailableForItComesFirst_AndTheFilterKeepsWhatDeliversThere [FAIL]
+  Dharma.Admin.Api.Tests.FoodEndpointPolicyTests.ARole_AllowsExactlyItsPartOfTheMatrix(role: "kitchen_staff", maySettings: False) [FAIL]
+  Dharma.Admin.Api.Tests.FoodDeliveryAreaMySqlTests.ARefusalOrAFailedCommit_LeavesTheOldList [FAIL]
+Failed!  - Failed:     5, Passed:    55, Skipped:     0, Total:    60, Duration: 1 m 22 s - Dharma.Admin.Api.Tests.dll (net8.0)
+

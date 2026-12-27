@@ -53,7 +53,7 @@ internal sealed class ShopApiDriver(AdminMySqlFactory factory, string phonePrefi
     public static async Task<ApiReply> SendAsync(HttpClient client, HttpMethod method, string url, string? token, object? body = null, string? ifMatch = null, string? correlationId = null)
     {
         using var request = new HttpRequestMessage(method, url);
-        if (body is not null) request.Content = JsonContent.Create(body, options: JsonOptions);
+        if (body is not null) request.Content = body as HttpContent ?? JsonContent.Create(body, options: JsonOptions);
         if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         if (ifMatch is not null) request.Headers.TryAddWithoutValidation("If-Match", ifMatch);
         if (correlationId is not null) request.Headers.TryAddWithoutValidation("X-Correlation-ID", correlationId);

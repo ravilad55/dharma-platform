@@ -9,9 +9,14 @@ export interface AuthContextValue {
   status: AuthStatus;
   user: CurrentUser | null;
   roles: PortalRole[];
+  /**
+   * The user was an active member of at least one food business when they signed in. Not a role: which
+   * businesses and what the user may do there comes from the partner API on every request.
+   */
+  isFoodPartner?: boolean;
   /** Why the last session ended, when it was not the user's choice. */
   signOutReason: "expired" | null;
-  /** Stores the tokens, confirms the role with the server and rejects non-portal accounts. */
+  /** Stores the tokens, confirms the access with the server and rejects other accounts. */
   completeSignIn: (session: AuthSession) => Promise<void>;
   signOut: () => Promise<void>;
 }

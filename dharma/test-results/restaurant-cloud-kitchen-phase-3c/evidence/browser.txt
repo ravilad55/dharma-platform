@@ -1,0 +1,11 @@
+PASS the dialog says what is removed and what stays 
+PASS a damaged picture is explained 
+PASS too many pixels are explained 
+PASS a moving picture is explained 
+PASS the browser shows it upright, 960 wide 
+PASS what the browser received has no hidden parts 
+PASS a new picture has a new address 
+PASS administrators see it 
+PASS no sideways scrolling on a phone 
+PASS no unexpected browser messages 
+all passed

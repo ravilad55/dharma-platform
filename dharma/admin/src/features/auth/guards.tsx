@@ -16,6 +16,12 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
+/** Food partner pages: for members of a food business, whatever other roles they have or lack. */
+export function RequireFoodPartner({ children }: { children: ReactNode }) {
+  const { isFoodPartner } = useAuth();
+  return isFoodPartner ? children : <ForbiddenPage />;
+}
+
 /** Hides a page from roles that may not use it. The API must enforce the same rule. */
 export function RequireRole({
   allowed,

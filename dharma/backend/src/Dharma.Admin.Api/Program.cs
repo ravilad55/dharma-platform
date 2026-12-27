@@ -3,11 +3,12 @@ using Dharma.Admin.Api.Operations;
 using Dharma.Api.Hosting;
 using Dharma.Identity.Application;
 using Dharma.Infrastructure;
+using Dharma.Infrastructure.Persistence;
 
 // Dharma.Admin.Api: admin and shop-owner API. It reuses the Identity module, the business modules and
 // Dharma.Infrastructure (one DharmaDbContext, one MySQL database) and accepts only the admin token
-// audience. It never runs migrations or seeders: schema changes are applied by the customer API in
-// Development and by the deployment pipeline elsewhere.
+// audience. It never runs migrations or seeders, in any environment: only the separate dharma-migrate
+// command does.
 var hostOptions = new DharmaHostOptions("Dharma Admin API", "Dharma administration and shop-owner API", AuthClient.Admin);
 
 // `bootstrap-admin` runs a one-off operator command instead of the web server (see AdminBootstrapCommand).
@@ -48,6 +49,8 @@ if (credentialsCommand is not null)
     Environment.ExitCode = await credentialsCommand.RunAsync(app.Services, new ConsolePasswordInput(Console.Error), Console.Out);
     return;
 }
+
+await app.Services.CheckDatabaseSchemaAsync();
 
 app.UseDharmaHost(hostOptions);
 app.Run();

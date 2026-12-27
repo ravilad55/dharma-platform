@@ -1,0 +1,13 @@
+
+ RUN  v5.1.2 C:/Data/TestProjects/dharma-platform/dharma/admin
+
+
+ Test Files  52 passed (52)
+      Tests  633 passed (633)
+   Start at  00:39:30
+   Duration  153.01s (tests 38%, environment 31%, import 24%, setup 7%, transform 1%)
+
+Environment  jsdom was created 52 times · 310.80s total, 31% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

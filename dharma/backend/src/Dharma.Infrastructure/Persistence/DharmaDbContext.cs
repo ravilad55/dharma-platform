@@ -41,6 +41,24 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         public DbSet<PanditServiceRecord> PanditServices => Set<PanditServiceRecord>();
         public DbSet<BookingSlotRecord> BookingSlots => Set<BookingSlotRecord>();
 
+    // Food partners: only EfPartnerMembers uses the first two, only EfFoodStore the others.
+    internal DbSet<PartnerOrganizationRecord> PartnerOrganizations => Set<PartnerOrganizationRecord>();
+    internal DbSet<PartnerMembershipRecord> PartnerMemberships => Set<PartnerMembershipRecord>();
+    internal DbSet<FoodBusinessRecord> FoodBusinesses => Set<FoodBusinessRecord>();
+    internal DbSet<FoodOutletRecord> FoodOutlets => Set<FoodOutletRecord>();
+    internal DbSet<FoodOutletStaffRecord> FoodOutletStaff => Set<FoodOutletStaffRecord>();
+    internal DbSet<FoodOutletHoursRecord> FoodOutletHours => Set<FoodOutletHoursRecord>();
+    internal DbSet<FoodOutletClosureRecord> FoodOutletClosures => Set<FoodOutletClosureRecord>();
+    internal DbSet<FoodOutletServiceAreaRecord> FoodOutletServiceAreas => Set<FoodOutletServiceAreaRecord>();
+
+    // Menus of outlets: only EfFoodMenuStore uses them.
+    internal DbSet<FoodMenuRecord> FoodMenus => Set<FoodMenuRecord>();
+    internal DbSet<FoodMenuCategoryRecord> FoodMenuCategories => Set<FoodMenuCategoryRecord>();
+    internal DbSet<FoodMenuItemRecord> FoodMenuItems => Set<FoodMenuItemRecord>();
+    internal DbSet<FoodItemVariantRecord> FoodItemVariants => Set<FoodItemVariantRecord>();
+    internal DbSet<FoodAddOnGroupRecord> FoodAddOnGroups => Set<FoodAddOnGroupRecord>();
+    internal DbSet<FoodAddOnRecord> FoodAddOns => Set<FoodAddOnRecord>();
+
     /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions, order history and checkout keys.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -585,6 +603,9 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.HasOne(slot => slot.Pandit).WithMany().HasForeignKey(slot => slot.PanditId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(slot => slot.Service).WithMany().HasForeignKey(slot => slot.ServiceId).OnDelete(DeleteBehavior.Restrict);
         });
+
+        FoodPartnerModel.Configure(modelBuilder);
+        FoodMenuModel.Configure(modelBuilder);
     }
 }
 

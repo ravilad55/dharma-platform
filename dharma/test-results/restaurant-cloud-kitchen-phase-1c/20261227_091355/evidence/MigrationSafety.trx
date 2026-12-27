@@ -1,0 +1,784 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="250fb8f7-ae04-48d7-a1f7-ffed15b841eb" name="RaviLad@IN-LT-000027 2026-12-27 14:12:28" runUser="AzureAD\RaviLad" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T14:12:28.2095336+05:30" queuing="2026-12-27T14:12:28.2095341+05:30" start="2026-12-27T14:12:25.8285462+05:30" finish="2026-12-27T14:15:31.8199670+05:30" />
+  <TestSettings name="default" id="b54d9575-b70c-4460-80f0-0f35c31bf67e">
+    <Deployment runDeploymentRoot="RaviLad_IN-LT-000027_2026-12-27_14_12_28" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="20a11680-e951-4b9f-9bd2-9e5c0f84be3c" testId="8a827c29-3ca3-f04b-0260-35853fa763b4" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: &quot;Test&quot;)" computerName="IN-LT-000027" duration="00:00:00.3303550" startTime="2026-12-27T14:15:10.3823619+05:30" endTime="2026-12-27T14:15:10.7135847+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="20a11680-e951-4b9f-9bd2-9e5c0f84be3c" />
+    <UnitTestResult executionId="2a6c96f2-56e9-4847-93d5-ecc40293baba" testId="0aaa9d7c-0533-55d3-851f-1a9bf5ece8f0" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3306;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003423" startTime="2026-12-27T14:12:28.1504023+05:30" endTime="2026-12-27T14:12:28.1505225+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2a6c96f2-56e9-4847-93d5-ecc40293baba" />
+    <UnitTestResult executionId="01e126d1-252b-417e-af37-2743a9fa6ebe" testId="375dd8b7-6c4f-82d9-13ca-3c387e8c28a2" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_NeedsEveryOption_AndNoOther" computerName="IN-LT-000027" duration="00:00:00.0031962" startTime="2026-12-27T14:12:40.6227156+05:30" endTime="2026-12-27T14:12:40.6256616+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="01e126d1-252b-417e-af37-2743a9fa6ebe" />
+    <UnitTestResult executionId="b126b34d-4816-40e7-adbf-bb4eab599bc5" testId="2d183a43-8fff-47e9-3bba-b2eaaa75a819" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_IgnoresTheConnectionStringOfTheApis" computerName="IN-LT-000027" duration="00:00:00.0011023" startTime="2026-12-27T14:12:40.6337701+05:30" endTime="2026-12-27T14:12:40.6346457+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b126b34d-4816-40e7-adbf-bb4eab599bc5" />
+    <UnitTestResult executionId="d3802970-b6d5-46be-b4fd-7710bd7c66b1" testId="eef5ab17-b11b-2018-f19c-be7bf5d6b965" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAnUnknownOrUnconfiguredTarget(target: &quot;Development&quot;)" computerName="IN-LT-000027" duration="00:00:00.0021911" startTime="2026-12-27T14:12:37.9551518+05:30" endTime="2026-12-27T14:12:37.9567874+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d3802970-b6d5-46be-b4fd-7710bd7c66b1" />
+    <UnitTestResult executionId="7c626744-171f-4271-a7cc-76b6c4ab32a5" testId="e2e8759a-ab87-b0ac-c006-5fcec26ef849" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Database=dharma_it_x;User=operato&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003856" startTime="2026-12-27T14:12:37.9516536+05:30" endTime="2026-12-27T14:12:37.9521108+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7c626744-171f-4271-a7cc-76b6c4ab32a5" />
+    <UnitTestResult executionId="a7965040-bf31-4f29-9ec7-8b6245e98203" testId="68676844-c226-8039-44ee-a2e2e30ad3a2" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma;User=op&quot;···)" computerName="IN-LT-000027" duration="00:00:00.2729950" startTime="2026-12-27T14:12:27.7647285+05:30" endTime="2026-12-27T14:12:28.0491116+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a7965040-bf31-4f29-9ec7-8b6245e98203" />
+    <UnitTestResult executionId="7bb54b49-759c-4550-b12c-dbdbd477a76b" testId="1fc41718-1c3f-8f49-7d04-81953d45d01b" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Pa&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0013261" startTime="2026-12-27T14:12:37.9368953+05:30" endTime="2026-12-27T14:12:37.9382808+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7bb54b49-759c-4550-b12c-dbdbd477a76b" />
+    <UnitTestResult executionId="b69cb90e-f7db-4589-a6be-38018d0ec815" testId="03b14b91-c677-81e1-a6d4-7800285a8ba0" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: False)" computerName="IN-LT-000027" duration="00:00:08.6508866" startTime="2026-12-27T14:15:22.9822970+05:30" endTime="2026-12-27T14:15:31.6334668+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b69cb90e-f7db-4589-a6be-38018d0ec815" />
+    <UnitTestResult executionId="d6cffcf5-70ef-44a7-8596-17275f8422e0" testId="f0f76992-9b2f-3c52-3670-18aa88ef63a2" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0018247" startTime="2026-12-27T14:12:37.9314686+05:30" endTime="2026-12-27T14:12:37.9327704+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d6cffcf5-70ef-44a7-8596-17275f8422e0" />
+    <UnitTestResult executionId="313e7b3b-4958-48c4-8a49-5c3b041a43d4" testId="2a655de8-f9cd-104a-59c5-f203cf2af5e9" testName="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesTablesWithoutAHistory_AndADatabaseThatDoesNotExist" computerName="IN-LT-000027" duration="00:00:01.3259022" startTime="2026-12-27T14:13:59.0902563+05:30" endTime="2026-12-27T14:14:00.4164000+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="313e7b3b-4958-48c4-8a49-5c3b041a43d4" />
+    <UnitTestResult executionId="0f5ae86d-91c0-4d64-9ea9-0075d4db0b13" testId="68b82d52-ab00-3b18-9811-10de631d4b18" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0018376" startTime="2026-12-27T14:12:28.1405845+05:30" endTime="2026-12-27T14:12:28.1406629+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0f5ae86d-91c0-4d64-9ea9-0075d4db0b13" />
+    <UnitTestResult executionId="fec5736c-7bdb-4251-85a7-f3004bb8ac35" testId="8342d96f-65c9-ff17-5569-4211dde74886" testName="Dharma.MigrationSafety.Tests.ApplyMySqlTests.ARefusedLogin_PrintsNeitherAccountNorPassword" computerName="IN-LT-000027" duration="00:00:00.0722206" startTime="2026-12-27T14:13:28.3377351+05:30" endTime="2026-12-27T14:13:28.4100235+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fec5736c-7bdb-4251-85a7-f3004bb8ac35" />
+    <UnitTestResult executionId="61b09fd5-6445-4ea9-96dd-1220e1cf2caa" testId="668d6c92-1c0e-7206-7c8d-faa32651a8c7" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: True, environment: &quot;Production&quot;)" computerName="IN-LT-000027" duration="00:00:11.9589796" startTime="2026-12-27T14:14:32.9320419+05:30" endTime="2026-12-27T14:14:44.8904198+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="61b09fd5-6445-4ea9-96dd-1220e1cf2caa" />
+    <UnitTestResult executionId="d7ca7558-97ca-4577-8cd8-9464f7910a43" testId="b624d63e-d0ef-6b9d-4bcf-d84b618af2f8" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3306;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0011923" startTime="2026-12-27T14:12:37.9352574+05:30" endTime="2026-12-27T14:12:37.9365085+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d7ca7558-97ca-4577-8cd8-9464f7910a43" />
+    <UnitTestResult executionId="b001c364-3e01-4204-a6a8-584ce9e634e0" testId="414428ca-cb24-5774-11d4-76518e3327f9" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesTheIsolatedServerAsDevelopment" computerName="IN-LT-000027" duration="00:00:00.0042877" startTime="2026-12-27T14:12:37.9144518+05:30" endTime="2026-12-27T14:12:37.9183009+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b001c364-3e01-4204-a6a8-584ce9e634e0" />
+    <UnitTestResult executionId="8a9f6836-2bf8-4ec1-92f1-77bc9d510720" testId="14dfe88f-f90c-35db-315f-ceea3b046aa2" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;not a connection string s3cret-value&quot;)" computerName="IN-LT-000027" duration="00:00:00.0012988" startTime="2026-12-27T14:12:28.0681258+05:30" endTime="2026-12-27T14:12:28.0683075+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8a9f6836-2bf8-4ec1-92f1-77bc9d510720" />
+    <UnitTestResult executionId="509880d5-cf83-47b9-93b2-f5a4b46fb2cf" testId="ea5f6759-8a50-a0c5-4002-da53a4669b06" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: True, environment: &quot;Development&quot;)" computerName="IN-LT-000027" duration="00:00:10.3530906" startTime="2026-12-27T14:13:28.7501849+05:30" endTime="2026-12-27T14:13:39.1041865+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="509880d5-cf83-47b9-93b2-f5a4b46fb2cf" />
+    <UnitTestResult executionId="2c03aa1b-553d-49a8-a21a-cabda1a3933c" testId="a1aad165-459c-99f8-5d6b-128296317228" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;User=operator_account;P&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003601" startTime="2026-12-27T14:12:28.1403457+05:30" endTime="2026-12-27T14:12:28.1404328+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2c03aa1b-553d-49a8-a21a-cabda1a3933c" />
+    <UnitTestResult executionId="23d95d93-06ca-459b-84d3-54c8e3849b42" testId="49c569c7-2ec3-a652-9984-d1540ace2213" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: &quot;Development&quot;)" computerName="IN-LT-000027" duration="00:00:00.1746113" startTime="2026-12-27T14:15:11.0546548+05:30" endTime="2026-12-27T14:15:11.2295465+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="23d95d93-06ca-459b-84d3-54c8e3849b42" />
+    <UnitTestResult executionId="babe3792-1166-43b6-b3a7-63090695796e" testId="03950dab-1e83-eefa-985f-c4388256a5be" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;User=operator_account;P&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0005695" startTime="2026-12-27T14:12:37.9346511+05:30" endTime="2026-12-27T14:12:37.9350171+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="babe3792-1166-43b6-b3a7-63090695796e" />
+    <UnitTestResult executionId="77c3a2ea-d6e0-4200-b587-d573239c8769" testId="9013f76f-dbdc-7137-b413-990983f96d44" testName="Dharma.MigrationSafety.Tests.OfflineTests.Script_ContainsExactlyTheStatementsThatEfRuns" computerName="IN-LT-000027" duration="00:00:01.9581277" startTime="2026-12-27T14:12:37.9877561+05:30" endTime="2026-12-27T14:12:39.9457030+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="77c3a2ea-d6e0-4200-b587-d573239c8769" />
+    <UnitTestResult executionId="e34e1a7b-a2b5-4160-ae17-101b5fa65452" testId="5a2d639d-897f-4462-c8e1-256d6396f504" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1,db.example.invalid;Port=3307;Data&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0007328" startTime="2026-12-27T14:12:37.9421735+05:30" endTime="2026-12-27T14:12:37.9422727+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e34e1a7b-a2b5-4160-ae17-101b5fa65452" />
+    <UnitTestResult executionId="cdbd3735-a324-4970-b73f-c8635cb3e134" testId="0470daa4-d722-20f6-faf0-3efcd107629e" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;not a connection string s3cret-value&quot;)" computerName="IN-LT-000027" duration="00:00:00.0012389" startTime="2026-12-27T14:12:37.9331615+05:30" endTime="2026-12-27T14:12:37.9343511+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cdbd3735-a324-4970-b73f-c8635cb3e134" />
+    <UnitTestResult executionId="3c6669b8-c9df-4eb0-8245-f2268203191b" testId="bd25eb4e-dbaa-6dde-4bd2-8b9d9f1d06d2" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: True, environment: &quot;Production&quot;)" computerName="IN-LT-000027" duration="00:00:15.9136958" startTime="2026-12-27T14:12:49.1122647+05:30" endTime="2026-12-27T14:13:05.0248449+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3c6669b8-c9df-4eb0-8245-f2268203191b" />
+    <UnitTestResult executionId="cefddbab-d535-4cb6-9c87-f1875dd05683" testId="a5d58d46-5d51-4df9-a9e2-05b0562beeab" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0009563" startTime="2026-12-27T14:12:37.9505968+05:30" endTime="2026-12-27T14:12:37.9513874+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cefddbab-d535-4cb6-9c87-f1875dd05683" />
+    <UnitTestResult executionId="9ba83d1d-0cbd-4008-8cea-1df0147bfede" testId="aa73a0a0-22bd-d6f0-60c5-6df0edf404b0" testName="Dharma.MigrationSafety.Tests.OfflineTests.Script_NeedsNoConnection_IsTheSameEveryTime_AndNeverOverwritesAFile" computerName="IN-LT-000027" duration="00:00:09.8406050" startTime="2026-12-27T14:12:28.1529837+05:30" endTime="2026-12-27T14:12:37.9076764+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9ba83d1d-0cbd-4008-8cea-1df0147bfede" />
+    <UnitTestResult executionId="935fdb2d-6d8b-4b1d-875f-0a1d753040e6" testId="173b57ae-9282-164b-51f3-69db0fb33fba" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_Offline_GeneratesSql_ButOpensNoConnection" computerName="IN-LT-000027" duration="00:00:00.6764424" startTime="2026-12-27T14:12:39.9460979+05:30" endTime="2026-12-27T14:12:40.6223521+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="935fdb2d-6d8b-4b1d-875f-0a1d753040e6" />
+    <UnitTestResult executionId="812a6a12-aeb5-4af6-b7d9-fa18bac689e3" testId="f5fdbf3c-19e9-28d6-6e6c-fdf7695441c0" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=db.example.invalid;Port=3307;Database=dharm&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0122195" startTime="2026-12-27T14:12:37.9188428+05:30" endTime="2026-12-27T14:12:37.9307430+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="812a6a12-aeb5-4af6-b7d9-fa18bac689e3" />
+    <UnitTestResult executionId="2a105dd0-e8ae-4f61-8dcc-d523d32d2038" testId="877e8bb3-acaa-f1a6-ba1c-20fc27b2ac6c" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=localhost;Port=3307;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0004365" startTime="2026-12-27T14:12:37.9523557+05:30" endTime="2026-12-27T14:12:37.9526186+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2a105dd0-e8ae-4f61-8dcc-d523d32d2038" />
+    <UnitTestResult executionId="44638def-cbc6-46b9-aac9-bd89859bd630" testId="982e063f-52a9-a16b-32da-75e866bea791" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Port=3307;Database=dharma_it_x;User=operator_accou&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0011486" startTime="2026-12-27T14:12:37.9417123+05:30" endTime="2026-12-27T14:12:37.9418983+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="44638def-cbc6-46b9-aac9-bd89859bd630" />
+    <UnitTestResult executionId="65d7dc6e-ac5f-4179-b099-63bcf1768017" testId="a4928643-04f6-b606-0d2e-406e737a145e" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=localhost;Port=3307;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003593" startTime="2026-12-27T14:12:28.1381169+05:30" endTime="2026-12-27T14:12:28.1382666+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="65d7dc6e-ac5f-4179-b099-63bcf1768017" />
+    <UnitTestResult executionId="5e03c195-4887-4baf-8a89-901dcc29fcc9" testId="062aa18a-55fc-79bd-d917-df5be075032d" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: True, environment: &quot;Development&quot;)" computerName="IN-LT-000027" duration="00:00:13.9274728" startTime="2026-12-27T14:14:55.4400685+05:30" endTime="2026-12-27T14:15:09.3730002+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5e03c195-4887-4baf-8a89-901dcc29fcc9" />
+    <UnitTestResult executionId="6b6b430b-addb-4534-8eb3-228b6b2cfcb5" testId="937d865a-c6a1-0ff7-0478-71f5c7aeb919" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Pa&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003364" startTime="2026-12-27T14:12:28.0707127+05:30" endTime="2026-12-27T14:12:28.0708064+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6b6b430b-addb-4534-8eb3-228b6b2cfcb5" />
+    <UnitTestResult executionId="1ae14369-d812-4bc7-8636-59d6e214c1ac" testId="8d2125d9-c99c-95d5-2063-30ce83f3c8b4" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1,db.example.invalid;Port=3307;Data&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003124" startTime="2026-12-27T14:12:28.1394320+05:30" endTime="2026-12-27T14:12:28.1395188+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1ae14369-d812-4bc7-8636-59d6e214c1ac" />
+    <UnitTestResult executionId="f4091adb-0da8-4ceb-8cc1-cba8c3501544" testId="fcd9f0e1-e78e-8ce9-012d-9ae4fb885eaa" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=many;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0034393" startTime="2026-12-27T14:12:37.9446889+05:30" endTime="2026-12-27T14:12:37.9481973+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f4091adb-0da8-4ceb-8cc1-cba8c3501544" />
+    <UnitTestResult executionId="751fe08a-d0c6-49b3-93eb-cf9ebd4db862" testId="544c9f9d-a1f7-b41b-4161-9746e2a5fb3b" testName="Dharma.MigrationSafety.Tests.OfflineTests.Script_RefusesUnknownMigrations_AndGoingBack" computerName="IN-LT-000027" duration="00:00:00.0076010" startTime="2026-12-27T14:12:40.6260136+05:30" endTime="2026-12-27T14:12:40.6334321+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="751fe08a-d0c6-49b3-93eb-cf9ebd4db862" />
+    <UnitTestResult executionId="d988732b-f32c-4bc6-bde7-7b586f8f2e97" testId="05acca5a-26c9-a328-b3ae-fd885e059cc4" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;&quot;)" computerName="IN-LT-000027" duration="00:00:00.0002732" startTime="2026-12-27T14:12:28.0698381+05:30" endTime="2026-12-27T14:12:28.0700362+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d988732b-f32c-4bc6-bde7-7b586f8f2e97" />
+    <UnitTestResult executionId="6f22a813-2b3f-4248-8197-3af20018c91d" testId="4a479380-6695-250d-0c44-0fb4122cfd8f" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=localhost;Port=3306;Database=dharma;User=op&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0010866" startTime="2026-12-27T14:12:37.9424637+05:30" endTime="2026-12-27T14:12:37.9427649+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6f22a813-2b3f-4248-8197-3af20018c91d" />
+    <UnitTestResult executionId="c392d297-ef4a-48a8-9942-6c52bb0bfdd3" testId="3f8d64ff-515f-c1f6-3c63-0fcf709eaae6" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003512" startTime="2026-12-27T14:12:28.0703741+05:30" endTime="2026-12-27T14:12:28.0705020+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c392d297-ef4a-48a8-9942-6c52bb0bfdd3" />
+    <UnitTestResult executionId="d2fc8f61-37bb-4509-bb49-b7d28170a6c9" testId="b6f8f2ba-8075-0dc6-35cf-fd920d5f895e" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: &quot;Test&quot;)" computerName="IN-LT-000027" duration="00:00:00.3404323" startTime="2026-12-27T14:15:10.7139486+05:30" endTime="2026-12-27T14:15:11.0544161+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d2fc8f61-37bb-4509-bb49-b7d28170a6c9" />
+    <UnitTestResult executionId="1d644713-454c-4f78-8fe2-b96a5cf89781" testId="611c85f0-8872-b068-9d4d-f7f659e00ff6" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: &quot;Production&quot;)" computerName="IN-LT-000027" duration="00:00:00.3935428" startTime="2026-12-27T14:15:09.9880469+05:30" endTime="2026-12-27T14:15:10.3821242+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1d644713-454c-4f78-8fe2-b96a5cf89781" />
+    <UnitTestResult executionId="8d444ecc-4521-48de-93ff-97d07947fc2b" testId="1da601ff-5001-84fe-cf4c-e49c890842f2" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;&quot;)" computerName="IN-LT-000027" duration="00:00:00.0009737" startTime="2026-12-27T14:12:37.9437584+05:30" endTime="2026-12-27T14:12:37.9443109+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8d444ecc-4521-48de-93ff-97d07947fc2b" />
+    <UnitTestResult executionId="998eff40-f791-47bd-8ce4-84c3986d3de3" testId="1a5c5450-bc02-11c9-57c6-bd855f830785" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAnUnknownOrUnconfiguredTarget(target: &quot;staging&quot;)" computerName="IN-LT-000027" duration="00:00:00.0002516" startTime="2026-12-27T14:12:37.9595301+05:30" endTime="2026-12-27T14:12:37.9873501+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="998eff40-f791-47bd-8ce4-84c3986d3de3" />
+    <UnitTestResult executionId="cd50b64a-4a39-4af2-92cf-94c873cac9fe" testId="15eb340e-2c98-8552-9fb7-9f4697245e5a" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_AcceptsAnIsolatedDatabase_AndRefusesAReplacedConnection" computerName="IN-LT-000027" duration="00:00:00.0120498" startTime="2026-12-27T14:12:40.6349778+05:30" endTime="2026-12-27T14:12:40.6468678+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cd50b64a-4a39-4af2-92cf-94c873cac9fe" />
+    <UnitTestResult executionId="08e8ba38-d56e-4e8a-97dc-f6f9c4a9f271" testId="7f75e529-fe3b-9c65-d5a4-4014cf9586ff" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_;Use&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003912" startTime="2026-12-27T14:12:28.0715922+05:30" endTime="2026-12-27T14:12:28.0716811+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="08e8ba38-d56e-4e8a-97dc-f6f9c4a9f271" />
+    <UnitTestResult executionId="e3d85f7b-da3a-478c-9821-02457fce45dd" testId="b40ba0c0-0f7b-c8eb-3a58-049a125ca689" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAnUnknownOrUnconfiguredTarget(target: &quot;production&quot;)" computerName="IN-LT-000027" duration="00:00:00.0003420" startTime="2026-12-27T14:12:37.9587535+05:30" endTime="2026-12-27T14:12:37.9591656+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e3d85f7b-da3a-478c-9821-02457fce45dd" />
+    <UnitTestResult executionId="b694dc29-1458-4c2f-9026-a5421e4aae39" testId="4cfaa30e-1877-d87e-52b1-be717b416b1e" testName="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesEveryUnexpectedTargetHistoryAndScript_WithoutAChange" computerName="IN-LT-000027" duration="00:00:14.8911189" startTime="2026-12-27T14:13:28.4103648+05:30" endTime="2026-12-27T14:13:43.3020507+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b694dc29-1458-4c2f-9026-a5421e4aae39" />
+    <UnitTestResult executionId="8d07666f-0dd4-4fc3-8cb5-062e5c7054eb" testId="816a99a9-9a1c-726b-4adc-80c41c3ef3e1" testName="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Seed_NeedsACompleteHistory_AndWritesOnlyRows" computerName="IN-LT-000027" duration="00:00:22.2785704" startTime="2026-12-27T14:12:27.7624028+05:30" endTime="2026-12-27T14:12:50.0502779+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8d07666f-0dd4-4fc3-8cb5-062e5c7054eb" />
+    <UnitTestResult executionId="f581bb59-ac2c-41d9-94d8-c60706ecd7c0" testId="e877c0e6-3bbb-ed6d-09d3-029fa47844b9" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: False, environment: &quot;Development&quot;)" computerName="IN-LT-000027" duration="00:00:09.7357078" startTime="2026-12-27T14:13:05.0257504+05:30" endTime="2026-12-27T14:13:14.7613049+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f581bb59-ac2c-41d9-94d8-c60706ecd7c0" />
+    <UnitTestResult executionId="ad05c2a6-f562-42b2-bda0-50973f6bad1d" testId="a8b0c1d1-fd6e-c107-89f9-bcb7ce31f6dd" testName="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RunsTheReviewedRange_Once" computerName="IN-LT-000027" duration="00:00:10.5546751" startTime="2026-12-27T14:13:05.4852401+05:30" endTime="2026-12-27T14:13:16.0405713+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ad05c2a6-f562-42b2-bda0-50973f6bad1d" />
+    <UnitTestResult executionId="992ea867-51fc-4acd-bfba-50f263b9e5e8" testId="f156548f-f607-4ed3-82af-cd3db94614b6" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: True, environment: &quot;Test&quot;)" computerName="IN-LT-000027" duration="00:00:11.7697767" startTime="2026-12-27T14:14:21.1612217+05:30" endTime="2026-12-27T14:14:32.9310423+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="992ea867-51fc-4acd-bfba-50f263b9e5e8" />
+    <UnitTestResult executionId="0c35373d-6e3f-45ef-a0fa-029fbf007667" testId="f7e6b5be-261f-1c51-9760-329e74f8a02f" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_;Use&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0012852" startTime="2026-12-27T14:12:37.9547135+05:30" endTime="2026-12-27T14:12:37.9548399+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0c35373d-6e3f-45ef-a0fa-029fbf007667" />
+    <UnitTestResult executionId="208eac0c-8e14-4b16-9f0c-6f31a573d43a" testId="d86955ad-de06-0826-1fc7-5c0d6049eaea" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=db.example.invalid;Port=3307;Database=dharm&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0004520" startTime="2026-12-27T14:12:28.1408058+05:30" endTime="2026-12-27T14:12:28.1408751+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="208eac0c-8e14-4b16-9f0c-6f31a573d43a" />
+    <UnitTestResult executionId="17f5335d-8f91-417b-8ce9-031a685e2142" testId="c865b94c-8003-5e00-e3da-d7fed789260e" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: False, environment: &quot;Development&quot;)" computerName="IN-LT-000027" duration="00:00:10.5481311" startTime="2026-12-27T14:14:44.8908777+05:30" endTime="2026-12-27T14:14:55.4394420+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="17f5335d-8f91-417b-8ce9-031a685e2142" />
+    <UnitTestResult executionId="6054ffa2-a301-4bd3-bc0a-a59450c3616a" testId="c9410e12-704f-b14a-e87c-eb2b1356d209" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: False, environment: &quot;Test&quot;)" computerName="IN-LT-000027" duration="00:00:21.3373272" startTime="2026-12-27T14:12:27.7648083+05:30" endTime="2026-12-27T14:12:49.1105363+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6054ffa2-a301-4bd3-bc0a-a59450c3616a" />
+    <UnitTestResult executionId="f212ae22-781a-40e3-8f08-ed3ee4047ced" testId="d48ed8a2-776d-99ba-5de7-71e4e4f54d5b" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: False, environment: &quot;Production&quot;)" computerName="IN-LT-000027" duration="00:00:13.6227632" startTime="2026-12-27T14:13:54.7236270+05:30" endTime="2026-12-27T14:14:08.3466985+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f212ae22-781a-40e3-8f08-ed3ee4047ced" />
+    <UnitTestResult executionId="878bbc80-3660-4828-9e01-50585770ef9f" testId="707b6ef4-bc12-43fc-1d5d-928ede7fe8c9" testName="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_AtTheSameTime_RunsExactlyOnce" computerName="IN-LT-000027" duration="00:00:15.7867403" startTime="2026-12-27T14:13:43.3030245+05:30" endTime="2026-12-27T14:13:59.0897620+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="878bbc80-3660-4828-9e01-50585770ef9f" />
+    <UnitTestResult executionId="4ab7a792-5f3d-4452-8185-f612ed02b23f" testId="c34faeac-5498-c1be-3b3b-eff14d70153c" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAnUnknownOrUnconfiguredTarget(target: &quot;isolated-test &quot;)" computerName="IN-LT-000027" duration="00:00:00.0011225" startTime="2026-12-27T14:12:37.9571849+05:30" endTime="2026-12-27T14:12:37.9582355+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4ab7a792-5f3d-4452-8185-f612ed02b23f" />
+    <UnitTestResult executionId="edac8c21-6a0e-41d7-ac85-64951d8af516" testId="adf6d362-ddd7-012d-944e-7037206f4847" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: &quot;Production&quot;)" computerName="IN-LT-000027" duration="00:00:00.4722377" startTime="2026-12-27T14:15:09.3763400+05:30" endTime="2026-12-27T14:15:09.8456685+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="edac8c21-6a0e-41d7-ac85-64951d8af516" />
+    <UnitTestResult executionId="c7816020-c948-4fac-92aa-ece7b05b14d1" testId="adfcc35a-3b79-b233-5c7a-04ecafd13077" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: True, environment: &quot;Test&quot;)" computerName="IN-LT-000027" duration="00:00:15.6178259" startTime="2026-12-27T14:13:39.1049739+05:30" endTime="2026-12-27T14:13:54.7228295+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c7816020-c948-4fac-92aa-ece7b05b14d1" />
+    <UnitTestResult executionId="6f7ca7fa-f844-432e-bf87-87c57c979e96" testId="e14726fc-5c58-e194-d7e1-7cb1d076693d" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: null)" computerName="IN-LT-000027" duration="00:00:00.0003155" startTime="2026-12-27T14:12:37.9385492+05:30" endTime="2026-12-27T14:12:37.9386606+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6f7ca7fa-f844-432e-bf87-87c57c979e96" />
+    <UnitTestResult executionId="8d2e32f5-fdd3-4ea7-8586-5a5896ee24fa" testId="3a54fb26-bd91-40d3-2faa-ab34e12a6747" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=many;Database=dharma_it_x;Us&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0017433" startTime="2026-12-27T14:12:28.1397431+05:30" endTime="2026-12-27T14:12:28.1398592+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8d2e32f5-fdd3-4ea7-8586-5a5896ee24fa" />
+    <UnitTestResult executionId="6c245306-3555-4f75-b457-3ab0315c2021" testId="7ef4d684-a52c-1dc0-3a30-9c96c68cc95f" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=localhost;Port=3306;Database=dharma;User=op&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003748" startTime="2026-12-27T14:12:28.0709672+05:30" endTime="2026-12-27T14:12:28.0710637+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6c245306-3555-4f75-b457-3ab0315c2021" />
+    <UnitTestResult executionId="73677d30-8630-4eb9-b42f-b86092df9ae4" testId="dc1577a9-0c35-e2c9-33b7-4fcc0e113f98" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: True)" computerName="IN-LT-000027" duration="00:00:11.7515104" startTime="2026-12-27T14:15:11.2297872+05:30" endTime="2026-12-27T14:15:22.9818030+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="73677d30-8630-4eb9-b42f-b86092df9ae4" />
+    <UnitTestResult executionId="08aebf2d-9d2a-4b72-9049-2aae8bb7cee9" testId="bd86085f-5688-09c7-ebac-6a7bdb5db118" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;  &quot;)" computerName="IN-LT-000027" duration="00:00:00.0002909" startTime="2026-12-27T14:12:28.1400649+05:30" endTime="2026-12-27T14:12:28.1401580+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="08aebf2d-9d2a-4b72-9049-2aae8bb7cee9" />
+    <UnitTestResult executionId="55c8bf25-8ef1-47df-9a1b-5984c2e812cd" testId="f6b09c88-6fc1-34fe-cfd2-2619acaebaf1" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Port=3307;Database=dharma_it_x;User=operator_accou&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003543" startTime="2026-12-27T14:12:28.1465414+05:30" endTime="2026-12-27T14:12:28.1466757+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="55c8bf25-8ef1-47df-9a1b-5984c2e812cd" />
+    <UnitTestResult executionId="476a139d-fe70-4afb-934c-f37d3adb2d6b" testId="cda0e607-a0b8-9961-183f-de3144a8b2df" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: &quot;Development&quot;)" computerName="IN-LT-000027" duration="00:00:00.1414463" startTime="2026-12-27T14:15:09.8458729+05:30" endTime="2026-12-27T14:15:09.9878219+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="476a139d-fe70-4afb-934c-f37d3adb2d6b" />
+    <UnitTestResult executionId="0491339e-523e-4322-876c-12a0914036a3" testId="6efbfc79-89f7-f2f0-19c4-002e29e8a678" testName="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Status_ReportsTheHistory_AndChangesNothing" computerName="IN-LT-000027" duration="00:00:15.4336515" startTime="2026-12-27T14:12:50.0511632+05:30" endTime="2026-12-27T14:13:05.4847806+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0491339e-523e-4322-876c-12a0914036a3" />
+    <UnitTestResult executionId="d01fe4ec-8913-423c-943b-3bf14e571e2d" testId="811812bf-1489-d1b4-5199-0a157e9ecdd6" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma;User=op&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0017440" startTime="2026-12-27T14:12:37.9485602+05:30" endTime="2026-12-27T14:12:37.9501942+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d01fe4ec-8913-423c-943b-3bf14e571e2d" />
+    <UnitTestResult executionId="0d8fa9de-3007-4b15-80e8-5b4d4cd2be55" testId="0a14863f-6dcd-c74d-b21d-c9d64ab23d1a" testName="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;  &quot;)" computerName="IN-LT-000027" duration="00:00:00.0004055" startTime="2026-12-27T14:12:37.9388781+05:30" endTime="2026-12-27T14:12:37.9392317+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0d8fa9de-3007-4b15-80e8-5b4d4cd2be55" />
+    <UnitTestResult executionId="c2bc6d5d-16ab-4fd1-910b-16e4c2baddf7" testId="5b4562cf-1f90-d628-e800-bf57da10bef8" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Database=dharma_it_x;User=operato&quot;···)" computerName="IN-LT-000027" duration="00:00:00.0003040" startTime="2026-12-27T14:12:28.1507537+05:30" endTime="2026-12-27T14:12:28.1508367+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c2bc6d5d-16ab-4fd1-910b-16e4c2baddf7" />
+    <UnitTestResult executionId="3bec4665-0f6a-4921-9618-eaae7cd638de" testId="c6a4d0c4-3149-7ee8-51ff-48a79e838b12" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: False, environment: &quot;Test&quot;)" computerName="IN-LT-000027" duration="00:00:12.8134398" startTime="2026-12-27T14:14:08.3554723+05:30" endTime="2026-12-27T14:14:21.1606915+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3bec4665-0f6a-4921-9618-eaae7cd638de" />
+    <UnitTestResult executionId="231a0c5b-0965-425e-a1d9-539ede222308" testId="c5ab802d-d799-82b2-0b8b-f064a1f42d80" testName="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_ThatFailsMidway_SaysSo_AndIsNotCalledRefused" computerName="IN-LT-000027" duration="00:00:12.2956643" startTime="2026-12-27T14:13:16.0408502+05:30" endTime="2026-12-27T14:13:28.3371041+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="231a0c5b-0965-425e-a1d9-539ede222308" />
+    <UnitTestResult executionId="821cc7f1-b1c8-47aa-b4f9-b401cc932c1e" testId="ede4a9e7-20e6-483e-1839-c46f3fe10d64" testName="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: null)" computerName="IN-LT-000027" duration="00:00:00.0002307" startTime="2026-12-27T14:12:28.1390587+05:30" endTime="2026-12-27T14:12:28.1392355+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="821cc7f1-b1c8-47aa-b4f9-b401cc932c1e" />
+    <UnitTestResult executionId="62cc02a8-faeb-4716-89f6-344b303b470a" testId="5c078af6-5ec9-b929-7e58-a526f1659623" testName="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: False, environment: &quot;Production&quot;)" computerName="IN-LT-000027" duration="00:00:13.9879928" startTime="2026-12-27T14:13:14.7619844+05:30" endTime="2026-12-27T14:13:28.7499480+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="62cc02a8-faeb-4716-89f6-344b303b470a" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Script_ContainsExactlyTheStatementsThatEfRuns" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="9013f76f-dbdc-7137-b413-990983f96d44">
+      <Execution id="77c3a2ea-d6e0-4200-b587-d573239c8769" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Script_ContainsExactlyTheStatementsThatEfRuns" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=localhost;Port=3306;Database=dharma;User=op&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="7ef4d684-a52c-1dc0-3a30-9c96c68cc95f">
+      <Execution id="6c245306-3555-4f75-b457-3ab0315c2021" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;not a connection string s3cret-value&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="14dfe88f-f90c-35db-315f-ceea3b046aa2">
+      <Execution id="8a9f6836-2bf8-4ec1-92f1-77bc9d510720" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesTablesWithoutAHistory_AndADatabaseThatDoesNotExist" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="2a655de8-f9cd-104a-59c5-f203cf2af5e9">
+      <Execution id="313e7b3b-4958-48c4-8a49-5c3b041a43d4" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApplyMySqlTests" name="Apply_RefusesTablesWithoutAHistory_AndADatabaseThatDoesNotExist" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesTheIsolatedServerAsDevelopment" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="414428ca-cb24-5774-11d4-76518e3327f9">
+      <Execution id="b001c364-3e01-4204-a6a8-584ce9e634e0" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesTheIsolatedServerAsDevelopment" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_Offline_GeneratesSql_ButOpensNoConnection" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="173b57ae-9282-164b-51f3-69db0fb33fba">
+      <Execution id="935fdb2d-6d8b-4b1d-875f-0a1d753040e6" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_Offline_GeneratesSql_ButOpensNoConnection" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAnUnknownOrUnconfiguredTarget(target: &quot;isolated-test &quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="c34faeac-5498-c1be-3b3b-eff14d70153c">
+      <Execution id="4ab7a792-5f3d-4452-8185-f612ed02b23f" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAnUnknownOrUnconfiguredTarget" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="1da601ff-5001-84fe-cf4c-e49c890842f2">
+      <Execution id="8d444ecc-4521-48de-93ff-97d07947fc2b" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="05acca5a-26c9-a328-b3ae-fd885e059cc4">
+      <Execution id="d988732b-f32c-4bc6-bde7-7b586f8f2e97" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Pa&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="1fc41718-1c3f-8f49-7d04-81953d45d01b">
+      <Execution id="7bb54b49-759c-4550-b12c-dbdbd477a76b" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: null)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="e14726fc-5c58-e194-d7e1-7cb1d076693d">
+      <Execution id="6f7ca7fa-f844-432e-bf87-87c57c979e96" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: False, environment: &quot;Test&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="c6a4d0c4-3149-7ee8-51ff-48a79e838b12">
+      <Execution id="3bec4665-0f6a-4921-9618-eaae7cd638de" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_WithACompleteHistory_IsReady_AndWritesNoRows" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Script_RefusesUnknownMigrations_AndGoingBack" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="544c9f9d-a1f7-b41b-4161-9746e2a5fb3b">
+      <Execution id="751fe08a-d0c6-49b3-93eb-cf9ebd4db862" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Script_RefusesUnknownMigrations_AndGoingBack" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Script_NeedsNoConnection_IsTheSameEveryTime_AndNeverOverwritesAFile" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="aa73a0a0-22bd-d6f0-60c5-6df0edf404b0">
+      <Execution id="9ba83d1d-0cbd-4008-8cea-1df0147bfede" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Script_NeedsNoConnection_IsTheSameEveryTime_AndNeverOverwritesAFile" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApplyMySqlTests.ARefusedLogin_PrintsNeitherAccountNorPassword" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="8342d96f-65c9-ff17-5569-4211dde74886">
+      <Execution id="fec5736c-7bdb-4251-85a7-f3004bb8ac35" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApplyMySqlTests" name="ARefusedLogin_PrintsNeitherAccountNorPassword" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Pa&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="937d865a-c6a1-0ff7-0478-71f5c7aeb919">
+      <Execution id="6b6b430b-addb-4534-8eb3-228b6b2cfcb5" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;not a connection string s3cret-value&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="0470daa4-d722-20f6-faf0-3efcd107629e">
+      <Execution id="cdbd3735-a324-4970-b73f-c8635cb3e134" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=localhost;Port=3306;Database=dharma;User=op&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="4a479380-6695-250d-0c44-0fb4122cfd8f">
+      <Execution id="6f22a813-2b3f-4248-8197-3af20018c91d" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Port=3307;Database=dharma_it_x;User=operator_accou&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="f6b09c88-6fc1-34fe-cfd2-2619acaebaf1">
+      <Execution id="55c8bf25-8ef1-47df-9a1b-5984c2e812cd" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Status_ReportsTheHistory_AndChangesNothing" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="6efbfc79-89f7-f2f0-19c4-002e29e8a678">
+      <Execution id="0491339e-523e-4322-876c-12a0914036a3" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApplyMySqlTests" name="Status_ReportsTheHistory_AndChangesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: &quot;Development&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="49c569c7-2ec3-a652-9984-d1540ace2213">
+      <Execution id="23d95d93-06ca-459b-84d3-54c8e3849b42" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstAnEmptyDatabase_CreatesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3306;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="0aaa9d7c-0533-55d3-851f-1a9bf5ece8f0">
+      <Execution id="2a6c96f2-56e9-4847-93d5-ecc40293baba" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;User=operator_account;P&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="a1aad165-459c-99f8-5d6b-128296317228">
+      <Execution id="2c03aa1b-553d-49a8-a21a-cabda1a3933c" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_;Use&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="7f75e529-fe3b-9c65-d5a4-4014cf9586ff">
+      <Execution id="08e8ba38-d56e-4e8a-97dc-f6f9c4a9f271" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=db.example.invalid;Port=3307;Database=dharm&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="f5fdbf3c-19e9-28d6-6e6c-fdf7695441c0">
+      <Execution id="812a6a12-aeb5-4af6-b7d9-fa18bac689e3" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Database=dharma_it_x;User=operato&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="e2e8759a-ab87-b0ac-c006-5fcec26ef849">
+      <Execution id="7c626744-171f-4271-a7cc-76b6c4ab32a5" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_ThatFailsMidway_SaysSo_AndIsNotCalledRefused" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="c5ab802d-d799-82b2-0b8b-f064a1f42d80">
+      <Execution id="231a0c5b-0965-425e-a1d9-539ede222308" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApplyMySqlTests" name="Apply_ThatFailsMidway_SaysSo_AndIsNotCalledRefused" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAnUnknownOrUnconfiguredTarget(target: &quot;production&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="b40ba0c0-0f7b-c8eb-3a58-049a125ca689">
+      <Execution id="e3d85f7b-da3a-478c-9821-02457fce45dd" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAnUnknownOrUnconfiguredTarget" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1,db.example.invalid;Port=3307;Data&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="5a2d639d-897f-4462-c8e1-256d6396f504">
+      <Execution id="e34e1a7b-a2b5-4160-ae17-101b5fa65452" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;  &quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="bd86085f-5688-09c7-ebac-6a7bdb5db118">
+      <Execution id="08aebf2d-9d2a-4b72-9049-2aae8bb7cee9" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: True, environment: &quot;Development&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="062aa18a-55fc-79bd-d917-df5be075032d">
+      <Execution id="5e03c195-4887-4baf-8a89-901dcc29fcc9" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_WithACompleteHistory_IsReady_AndWritesNoRows" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_;Use&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="f7e6b5be-261f-1c51-9760-329e74f8a02f">
+      <Execution id="0c35373d-6e3f-45ef-a0fa-029fbf007667" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma;User=op&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="68676844-c226-8039-44ee-a2e2e30ad3a2">
+      <Execution id="a7965040-bf31-4f29-9ec7-8b6245e98203" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_AtTheSameTime_RunsExactlyOnce" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="707b6ef4-bc12-43fc-1d5d-928ede7fe8c9">
+      <Execution id="878bbc80-3660-4828-9e01-50585770ef9f" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApplyMySqlTests" name="Apply_AtTheSameTime_RunsExactlyOnce" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: True, environment: &quot;Production&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="bd25eb4e-dbaa-6dde-4bd2-8b9d9f1d06d2">
+      <Execution id="3c6669b8-c9df-4eb0-8245-f2268203191b" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstADatabaseThatIsBehind_ChangesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: &quot;Production&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="adf6d362-ddd7-012d-944e-7037206f4847">
+      <Execution id="edac8c21-6a0e-41d7-ac85-64951d8af516" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstAnEmptyDatabase_CreatesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="3f8d64ff-515f-c1f6-3c63-0fcf709eaae6">
+      <Execution id="c392d297-ef4a-48a8-9942-6c52bb0bfdd3" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: True, environment: &quot;Test&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="adfcc35a-3b79-b233-5c7a-04ecafd13077">
+      <Execution id="c7816020-c948-4fac-92aa-ece7b05b14d1" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstADatabaseThatIsBehind_ChangesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;User=operator_account;P&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="03950dab-1e83-eefa-985f-c4388256a5be">
+      <Execution id="babe3792-1166-43b6-b3a7-63090695796e" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RunsTheReviewedRange_Once" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="a8b0c1d1-fd6e-c107-89f9-bcb7ce31f6dd">
+      <Execution id="ad05c2a6-f562-42b2-bda0-50973f6bad1d" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApplyMySqlTests" name="Apply_RunsTheReviewedRange_Once" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_AcceptsAnIsolatedDatabase_AndRefusesAReplacedConnection" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="15eb340e-2c98-8552-9fb7-9f4697245e5a">
+      <Execution id="cd50b64a-4a39-4af2-92cf-94c873cac9fe" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_AcceptsAnIsolatedDatabase_AndRefusesAReplacedConnection" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3306;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="b624d63e-d0ef-6b9d-4bcf-d84b618af2f8">
+      <Execution id="d7ca7558-97ca-4577-8cd8-9464f7910a43" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: False, environment: &quot;Test&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="c9410e12-704f-b14a-e87c-eb2b1356d209">
+      <Execution id="6054ffa2-a301-4bd3-bc0a-a59450c3616a" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstADatabaseThatIsBehind_ChangesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma;User=op&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="811812bf-1489-d1b4-5199-0a157e9ecdd6">
+      <Execution id="d01fe4ec-8913-423c-943b-3bf14e571e2d" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: &quot;Production&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="611c85f0-8872-b068-9d4d-f7f659e00ff6">
+      <Execution id="1d644713-454c-4f78-8fe2-b96a5cf89781" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstAnEmptyDatabase_CreatesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: False, environment: &quot;Development&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="e877c0e6-3bbb-ed6d-09d3-029fa47844b9">
+      <Execution id="f581bb59-ac2c-41d9-94d8-c60706ecd7c0" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstADatabaseThatIsBehind_ChangesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: True, environment: &quot;Development&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="ea5f6759-8a50-a0c5-4002-da53a4669b06">
+      <Execution id="509880d5-cf83-47b9-93b2-f5a4b46fb2cf" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstADatabaseThatIsBehind_ChangesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: False, environment: &quot;Production&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="5c078af6-5ec9-b929-7e58-a526f1659623">
+      <Execution id="62cc02a8-faeb-4716-89f6-344b303b470a" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstADatabaseThatIsBehind_ChangesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="a5d58d46-5d51-4df9-a9e2-05b0562beeab">
+      <Execution id="cefddbab-d535-4cb6-9c87-f1875dd05683" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: False, environment: &quot;Production&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="d48ed8a2-776d-99ba-5de7-71e4e4f54d5b">
+      <Execution id="f212ae22-781a-40e3-8f08-ed3ee4047ced" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_WithACompleteHistory_IsReady_AndWritesNoRows" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=localhost;Port=3307;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="877e8bb3-acaa-f1a6-ba1c-20fc27b2ac6c">
+      <Execution id="2a105dd0-e8ae-4f61-8dcc-d523d32d2038" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1,db.example.invalid;Port=3307;Data&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="8d2125d9-c99c-95d5-2063-30ce83f3c8b4">
+      <Execution id="1ae14369-d812-4bc7-8636-59d6e214c1ac" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=many;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="fcd9f0e1-e78e-8ce9-012d-9ae4fb885eaa">
+      <Execution id="f4091adb-0da8-4ceb-8cc1-cba8c3501544" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: True, environment: &quot;Production&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="668d6c92-1c0e-7206-7c8d-faa32651a8c7">
+      <Execution id="61b09fd5-6445-4ea9-96dd-1220e1cf2caa" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_WithACompleteHistory_IsReady_AndWritesNoRows" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAnUnknownOrUnconfiguredTarget(target: &quot;staging&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="1a5c5450-bc02-11c9-57c6-bd855f830785">
+      <Execution id="998eff40-f791-47bd-8ce4-84c3986d3de3" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAnUnknownOrUnconfiguredTarget" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Port=3307;Database=dharma_it_x;User=operator_accou&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="982e063f-52a9-a16b-32da-75e866bea791">
+      <Execution id="44638def-cbc6-46b9-aac9-bd89859bd630" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAnUnknownOrUnconfiguredTarget(target: &quot;Development&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="eef5ab17-b11b-2018-f19c-be7bf5d6b965">
+      <Execution id="d3802970-b6d5-46be-b4fd-7710bd7c66b1" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAnUnknownOrUnconfiguredTarget" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Database=dharma_it_x;User=operato&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="5b4562cf-1f90-d628-e800-bf57da10bef8">
+      <Execution id="c2bc6d5d-16ab-4fd1-910b-16e4c2baddf7" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: True, environment: &quot;Test&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="f156548f-f607-4ed3-82af-cd3db94614b6">
+      <Execution id="992ea867-51fc-4acd-bfba-50f263b9e5e8" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_WithACompleteHistory_IsReady_AndWritesNoRows" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=db.example.invalid;Port=3307;Database=dharm&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="d86955ad-de06-0826-1fc7-5c0d6049eaea">
+      <Execution id="208eac0c-8e14-4b16-9f0c-6f31a573d43a" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: True)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="dc1577a9-0c35-e2c9-33b7-4fcc0e113f98">
+      <Execution id="73677d30-8630-4eb9-b42f-b86092df9ae4" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: False)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="03b14b91-c677-81e1-a6d4-7800285a8ba0">
+      <Execution id="b69cb90e-f7db-4589-a6be-38018d0ec815" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_NeedsEveryOption_AndNoOther" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="375dd8b7-6c4f-82d9-13ca-3c387e8c28a2">
+      <Execution id="01e126d1-252b-417e-af37-2743a9fa6ebe" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_NeedsEveryOption_AndNoOther" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_IgnoresTheConnectionStringOfTheApis" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="2d183a43-8fff-47e9-3bba-b2eaaa75a819">
+      <Execution id="b126b34d-4816-40e7-adbf-bb4eab599bc5" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_IgnoresTheConnectionStringOfTheApis" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="68b82d52-ab00-3b18-9811-10de631d4b18">
+      <Execution id="0f5ae86d-91c0-4d64-9ea9-0075d4db0b13" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: &quot;Development&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="cda0e607-a0b8-9961-183f-de3144a8b2df">
+      <Execution id="476a139d-fe70-4afb-934c-f37d3adb2d6b" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstAnEmptyDatabase_CreatesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;  &quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="0a14863f-6dcd-c74d-b21d-c9d64ab23d1a">
+      <Execution id="0d8fa9de-3007-4b15-80e8-5b4d4cd2be55" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: &quot;Test&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="8a827c29-3ca3-f04b-0260-35853fa763b4">
+      <Execution id="20a11680-e951-4b9f-9bd2-9e5c0f84be3c" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstAnEmptyDatabase_CreatesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=3307;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="f0f76992-9b2f-3c52-3670-18aa88ef63a2">
+      <Execution id="d6cffcf5-70ef-44a7-8596-17275f8422e0" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="Command_RefusesAMissingIncompleteOrUnexpectedConnection_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=localhost;Port=3307;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="a4928643-04f6-b606-0d2e-406e737a145e">
+      <Execution id="65d7dc6e-ac5f-4179-b099-63bcf1768017" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithACompleteHistory_IsReady_AndWritesNoRows(admin: False, environment: &quot;Development&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="c865b94c-8003-5e00-e3da-d7fed789260e">
+      <Execution id="17f5335d-8f91-417b-8ce9-031a685e2142" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_WithACompleteHistory_IsReady_AndWritesNoRows" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesEveryUnexpectedTargetHistoryAndScript_WithoutAChange" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="4cfaa30e-1877-d87e-52b1-be717b416b1e">
+      <Execution id="b694dc29-1458-4c2f-9026-a5421e4aae39" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApplyMySqlTests" name="Apply_RefusesEveryUnexpectedTargetHistoryAndScript_WithoutAChange" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: null)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="ede4a9e7-20e6-483e-1839-c46f3fe10d64">
+      <Execution id="821cc7f1-b1c8-47aa-b4f9-b401cc932c1e" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: &quot;Test&quot;)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="b6f8f2ba-8075-0dc6-35cf-fd920d5f895e">
+      <Execution id="d2fc8f61-37bb-4509-bb49-b7d28170a6c9" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApiStartupMySqlTests" name="Start_AgainstAnEmptyDatabase_CreatesNothing" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt(connection: &quot;Server=127.0.0.1;Port=many;Database=dharma_it_x;Us&quot;···)" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="3a54fb26-bd91-40d3-2faa-ab34e12a6747">
+      <Execution id="8d2e32f5-fdd3-4ea7-8586-5a5896ee24fa" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.OfflineTests" name="DesignTimeFactory_RefusesAMissingIncompleteOrUnexpectedTarget_WithoutPrintingIt" />
+    </UnitTest>
+    <UnitTest name="Dharma.MigrationSafety.Tests.ApplyMySqlTests.Seed_NeedsACompleteHistory_AndWritesOnlyRows" storage="c:\data\testprojects\dharma-platform\dharma\backend\tests\dharma.migrationsafety.tests\bin\debug\net8.0\dharma.migrationsafety.tests.dll" id="816a99a9-9a1c-726b-4adc-80c41c3ef3e1">
+      <Execution id="8d07666f-0dd4-4fc3-8cb5-062e5c7054eb" />
+      <TestMethod codeBase="C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Dharma.MigrationSafety.Tests.ApplyMySqlTests" name="Seed_NeedsACompleteHistory_AndWritesOnlyRows" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="8a827c29-3ca3-f04b-0260-35853fa763b4" executionId="20a11680-e951-4b9f-9bd2-9e5c0f84be3c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0aaa9d7c-0533-55d3-851f-1a9bf5ece8f0" executionId="2a6c96f2-56e9-4847-93d5-ecc40293baba" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="375dd8b7-6c4f-82d9-13ca-3c387e8c28a2" executionId="01e126d1-252b-417e-af37-2743a9fa6ebe" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2d183a43-8fff-47e9-3bba-b2eaaa75a819" executionId="b126b34d-4816-40e7-adbf-bb4eab599bc5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="eef5ab17-b11b-2018-f19c-be7bf5d6b965" executionId="d3802970-b6d5-46be-b4fd-7710bd7c66b1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e2e8759a-ab87-b0ac-c006-5fcec26ef849" executionId="7c626744-171f-4271-a7cc-76b6c4ab32a5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="68676844-c226-8039-44ee-a2e2e30ad3a2" executionId="a7965040-bf31-4f29-9ec7-8b6245e98203" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1fc41718-1c3f-8f49-7d04-81953d45d01b" executionId="7bb54b49-759c-4550-b12c-dbdbd477a76b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="03b14b91-c677-81e1-a6d4-7800285a8ba0" executionId="b69cb90e-f7db-4589-a6be-38018d0ec815" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f0f76992-9b2f-3c52-3670-18aa88ef63a2" executionId="d6cffcf5-70ef-44a7-8596-17275f8422e0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2a655de8-f9cd-104a-59c5-f203cf2af5e9" executionId="313e7b3b-4958-48c4-8a49-5c3b041a43d4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="68b82d52-ab00-3b18-9811-10de631d4b18" executionId="0f5ae86d-91c0-4d64-9ea9-0075d4db0b13" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8342d96f-65c9-ff17-5569-4211dde74886" executionId="fec5736c-7bdb-4251-85a7-f3004bb8ac35" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="668d6c92-1c0e-7206-7c8d-faa32651a8c7" executionId="61b09fd5-6445-4ea9-96dd-1220e1cf2caa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b624d63e-d0ef-6b9d-4bcf-d84b618af2f8" executionId="d7ca7558-97ca-4577-8cd8-9464f7910a43" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="414428ca-cb24-5774-11d4-76518e3327f9" executionId="b001c364-3e01-4204-a6a8-584ce9e634e0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="14dfe88f-f90c-35db-315f-ceea3b046aa2" executionId="8a9f6836-2bf8-4ec1-92f1-77bc9d510720" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ea5f6759-8a50-a0c5-4002-da53a4669b06" executionId="509880d5-cf83-47b9-93b2-f5a4b46fb2cf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a1aad165-459c-99f8-5d6b-128296317228" executionId="2c03aa1b-553d-49a8-a21a-cabda1a3933c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="49c569c7-2ec3-a652-9984-d1540ace2213" executionId="23d95d93-06ca-459b-84d3-54c8e3849b42" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="03950dab-1e83-eefa-985f-c4388256a5be" executionId="babe3792-1166-43b6-b3a7-63090695796e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9013f76f-dbdc-7137-b413-990983f96d44" executionId="77c3a2ea-d6e0-4200-b587-d573239c8769" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5a2d639d-897f-4462-c8e1-256d6396f504" executionId="e34e1a7b-a2b5-4160-ae17-101b5fa65452" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0470daa4-d722-20f6-faf0-3efcd107629e" executionId="cdbd3735-a324-4970-b73f-c8635cb3e134" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bd25eb4e-dbaa-6dde-4bd2-8b9d9f1d06d2" executionId="3c6669b8-c9df-4eb0-8245-f2268203191b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a5d58d46-5d51-4df9-a9e2-05b0562beeab" executionId="cefddbab-d535-4cb6-9c87-f1875dd05683" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aa73a0a0-22bd-d6f0-60c5-6df0edf404b0" executionId="9ba83d1d-0cbd-4008-8cea-1df0147bfede" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="173b57ae-9282-164b-51f3-69db0fb33fba" executionId="935fdb2d-6d8b-4b1d-875f-0a1d753040e6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f5fdbf3c-19e9-28d6-6e6c-fdf7695441c0" executionId="812a6a12-aeb5-4af6-b7d9-fa18bac689e3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="877e8bb3-acaa-f1a6-ba1c-20fc27b2ac6c" executionId="2a105dd0-e8ae-4f61-8dcc-d523d32d2038" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="982e063f-52a9-a16b-32da-75e866bea791" executionId="44638def-cbc6-46b9-aac9-bd89859bd630" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a4928643-04f6-b606-0d2e-406e737a145e" executionId="65d7dc6e-ac5f-4179-b099-63bcf1768017" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="062aa18a-55fc-79bd-d917-df5be075032d" executionId="5e03c195-4887-4baf-8a89-901dcc29fcc9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="937d865a-c6a1-0ff7-0478-71f5c7aeb919" executionId="6b6b430b-addb-4534-8eb3-228b6b2cfcb5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8d2125d9-c99c-95d5-2063-30ce83f3c8b4" executionId="1ae14369-d812-4bc7-8636-59d6e214c1ac" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fcd9f0e1-e78e-8ce9-012d-9ae4fb885eaa" executionId="f4091adb-0da8-4ceb-8cc1-cba8c3501544" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="544c9f9d-a1f7-b41b-4161-9746e2a5fb3b" executionId="751fe08a-d0c6-49b3-93eb-cf9ebd4db862" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="05acca5a-26c9-a328-b3ae-fd885e059cc4" executionId="d988732b-f32c-4bc6-bde7-7b586f8f2e97" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4a479380-6695-250d-0c44-0fb4122cfd8f" executionId="6f22a813-2b3f-4248-8197-3af20018c91d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3f8d64ff-515f-c1f6-3c63-0fcf709eaae6" executionId="c392d297-ef4a-48a8-9942-6c52bb0bfdd3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b6f8f2ba-8075-0dc6-35cf-fd920d5f895e" executionId="d2fc8f61-37bb-4509-bb49-b7d28170a6c9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="611c85f0-8872-b068-9d4d-f7f659e00ff6" executionId="1d644713-454c-4f78-8fe2-b96a5cf89781" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1da601ff-5001-84fe-cf4c-e49c890842f2" executionId="8d444ecc-4521-48de-93ff-97d07947fc2b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1a5c5450-bc02-11c9-57c6-bd855f830785" executionId="998eff40-f791-47bd-8ce4-84c3986d3de3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="15eb340e-2c98-8552-9fb7-9f4697245e5a" executionId="cd50b64a-4a39-4af2-92cf-94c873cac9fe" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7f75e529-fe3b-9c65-d5a4-4014cf9586ff" executionId="08e8ba38-d56e-4e8a-97dc-f6f9c4a9f271" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b40ba0c0-0f7b-c8eb-3a58-049a125ca689" executionId="e3d85f7b-da3a-478c-9821-02457fce45dd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4cfaa30e-1877-d87e-52b1-be717b416b1e" executionId="b694dc29-1458-4c2f-9026-a5421e4aae39" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="816a99a9-9a1c-726b-4adc-80c41c3ef3e1" executionId="8d07666f-0dd4-4fc3-8cb5-062e5c7054eb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e877c0e6-3bbb-ed6d-09d3-029fa47844b9" executionId="f581bb59-ac2c-41d9-94d8-c60706ecd7c0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a8b0c1d1-fd6e-c107-89f9-bcb7ce31f6dd" executionId="ad05c2a6-f562-42b2-bda0-50973f6bad1d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f156548f-f607-4ed3-82af-cd3db94614b6" executionId="992ea867-51fc-4acd-bfba-50f263b9e5e8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f7e6b5be-261f-1c51-9760-329e74f8a02f" executionId="0c35373d-6e3f-45ef-a0fa-029fbf007667" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d86955ad-de06-0826-1fc7-5c0d6049eaea" executionId="208eac0c-8e14-4b16-9f0c-6f31a573d43a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c865b94c-8003-5e00-e3da-d7fed789260e" executionId="17f5335d-8f91-417b-8ce9-031a685e2142" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c9410e12-704f-b14a-e87c-eb2b1356d209" executionId="6054ffa2-a301-4bd3-bc0a-a59450c3616a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d48ed8a2-776d-99ba-5de7-71e4e4f54d5b" executionId="f212ae22-781a-40e3-8f08-ed3ee4047ced" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="707b6ef4-bc12-43fc-1d5d-928ede7fe8c9" executionId="878bbc80-3660-4828-9e01-50585770ef9f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c34faeac-5498-c1be-3b3b-eff14d70153c" executionId="4ab7a792-5f3d-4452-8185-f612ed02b23f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="adf6d362-ddd7-012d-944e-7037206f4847" executionId="edac8c21-6a0e-41d7-ac85-64951d8af516" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="adfcc35a-3b79-b233-5c7a-04ecafd13077" executionId="c7816020-c948-4fac-92aa-ece7b05b14d1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e14726fc-5c58-e194-d7e1-7cb1d076693d" executionId="6f7ca7fa-f844-432e-bf87-87c57c979e96" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3a54fb26-bd91-40d3-2faa-ab34e12a6747" executionId="8d2e32f5-fdd3-4ea7-8586-5a5896ee24fa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7ef4d684-a52c-1dc0-3a30-9c96c68cc95f" executionId="6c245306-3555-4f75-b457-3ab0315c2021" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dc1577a9-0c35-e2c9-33b7-4fcc0e113f98" executionId="73677d30-8630-4eb9-b42f-b86092df9ae4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bd86085f-5688-09c7-ebac-6a7bdb5db118" executionId="08aebf2d-9d2a-4b72-9049-2aae8bb7cee9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f6b09c88-6fc1-34fe-cfd2-2619acaebaf1" executionId="55c8bf25-8ef1-47df-9a1b-5984c2e812cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="cda0e607-a0b8-9961-183f-de3144a8b2df" executionId="476a139d-fe70-4afb-934c-f37d3adb2d6b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6efbfc79-89f7-f2f0-19c4-002e29e8a678" executionId="0491339e-523e-4322-876c-12a0914036a3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="811812bf-1489-d1b4-5199-0a157e9ecdd6" executionId="d01fe4ec-8913-423c-943b-3bf14e571e2d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0a14863f-6dcd-c74d-b21d-c9d64ab23d1a" executionId="0d8fa9de-3007-4b15-80e8-5b4d4cd2be55" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5b4562cf-1f90-d628-e800-bf57da10bef8" executionId="c2bc6d5d-16ab-4fd1-910b-16e4c2baddf7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c6a4d0c4-3149-7ee8-51ff-48a79e838b12" executionId="3bec4665-0f6a-4921-9618-eaae7cd638de" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c5ab802d-d799-82b2-0b8b-f064a1f42d80" executionId="231a0c5b-0965-425e-a1d9-539ede222308" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ede4a9e7-20e6-483e-1839-c46f3fe10d64" executionId="821cc7f1-b1c8-47aa-b4f9-b401cc932c1e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5c078af6-5ec9-b929-7e58-a526f1659623" executionId="62cc02a8-faeb-4716-89f6-344b303b470a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="76" executed="76" passed="76" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.30)&#xD;
+[xUnit.net 00:00:00.47]   Discovering: Dharma.MigrationSafety.Tests&#xD;
+[xUnit.net 00:00:00.63]   Discovered:  Dharma.MigrationSafety.Tests&#xD;
+[xUnit.net 00:00:00.74]   Starting:    Dharma.MigrationSafety.Tests&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_61b70fa6c8d3424ba1db930159755e12' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Api[2001]&#xD;
+      Dharma API: JWT issuer dharma-api, audience dharma-customer, signing key safety-test (fingerprint 74A6CEE742E9), 0 previous key(s) accepted for validation.&#xD;
+info: Dharma.Api.Reservations.ReservationExpiryWorker[3223]&#xD;
+      Reservation expiry is disabled in Test.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_61b70fa6c8d3424ba1db930159755e12' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 57.4202ms with message 'The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_8a5508ab5d4543ef8b295b1a5bf241f9' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (11ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Admin.Api[2001]&#xD;
+      Dharma Admin API: JWT issuer dharma-admin-api, audience dharma-admin-api, signing key safety-test (fingerprint F82BF7893E36), 0 previous key(s) accepted for validation.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_8a5508ab5d4543ef8b295b1a5bf241f9' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (24ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 131.8371ms with message 'The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_2dce4719835e4ef0a397784249fd0bb0' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ebc3208b1fc74663ad9f150d06f1dca1' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Api[2001]&#xD;
+      Dharma API: JWT issuer dharma-api, audience dharma-customer, signing key safety-test (fingerprint 071518EDF0A7), 0 previous key(s) accepted for validation.&#xD;
+warn: Dharma.Api.Reservations.ReservationExpiryWorker[3222]&#xD;
+      Reservation expiry is disabled in Production (ReservationExpiry:Enabled). Orders that are not confirmed in time keep their stock reserved, unless another instance closes them.&#xD;
+warn: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check reservation-expiry with status Degraded completed after 0.1398ms with message 'Disabled in Production.'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ebc3208b1fc74663ad9f150d06f1dca1' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 63.9211ms with message 'The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (9ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_fa9be0c42b0b4049ae76a74f1511fe46' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_743aaaa9434348a581bb9a6b0a31825f' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Admin.Api[2001]&#xD;
+      Dharma Admin API: JWT issuer dharma-admin-api, audience dharma-admin-api, signing key safety-test (fingerprint 1527BC132961), 0 previous key(s) accepted for validation.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_743aaaa9434348a581bb9a6b0a31825f' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 67.0767ms with message 'The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ce392fc14b1848ef9c58ab04696cc9e9' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Dharma.Api[2001]&#xD;
+      Dharma API: JWT issuer dharma-api, audience dharma-customer, signing key safety-test (fingerprint 91C14824C9CD), 0 previous key(s) accepted for validation.&#xD;
+warn: Dharma.Api.Reservations.ReservationExpiryWorker[3222]&#xD;
+      Reservation expiry is disabled in Production (ReservationExpiry:Enabled). Orders that are not confirmed in time keep their stock reserved, unless another instance closes them.&#xD;
+warn: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check reservation-expiry with status Degraded completed after 0.0145ms with message 'Disabled in Production.'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_897fb1e341a84c6589ea113f7ce3c9b6' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Dharma.Api[2001]&#xD;
+      Dharma API: JWT issuer dharma-api, audience dharma-customer, signing key safety-test (fingerprint 3546D994A3DF), 0 previous key(s) accepted for validation.&#xD;
+info: Dharma.Api.Reservations.ReservationExpiryWorker[3223]&#xD;
+      Reservation expiry is disabled in Test.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_13e8b8551cef4f27930f4b270e9139cd' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (6ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Dharma.Admin.Api[2001]&#xD;
+      Dharma Admin API: JWT issuer dharma-admin-api, audience dharma-admin-api, signing key safety-test (fingerprint CEF8D95747CA), 0 previous key(s) accepted for validation.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_25656232e7ca42bca923603d2840db8a' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Dharma.Admin.Api[2001]&#xD;
+      Dharma Admin API: JWT issuer dharma-admin-api, audience dharma-admin-api, signing key safety-test (fingerprint 539DEE2CDDEA), 0 previous key(s) accepted for validation.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ed35c9fe29ca48debe11bb75f9e1cb38' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Dharma.Api[2001]&#xD;
+      Dharma API: JWT issuer dharma-api, audience dharma-customer, signing key safety-test (fingerprint 9DC98D202F25), 0 previous key(s) accepted for validation.&#xD;
+info: Dharma.Api.Reservations.ReservationExpiryWorker[3223]&#xD;
+      Reservation expiry is disabled in Development.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_d23c2542d7af41088e81e03cf4addbaa' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Dharma.Admin.Api[2001]&#xD;
+      Dharma Admin API: JWT issuer dharma-admin-api, audience dharma-admin-api, signing key safety-test (fingerprint 5BB4DBA9705A), 0 previous key(s) accepted for validation.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ee776532ea494bb9abc4c6d9ca11ebaf' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 21 migration(s) of this build, the first one is 20260910110046_InitialFoundation. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Admin.Api[2001]&#xD;
+      Dharma Admin API: JWT issuer dharma-admin-api, audience dharma-admin-api, signing key safety-test (fingerprint 0C63EECE7FF6), 0 previous key(s) accepted for validation.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ee776532ea494bb9abc4c6d9ca11ebaf' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 43.7988ms with message 'The database lacks 21 migration(s) of this build, the first one is 20260910110046_InitialFoundation. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_00e10842cca74e1ba03d88e3a0ffe93e' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_30d66534c0ec439dba4235d15042c69c' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 21 migration(s) of this build, the first one is 20260910110046_InitialFoundation. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Api[2001]&#xD;
+      Dharma API: JWT issuer dharma-api, audience dharma-customer, signing key safety-test (fingerprint F3212D859489), 0 previous key(s) accepted for validation.&#xD;
+warn: Dharma.Api.Reservations.ReservationExpiryWorker[3222]&#xD;
+      Reservation expiry is disabled in Production (ReservationExpiry:Enabled). Orders that are not confirmed in time keep their stock reserved, unless another instance closes them.&#xD;
+warn: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check reservation-expiry with status Degraded completed after 0.0701ms with message 'Disabled in Production.'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_30d66534c0ec439dba4235d15042c69c' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 120.1064ms with message 'The database lacks 21 migration(s) of this build, the first one is 20260910110046_InitialFoundation. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (6ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_428db879f38845d8af165ce834de3b2e' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 21 migration(s) of this build, the first one is 20260910110046_InitialFoundation. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Api[2001]&#xD;
+      Dharma API: JWT issuer dharma-api, audience dharma-customer, signing key safety-test (fingerprint 5E0A53254CD1), 0 previous key(s) accepted for validation.&#xD;
+info: Dharma.Api.Reservations.ReservationExpiryWorker[3223]&#xD;
+      Reservation expiry is disabled in Test.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_428db879f38845d8af165ce834de3b2e' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 64.6718ms with message 'The database lacks 21 migration(s) of this build, the first one is 20260910110046_InitialFoundation. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_3c01fcf44e1448a0886fb7626fd43cc9' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 21 migration(s) of this build, the first one is 20260910110046_InitialFoundation. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Admin.Api[2001]&#xD;
+      Dharma Admin API: JWT issuer dharma-admin-api, audience dharma-admin-api, signing key safety-test (fingerprint EA74B9038680), 0 previous key(s) accepted for validation.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_3c01fcf44e1448a0886fb7626fd43cc9' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 45.9728ms with message 'The database lacks 21 migration(s) of this build, the first one is 20260910110046_InitialFoundation. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_1e7374cda0f1493788d22d7f3241276f' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_2e7cc94a230d4c0d99510926f66fb6ae' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_2e7cc94a230d4c0d99510926f66fb6ae' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Admin.Api[2001]&#xD;
+      Dharma Admin API: JWT issuer dharma-admin-api, audience dharma-admin-api, signing key safety-test (fingerprint 53C4AB26E1BE), 0 previous key(s) accepted for validation.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_2e7cc94a230d4c0d99510926f66fb6ae' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 79.9316ms with message 'The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ff7828ea087f4217a1c7281d83de7126' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ff7828ea087f4217a1c7281d83de7126' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Dharma.Infrastructure.Persistence.DatabaseSchemaState[2101]&#xD;
+      The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).&#xD;
+info: Dharma.Api[2001]&#xD;
+      Dharma API: JWT issuer dharma-api, audience dharma-customer, signing key safety-test (fingerprint E83E5FBC6716), 0 previous key(s) accepted for validation.&#xD;
+info: Dharma.Api.Reservations.ReservationExpiryWorker[3223]&#xD;
+      Reservation expiry is disabled in Test.&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dharma_it_safety_ff7828ea087f4217a1c7281d83de7126' AND TABLE_NAME='__EFMigrationsHistory';&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT `MigrationId`, `ProductVersion`&#xD;
+      FROM `__EFMigrationsHistory`&#xD;
+      ORDER BY `MigrationId`;&#xD;
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]&#xD;
+      Health check database-schema with status Unhealthy completed after 59.9907ms with message 'The database lacks 7 migration(s) of this build, the first one is 20261216070847_AddInventoryItemsAndMovements. No API applies migrations. Use the dharma-migrate command (docs/development/database-migrations.md).'&#xD;
+[xUnit.net 00:03:04.65]   Finished:    Dharma.MigrationSafety.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

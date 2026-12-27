@@ -40,9 +40,12 @@ Phone OTP is the primary registration/login method. OTPs expire after the config
 | GET | `/products` | Browse policy | query/category/price/availability/cursor -> product DTOs |
 | GET | `/products/{id}` | Browse policy | -> product detail |
 | GET | `/product-categories` | Browse policy | -> category tree/list |
-| GET | `/restaurants` | Browse policy | query/location/rating/pureVeg/ETA/cursor -> restaurant DTOs |
-| GET | `/restaurants/{id}` | Browse policy | -> published restaurant detail |
-| GET | `/restaurants/{id}/menu` | Browse policy | -> menu categories/items |
+| GET | `/food/outlets` | Anonymous | search/kind/service/openNow/pin/deliversToPin/page/pageSize -> restaurants and cloud kitchens ([31](31-food-catalogue.md); replaces `/restaurants`) |
+| GET | `/food/outlets/{outletId}` | Anonymous | pin (optional) -> public outlet details |
+| GET | `/food/outlets/{outletId}/serviceability` | Anonymous | pin (required) -> takeaway and delivery for this PIN code |
+| GET | `/food/outlets/{outletId}/menu` | Anonymous | -> published menu; `ETag` |
+| GET | `/food/outlets/{outletId}/menu/items/{itemId}` | Anonymous | -> one dish with sizes and add-ons; `ETag` |
+| GET | `/food/outlets/{outletId}/menu/items/{itemId}/image` | Anonymous | size (`small`, `large`) -> picture as WebP, only for dishes of the public menu |
 | GET | `/home` | Anonymous/customer | location and optional auth context -> service shortcuts, recommendations, upcoming booking summary, unread count; partial section failures are represented per section |
 | GET | `/search` | Anonymous/customer | query, location, type filters, cursor -> grouped pandit/product/restaurant results; never booking/inventory authority |
 | GET | `/places/autocomplete` | Customer | query/location bias -> place predictions; provider data is validated server-side |
@@ -114,6 +117,13 @@ signed-in owner's shop; otherwise `404 shop_not_found`). Read-only.
 `Idempotency-Key`, as for the other staff actions. Answer: the common answer of the order actions with `action: "deliver"`, and `ETag`. It changes no stock and
 says nothing about payment; no payment method is required. An order already delivered answers `200` with `changed: false`; any other status `409 order_state_conflict`. Rules:
 [28](28-inventory-management.md) §20.8.
+
+### Food partners (Admin API, Phases 1C and 2, 2026-12-27)
+
+`/api/v1/admin/food/**` for administrators and `/api/v1/partner/food/**` for members of a food business. Unlike the conventions above, the list of businesses has
+pages (`page`, `pageSize`, `totalCount`). Routes, rights, versions and open decisions: [29](29-restaurant-domain.md) §13. The first application is entered by an administrator; only owners may apply for another business (403 `permission_denied` for everybody else). Customer routes and the delivery area of an outlet: [31](31-food-catalogue.md).
+
+Menus (Phase 2, accepted): `/api/v1/partner/food/outlets/{outletId}/menu/**` for members, and read only `/api/v1/admin/food/outlets/{outletId}/menu` for administrators. Prices are whole paise in `priceMinor`. Routes, versions and codes: [30](30-restaurant-menus.md) §4.
 
 ## Delivery
 

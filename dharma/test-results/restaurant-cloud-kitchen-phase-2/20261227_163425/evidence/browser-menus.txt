@@ -1,0 +1,33 @@
+PASS owner starts a draft menu 
+PASS after moving with the keyboard the focus stays usable 
+PASS categories in the new order 
+PASS an empty menu cannot be published, and says why 
+PASS price and confirmation are demanded 
+PASS dish with sizes and add-ons saved in one request 
+PASS the server looks into the file, not at its name 
+PASS the picture is shown 
+PASS owner publishes without Dharma 
+PASS no sideways scrolling on a phone 
+PASS kitchen staff change only what is sold out 
+PASS a mandatory group without choices blocks the dish 
+PASS sold out by the kitchen does not disturb the owner's edit, and stays 
+PASS the warning is on the screen, though the button is at the end of a long form 
+PASS a conflict is explained and cannot be sent again 
+PASS the manager sees the owner's price 
+PASS the selector offers only assigned outlets 
+PASS nothing of the first outlet stays 
+PASS the copy is a draft, available again, with a picture 
+PASS copy has ids and pictures of its own 
+PASS removing the original's picture leaves the copy's 
+PASS server: manager GET /partner/food/outlets/{id}/menu = 404 
+PASS server: manager POST /partner/food/outlets/{id}/menu = 404 
+PASS server: kitchen GET /partner/food/outlets/{id}/menu = 404 
+PASS server: kitchen POST /partner/food/outlets/{id}/menu/categories = 403 
+PASS server: kitchen GET /admin/food/outlets/{id}/menu = 403 
+PASS server: manager GET /partner/shops = 403 
+PASS server: admin GET /partner/food/outlets/{id}/menu = 404 
+PASS server: admin POST /admin/food/outlets/{id}/menu = 405 
+PASS administrators look, but change nothing 
+PASS a category with dishes stays 
+PASS a dish is deleted 
+failed: 0

@@ -1,0 +1,65 @@
+alpha.png
+  before PNG 1600x1200 RGBA; GPS no; EXIF tags 0; parts []; marker text 0x; 4366021 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 133858 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 33212 bytes
+alpha.webp
+  before WEBP 1600x1200 RGBA; GPS yes; EXIF tags 4; parts ['exif']; marker text 1x; 801866 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 131932 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 32270 bytes
+cmyk.jpg
+  before JPEG 1600x1200 CMYK; GPS no; EXIF tags 0; parts []; marker text 0x; 817951 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 161232 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 40156 bytes
+everything.png
+  before PNG 1200x900 RGBA; GPS yes; EXIF tags 3; parts ['Comment', 'XML:com.adobe.xmp', 'exif', 'xmp']; marker text 4x; 6908 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 1512 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 376 bytes
+everything.webp
+  before WEBP 1200x900 RGB; GPS yes; EXIF tags 3; parts ['exif', 'xmp']; marker text 2x; 2910 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 1750 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 422 bytes
+grey.jpg
+  before JPEG 1600x1200 L; GPS no; EXIF tags 0; parts []; marker text 0x; 218392 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 86864 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 24998 bytes
+grey16.png
+  before PNG 600x400 I;16; GPS no; EXIF tags 0; parts []; marker text 0x; 1389 bytes
+  after  WEBP 600x400 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 494 bytes
+  after  WEBP 320x213 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 188 bytes
+largest.jpg
+  before JPEG 8000x5000 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 626628 bytes
+  after  WEBP 960x600 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 1122 bytes
+  after  WEBP 320x200 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 204 bytes
+largest.png
+  before PNG 8000x5000 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 126614 bytes
+  after  WEBP 960x600 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 1122 bytes
+  after  WEBP 320x200 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 204 bytes
+lossless.webp
+  before WEBP 1600x1200 RGB; GPS no; EXIF tags 0; parts ['icc_profile']; marker text 0x; 1993586 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 161454 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 40120 bytes
+moving.png
+  before PNG 300x300 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 1876 bytes
+  after  WEBP 300x300 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 254 bytes
+  after  WEBP 300x300 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 254 bytes
+palette.png
+  before PNG 1600x1200 P; GPS no; EXIF tags 0; parts []; marker text 0x; 1360515 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 232860 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 40186 bytes
+phone.jpg
+  before JPEG 4032x3024 RGB; GPS yes; EXIF tags 3; parts ['comment', 'exif', 'photoshop', 'xmp']; marker text 5x; 76341 bytes
+  after  WEBP 960x1280 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 2866 bytes
+  after  WEBP 320x427 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 558 bytes
+pillow-gps-icc.jpg
+  before JPEG 1600x1200 RGB; GPS yes; EXIF tags 4; parts ['comment', 'exif', 'icc_profile']; marker text 2x; 476198 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 159412 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 39926 bytes
+pillow-text.png
+  before PNG 1600x1200 RGB; GPS yes; EXIF tags 4; parts ['Location', 'XML:com.adobe.xmp', 'exif', 'icc_profile', 'xmp']; marker text 3x; 3243373 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 161454 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 40120 bytes
+progressive.jpg
+  before JPEG 1600x1200 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 382934 bytes
+  after  WEBP 960x720 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 157668 bytes
+  after  WEBP 320x240 RGB; GPS no; EXIF tags 0; parts []; marker text 0x; 39914 bytes
+files with anything hidden left: 0

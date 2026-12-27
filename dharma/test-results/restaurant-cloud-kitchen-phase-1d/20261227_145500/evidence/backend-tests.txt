@@ -1,0 +1,5 @@
+Admin: Passed!  - Failed:     0, Passed:   996, Skipped:     1, Total:   997, Duration: 7 m 38 s - Dharma.Admin.Api.Tests.dll (net8.0)
+Integration: Passed!  - Failed:     0, Passed:   214, Skipped:     0, Total:   214, Duration: 2 m 25 s - Dharma.Integration.Tests.dll (net8.0)
+MigrationSafety: Passed!  - Failed:     0, Passed:    76, Skipped:     0, Total:    76, Duration: 2 m 4 s - Dharma.MigrationSafety.Tests.dll (net8.0)
+Architecture: Passed!  - Failed:     0, Passed:    59, Skipped:     0, Total:    59, Duration: 3 s - Dharma.Architecture.Tests.dll (net8.0)
+Unit: Passed!  - Failed:     0, Passed:  1139, Skipped:     0, Total:  1139, Duration: 6 s - Dharma.Unit.Tests.dll (net8.0)

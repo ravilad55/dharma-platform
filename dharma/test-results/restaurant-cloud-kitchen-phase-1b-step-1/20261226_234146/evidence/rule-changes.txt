@@ -1,0 +1,41 @@
+0 ORIGINAL ('0', '247')  | 
+1 CAUGHT ('1', '246') FoodBusiness.cs: previous.Status != BusinessStatus.Rejected | FoodBusinessTests.ANewApplication_NeedsARejectedOne_AndItsOwnId
+2 CAUGHT ('2', '245') FoodBusiness.cs: return new FoodBusiness(id, previous.Id); | FoodBusinessTests.ANewApplication_CanFollowAnArchivedRejection_AndAnotherRejection, FoodBusinessTests.ANewApplication_RefersToTheRejectedOne_AndLeavesItAsItIs
+3 CAUGHT ('1', '246') FoodBusiness.cs: Enum.IsDefined(action) && actor == FoodActor.Administrator | FoodBusinessTests.OnlyAdministrators_Decide
+4 CAUGHT ('1', '246') FoodBusiness.cs: return hasReachableOwner ? | FoodBusinessTests.Approval_NeedsAnOwnerWhoCanSignIn
+5 CAUGHT ('1', '246') FoodBusiness.cs: if (Status == BusinessStatus.Approved) throw | FoodBusinessTests.ExactlyTheseTransitions_AreAllowed
+6 CAUGHT ('1', '246') FoodBusiness.cs: reason == ArchiveReason.Rejected && Status != BusinessStatus.Rejected | FoodBusinessTests.WithdrawnAndRejected_MustAgreeWithTheStatus
+7 CAUGHT ('1', '246') FoodBusiness.cs: reason == ArchiveReason.Withdrawn && Status != BusinessStatus.PendingA | FoodBusinessTests.WithdrawnAndRejected_MustAgreeWithTheStatus
+8 CAUGHT ('1', '246') FoodBusiness.cs: outletsNotArchived > 0 | FoodBusinessTests.ABusinessWithOutlets_CannotBeArchived
+9 CAUGHT ('2', '245') FoodBusiness.cs: return this with { Archived = entry }; | FoodBusinessTests.ANewApplication_CanFollowAnArchivedRejection_AndAnotherRejection, FoodBusinessTests.Archiving_KeepsTheRejection
+10 CAUGHT ('3', '244') FoodBusiness.cs: if (Archived is not null) throw | FoodBusinessTests.AnArchive_IsFinal
+11 CAUGHT ('1', '246') FoodBusiness.cs: (BusinessStatus.PendingApproval, BusinessAction.Approve) => | FoodBusinessTests.ExactlyTheseTransitions_AreAllowed
+12 CAUGHT ('17', '230') FssaiLicence.cs: timeZone.DateAt(instant) <= ExpiresOn | FoodLicenceTests.ALicence_CountsThroughItsLastLocalDay, FoodLicenceTests.AReview_NeedsASubmission_AndCannotAcceptAnExpiredLicence
+13 CAUGHT ('11', '236') FssaiLicence.cs: timeZone.DateAt(instant) <= | FoodLicenceTests.ALicence_CountsThroughItsLastLocalDay, FoodLicenceTests.AnOrderAcceptedBeforeExpiry_StaysAccepted_AndCanBeProcessed
+14 CAUGHT ('1', '246') FssaiLicence.cs: number.All(char.IsAsciiDigit) | FoodLicenceTests.ALicenceNumber_HasExactlyFourteenDigits
+15 CAUGHT ('1', '246') FssaiLicence.cs: Enum.IsDefined(action) && actor == FoodActor.Administrator | FoodLicenceTests.NobodyButAnAdministrator_SubmitsOrReviews
+16 CAUGHT ('1', '246') FssaiLicence.cs: !submission!.Licence.IsValidAt(at, timeZone) | FoodLicenceTests.AReview_NeedsASubmission_AndCannotAcceptAnExpiredLicence
+17 CAUGHT ('1', '246') FssaiLicence.cs: action != LicenceAction.Submit && Submitted is null | FoodLicenceTests.AReview_NeedsASubmission_AndCannotAcceptAnExpiredLicence
+18 CAUGHT ('2', '245') FssaiLicence.cs: { Submitted = new LicenceSubmission(licence, by, at), | FoodLicenceTests.ARenewal_LeavesTheOldLicenceInForce_UntilItIsAccepted_OrIfItIsRefused, FoodLicenceTests.AfterExpiry_TheOutletStaysActive_AndARenewalRestoresOrders_WithoutAnActivation
+19 CAUGHT ('1', '246') FssaiLicence.cs: return this with { Submitted = null, LastRefusal | FoodLicenceTests.ARenewal_LeavesTheOldLicenceInForce_UntilItIsAccepted_OrIfItIsRefused
+20 CAUGHT ('1', '246') Decisions.cs: required: reason == RejectionReason.Other | FoodBusinessTests.RejectionReasons_HaveStableCodes_AndOnlyOtherNeedsANote
+21 CAUGHT ('2', '245') Decisions.cs: required: reason == ArchiveReason.Other | FoodBusinessTests.ArchiveReasons_HaveStableCodes_AndOnlyOtherNeedsANote, FoodOutletRulesTests.AnArchivedOutlet_CannotBeChangedAnyMore
+22 CAUGHT ('10', '237') Decisions.cs: note?.Length > MaxLength | FoodBusinessTests.ArchiveReasons_HaveStableCodes_AndOnlyOtherNeedsANote, FoodBusinessTests.RejectionReasons_HaveStableCodes_AndOnlyOtherNeedsANote
+23 CAUGHT ('4', '243') FoodOwnership.cs: IsActiveOwner && AccountIsActive | FoodOwnershipTests.AReachableOwner_NeedsRoleMembershipAndAccount, FoodOwnershipTests.Administrators_FindEveryBusinessThatNeedsAnOwner
+24 CAUGHT ('2', '245') FoodOwnership.cs: ActiveOwners(businessId, before).IsSubsetOf(remaining) | FoodOwnershipTests.TheLastOwner_CannotBeRevokedDemotedOrReplacedByAnUnreachableOne, FoodOwnershipTests.WithoutAReachableOwner_TheBusinessCanBeRepaired_ButLosesNoFurtherOwner
+25 CAUGHT ('1', '246') FoodOwnership.cs: ActiveOwners(businessId, before).IsSubsetOf( | FoodOwnershipTests.WithoutAReachableOwner_TheBusinessCanBeRepaired_ButLosesNoFurtherOwner
+26 CAUGHT ('1', '246') FoodOwnership.cs: !HasReachableOwner(business, all.Where(member => member.Membership.Use | FoodOwnershipTests.AnAlert_IsRaisedOnlyForBusinessesThatLoseTheirLastReachableOwner
+27 CAUGHT ('1', '246') FoodOwnership.cs: business.Status != BusinessStatus.Rejected | FoodOwnershipTests.Administrators_FindEveryBusinessThatNeedsAnOwner
+28 CAUGHT ('1', '246') FoodOwnership.cs: business.Archived is null | FoodOwnershipTests.Administrators_FindEveryBusinessThatNeedsAnOwner
+29 CAUGHT ('3', '244') FoodOwnership.cs: actor == FoodActor.Administrator | FoodOwnershipTests.OwnerAlerts_AreForAdministratorsOnly
+30 CAUGHT ('1', '246') OutletLifecycle.cs: Enum.IsDefined(action) && actor == FoodActor.Administrator | FoodOutletRulesTests.OnlyAdministrators_ChangeAnOutletsStatus
+31 CAUGHT ('1', '246') OutletLifecycle.cs: if (outlet.Archived is not null) throw | FoodOutletRulesTests.AnArchivedOutlet_CannotBeChangedAnyMore
+32 CAUGHT ('3', '244') OutletLifecycle.cs: OrderAcceptance.BusinessObstacle(outlet!) ?? | FoodOutletRulesTests.Outlet_CannotBeActivated_WithoutAnApprovedBusiness_ButCanBeDeactivated
+33 CAUGHT ('2', '245') OutletLifecycle.cs: ?? OrderAcceptance.SetupObstacle(outlet!, instant) | FoodOutletRulesTests.EveryActivation_NeedsLicenceServicesAndHours
+34 CAUGHT ('4', '243') OrderAcceptance.cs: BusinessStatus.Suspended => OrderAcceptanceReason.BusinessSuspended | FoodLicenceTests.AfterExpiry_TheOutletStaysActive_AndARenewalRestoresOrders_WithoutAnActivation, FoodOrderAcceptanceTests.WithSeveralObstacles_TheMostLastingOneIsNamed
+35 CAUGHT ('1', '246') OrderAcceptance.cs: state.Archived is null | FoodOrderAcceptanceTests.AnArchivedOutlet_Refuses_EvenIfItWereActive
+36 CAUGHT ('3', '244') OrderAcceptance.cs: state.Outlet == OutletStatus.Active | FoodOrderAcceptanceTests.AnOutletThatIsNotActive_Refuses_AlthoughItsBusinessIsApproved, FoodOrderAcceptanceTests.OnlyActiveOutletsOfApprovedBusinesses_AreDiscoverable
+37 CAUGHT ('1', '246') OrderAcceptance.cs: hours.TimeZoneId != state.TimeZone.Id | FoodOrderAcceptanceTests.OpeningHoursInAnotherTimeZone_AreAnError
+38 CAUGHT ('3', '244') OrderAcceptance.cs: state.Hours is not { Periods.Count: > 0 } | FoodOrderAcceptanceTests.AnIncompleteConfiguration_Refuses, FoodOutletRulesTests.EveryActivation_NeedsLicenceServicesAndHours
+39 CAUGHT ('1', '246') OrderAcceptance.cs: if (!verified.Licence.IsValidAt(instant, state.TimeZone)) return Order | FoodOrderAcceptanceTests.WithSeveralObstacles_TheMostLastingOneIsNamed
+40 CAUGHT ('1', '246') OrderAcceptance.cs: return BusinessObstacle(state) is null && IsInOperation(state); | FoodOrderAcceptanceTests.ADineInOnlyOutlet_IsDiscoverable_ButTakesNoOrders

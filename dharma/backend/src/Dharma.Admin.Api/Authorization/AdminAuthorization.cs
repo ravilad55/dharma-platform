@@ -17,6 +17,12 @@ public static class AdminAuthorization
     /// <summary>Shop-owner operations. Requires POOJA_SHOP now, plus the per-shop ownership check in the application service.</summary>
     public const string PoojaShopOnly = "PoojaShopOnly";
 
+    /// <summary>
+    /// Food partners. Requires only an active account and session, no role: what somebody reaches is decided by the memberships, which the food
+    /// services read on every request. It never gives administrator rights, and an administrator has no special rights behind it.
+    /// </summary>
+    public const string FoodPartner = "FoodPartner";
+
     /// <summary>Any portal user (ADMIN or POOJA_SHOP now). The default for <c>[Authorize]</c> and for endpoints with no attribute.</summary>
     public const string PortalUser = "PortalUser";
 
@@ -35,6 +41,7 @@ public static class AdminAuthorization
             var portalUser = Build(new CurrentAccessRequirement(RoleCodes.Portal, RequireActiveAccount: true));
             options.AddPolicy(AdminOnly, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.Admin }, RequireActiveAccount: true)));
             options.AddPolicy(PoojaShopOnly, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.PoojaShop }, RequireActiveAccount: true)));
+            options.AddPolicy(FoodPartner, Build(new CurrentAccessRequirement(null, RequireActiveAccount: true)));
             options.AddPolicy(PortalUser, portalUser);
             options.AddPolicy(ActiveSession, Build(new CurrentAccessRequirement(null, RequireActiveAccount: false)));
             options.DefaultPolicy = portalUser;

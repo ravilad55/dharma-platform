@@ -5,7 +5,10 @@ using Dharma.Identity.Infrastructure;
 using Dharma.Infrastructure.Persistence;
 using Dharma.Order.Application;
 using Dharma.PoojaSamagri.Application;
+using Dharma.Restaurant.Application;
+using Dharma.SharedKernel.Abstractions;
 using Dharma.Tests.Catalog;
+using Dharma.Tests.Food;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -34,6 +37,8 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
     public InMemoryCatalogAdminStore Catalog { get; } = new();
     public TempDirectoryImageStorage Images { get; } = new();
     public InMemoryOrders Orders { get; } = new();
+    public InMemoryFood Food { get; } = new();
+    public TempDirectoryFoodImageStorage FoodImages { get; } = new();
     public CapturedLogs Logs { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -54,6 +59,11 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IProductImageStorage>(Images);
             services.AddSingleton<ICatalogQueryService, StubCatalog>();
             services.AddScoped<IStaffOrderReadStore>(_ => Orders.NewStore());
+            services.AddScoped<IFoodStore>(host => Food.Read(host.GetRequiredService<IIdentityStore>()));
+            services.AddScoped<IPartnerMembers>(host => Food.Read(host.GetRequiredService<IIdentityStore>()));
+            services.AddScoped<IFoodMenuReader>(host => Food.Read(host.GetRequiredService<IIdentityStore>()));
+            services.AddSingleton<IFoodImageStorage>(FoodImages);
+            services.AddSingleton<IFoodTransactions>(Food.Transactions);
             services.AddSingleton<ILoggerProvider>(Logs);
             services.AddLogging(logging => logging.AddFilter<CapturedLogs>(null, LogLevel.Debug)); // more than any configuration writes
         });
@@ -62,7 +72,10 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (disposing) Images.Dispose();
+        if (!disposing) return;
+        Images.Dispose();
+        Food.Dispose();
+        FoodImages.Dispose();
     }
 
     public IIdentityStore Identity => Services.GetRequiredService<IIdentityStore>();

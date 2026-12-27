@@ -1,0 +1,18 @@
+Test run for C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:31.74]     Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesEveryUnexpectedTargetHistoryAndScript_WithoutAChange [FAIL]
+  Failed Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesEveryUnexpectedTargetHistoryAndScript_WithoutAChange [29 s]
+  Error Message:
+   Target isolated-test, database dharma_it_safety_15281715cc4d466eb7ca1d19ebc63641, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applying 2 migration(s), script 0d2099e6cdb19caeb5e717909690b4445f944e6581ad4a92a49d1fa18570fe0b.
+Done. The last migration is 20261214144613_AddShopOperatingModel.
+Next: run dharma_grant_runtime_privileges (scripts/db/runtime-user-grants.sql) for the runtime accounts.
+
+  Stack Trace:
+     at Dharma.MigrationSafety.Tests.ApplyMySqlTests.AssertRefusedAsync(SafetyDatabase database, String reason, Func`1 command) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApplyMySqlTests.cs:line 170
+   at Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesEveryUnexpectedTargetHistoryAndScript_WithoutAChange() in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApplyMySqlTests.cs:line 48
+   at Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesEveryUnexpectedTargetHistoryAndScript_WithoutAChange() in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApplyMySqlTests.cs:line 56
+   at Dharma.MigrationSafety.Tests.ApplyMySqlTests.Apply_RefusesEveryUnexpectedTargetHistoryAndScript_WithoutAChange() in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApplyMySqlTests.cs:line 56
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 29 s - Dharma.MigrationSafety.Tests.dll (net8.0)

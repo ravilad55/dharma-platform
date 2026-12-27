@@ -8,6 +8,7 @@ using Dharma.Identity.Infrastructure;
 using Dharma.Pandit.Application;
 using Dharma.PoojaSamagri.Application;
 using Dharma.Order.Application;
+using Dharma.Restaurant.Application;
 using Dharma.Customer.Application;
 using Dharma.SharedKernel.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -68,6 +69,23 @@ public static class DependencyInjection
         // The worker that calls it runs only in Dharma.Api (doc 28-B §9).
         services.AddScoped<IReservationExpiryStore, EfReservationExpiryStore>();
         services.AddScoped<IReservationExpiryService, ReservationExpiryService>();
+        // Food partners (doc 29 §11 to §13). Only the admin API has endpoints for them.
+        services.AddScoped<PartnerLockOrder>();
+        services.AddScoped<IFoodStore, EfFoodStore>();
+        services.AddScoped<IFoodTransactions, EfFoodTransactions>();
+        services.AddScoped<IFoodBusinessService, FoodBusinessService>();
+        services.AddScoped<IFoodMemberService, FoodMemberService>();
+        services.AddScoped<IFoodOutletService, FoodOutletService>();
+        services.AddScoped<IFoodPartnerService, FoodPartnerService>();
+        services.AddScoped<IFoodMenuStore, EfFoodMenuStore>();
+        services.AddScoped<IFoodMenuReader, EfFoodMenuReader>();
+        services.AddScoped<IFoodMenuService, FoodMenuService>();
+        // What the public sees of them (doc 31). Reading only; only Dharma.Api has endpoints for it.
+        services.AddScoped<EfFoodCatalogueReader>();
+        services.AddSingleton<IFoodCatalogueSource, CachedFoodCatalogueSource>();
+        services.AddScoped<IFoodCatalogue, FoodCatalogue>();
+        services.AddSingleton<IFoodImageProcessor, FoodImageProcessor>();
+        services.AddSingleton(FoodImageStorageFactory.Create(configuration, environment));
         services.AddScoped<IAddressService, AddressService>();
         services.AddScoped<IAddressStore, EfAddressStore>();
         var connectionString = configuration.GetConnectionString("Default");
@@ -80,10 +98,15 @@ public static class DependencyInjection
             services.AddScoped<IOutboxStore, EfOutboxStore>();
             services.AddScoped<IEventPublisher, JsonEventPublisher>();
             services.AddScoped<IIdentityStore, EfIdentityStore>();
+            // With the database only: the sign-in works without it on a host that has none, and then admits nobody by a membership.
+            services.AddScoped<IPartnerMembers, EfPartnerMembers>();
             services.AddScoped<IPasswordCredentialStore, EfPasswordCredentialStore>();
             services.AddScoped<IAuditPublisher, EfAuditPublisher>();
             services.AddScoped<IRoleAdministrationStore, EfRoleAdministrationStore>();
             services.AddScoped<IAdminAuditTrail, EfAdminAuditTrail>();
+            // Reads the migration history and reports a schema that is behind. It never changes one.
+            services.AddSingleton<DatabaseSchemaState>();
+            services.AddHealthChecks().AddCheck<DatabaseSchemaHealthCheck>(DatabaseSchemaHealthCheck.Name);
         }
 
         var redisConnection = configuration["Redis:ConnectionString"];

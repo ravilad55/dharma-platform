@@ -74,6 +74,8 @@ The sequence below is vertical-slice oriented. The V1 decisions are approved and
 
 ## Slice 7: Restaurant discovery and order
 
+Amended 2026-12-26: food gets its own cart and order domain, so "order merchant/type extensions" no longer applies. Phase 1A (domain rules) is accepted, Phase 1B (licence and ownership rules, seven tables) is accepted, Phases 1C (partner APIs on the admin host) and 1D (portal pages) are accepted: [29](29-restaurant-domain.md). Phase 2 (menus for partners) is built, tested and awaits review: [30](30-restaurant-menus.md).
+
 - Backend: Restaurant published catalog/menu and order fulfilment states.
 - Database: restaurants, menu categories/items, order merchant/type extensions.
 - API: restaurant listing/detail/menu and order paths.

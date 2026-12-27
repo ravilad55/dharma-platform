@@ -39,7 +39,7 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                 table: "users",
                 type: "datetime(6)",
                 nullable: false,
-                defaultValue: DateTimeOffset.UtcNow);
+                defaultValue: new DateTimeOffset(2026, 9, 10, 20, 0, 0, TimeSpan.Zero)); // Fixed, so that the reviewed SQL is always the same.
 
             migrationBuilder.CreateTable(
                 name: "customer_profiles",

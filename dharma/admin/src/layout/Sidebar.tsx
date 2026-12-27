@@ -15,16 +15,16 @@ import { useAuth } from "@/features/auth/authContext";
 import { navigationFor } from "./navigation";
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { roles } = useAuth();
+  const { roles, isFoodPartner } = useAuth();
   const { pathname } = useLocation();
   const id = useId();
-  const sections = navigationFor(roles);
+  const sections = navigationFor(roles, isFoodPartner);
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <Box sx={{ px: 3, height: 64, display: "flex", alignItems: "center" }}>
         <Typography variant="h3" component="p" color="primary" sx={{ fontWeight: 700 }}>
-          Dharma Admin
+          {roles.length > 0 ? "Dharma Admin" : "Dharma Partner"}
         </Typography>
       </Box>
       <Box

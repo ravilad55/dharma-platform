@@ -1,0 +1,24 @@
+Oracle Linux Server 9.8 X64
+alpha.png                  4366021 -> small   33212 large  133858  657 ms
+alpha.webp                  801866 -> small   32270 large  131932  277 ms
+bomb.png                    109284 -> refused 400 image_dimensions  6 ms
+cmyk.jpg                    817951 -> small   40156 large  161232  287 ms
+cut.jpg                     191467 -> refused 400 image_unreadable  0 ms
+everything.png                6908 -> small     376 large    1512  135 ms
+everything.webp               2910 -> small     422 large    1750  103 ms
+gif.jpg                       1076 -> refused 415 image_type_unsupported  1 ms
+grey.jpg                    218392 -> small   24998 large   86864  202 ms
+grey16.png                    1389 -> small     188 large     494  38 ms
+largest.jpg                 626628 -> small     204 large    1122  705 ms
+largest.png                 126614 -> small     204 large    1122  307 ms
+lossless.webp              1993586 -> small   40120 large  161454  252 ms
+moving.png                    1876 -> small     254 large     254  21 ms
+moving.webp                   1188 -> refused 400 image_animated  0 ms
+palette.png                1360515 -> small   40186 large  232860  600 ms
+phone.jpg                    76341 -> small     558 large    2866  1325 ms
+pillow-gps-icc.jpg          476198 -> small   39926 large  159412  769 ms
+pillow-text.png            3243373 -> small   40120 large  161454  371 ms
+progressive.jpg             382934 -> small   39914 large  157668  298 ms
+svg.jpg                         24 -> refused 415 image_type_unsupported  0 ms
+too-many.png                116567 -> refused 400 image_dimensions  0 ms
+Peak memory: 423 MB

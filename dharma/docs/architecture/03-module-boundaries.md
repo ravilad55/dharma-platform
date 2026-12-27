@@ -69,6 +69,7 @@ leaves the module. Details, including the batching and test coverage, are in
 - APIs: `/restaurants`, `/restaurants/{id}`, menu endpoints.
 - Dependencies: Identity partner membership, Order checkout contract, OpenSearch, S3.
 - Events: RestaurantChanged, MenuItemChanged.
+- Amended 2026-12-26: a food business has outlets, and a menu belongs to an outlet. Food gets its own cart and order domain instead of the Order checkout contract. APIs so far: `/admin/food/**` and `/partner/food/**` on the admin host (Phase 1C accepted; menus in Phase 2 accepted): [29](29-restaurant-domain.md) §13, [30](30-restaurant-menus.md) §4. Tables (Phase 1B, accepted, on no Development or Production database): this module owns `food_businesses` (the only source of the business approval), `food_outlets`, `food_outlet_staff`, `food_outlet_hours` and `food_outlet_closures`; since Phase 2 also `food_menus`, `food_menu_categories`, `food_menu_items`, `food_item_variants`, `food_addon_groups` and `food_addons`, and since Phase 3B `food_outlet_service_areas`. Pictures of dishes have their own storage interface, separate from Pooja Samagri.
 
 ## Delivery
 
@@ -92,7 +93,7 @@ leaves the module. Details, including the batching and test coverage, are in
 
 ## Order
 
-- Responsibility: one-merchant cart/checkout, item snapshots, inventory reservation coordination, order status, order history. Separate order type identifies samagri vs restaurant.
+- Responsibility: one-merchant cart/checkout, item snapshots, inventory reservation coordination, order status, order history. Separate order type identifies samagri vs restaurant. (Amended 2026-12-26, decision 2 in [29](29-restaurant-domain.md): this module stays with Pooja Samagri; food orders are separate.)
 - Data: Order, OrderItem, Cart, CartItem, InventoryReservation reference, order status history.
 - Commands: Add/UpdateCartItem, ClearCart, Checkout, CreateOrder, CancelOrder where policy allows, UpdateFulfilmentStatus future partner.
 - Queries: cart, order detail, customer order list.
@@ -142,7 +143,7 @@ The list endpoint projects only summary columns and uses the `(CustomerId, Creat
 
 ## Partner ownership model
 
-Identity owns `PartnerOrganizations`, `PartnerMemberships`, membership role, approval/status, and resource ownership references. Pandit, PoojaSamagri, Restaurant, and Delivery own their resource records but reference an approved organization and enforce membership/assignment policies. A user may hold multiple partner roles through separate memberships. Admin policies are explicit and audited; no Partner App is built in V1.
+Identity owns `PartnerOrganizations`, `PartnerMemberships`, membership role, approval/status, and resource ownership references. Pandit, PoojaSamagri, Restaurant, and Delivery own their resource records but reference an approved organization and enforce membership/assignment policies. A user may hold multiple partner roles through separate memberships. Admin policies are explicit and audited; no Partner App is built in V1. (Amended 2026-12-26 for food businesses, built and tested in Phase 1B step 2, awaits review, on no Development or Production database: Identity stores the organization and its memberships, with one role per user and organization. The approval is stored only in `food_businesses`, module Restaurant.)
 
 ## Review ownership
 

@@ -1,0 +1,13 @@
+
+> dharma-admin@0.1.0 typecheck
+> tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+
+TYPECHECK-OK
+
+> dharma-admin@0.1.0 lint
+> eslint . --max-warnings 0
+
+LINT-OK
+Checking formatting...
+All matched files use Prettier code style!
+FORMAT-OK

@@ -1,6 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
+import { normalizeApiError } from "@/api/errors";
+
 import { authApi } from "./api";
 import { AuthContext, type AuthContextValue, PortalAccessDeniedError } from "./authContext";
 import { getPortalRoles, type PortalRole } from "./roles";
@@ -15,6 +17,37 @@ import type { AuthSession, CurrentUser } from "./types";
 interface SignedInState {
   user: CurrentUser;
   roles: PortalRole[];
+  isFoodPartner: boolean;
+}
+
+/**
+ * What the server grants this session. The server, not the sign-in response, decides which portal roles
+ * it carries. `/auth/me` answers 403 to an account without one, which may still be a food partner.
+ */
+async function readAccess(session: AuthSession): Promise<SignedInState> {
+  const portalUser = async () => {
+    try {
+      return await authApi.getCurrentUser();
+    } catch (error) {
+      if (normalizeApiError(error).status === 403) return null;
+      throw error;
+    }
+  };
+  const [me, membership] = await Promise.allSettled([
+    portalUser(),
+    (async () => authApi.hasFoodMembership())(),
+  ]);
+  if (me.status === "rejected") throw me.reason;
+
+  const roles = me.value ? getPortalRoles(me.value) : [];
+  const isFoodPartner = membership.status === "fulfilled" && membership.value;
+  if (roles.length === 0 && !isFoodPartner) {
+    // Refused by /auth/me and unknown to us whether a partner: say that it failed, not "no access".
+    if (!me.value && membership.status === "rejected") throw membership.reason;
+    await authApi.logout(session.sessionId).catch(() => undefined);
+    throw new PortalAccessDeniedError();
+  }
+  return { user: me.value ?? session.user, roles, isFoodPartner };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -41,15 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (session: AuthSession) => {
       setSessionTokens(session);
       try {
-        // The server, not the sign-in response, decides which role this session carries.
-        const user = await authApi.getCurrentUser();
-        const roles = getPortalRoles(user);
-        if (roles.length === 0) {
-          await authApi.logout(session.sessionId).catch(() => undefined);
-          throw new PortalAccessDeniedError();
-        }
+        const access = await readAccess(session);
         setSignOutReason(null);
-        setSignedIn({ user, roles });
+        setSignedIn(access);
       } catch (error) {
         resetLocalState();
         throw error;
@@ -70,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status: signedIn ? "authenticated" : "anonymous",
       user: signedIn?.user ?? null,
       roles: signedIn?.roles ?? [],
+      isFoodPartner: signedIn?.isFoodPartner ?? false,
       signOutReason,
       completeSignIn,
       signOut,

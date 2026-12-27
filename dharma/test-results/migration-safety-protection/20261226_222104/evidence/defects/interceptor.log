@@ -1,0 +1,41 @@
+Test run for C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:10.05]     Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_AcceptsAnIsolatedDatabase_AndRefusesAReplacedConnection [FAIL]
+  Failed Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_AcceptsAnIsolatedDatabase_AndRefusesAReplacedConnection [2 s]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(Dharma.Infrastructure.Persistence.DatabaseTargetException)
+Actual:   typeof(System.InvalidOperationException)
+---- System.InvalidOperationException : An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure()' to the 'UseMySql' call.
+-------- MySqlConnector.MySqlException : Unable to connect to any of the specified MySQL hosts.
+  Stack Trace:
+     at Dharma.MigrationSafety.Tests.OfflineTests.<>c.<DesignTimeFactory_AcceptsAnIsolatedDatabase_AndRefusesAReplacedConnection>b__7_0() in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\OfflineTests.cs:line 74
+   at Dharma.MigrationSafety.Tests.OfflineTests.WithDesignTimeConnection(String value, Action action) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\OfflineTests.cs:line 238
+   at Dharma.MigrationSafety.Tests.OfflineTests.DesignTimeFactory_AcceptsAnIsolatedDatabase_AndRefusesAReplacedConnection() in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\OfflineTests.cs:line 67
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions.Execute[TState,TResult](IExecutionStrategy strategy, TState state, Func`2 operation, Func`2 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions.Execute[TState,TResult](IExecutionStrategy strategy, TState state, Func`2 operation)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlDatabaseCreator.Exists(Boolean retryOnNotExists)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlDatabaseCreator.Exists()
+   at Microsoft.EntityFrameworkCore.Migrations.HistoryRepository.Exists()
+   at Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.Migrate(String targetMigration)
+   at Dharma.MigrationSafety.Tests.OfflineTests.<>c__DisplayClass7_0.<DesignTimeFactory_AcceptsAnIsolatedDatabase_AndRefusesAReplacedConnection>b__1() in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\OfflineTests.cs:line 74
+----- Inner Stack Trace -----
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1063
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 425
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 932
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 938
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 419
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 381
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.Open(Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlDatabaseCreator.<>c__DisplayClass18_0.<Exists>b__0(DateTime giveUp)
+   at Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions.<>c__DisplayClass12_0`2.<Execute>b__0(DbContext _, TState s)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+
+Failed!  - Failed:     1, Passed:    20, Skipped:     0, Total:    21, Duration: 8 s - Dharma.MigrationSafety.Tests.dll (net8.0)

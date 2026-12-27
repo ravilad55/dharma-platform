@@ -1,0 +1,78 @@
+Test run for C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:17.05]     Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: "Production") [FAIL]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: "Production") [15 s]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "no tables"
+Actual:   "BCEBDB52929F6078A7710DA42B22EDF217248428A"···
+           ↑ (pos 0)
+  Stack Trace:
+     at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:17.91]     Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: "Development") [FAIL]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: "Development") [863 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "The database lacks 19 migration(s) of thi"···
+Not found: "lacks 20 migration(s)"
+  Stack Trace:
+     at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.StartAsync[TProgram](IsolatedHost`1 host, String environment, String problem) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 101
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.StartAsync[TProgram](IsolatedHost`1 host, String environment, String problem) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 111
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.StartAsync(Boolean admin, String environment, String connection, String problem) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 91
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 40
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:19.37]     Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: "Production") [FAIL]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: "Production") [1 s]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "no tables"
+Actual:   "D58B81CA5EF325FF5593DA19E0E9D2F688C4F1677"···
+           ↑ (pos 0)
+  Stack Trace:
+     at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:21.01]     Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: "Test") [FAIL]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: "Test") [1 s]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "no tables"
+Actual:   "7113C41E1D83C9A9E08A6DB0DB1A3752B8A129E5D"···
+           ↑ (pos 0)
+  Stack Trace:
+     at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:22.10]     Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: "Test") [FAIL]
+[xUnit.net 00:00:22.84]     Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: "Development") [FAIL]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: "Test") [1 s]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "no tables"
+Actual:   "49CC75B3180F7EAB016689EE6A9B639BB26821A65"···
+           ↑ (pos 0)
+  Stack Trace:
+     at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+--- End of stack trace from previous location ---
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: "Development") [742 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "The database lacks 19 migration(s) of thi"···
+Not found: "lacks 20 migration(s)"
+  Stack Trace:
+     at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.StartAsync[TProgram](IsolatedHost`1 host, String environment, String problem) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 101
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.StartAsync[TProgram](IsolatedHost`1 host, String environment, String problem) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 111
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.StartAsync(Boolean admin, String environment, String connection, String problem) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 90
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 40
+   at Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(Boolean admin, String environment) in C:\Users\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\ms\mut\tests\Dharma.MigrationSafety.Tests\ApiStartupMySqlTests.cs:line 41
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     6, Passed:     0, Skipped:     0, Total:     6, Duration: 21 s - Dharma.MigrationSafety.Tests.dll (net8.0)

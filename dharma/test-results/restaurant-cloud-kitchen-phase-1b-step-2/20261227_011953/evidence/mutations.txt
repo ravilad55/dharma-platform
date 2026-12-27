@@ -1,0 +1,29 @@
+ 1 CAUGHT member change skips last-owner rule: Failed:     6, Passed:    10 O6_TheOnlyOwner_IsNeitherDemotedNorRevoked
+ 2 CAUGHT no organisation lock: Failed:     1, Passed:    15 O9_BusinessesDoNotWaitForEachOther
+ 3 CAUGHT account state ignored for owners: Failed:     1, Passed:    15 O8_AnOwnerWhoCannotSignIn_DoesNotCount_AndTheirDeactivationIsNeverBlocked
+ 4 CAUGHT transfer to an unusable account: Failed:     1, Passed:    15 O8_AnOwnerWhoCannotSignIn_DoesNotCount_AndTheirDeactivationIsNeverBlocked
+ 5 CAUGHT transfer without version check: Failed:     1, Passed:    15 O5_TwoTransfersFromTheSameOwner_OneSucceeds
+ 6 CAUGHT accounts not locked: Failed:     1, Passed:    10 LocksAreTakenInOneOrder_AndOnlyInAReadCommittedTransaction
+ 7 CAUGHT revocation keeps outlets: Failed:     1, Passed:    10 Memberships_AreUnique_AndLoseTheirOutletsWithTheRoleOrTheRevocation
+ 8 CAUGHT foreign outlet may be assigned: Failed:     1, Passed:    10 AMember_ReachesOnlyTheOwnBusiness_AndOnlyAssignedOutlets_AndARevocationWorksAtOnce
+ 9 MISSED revoked member keeps access: Failed:     0, Passed:     8 
+10 CAUGHT member of another business reads: Failed:     1, Passed:    10 AMember_ReachesOnlyTheOwnBusiness_AndOnlyAssignedOutlets_AndARevocationWorksAtOnce
+11 CAUGHT capability not checked: Failed:     1, Passed:    10 AMember_ReachesOnlyTheOwnBusiness_AndOnlyAssignedOutlets_AndARevocationWorksAtOnce
+12 CAUGHT pause without version check: Failed:     2, Passed:     6 TwoPausesAtTheSameTime_OneWins_AndTheOtherSeesIt
+13 CAUGHT pause raises the outlet version: Failed:     2, Passed:     6 TwoPausesAtTheSameTime_OneWins_AndTheOtherSeesIt
+14 CAUGHT outlet not locked for update: Failed:     3, Passed:     5 TwoPausesAtTheSameTime_OneWins_AndTheOtherSeesIt
+15 CAUGHT approval without owner: Failed:     1, Passed:    10 WithoutAnActiveOwnerOrAdministrator_NothingIsCreatedOrApproved
+16 CAUGHT archive ignores outlets: Failed:     1, Passed:    10 AnOutlet_FollowsItsLifecycle_AndABusinessIsArchivedOnlyAfterItsOutlets
+17 CAUGHT success not audited: Failed:     2, Passed:     9 AnUnconfirmedCommit_IsReportedAsUnknown_AndNeverRecordedAsSuccessOrFailure
+18 CAUGHT refusal not audited: Failed:     1, Passed:    10 ABusiness_IsAppliedForWithItsOwner_Approved_Suspended_Reinstated_AndEveryStepIsAudited
+19 CAUGHT inactive administrator decides: Failed:     1, Passed:    10 WithoutAnActiveOwnerOrAdministrator_NothingIsCreatedOrApproved
+20 CAUGHT unknown commit shown as failure: Failed:     1, Passed:    10 AnUnconfirmedCommit_IsReportedAsUnknown_AndNeverRecordedAsSuccessOrFailure
+21 CAUGHT lock order not checked: Failed:     1, Passed:    10 LocksAreTakenInOneOrder_AndOnlyInAReadCommittedTransaction
+22 CAUGHT isolation level not checked: Failed:     1, Passed:    10 LocksAreTakenInOneOrder_AndOnlyInAReadCommittedTransaction
+23 CAUGHT cancelled closure still applies: Failed:     1, Passed:    10 Closures_MayOverlap_AndACancelledOneIsKept
+24 CAUGHT hours added instead of replaced: Failed:     2, Passed:     9 AnOutlet_IsLoadedExactlyAsItWasSaved
+25 CAUGHT active outlet without hours: Failed:     1, Passed:    10 AnOutlet_IsLoadedExactlyAsItWasSaved
+26 CAUGHT repository begins a transaction: Failed:     1, Passed:     5 EveryLockIsAnnouncedAndTheStoresOwnNoTransaction
+27 CAUGHT lock not announced: Failed:     1, Passed:     5 EveryLockIsAnnouncedAndTheStoresOwnNoTransaction
+28 CAUGHT record becomes public: Failed:     1, Passed:     5 NoRecordLeavesInfrastructure
+29 CAUGHT contradicting stored business accepted: Failed:     1, Passed:     3 AContradiction_IsRefused

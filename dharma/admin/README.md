@@ -85,8 +85,15 @@ Axios directly.
 - **The API is the authority.** Route guards and hidden navigation only shape the UI; every admin
   endpoint must authorize server-side.
 - Portal access requires the server to report role `ADMIN` or `POOJA_SHOP` in `roles` from
-  `GET /auth/me`. The admin API itself refuses other accounts at sign-in, and re-checks account,
-  session and roles in the database on every request.
+  `GET /auth/me`. The admin API itself refuses other accounts at sign-in, except food
+  partners, and re-checks account, session and roles in the database on every request.
+- Food partners have no role. `GET /auth/me` answers them with 403, and
+  `GET /partner/food/businesses` lists the businesses where they are active members. A list that is
+  not empty opens the partner pages only (`src/features/food`).
+- Menus of outlets (`src/features/food/menu`) are changed by partners only. Administrators see them
+  without any action. Prices are typed in rupees and sent as whole paise.
+- The delivery PIN codes of an outlet are changed by owners and assigned managers. Administrators
+  only see them: the admin API has no endpoint for it.
 - Access and refresh tokens are held **in memory only**, never in `localStorage`/`sessionStorage`.
   Reloading the page requires signing in again. An HttpOnly refresh cookie would remove that
   limitation but needs backend support.

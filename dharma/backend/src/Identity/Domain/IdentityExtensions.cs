@@ -7,7 +7,7 @@ public static class RoleCodes
     public const string PoojaShop = "POOJA_SHOP";
     public const string Admin = "ADMIN";
 
-    /// <summary>Roles that may sign in through the admin login mode.</summary>
+    /// <summary>Roles that may sign in through the admin login mode. Active members of a partner organisation may too, without a role.</summary>
     public static readonly IReadOnlySet<string> Portal = new HashSet<string>(StringComparer.Ordinal) { Admin, PoojaShop };
 
     /// <summary>

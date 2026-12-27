@@ -16,7 +16,8 @@ public sealed class AuthService(
     IDistributedLock distributedLock,
     IAuthRateLimiter rateLimiter,
     ITransactionBoundary transactionBoundary,
-    ILogger<AuthService>? logger = null) : IAuthService
+    ILogger<AuthService>? logger = null,
+    IPartnerMembers? partnerMembers = null) : IAuthService
 {
     private readonly ILogger log = logger ?? NullLogger<AuthService>.Instance;
 
@@ -33,7 +34,8 @@ public sealed class AuthService(
 
     /// <summary>
     /// Customer mode registers unknown phones as customers. Admin mode never registers anyone and
-    /// admits only existing, active ADMIN or POOJA_SHOP accounts. Both share one OTP implementation:
+    /// admits only existing, active accounts that hold ADMIN or POOJA_SHOP or are an active member of a
+    /// partner organisation (food business). Both share one OTP implementation:
     /// the same challenges, expiry, cooldown, rate limits, lockout and audit trail.
     /// </summary>
     private enum LoginMode
@@ -528,13 +530,19 @@ public sealed class AuthService(
     private async Task<string?> GetAdminDenialReasonAsync(string normalizedPhone, CancellationToken cancellationToken) =>
         await GetAdminDenialReasonAsync(await store.GetUserByPhoneAsync(normalizedPhone, cancellationToken), cancellationToken);
 
-    /// <summary>Why the account may not use the admin login, or null when it may. For audit only.</summary>
+    /// <summary>
+    /// Why the account may not use the admin login, or null when it may. For audit only. A membership admits
+    /// to the sign-in and to nothing else: it adds no role, and every endpoint keeps its own policy. Without
+    /// a source of memberships (customer host without a database) nobody is admitted by one.
+    /// </summary>
     private async Task<string?> GetAdminDenialReasonAsync(User? user, CancellationToken cancellationToken)
     {
         if (user is null) return "UnknownUser";
         if (!user.IsActive) return "InactiveUser";
         var roles = await GetRoleCodesAsync(user.Id, cancellationToken);
-        return roles.Any(RoleCodes.Portal.Contains) ? null : "NoPortalRole";
+        if (roles.Any(RoleCodes.Portal.Contains)) return null;
+        return partnerMembers is not null && (await partnerMembers.ListActiveMembershipsAsync(user.Id, cancellationToken)).Count > 0
+            ? null : "NoPortalRole";
     }
 
     private static CurrentUser ToCurrentUser(User user, Session session, IReadOnlyList<string> roles) =>

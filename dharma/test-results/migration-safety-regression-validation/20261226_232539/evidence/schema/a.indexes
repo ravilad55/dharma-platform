@@ -1,0 +1,99 @@
+admin_audit_events	IX_admin_audit_events_ActorUserId_OccurredAtUtc	1	ActorUserId A,OccurredAtUtc A
+admin_audit_events	IX_admin_audit_events_CorrelationId	1	CorrelationId A
+admin_audit_events	IX_admin_audit_events_OccurredAtUtc	1	OccurredAtUtc A
+admin_audit_events	IX_admin_audit_events_TargetType_TargetId_OccurredAtUtc	1	TargetType A,TargetId A,OccurredAtUtc A
+admin_audit_events	PRIMARY	0	Id A
+admin_password_credentials	IX_admin_password_credentials_NormalizedUsername	0	NormalizedUsername A
+admin_password_credentials	PRIMARY	0	UserId A
+auth_audit_events	IX_auth_audit_events_CorrelationId	1	CorrelationId A
+auth_audit_events	IX_auth_audit_events_EventType_OccurredAt	1	EventType A,OccurredAt A
+auth_audit_events	IX_auth_audit_events_UserId_OccurredAt	1	UserId A,OccurredAt A
+auth_audit_events	PRIMARY	0	Id A
+booking_slots	IX_booking_slots_PanditId_ServiceId_StartAtUtc	1	PanditId A,ServiceId A,StartAtUtc A
+booking_slots	IX_booking_slots_ServiceId_Status	1	ServiceId A,Status A
+booking_slots	PRIMARY	0	Id A
+cart_items	IX_cart_items_CartId	1	CartId A
+cart_items	IX_cart_items_CartId_ProductId	0	CartId A,ProductId A
+cart_items	IX_cart_items_ProductId	1	ProductId A
+cart_items	PRIMARY	0	Id A
+carts	IX_carts_CustomerId	0	CustomerId A
+carts	IX_carts_ShopId_Status	1	ShopId A,Status A
+carts	PRIMARY	0	Id A
+customer_addresses	IX_customer_addresses_CustomerId_IsDefault_CreatedAtUtc	1	CustomerId A,IsDefault A,CreatedAtUtc A
+customer_addresses	IX_customer_addresses_DefaultForCustomerId	0	DefaultForCustomerId A
+customer_addresses	PRIMARY	0	Id A
+customer_profiles	PRIMARY	0	UserId A
+inbox_messages	PRIMARY	0	EventId A,Consumer A
+inventory_items	PRIMARY	0	ProductId A
+inventory_movements	AK_inventory_movements_Id_ProductId_ShopId	0	Id A,ProductId A,ShopId A
+inventory_movements	IX_inventory_movements_OrderId_ProductId_OrderQuantity	1	OrderId A,ProductId A,OrderQuantity A
+inventory_movements	IX_inventory_movements_OrderId_ProductId_OrderStockPhase	0	OrderId A,ProductId A,OrderStockPhase A
+inventory_movements	IX_inventory_movements_ProductId_MovementNumber	0	ProductId A,MovementNumber A
+inventory_movements	IX_inventory_movements_ProductId_RequestKey_RequestLine	0	ProductId A,RequestKey A,RequestLine A
+inventory_movements	IX_inventory_movements_ShopId_OccurredAtUtc	1	ShopId A,OccurredAtUtc A
+inventory_movements	PRIMARY	0	Id A
+inventory_reservations	AK_inventory_reservations_OrderId_ProductId_Quantity	0	OrderId A,ProductId A,Quantity A
+inventory_reservations	IX_inventory_reservations_Line	0	OrderItemId A,OrderId A,ProductId A,Quantity A
+inventory_reservations	IX_inventory_reservations_OrderId_ProductId	0	OrderId A,ProductId A
+inventory_reservations	IX_inventory_reservations_ProductId	1	ProductId A
+inventory_reservations	PRIMARY	0	OrderItemId A
+inventory_stock_counts	IX_inventory_stock_counts_MovementId	0	MovementId A
+inventory_stock_counts	IX_inventory_stock_counts_MovementId_ProductId_ShopId	0	MovementId A,ProductId A,ShopId A
+inventory_stock_counts	IX_inventory_stock_counts_ProductId_RequestKey	0	ProductId A,RequestKey A
+inventory_stock_counts	IX_inventory_stock_counts_ShopId_OccurredAtUtc	1	ShopId A,OccurredAtUtc A
+inventory_stock_counts	PRIMARY	0	Id A
+order_action_requests	IX_order_action_requests_OrderId_OccurredAtUtc	1	OrderId A,OccurredAtUtc A
+order_action_requests	IX_order_action_requests_OrderId_RequestKey	0	OrderId A,RequestKey A
+order_action_requests	IX_order_action_requests_StatusHistoryId	1	StatusHistoryId A
+order_action_requests	PRIMARY	0	Id A
+order_addresses	IX_order_addresses_OrderId	0	OrderId A
+order_addresses	PRIMARY	0	Id A
+order_idempotency_records	IX_order_idempotency_records_CustomerId_Key	0	CustomerId A,Key A
+order_idempotency_records	IX_order_idempotency_records_OrderId	1	OrderId A
+order_idempotency_records	PRIMARY	0	Id A
+order_items	AK_order_items_Id_OrderId_ProductId_Quantity	0	Id A,OrderId A,ProductId A,Quantity A
+order_items	IX_order_items_OrderId	1	OrderId A
+order_items	IX_order_items_ProductId	1	ProductId A
+order_items	PRIMARY	0	Id A
+order_status_history	IX_order_status_history_OrderId_CreatedAtUtc	1	OrderId A,CreatedAtUtc A
+order_status_history	PRIMARY	0	Id A
+orders	IX_orders_CustomerId_CreatedAtUtc	1	CustomerId A,CreatedAtUtc A
+orders	IX_orders_CustomerId_Status_CreatedAtUtc	1	CustomerId A,Status A,CreatedAtUtc A
+orders	IX_orders_OrderNumber	0	OrderNumber A
+orders	IX_orders_ReservationExpiresAtUtc	1	ReservationExpiresAtUtc A
+orders	IX_orders_ShopId_Status_CreatedAtUtc	1	ShopId A,Status A,CreatedAtUtc A
+orders	PRIMARY	0	Id A
+otp_challenges	IX_otp_challenges_PhoneNormalized_CreatedAt	1	PhoneNormalized A,CreatedAt A
+otp_challenges	IX_otp_challenges_State_ExpiresAt	1	State A,ExpiresAt A
+otp_challenges	PRIMARY	0	Id A
+outbox_messages	IX_outbox_messages_PublishedAt_OccurredAt	1	PublishedAt A,OccurredAt A
+outbox_messages	PRIMARY	0	Id A
+pandit_services	IX_pandit_services_PanditId_IsActive	1	PanditId A,IsActive A
+pandit_services	PRIMARY	0	Id A
+pandits	IX_pandits_IsActive_City_IsAvailable	1	IsActive A,City A,IsAvailable A
+pandits	IX_pandits_IsActive_State	1	IsActive A,State A
+pandits	PRIMARY	0	Id A
+pooja_shops	IX_pooja_shops_Name	1	Name A
+pooja_shops	IX_pooja_shops_OperatedBy_IsActive_Name	1	OperatedBy A,IsActive A,Name A
+pooja_shops	IX_pooja_shops_OwnerUserId	1	OwnerUserId A
+pooja_shops	PRIMARY	0	Id A
+product_categories	IX_product_categories_IsActive_SortOrder	1	IsActive A,SortOrder A
+product_categories	IX_product_categories_Name	0	Name A
+product_categories	PRIMARY	0	Id A
+products	IX_products_CategoryId_IsActive_IsAvailable	1	CategoryId A,IsActive A,IsAvailable A
+products	IX_products_PoojaShopId_Sku	0	PoojaShopId A,Sku A
+products	PRIMARY	0	Id A
+refresh_token_nodes	IX_refresh_token_nodes_FamilyId_ExpiresAt	1	FamilyId A,ExpiresAt A
+refresh_token_nodes	IX_refresh_token_nodes_SessionId	1	SessionId A
+refresh_token_nodes	IX_refresh_token_nodes_TokenHash	0	TokenHash A
+refresh_token_nodes	PRIMARY	0	Id A
+roles	IX_roles_Code	0	Code A
+roles	PRIMARY	0	Id A
+sessions	IX_sessions_FamilyId_State	1	FamilyId A,State A
+sessions	IX_sessions_UserId_State_LastSeenAt	1	UserId A,State A,LastSeenAt A
+sessions	PRIMARY	0	Id A
+user_roles	IX_user_roles_RoleId	1	RoleId A
+user_roles	PRIMARY	0	UserId A,RoleId A
+users	IX_users_PhoneLookupHash	0	PhoneLookupHash A
+users	IX_users_PhoneNormalized	0	PhoneNormalized A
+users	PRIMARY	0	Id A

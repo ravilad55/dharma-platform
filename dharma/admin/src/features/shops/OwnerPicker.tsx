@@ -19,7 +19,7 @@ const resultSize = 20;
  * Searches the users who hold the Pooja shop owner role, on the server, by name or by full phone
  * number. Deactivated accounts and `excludedUserId` are shown but cannot be chosen. The server
  * checks the chosen user again when the shop is saved, so this list only guides the choice. Phones
- * arrive masked.
+ * arrive masked. With `anyAccount` it searches every Dharma account, for the members of food businesses.
  */
 export function OwnerPicker({
   value,
@@ -30,6 +30,7 @@ export function OwnerPicker({
   error,
   excludedUserId,
   excludedReason = "owns this shop now",
+  anyAccount = false,
 }: {
   value: AdminUser | null;
   onChange: (owner: AdminUser | null) => void;
@@ -39,13 +40,14 @@ export function OwnerPicker({
   error?: string;
   excludedUserId?: string | null;
   excludedReason?: string;
+  anyAccount?: boolean;
 }) {
   const [inputValue, setInputValue] = useState(value ? describeUser(value) : "");
   const [term, setTerm] = useState("");
   const search = useDebouncedValue(term.trim().slice(0, shopLimits.search), 300);
   const users = useAdminUsers({
     search,
-    role: PortalRole.PoojaShop,
+    role: anyAccount ? undefined : PortalRole.PoojaShop,
     sort: "name",
     page: 1,
     pageSize: resultSize,
@@ -79,7 +81,13 @@ export function OwnerPicker({
       filterOptions={(candidates) => candidates}
       loading={users.isFetching}
       loadingText="Searching…"
-      noOptionsText={search ? "No Pooja shop owner matches." : "No user has this role yet."}
+      noOptionsText={
+        anyAccount
+          ? "No account matches."
+          : search
+            ? "No Pooja shop owner matches."
+            : "No user has this role yet."
+      }
       renderOption={({ key, ...optionProps }, user) => {
         const reason = unavailable(user);
         return (
@@ -116,7 +124,9 @@ export function OwnerPicker({
               ? "Users could not be loaded. Change the search to try again."
               : total > resultSize
                 ? `Showing the first ${resultSize} of ${total}. Type a name, or a full phone number with country code.`
-                : "Users with the Pooja shop owner role. Search by name, or by full phone number with country code.")
+                : anyAccount
+                  ? "Existing Dharma accounts. Search by name, or by full phone number with country code."
+                  : "Users with the Pooja shop owner role. Search by name, or by full phone number with country code.")
           }
         />
       )}

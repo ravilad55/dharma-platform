@@ -2,13 +2,20 @@ import type { RouteObject } from "react-router";
 
 import { AccessControlPage } from "@/features/access-control/AccessControlPage";
 import { LoginPage } from "@/features/auth/LoginPage";
-import { RequireAuth, RequireRole } from "@/features/auth/guards";
+import { RequireAuth, RequireFoodPartner, RequireRole } from "@/features/auth/guards";
 import { PortalRole } from "@/features/auth/roles";
 import { CategoriesPage } from "@/features/catalog/CategoriesPage";
 import { MyShopProductsPage } from "@/features/catalog/MyShopProductsPage";
 import { ProductsPage } from "@/features/catalog/ProductsPage";
-import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { NotFoundPage } from "@/features/errors/NotFoundPage";
+import { FoodBusinessDetailPage } from "@/features/food/admin/FoodBusinessDetailPage";
+import { FoodBusinessesPage } from "@/features/food/admin/FoodBusinessesPage";
+import { FoodMenuPage } from "@/features/food/admin/FoodMenuPage";
+import { FoodOutletPage } from "@/features/food/admin/FoodOutletPage";
+import { MyFoodBusinessPage } from "@/features/food/partner/MyFoodBusinessPage";
+import { MyFoodMenuPage } from "@/features/food/partner/MyFoodMenuPage";
+import { MyFoodOutletPage } from "@/features/food/partner/MyFoodOutletPage";
+import { MyFoodOutletsPage } from "@/features/food/partner/MyFoodOutletsPage";
 import { MyShopOrderDetailPage } from "@/features/orders/MyShopOrderDetailPage";
 import { MyShopOrdersPage } from "@/features/orders/MyShopOrdersPage";
 import { OrderDetailPage } from "@/features/orders/OrderDetailPage";
@@ -16,6 +23,8 @@ import { OrdersPage } from "@/features/orders/OrdersPage";
 import { PlannedModulePage } from "@/features/planned/PlannedModulePage";
 import { ShopsPage } from "@/features/shops/ShopsPage";
 import { AdminLayout } from "@/layout/AdminLayout";
+
+import { HomePage } from "./HomePage";
 
 const admin = [PortalRole.Admin] as const;
 const shopOwner = [PortalRole.PoojaShop] as const;
@@ -28,7 +37,7 @@ export const routes: RouteObject[] = [
       {
         element: <AdminLayout />,
         children: [
-          { index: true, element: <DashboardPage /> },
+          { index: true, element: <HomePage /> },
           {
             path: "customers",
             element: (
@@ -123,6 +132,70 @@ export const routes: RouteObject[] = [
               <RequireRole allowed={shopOwner}>
                 <MyShopOrderDetailPage />
               </RequireRole>
+            ),
+          },
+          {
+            path: "food/businesses",
+            element: (
+              <RequireRole allowed={admin}>
+                <FoodBusinessesPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "food/businesses/:businessId",
+            element: (
+              <RequireRole allowed={admin}>
+                <FoodBusinessDetailPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "food/businesses/:businessId/outlets/:outletId",
+            element: (
+              <RequireRole allowed={admin}>
+                <FoodOutletPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "food/businesses/:businessId/outlets/:outletId/menu",
+            element: (
+              <RequireRole allowed={admin}>
+                <FoodMenuPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "partner/food/business",
+            element: (
+              <RequireFoodPartner>
+                <MyFoodBusinessPage />
+              </RequireFoodPartner>
+            ),
+          },
+          {
+            path: "partner/food/outlets",
+            element: (
+              <RequireFoodPartner>
+                <MyFoodOutletsPage />
+              </RequireFoodPartner>
+            ),
+          },
+          {
+            path: "partner/food/outlets/:outletId",
+            element: (
+              <RequireFoodPartner>
+                <MyFoodOutletPage />
+              </RequireFoodPartner>
+            ),
+          },
+          {
+            path: "partner/food/outlets/:outletId/menu",
+            element: (
+              <RequireFoodPartner>
+                <MyFoodMenuPage />
+              </RequireFoodPartner>
             ),
           },
           { path: "*", element: <NotFoundPage /> },

@@ -1,0 +1,185 @@
+Test run for C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:05:44.18]     Dharma.Admin.Api.Tests.PagingOverflowMySqlTests.EveryPagedList_RefusesAPageWhoseOffsetOverflows_WithItsOwnCode(page: 42949674) [FAIL]
+  Failed Dharma.Admin.Api.Tests.PagingOverflowMySqlTests.EveryPagedList_RefusesAPageWhoseOffsetOverflows_WithItsOwnCode(page: 42949674) [1 ms]
+  Error Message:
+   MySqlConnector.MySqlException : Connect Timeout expired.
+---- MySqlConnector.MySqlException : The Command Timeout expired before the operation completed.
+  Stack Trace:
+     at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 951
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 419
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 381
+   at Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(String connectionString)
+   at Dharma.Infrastructure.DependencyInjection.<>c__DisplayClass1_0.<AddDharmaInfrastructure>b__3(DbContextOptionsBuilder options) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\DependencyInjection.cs:line 95
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.<>c__DisplayClass1_0`2.<AddDbContext>b__0(IServiceProvider _, DbContextOptionsBuilder b)
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.CreateDbContextOptions[TContext](IServiceProvider applicationServiceProvider, Action`2 optionsAction)
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.<>c__DisplayClass17_0`1.<AddCoreServices>b__0(IServiceProvider p)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at Dharma.Admin.Api.Tests.AdminMySqlFactory.InitializeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\AdminAuthorizationMySqlTests.cs:line 46
+   at Dharma.Admin.Api.Tests.AdminMySqlFactory.InitializeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\AdminAuthorizationMySqlTests.cs:line 50
+----- Inner Stack Trace -----
+   at MySqlConnector.Protocol.Serialization.BufferedByteReader.ReadBytesAsync(IByteHandler byteHandler, ArraySegment`1 buffer, Int32 totalBytesToRead, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/BufferedByteReader.cs:line 34
+   at MySqlConnector.Protocol.Serialization.ProtocolUtility.ReadPayloadAsync(BufferedByteReader bufferedByteReader, IByteHandler byteHandler, Func`1 getNextSequenceNumber, ArraySegmentHolder`1 previousPayloads, ProtocolErrorBehavior protocolErrorBehavior, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/ProtocolUtility.cs:line 421
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 882
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 445
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 932
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 938
+[xUnit.net 00:05:44.33]     Dharma.Admin.Api.Tests.PagingOverflowMySqlTests.EveryPagedList_RefusesAPageWhoseOffsetOverflows_WithItsOwnCode(page: 2147483647) [FAIL]
+[xUnit.net 00:05:44.34]     Dharma.Admin.Api.Tests.PagingOverflowMySqlTests.EveryPagedList_RefusesAPageWhoseOffsetOverflows_WithItsOwnCode(page: 21474838) [FAIL]
+[xUnit.net 00:05:44.50]     Dharma.Admin.Api.Tests.PagingOverflowMySqlTests.EveryPagedList_AnswersTheLargestPageThatFits_WithAnEmptyPage [FAIL]
+  Failed Dharma.Admin.Api.Tests.PagingOverflowMySqlTests.EveryPagedList_RefusesAPageWhoseOffsetOverflows_WithItsOwnCode(page: 2147483647) [1 ms]
+  Error Message:
+   MySqlConnector.MySqlException : Connect Timeout expired.
+---- MySqlConnector.MySqlException : The Command Timeout expired before the operation completed.
+  Stack Trace:
+     at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 951
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 419
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 381
+   at Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(String connectionString)
+   at Dharma.Infrastructure.DependencyInjection.<>c__DisplayClass1_0.<AddDharmaInfrastructure>b__3(DbContextOptionsBuilder options) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\DependencyInjection.cs:line 95
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.<>c__DisplayClass1_0`2.<AddDbContext>b__0(IServiceProvider _, DbContextOptionsBuilder b)
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.CreateDbContextOptions[TContext](IServiceProvider applicationServiceProvider, Action`2 optionsAction)
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.<>c__DisplayClass17_0`1.<AddCoreServices>b__0(IServiceProvider p)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at Dharma.Admin.Api.Tests.AdminMySqlFactory.InitializeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\AdminAuthorizationMySqlTests.cs:line 46
+   at Dharma.Admin.Api.Tests.AdminMySqlFactory.InitializeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\AdminAuthorizationMySqlTests.cs:line 50
+----- Inner Stack Trace -----
+   at MySqlConnector.Protocol.Serialization.BufferedByteReader.ReadBytesAsync(IByteHandler byteHandler, ArraySegment`1 buffer, Int32 totalBytesToRead, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/BufferedByteReader.cs:line 34
+   at MySqlConnector.Protocol.Serialization.ProtocolUtility.ReadPayloadAsync(BufferedByteReader bufferedByteReader, IByteHandler byteHandler, Func`1 getNextSequenceNumber, ArraySegmentHolder`1 previousPayloads, ProtocolErrorBehavior protocolErrorBehavior, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/ProtocolUtility.cs:line 421
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 882
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 445
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 932
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 938
+  Failed Dharma.Admin.Api.Tests.PagingOverflowMySqlTests.EveryPagedList_RefusesAPageWhoseOffsetOverflows_WithItsOwnCode(page: 21474838) [1 ms]
+  Error Message:
+   MySqlConnector.MySqlException : Connect Timeout expired.
+---- MySqlConnector.MySqlException : The Command Timeout expired before the operation completed.
+  Stack Trace:
+     at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 951
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 419
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 381
+   at Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(String connectionString)
+   at Dharma.Infrastructure.DependencyInjection.<>c__DisplayClass1_0.<AddDharmaInfrastructure>b__3(DbContextOptionsBuilder options) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\DependencyInjection.cs:line 95
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.<>c__DisplayClass1_0`2.<AddDbContext>b__0(IServiceProvider _, DbContextOptionsBuilder b)
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.CreateDbContextOptions[TContext](IServiceProvider applicationServiceProvider, Action`2 optionsAction)
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.<>c__DisplayClass17_0`1.<AddCoreServices>b__0(IServiceProvider p)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at Dharma.Admin.Api.Tests.AdminMySqlFactory.InitializeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\AdminAuthorizationMySqlTests.cs:line 46
+   at Dharma.Admin.Api.Tests.AdminMySqlFactory.InitializeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\AdminAuthorizationMySqlTests.cs:line 50
+----- Inner Stack Trace -----
+   at MySqlConnector.Protocol.Serialization.BufferedByteReader.ReadBytesAsync(IByteHandler byteHandler, ArraySegment`1 buffer, Int32 totalBytesToRead, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/BufferedByteReader.cs:line 34
+   at MySqlConnector.Protocol.Serialization.ProtocolUtility.ReadPayloadAsync(BufferedByteReader bufferedByteReader, IByteHandler byteHandler, Func`1 getNextSequenceNumber, ArraySegmentHolder`1 previousPayloads, ProtocolErrorBehavior protocolErrorBehavior, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/ProtocolUtility.cs:line 421
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 882
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 445
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 932
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 938
+  Failed Dharma.Admin.Api.Tests.PagingOverflowMySqlTests.EveryPagedList_AnswersTheLargestPageThatFits_WithAnEmptyPage [1 ms]
+  Error Message:
+   MySqlConnector.MySqlException : Connect Timeout expired.
+---- MySqlConnector.MySqlException : The Command Timeout expired before the operation completed.
+  Stack Trace:
+     at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 951
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 419
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 381
+   at Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(String connectionString)
+   at Dharma.Infrastructure.DependencyInjection.<>c__DisplayClass1_0.<AddDharmaInfrastructure>b__3(DbContextOptionsBuilder options) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\DependencyInjection.cs:line 95
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.<>c__DisplayClass1_0`2.<AddDbContext>b__0(IServiceProvider _, DbContextOptionsBuilder b)
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.CreateDbContextOptions[TContext](IServiceProvider applicationServiceProvider, Action`2 optionsAction)
+   at Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions.<>c__DisplayClass17_0`1.<AddCoreServices>b__0(IServiceProvider p)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at Dharma.Admin.Api.Tests.AdminMySqlFactory.InitializeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\AdminAuthorizationMySqlTests.cs:line 46
+   at Dharma.Admin.Api.Tests.AdminMySqlFactory.InitializeAsync() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\AdminAuthorizationMySqlTests.cs:line 50
+----- Inner Stack Trace -----
+   at MySqlConnector.Protocol.Serialization.BufferedByteReader.ReadBytesAsync(IByteHandler byteHandler, ArraySegment`1 buffer, Int32 totalBytesToRead, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/BufferedByteReader.cs:line 34
+   at MySqlConnector.Protocol.Serialization.ProtocolUtility.ReadPayloadAsync(BufferedByteReader bufferedByteReader, IByteHandler byteHandler, Func`1 getNextSequenceNumber, ArraySegmentHolder`1 previousPayloads, ProtocolErrorBehavior protocolErrorBehavior, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/ProtocolUtility.cs:line 421
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 882
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 445
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 932
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 938
+[xUnit.net 00:05:49.04]     Dharma.Admin.Api.Tests.FoodOwnershipMySqlTests.O11_AHundredRaces_NeverLeaveTheBusinessWithoutOwner_AndNeverDeadlock [FAIL]
+  Failed Dharma.Admin.Api.Tests.FoodOwnershipMySqlTests.O11_AHundredRaces_NeverLeaveTheBusinessWithoutOwner_AndNeverDeadlock [3 m 58 s]
+  Error Message:
+   MySqlConnector.MySqlException : The Command Timeout expired before the operation completed.
+  Stack Trace:
+     at MySqlConnector.Protocol.Serialization.StreamByteHandler.<ReadBytesAsync>g__DoReadBytesAsync|6_2(Memory`1 buffer) in /_/src/MySqlConnector/Protocol/Serialization/StreamByteHandler.cs:line 83
+   at MySqlConnector.Protocol.Serialization.BufferedByteReader.ReadBytesAsync(IByteHandler byteHandler, ArraySegment`1 buffer, Int32 totalBytesToRead, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/BufferedByteReader.cs:line 34
+   at MySqlConnector.Protocol.Serialization.ProtocolUtility.ReadPayloadAsync(BufferedByteReader bufferedByteReader, IByteHandler byteHandler, Func`1 getNextSequenceNumber, ArraySegmentHolder`1 previousPayloads, ProtocolErrorBehavior protocolErrorBehavior, IOBehavior ioBehavior) in /_/src/MySqlConnector/Protocol/Serialization/ProtocolUtility.cs:line 421
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 882
+   at MySqlConnector.Core.ResultSet.ReadResultSetHeaderAsync(IOBehavior ioBehavior) in /_/src/MySqlConnector/Core/ResultSet.cs:line 37
+   at MySqlConnector.MySqlDataReader.ActivateResultSet(CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlDataReader.cs:line 130
+   at MySqlConnector.MySqlDataReader.InitAsync(CommandListPosition commandListPosition, ICommandPayloadCreator payloadCreator, IDictionary`2 cachedProcedures, IMySqlCommand command, CommandBehavior behavior, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlDataReader.cs:line 483
+   at MySqlConnector.Core.CommandExecutor.ExecuteReaderAsync(CommandListPosition commandListPosition, ICommandPayloadCreator payloadCreator, CommandBehavior behavior, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/CommandExecutor.cs:line 56
+   at MySqlConnector.MySqlCommand.ExecuteReaderAsync(CommandBehavior behavior, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlCommand.cs:line 357
+   at MySqlConnector.MySqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlCommand.cs:line 350
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.FromSqlQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.FromSqlQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Dharma.Infrastructure.Persistence.EfPartnerMembers.LockOrganizationAsync(Guid organizationId, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\Persistence\EfPartnerMembers.cs:line 16
+   at Dharma.Restaurant.Application.FoodMemberService.LockAsync(FoodUnit unit, Guid businessId, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Restaurant\Application\FoodMemberService.cs:line 172
+   at Dharma.Restaurant.Application.FoodMemberService.<>c__DisplayClass11_0.<<ChangeAsync>b__0>d.MoveNext() in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Restaurant\Application\FoodMemberService.cs:line 153
+--- End of stack trace from previous location ---
+   at Dharma.Infrastructure.Persistence.EfFoodTransactions.<>c__DisplayClass5_1`1.<<RunAsync>b__0>d.MoveNext() in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\Persistence\EfFoodTransactions.cs:line 25
+--- End of stack trace from previous location ---
+   at Dharma.Infrastructure.Persistence.EfTransactionBoundary.ExecuteAsync(Func`2 action, TransactionSettings settings, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\Persistence\EfTransactionBoundary.cs:line 27
+   at Dharma.Infrastructure.Persistence.EfTransactionBoundary.ExecuteAsync(Func`2 action, TransactionSettings settings, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\Persistence\EfTransactionBoundary.cs:line 39
+   at Dharma.Infrastructure.Persistence.EfTransactionBoundary.ExecuteAsync(Func`2 action, TransactionSettings settings, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\Persistence\EfTransactionBoundary.cs:line 44
+   at Dharma.Infrastructure.Persistence.EfFoodTransactions.RunAsync[T](FoodCommand command, Func`3 work, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\Persistence\EfFoodTransactions.cs:line 25
+   at Dharma.Infrastructure.Persistence.EfFoodTransactions.RunAsync[T](FoodCommand command, Func`3 work, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\Persistence\EfFoodTransactions.cs:line 26
+   at Dharma.Infrastructure.Persistence.EfFoodTransactions.RunAsync[T](FoodCommand command, Func`3 work, CancellationToken cancellationToken) in C:\Data\TestProjects\dharma-platform\dharma\backend\src\Dharma.Infrastructure\Persistence\EfFoodTransactions.cs:line 54
+   at Dharma.Admin.Api.Tests.FoodHost.CallAsync[TService,T](Func`2 call) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\FoodTestKit.cs:line 98
+   at Dharma.Admin.Api.Tests.FoodHost.CallAsync[TService,T](Func`2 call) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\FoodTestKit.cs:line 98
+   at Dharma.Admin.Api.Tests.FoodHost.OutcomeAsync(Func`1 call) in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\FoodTestKit.cs:line 207
+   at Dharma.Admin.Api.Tests.FoodOwnershipMySqlTests.O11_AHundredRaces_NeverLeaveTheBusinessWithoutOwner_AndNeverDeadlock() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\FoodOwnershipMySqlTests.cs:line 265
+   at Dharma.Admin.Api.Tests.FoodOwnershipMySqlTests.O11_AHundredRaces_NeverLeaveTheBusinessWithoutOwner_AndNeverDeadlock() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\FoodOwnershipMySqlTests.cs:line 275
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:59.41]     Dharma.Admin.Api.Tests.InventoryTransactionMySqlTests.ARowThatStaysLocked_IsAnsweredAsBusyAfterThreeShortWaits_AndNothingIsSaved [FAIL]
+  Failed Dharma.Admin.Api.Tests.InventoryTransactionMySqlTests.ARowThatStaysLocked_IsAnsweredAsBusyAfterThreeShortWaits_AndNothingIsSaved [4 m 3 s]
+  Error Message:
+   Assert.InRange() Failure: Value not in range
+Range:  (14 - 45)
+Actual: 243.0874876
+  Stack Trace:
+     at Dharma.Admin.Api.Tests.InventoryTransactionMySqlTests.ARowThatStaysLocked_IsAnsweredAsBusyAfterThreeShortWaits_AndNothingIsSaved() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\InventoryTransactionMySqlTests.cs:line 291
+   at Dharma.Admin.Api.Tests.InventoryTransactionMySqlTests.ARowThatStaysLocked_IsAnsweredAsBusyAfterThreeShortWaits_AndNothingIsSaved() in C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\InventoryTransactionMySqlTests.cs:line 293
+--- End of stack trace from previous location ---
+[xUnit.net 00:11:36.09]     Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [SKIP]
+  Skipped Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [1 ms]
+Results File: C:/Users/RaviLad/AppData/Local/Temp/claude/s/595232387167/scratchpad/p3a/admin.trx
+
+Failed!  - Failed:     6, Passed:  1057, Skipped:     1, Total:  1064, Duration: 25 m 12 s - Dharma.Admin.Api.Tests.dll (net8.0)

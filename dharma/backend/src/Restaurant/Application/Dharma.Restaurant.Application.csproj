@@ -2,6 +2,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Domain\Dharma.Restaurant.Domain.csproj" />
+    <ProjectReference Include="..\..\Dharma.Shared\Dharma.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- IFoodStore and IFoodTransactions are internal: only their implementation and the tests may see them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dharma.Infrastructure" />
+    <InternalsVisibleTo Include="Dharma.Admin.Api.Tests" />
   </ItemGroup>
 
   <PropertyGroup>

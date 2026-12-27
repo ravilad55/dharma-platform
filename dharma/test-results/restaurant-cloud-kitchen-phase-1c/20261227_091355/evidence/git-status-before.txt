@@ -1,0 +1,160 @@
+ M dharma/backend/Dharma.sln
+ M dharma/backend/src/Dharma.Admin.Api/Program.cs
+ M dharma/backend/src/Dharma.Api/Dharma.Api.csproj
+ M dharma/backend/src/Dharma.Api/Program.cs
+ M dharma/backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M dharma/backend/src/Dharma.Infrastructure/Dharma.Infrastructure.csproj
+ D dharma/backend/src/Dharma.Infrastructure/Persistence/DevelopmentDatabase.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/DharmaDbContext.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/DharmaDbContextFactory.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20260910200000_IdentityCustomerAndAudit.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/DharmaDbContextModelSnapshot.cs
+ M dharma/backend/src/Restaurant/Application/Dharma.Restaurant.Application.csproj
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/AdminEndpointPolicyTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/DeliverActionMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/Dharma.Unit.Tests.csproj
+ M dharma/docs/AI_PROJECT_STATUS.md
+ M dharma/docs/architecture/00-index.md
+ M dharma/docs/architecture/03-module-boundaries.md
+ M dharma/docs/architecture/04-database-design.md
+ M dharma/docs/architecture/13-implementation-plan.md
+ M dharma/docs/architecture/17-approved-v1-decisions.md
+ M dharma/docs/architecture/22-admin-api-host.md
+ M dharma/docs/architecture/23-api-hosts-deployment.md
+ M dharma/docs/architecture/24-ecommerce-admin-gap-analysis.md
+ M dharma/docs/development/local-development.md
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/DatabaseSchemaCheck.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/DatabaseTarget.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodTransactions.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfPartnerMembers.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/FoodPartnerModel.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/FoodPartnerRecords.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261226185543_AddFoodPartnerFoundation.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261226185543_AddFoodPartnerFoundation.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/PartnerLockOrder.cs
+?? dharma/backend/src/Dharma.Migrator/CommandLine.cs
+?? dharma/backend/src/Dharma.Migrator/Dharma.Migrator.csproj
+?? dharma/backend/src/Dharma.Migrator/EntryPoint.cs
+?? dharma/backend/src/Dharma.Migrator/MigrationCommand.cs
+?? dharma/backend/src/Dharma.Migrator/MigrationScript.cs
+?? dharma/backend/src/Dharma.Shared/Abstractions/PartnerMembers.cs
+?? dharma/backend/src/Restaurant/Application/FoodBusinessService.cs
+?? dharma/backend/src/Restaurant/Application/FoodContracts.cs
+?? dharma/backend/src/Restaurant/Application/FoodInput.cs
+?? dharma/backend/src/Restaurant/Application/FoodMemberService.cs
+?? dharma/backend/src/Restaurant/Application/FoodOutletService.cs
+?? dharma/backend/src/Restaurant/Application/FoodStore.cs
+?? dharma/backend/src/Restaurant/Domain/Decisions.cs
+?? dharma/backend/src/Restaurant/Domain/FoodAccess.cs
+?? dharma/backend/src/Restaurant/Domain/FoodBusiness.cs
+?? dharma/backend/src/Restaurant/Domain/FoodMoney.cs
+?? dharma/backend/src/Restaurant/Domain/FoodOwnership.cs
+?? dharma/backend/src/Restaurant/Domain/FssaiLicence.cs
+?? dharma/backend/src/Restaurant/Domain/OpeningHours.cs
+?? dharma/backend/src/Restaurant/Domain/OrderAcceptance.cs
+?? dharma/backend/src/Restaurant/Domain/OutletLifecycle.cs
+?? dharma/backend/src/Restaurant/Domain/OutletServices.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodInputTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodOutletConcurrencyMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodOwnershipMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodPartnerGrantsMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodPartnerSchemaMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodPartnerServiceMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodTestKit.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/FoodPartnerAccessTests.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/MigrationSafetyTests.cs
+?? dharma/backend/tests/Dharma.MigrationSafety.Tests/ApiStartupMySqlTests.cs
+?? dharma/backend/tests/Dharma.MigrationSafety.Tests/ApplyMySqlTests.cs
+?? dharma/backend/tests/Dharma.MigrationSafety.Tests/Dharma.MigrationSafety.Tests.csproj
+?? dharma/backend/tests/Dharma.MigrationSafety.Tests/OfflineTests.cs
+?? dharma/backend/tests/Dharma.MigrationSafety.Tests/SafetyDatabase.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/Food.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodAccessTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodBusinessTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodLicenceTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodMoneyTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodOpeningHoursTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodOrderAcceptanceTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodOutletRulesTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodOwnershipTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodStoredValuesTests.cs
+?? dharma/docs/architecture/29-restaurant-domain.md
+?? dharma/docs/development/database-migrations.md
+?? dharma/test-results/admin-api-baseline-repair/20261226_211252/README.md
+?? dharma/test-results/android-qa-build/20261223_111500/README.md
+?? dharma/test-results/azure-qa-architecture/20261223_111500/README.md
+?? dharma/test-results/azure-qa-readiness/20261223_111500/README.md
+?? dharma/test-results/migration-safety-protection/20261226_222104/README.md
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/apply.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/arch.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/clock.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/content.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/database.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/default.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/hash.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/history.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/interceptor.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/lock.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/none.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/startup.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/target.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/defects/uuid.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/ef.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/offline.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/start1.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/start2.log
+?? dharma/test-results/migration-safety-protection/20261226_222104/evidence/unit.log
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/README.md
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/Admin.Api.log
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/Integration.log
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/MigrationSafety.log
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/apply-a.log
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/apply-b.log
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/arch.log
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/created.txt
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/databases-created.txt
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/dropped.txt
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/exits.txt
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/grants-matrix.txt
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/grants.txt
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/migrations-1-to-20.sql
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/schema/a.checks
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/schema/a.columns
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/schema/a.defaults
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/schema/a.fks
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/schema/a.indexes
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/test-results.csv
+?? dharma/test-results/migration-safety-regression-validation/20261226_232539/evidence/unit.log
+?? dharma/test-results/production-otp-azure-architecture/20261223_115000/README.md
+?? dharma/test-results/production-otp-azure-partnership-readiness/20261223_120000/README.md
+?? dharma/test-results/qa-otp-provider/20261223_111500/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-discovery/20261226_200000/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1a/20261226_210000/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-design/20261226_212515/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/admin.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/arch.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/build.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/food.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/git-status.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/integ.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/migsafe.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/rule-changes.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-1/20261226_234146/evidence/unit.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/AddFoodPartnerFoundation.sql
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/Admin.Api.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/Architecture.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/Integration.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/MigrationSafety.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/Unit.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/git-status.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/migration-command.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/mobile-jest.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/mutations-extra.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/mutations.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/portal-vitest.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/race-repetitions.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/server-after.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-1b-step-2/20261227_011953/evidence/server-before.txt

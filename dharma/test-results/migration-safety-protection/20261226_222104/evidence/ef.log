@@ -1,0 +1,26 @@
+--- offline model check
+An error occurred while accessing the Microsoft.Extensions.Hosting services. Continuing without the application service provider. Error: The entry point exited without ever building an IHost.
+No changes have been made to the model since the last migration.
+--- offline script
+An error occurred while accessing the Microsoft.Extensions.Hosting services. Continuing without the application service provider. Error: The entry point exited without ever building an IHost.
+797 /c/Users/RaviLad/AppData/Local/Temp/claude/s/595232387167/scratchpad/ms/ef.sql
+--- no target
+An error occurred while accessing the Microsoft.Extensions.Hosting services. Continuing without the application service provider. Error: The entry point exited without ever building an IHost.
+Unable to create a 'DbContext' of type ''. The exception 'DHARMA_DESIGNTIME_CONNECTION (or use "-- --offline" for work without a database) is not set. Name the database explicitly; there is no default.' was thrown while attempting to create an instance. For the different patterns supported at design time, see https://go.microsoft.com/fwlink/?linkid=851728
+exit 1
+--- API as startup project
+Your startup project 'Dharma.Api' doesn't reference Microsoft.EntityFrameworkCore.Design. This package is required for the Entity Framework Core Tools to work. Ensure your startup project is correct, install the package, and try again.
+--- exe without args / with the old variable only
+REFUSED, nothing was changed: No command given, or an unknown one.
+
+dharma-migrate status --target <name> --database <name>
+dharma-migrate script --from <migration> --to <migration> --output <new file>
+dharma-migrate apply  --target <name> --database <name> --server-uuid <uuid>
+                      --from <migration> --to <migration> --script <file> --script-sha256 <hash>
+dharma-migrate seed   --target <name> --database <name> --server-uuid <uuid>
+
+Targets: isolated-test, development. "--from empty" is a database without tables.
+All commands except script read the connection string from DHARMA_MIGRATION_CONNECTION.
+exit 2
+REFUSED, nothing was changed: DHARMA_MIGRATION_CONNECTION is not set. Name the database explicitly; there is no default.
+exit 2

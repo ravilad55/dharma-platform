@@ -1,0 +1,8 @@
+ 14 outlets read in 20 ms
+ 14 outlets read in 25 ms
+ 1013 outlets read in 100 ms
+ 1013 outlets read in 134 ms
+ 1,000 outlets of one PIN code read in 7 ms
+ List over 1013 kept outlets, median of 20: 8.4 ms
+Total tests: 7
+     Passed: 7

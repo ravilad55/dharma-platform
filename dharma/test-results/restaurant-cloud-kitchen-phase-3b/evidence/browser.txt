@@ -1,0 +1,14 @@
+PASS delivery without PIN codes is warned about 
+PASS wrong entries are named and nothing is sent 
+PASS the owner's list is saved 
+PASS 201 PIN codes are refused 
+PASS 200 PIN codes are saved 
+PASS an outdated list cannot replace the newer one 
+PASS no sideways scrolling on a phone 
+PASS kitchen staff only see the list 
+PASS the server refuses kitchen staff 
+PASS administrators only see the list 
+PASS the server has no way for administrators 
+PASS an empty list is possible and warned about 
+PASS no unexpected browser messages 
+all passed

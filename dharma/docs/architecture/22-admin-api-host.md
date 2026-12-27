@@ -11,7 +11,7 @@ The backend has **two ASP.NET Core hosts** over **one** modular monolith:
 | Host | Project | Clients | JWT audience | Dev port |
 |---|---|---|---|---|
 | Customer API | `backend/src/Dharma.Api` | Customer mobile app | `dharma-customer` (unchanged) | 5000 |
-| Admin API | `backend/src/Dharma.Admin.Api` | Admin web portal: `ADMIN` and `POOJA_SHOP` users | `dharma-admin-api` | 5100 |
+| Admin API | `backend/src/Dharma.Admin.Api` | Admin web portal: `ADMIN` and `POOJA_SHOP` users; since 2026-12-27 also members of food businesses, for `/partner/food` only | `dharma-admin-api` | 5100 |
 
 Both hosts reference the same module Application projects, the same `Dharma.Infrastructure`, and the
 single `DharmaDbContext` and MySQL database. Users, sessions, OTP challenges, roles and audit events
@@ -60,6 +60,9 @@ Admin API (updated 2026-12-15 with the shop commands and role management):
 | `GET /api/v1/partner/shops` | `PoojaShopOnly`; only the caller's shops |
 | `/api/v1/admin/product-categories/**`, `/api/v1/admin/products/**` | `AdminOnly` (catalog administration, see [26](26-catalog-administration.md)) |
 | `/api/v1/partner/shops/{shopId}/product-categories`, `/api/v1/partner/shops/{shopId}/products/**` | `PoojaShopOnly` + ownership checked in the service on every call (404 if not owned) |
+| `/api/v1/admin/food/**` | `AdminOnly`; every change of an existing record needs `If-Match` ([29](29-restaurant-domain.md) §13) |
+| `/api/v1/admin/food/outlets/{outletId}/menu`, `…/items/{id}/image` | `AdminOnly`, read only: administrators never change a menu ([30](30-restaurant-menus.md) §3) |
+| `/api/v1/partner/food/**` | `FoodPartner` (active account and session, no role); the membership is checked in the service on every call that names a business or outlet (404 without one). Applying for another business is for owners only (403 `permission_denied` otherwise, [29](29-restaurant-domain.md) §13) |
 
 Every admin endpoint without an explicit policy falls back to `PortalUser` (default **and** fallback
 policy). The admin login routes moved from `/auth/admin/*` on the customer host to `/auth/*` on the
@@ -95,8 +98,8 @@ admin host.
   Inactive user or revoked session → **401**. Missing role → **403**. JWT role claims are **never** used
   for admin authorization (enforced by an architecture test), so removing a role or deactivating a
   user takes effect on the next request.
-- **Refresh (both hosts):** an inactive user, or an admin-host session whose user no longer holds a
-  portal role, gets the session revoked, audit `SessionRevoked`/`Denied`, and `401 session_revoked`.
+- **Refresh (both hosts):** an inactive user, or an admin-host session whose user holds neither a
+  portal role nor an active food membership ([29](29-restaurant-domain.md) §13), gets the session revoked, audit `SessionRevoked`/`Denied`, and `401 session_revoked`.
 - **Customer API, every request (2026-12-14):** the same handler, from
   `Dharma.Api.Hosting/Authorization/CurrentAccess.cs`, checks on every protected endpoint that the
   user is active and the session is active and belongs to the user. Failures answer 401. The customer
@@ -109,7 +112,7 @@ admin host.
 - **Customer verify:** an inactive account receives `403 account_inactive` **only after a correct OTP**.
   The challenge stays consumed and the attempt is audited as `LoginDenied`/`InactiveUser`. A wrong code
   is indistinguishable from any other wrong code.
-- **Admin login:** an ineligible phone (unknown, inactive, or no portal role) receives the same 202
+- **Admin login:** an ineligible phone (unknown, inactive, or neither a portal role nor an active food membership) receives the same 202
   response as an eligible one. It is backed by a decoy challenge whose code is never sent, and verifying
   it gives the generic `otp_invalid`. OTP lockout, cooldown and rate limits are the same persisted
   mechanisms as customer login.
@@ -122,8 +125,8 @@ admin host.
   database. There is no HTTP endpoint.
 - **CORS:** per host and per environment. The customer host allows `http://localhost:8081` in
   Development. The admin host allows `http://localhost:5173` in Development and nothing by default.
-- **Migrations:** only the customer host applies migrations (Development only, through
-  `DevelopmentDatabase`). The admin host never migrates.
+- **Migrations:** no host applies migrations, in any environment. Only the command `dharma-migrate` does
+  ([database-migrations.md](../development/database-migrations.md), built on 2026-12-26).
 
 ## Admin OTP request: minimum response time (approved option b, 2026-12-14)
 
@@ -179,6 +182,7 @@ Timing is equalised instead:
 - **Admin foundation (Phase 0, see [25](25-admin-audit-and-role-management.md)):**
   - `AdminEndpointPolicyTests`: every endpoint is anonymous by allowlist or names an explicit
     policy; admin routes require `AdminOnly`, partner routes `PoojaShopOnly` with ownership.
+  - `FoodEndpointPolicyTests`: the complete list of food endpoints, each called by every kind of caller, menus included; `FoodPartner` is allowed nowhere else.
   - `AdminRoleManagementApiTests`: role API rules, immediate effect, audit content.
   - `AdminAuditMySqlTests`: audit committed with the change, rollback consistency, append-only
     guard, concurrent demotions never remove the last active admin.

@@ -6,6 +6,7 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SelfImprovementOutlinedIcon from "@mui/icons-material/SelfImprovementOutlined";
+import RestaurantOutlinedIcon from "@mui/icons-material/RestaurantOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import type { ReactNode } from "react";
 
@@ -22,6 +23,8 @@ export interface NavItem {
 
 export interface NavSection {
   title?: string;
+  /** For members of a food business instead of for roles. */
+  foodPartner?: boolean;
   items: NavItem[];
 }
 
@@ -67,6 +70,13 @@ export const navSections: NavSection[] = [
         label: "Shops",
         path: "/shops",
         icon: <StorefrontOutlinedIcon />,
+        roles: admin,
+        availability: "available",
+      },
+      {
+        label: "Food businesses",
+        path: "/food/businesses",
+        icon: <RestaurantOutlinedIcon />,
         roles: admin,
         availability: "available",
       },
@@ -120,6 +130,26 @@ export const navSections: NavSection[] = [
     ],
   },
   {
+    title: "My food business",
+    foodPartner: true,
+    items: [
+      {
+        label: "My business",
+        path: "/partner/food/business",
+        icon: <RestaurantOutlinedIcon />,
+        roles: [],
+        availability: "available",
+      },
+      {
+        label: "My outlets",
+        path: "/partner/food/outlets",
+        icon: <StorefrontOutlinedIcon />,
+        roles: [],
+        availability: "available",
+      },
+    ],
+  },
+  {
     title: "Administration",
     items: [
       {
@@ -133,12 +163,16 @@ export const navSections: NavSection[] = [
   },
 ];
 
-/** Navigation filtered to what the signed-in roles may open; empty sections are dropped. */
-export function navigationFor(roles: readonly PortalRole[]): NavSection[] {
+/** Navigation filtered to what the signed-in user may open; empty sections are dropped. */
+export function navigationFor(roles: readonly PortalRole[], isFoodPartner = false): NavSection[] {
   return navSections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => hasAnyRole(roles, item.roles)),
+      items: section.foodPartner
+        ? isFoodPartner
+          ? section.items
+          : []
+        : section.items.filter((item) => hasAnyRole(roles, item.roles)),
     }))
     .filter((section) => section.items.length > 0);
 }

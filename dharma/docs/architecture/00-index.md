@@ -30,5 +30,8 @@ This directory is the implementation-ready architecture set for the Dharma Custo
 - [26 Catalog Administration (Phase 1)](26-catalog-administration.md)
 - [27 Shop Management (Phase 1.5)](27-shop-management.md)
 - [28 Inventory Management (Phase 2)](28-inventory-management.md)
+- [29 Restaurants and Cloud Kitchens: Decisions, Domain Rules, Database Foundation and Partner APIs (Phases 1A to 1D)](29-restaurant-domain.md)
+- [30 Menus of Restaurants and Cloud Kitchens (Phase 2)](30-restaurant-menus.md)
+- [31 Public Food Catalogue (Phase 3)](31-food-catalogue.md)
 
 The index is an aid to review; it does not introduce additional product scope.

@@ -8,7 +8,7 @@ namespace Dharma.Admin.Api.Controllers;
 
 /// <summary>
 /// Admin portal sign-in. Uses the shared Identity OTP implementation in admin mode: codes go only to
-/// existing, active ADMIN or POOJA_SHOP accounts, nobody is ever registered, and every token issued
+/// existing, active ADMIN or POOJA_SHOP accounts and active members of a food business, nobody is ever registered, and every token issued
 /// here carries the admin audience and an admin-only refresh token.
 /// </summary>
 [ApiController]

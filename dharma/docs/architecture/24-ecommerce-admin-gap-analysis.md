@@ -36,7 +36,7 @@ previous one is complete.
 | 1 | **Pooja Samagri / E-commerce Admin** (this document) | **Current focus.** All new development goes here. |
 | 2 | **Pandit Management** | Next, after E-commerce Admin is complete. Not implemented yet. |
 | 3 | **Booking Management** | After Pandit Management. Not implemented yet. |
-| — | Restaurant Management | Outside the current implementation scope until separately approved. |
+| — | Restaurant Management | Outside the scope of this document. Domain rules (Phase 1A) were approved on 2026-12-26: [29](29-restaurant-domain.md). Admin pages and endpoints need separate approval. |
 
 Rules while E-commerce Admin is in progress:
 - **Keep** the Pandits and Bookings navigation entries, their *planned* placeholder pages, and the

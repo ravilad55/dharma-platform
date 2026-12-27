@@ -23,10 +23,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.20" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.20">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
+    <!-- No Microsoft.EntityFrameworkCore.Design here: the EF tools must not start from an API and its connection settings.
+         Their startup project is Dharma.Migrator. -->
   </ItemGroup>
 
 </Project>

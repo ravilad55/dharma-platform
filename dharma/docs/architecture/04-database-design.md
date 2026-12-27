@@ -14,8 +14,8 @@ MySQL/RDS is the transactional system of record. Use application-generated UUIDs
 - `addresses`: PK `id`; FK user; label, recipient, address lines, locality, postal code, latitude/longitude, default flag, active flag.
 - `favorites`: PK `id`; FK user; target type/id; unique `(user_id, target_type, target_id)`.
 - `device_tokens`: PK `id`; FK user; provider token unique, platform, active, last_seen.
-- `partner_organizations`: PK `id`; legal/display name, type, approval/status.
-- `partner_memberships`: PK `id`; FKs user and organization; partner role, status, unique `(user_id, organization_id, role)`.
+- `partner_organizations`: PK `id`; legal/display name, version. (Amended 2026-12-26: no type and no approval status; the approval of a food business is stored only in `food_businesses`. Migration `AddFoodPartnerFoundation`: built and tested in Phase 1B, accepted, on no Development or Production database.)
+- `partner_memberships`: PK `id`; FKs user and organization; partner role, status, version, unique `(organization_id, user_id)`. (Amended 2026-12-26: one role per user and organization. Same migration.)
 - `customer_settings`: PK/FK user; locale, notification preferences, privacy settings.
 - `support_cases`: PK `id`; customer FK, status, category, subject, timestamps.
 - `support_messages`: PK `id`; case FK, author FK, body, visibility, timestamps.
@@ -47,6 +47,7 @@ Indexes: pandit `(status, latitude, longitude)`, services `(pandit_id, active, s
 - `restaurants`: PK id; partner FK; name, pure-veg verification, status, address/location, rating aggregate, hours.
 - `menu_categories`: PK id; restaurant FK; name/order.
 - `menu_items`: PK id; restaurant/category FKs; name, description, price `INR`, availability, active; optional inventory item FK for finite stock.
+- The three food tables above are the original plan and not built. Decisions of 2026-12-26 change it: businesses with members and outlets, a menu per outlet, prices in whole paise ([29](29-restaurant-domain.md)). Migration `AddFoodPartnerFoundation` (built and tested in Phase 1B, accepted, on no Development or Production database): `food_businesses`, `food_outlets`, `food_outlet_staff`, `food_outlet_hours`, `food_outlet_closures`. They replace `restaurants`. Migration `AddFoodMenus` (Phase 2, accepted, on no Development or Production database) replaces `menu_categories` and `menu_items`: `food_menus`, `food_menu_categories`, `food_menu_items`, `food_item_variants`, `food_addon_groups`, `food_addons` ([30](30-restaurant-menus.md) §2). Migration `AddFoodOutletServiceAreas` (Phase 3B, built and tested, awaits review, on no Development or Production database): `food_outlet_service_areas`, the PIN codes to which an outlet delivers ([31](31-food-catalogue.md) §4). Food has no finite stock; a dish is marked as sold out by hand. Columns and constraints: `test-results/restaurant-cloud-kitchen-phase-1b-design/20261226_212515/README.md` §9.
 
 Indexes: product `(category_id, availability, active)`, shop, SKU; restaurant location/status/pure-veg; menu `(restaurant_id, active)`.
 

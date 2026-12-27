@@ -1,0 +1,6 @@
+30 revoked owner keeps access (both checks removed)
+  Failed Dharma.Admin.Api.Tests.FoodPartnerServiceMySqlTests.AMember_ReachesOnlyTheOwnBusiness_AndOnlyAssignedOutlets_AndARevocationWorksAtOnce [2 s]
+Failed!  - Failed:     1, Passed:    10, Skipped:     0, Total:    11, Duration: 9 s - Dharma.Admin.Api.Tests.dll (net8.0)
+31 index not prescribed
+  Failed Dharma.Admin.Api.Tests.FoodOwnershipMySqlTests.O9_AFinishedButUncommittedChange_BlocksOnlyItsOwnBusiness [18 s]
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 20 s - Dharma.Admin.Api.Tests.dll (net8.0)

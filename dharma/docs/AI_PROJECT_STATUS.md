@@ -10,7 +10,7 @@
 - Branch update: P0 fixes from §3.2 were committed as `0805c2a` on `feature/admin-panel-project`.
 - Admin portal Phase 1 (frontend only) is in progress on this branch; see §10.
 - Admin scope (2026-12-14): E-commerce Admin first, then Pandit Management, then Booking Management;
-  Restaurant needs separate approval. See §14.
+  Restaurant needs separate approval. See §14. (Since 2026-12-26 food is the top priority: §29.)
 - Backend authorization phase (2026-12-14): database roles, admin OTP login, policies,
   first-admin bootstrap, CORS. See §11.
 - Admin API host split (2026-12-14): new `Dharma.Admin.Api` (audience `dharma-admin-api`)
@@ -79,7 +79,7 @@ backend/src/
   Payment, Notification) has Domain/Application/Infrastructure projects.
 - **Only `Identity/Infrastructure` contains code.** Every other module's Infrastructure project is an
   empty `.csproj`; their persistence lives in the shared `Dharma.Infrastructure`, which references all modules.
-- **Booking, Delivery, Payment, Notification, Restaurant contain only empty `.csproj` files.**
+- **Booking, Delivery, Payment, Notification contain only empty `.csproj` files.** Restaurant has domain rules, persistence and admin-host APIs (§29).
 - Booking slots (`BookingSlot`) live in the **Pandit** module (`Pandit/Domain/BookingSlotModels.cs`),
   although `03-module-boundaries.md` assigns fixed slots/reservations to Booking.
 - Cart lives in the Order module.
@@ -90,7 +90,7 @@ backend/src/
     the catalog/order services require `DharmaDbContext`)
   - no Redis → `NoOpDistributedLock` and `NoOpAuthRateLimiter`
   - **Uncommitted change:** these fallbacks are now refused outside Development/Test (§3.2).
-- Dev startup (customer host, Development only, when a connection string is set) runs `MigrateAsync()` plus the catalog and pandit seeders (`DevelopmentDatabase.MigrateAndSeedDevelopmentDatabaseAsync`). The admin host never migrates.
+- No host migrates or seeds at start, in any environment (since 2026-12-26). `dharma-migrate` does both: [`development/database-migrations.md`](development/database-migrations.md).
 
 ### 1.2 Mobile structure
 
@@ -149,7 +149,8 @@ mobile/src/
 | Pandit | Read-only | Slots come from the dev seeder only. No availability rules or exceptions, no reviews. |
 | Booking | **Missing** | No reservation, hold, state machine or `bookings` table. `booking_slots` has no unique (pandit, start) constraint and no row version. |
 | Payment | **Missing** | No Stripe, payments tables or webhooks. |
-| Restaurant / Delivery / Notification | **Missing** | Empty projects. |
+| Restaurant | Domain rules, 14 tables, APIs on the admin host, portal pages, menus (2026-12-27) | Phases 1A to 1D and 2 (menus) are accepted. Phases 3A, the public read-only API, and 3B, delivery by PIN code, are accepted; 3C, pictures, awaits review (§29). The tables are on no Development or Production database. No app screens. |
+| Delivery / Notification | **Missing** | Empty projects. |
 | Outbox / events | Tables only | `JsonEventPublisher` can enqueue, but nothing calls it. No dispatcher or SNS/SQS. |
 | Admin app | Partial (2026-12-15) | Frontend in `admin/`, backend in `Dharma.Admin.Api`. Done: sign-in and policies (§11, §12), roles and audit trail (§15), categories, products and images (§16, §17), shops (§18–§20). Inventory: stock details and history (§22), opening stock and receipts (§23, awaiting review). Orders: list, counts, details and every order action up to delivery, for administrators and shop owners (§27). Not started: customers, the other inventory changes and the inventory list, payments, delivery, pandits, bookings, dashboard figures. |
 | Partner app | **Missing** | |
@@ -283,11 +284,12 @@ MySQL 8.4 via Pomelo. One `DharmaDbContext` (`backend/src/Dharma.Infrastructure/
 
 The local development database has **these 14 migrations** (checked on 2026-12-16 with read-only
 queries). The last one, `AddShopOperatingModel`, was applied on 2026-12-16 after a backup (§20.4).
-Starting `Dharma.Api` in Development applies every pending migration to the database it is configured for.
+Since 2026-12-26 no API applies migrations; `dharma-migrate` does. In Development an API stops if the database lacks a migration.
 
-**Pending there, according to these records: five later migrations** (not checked again in the database since 2026-12-16):
+**Pending there, according to these records: six later migrations** (not checked again in the database since 2026-12-16):
 `20261216070847_AddInventoryItemsAndMovements`, `20261216144726_AddInventoryStockCounts` (§21), `20261218195916_AddOrderActions`,
-`20261219050736_AddInventoryReservations` and `20261221114921_AddDeliverOrderAction` (§27). Starting `Dharma.Api` in Development from this branch
+`20261219050736_AddInventoryReservations`, `20261221114921_AddDeliverOrderAction` (§27) and
+`20261222053057_AddAdminPasswordCredentials` (administrator password sign-in, commit `58c4560`). Starting `Dharma.Api` in Development from this branch
 would apply all of them. **Do not start it** until a migration and deployment plan is approved.
 
 ### 5.2 Key constraints
@@ -426,7 +428,8 @@ From `17-approved-v1-decisions.md` unless noted:
 8. **Admin portal:** follow the phased admin scope in §14: E-commerce Admin (roadmap in
    `architecture/24-ecommerce-admin-gap-analysis.md`), then Pandit Management, then Booking
    Management.
-9. **Later:** Restaurant/menu (needs approval) → Delivery → Notifications (FCM) →
+9. **Food:** review of Phase 3C, pictures (§29). Before the launch: requirements L1 to L4 ([31](architecture/31-food-catalogue.md) §7).
+10. **Later:** Delivery → Notifications (FCM) →
    reviews/favorites/profile/settings → OpenSearch search → E2E tests → Partner app.
 
 ---
@@ -790,7 +793,7 @@ Detailed gap analysis and the E-commerce roadmap are in
 | 1 | **Pooja Samagri / E-commerce Admin** | **Current focus.** All new admin development goes here. |
 | 2 | Pandit Management | After E-commerce Admin is complete. Not started. |
 | 3 | Booking Management | After Pandit Management. Not started. |
-| — | Restaurant Management | Outside the current scope until separately approved. |
+| — | Restaurant Management | Businesses, outlets and members: endpoints and pages accepted (Phases 1A to 1D, §29). Menus (Phase 2) accepted. |
 
 **While E-commerce Admin is in progress:**
 - Keep the Pandits and Bookings navigation entries, their placeholder pages, and the dashboard
@@ -1580,7 +1583,7 @@ One workstream at a time. Each ends with a review by the product owner. Pandit M
 | 3. Payments: cash on delivery and online | Not started | – |
 | 4. Production readiness | Not started | – |
 
-**Release readiness: not ready.** A finished feature here is not a released one: nothing is deployed, five migrations are pending on development (§5.1),
+**Release readiness: not ready.** A finished feature here is not a released one: nothing is deployed, six migrations are pending on development (§5.1),
 and workstreams 2 to 4 are open.
 
 ### 28.1 Workstream 1
@@ -1593,3 +1596,76 @@ and workstreams 2 to 4 are open.
 - **Evidence:** `test-results/mobile-ui-modernisation/20261221_203228/README.md`.
 - **Open business decisions:** wording of a zero delivery fee, what the checkout says about payment, price shown once or twice in Product Details, own product photos of the shops.
 - **Next task:** review by the product owner. Then workstream 2, beginning with its audit.
+
+## 29. Restaurants and Cloud Kitchens (2026-12-26)
+
+Top priority since 2026-12-26. Production OTP onboarding and the Azure deployment are postponed. Decisions and rules:
+[`architecture/29-restaurant-domain.md`](architecture/29-restaurant-domain.md).
+
+| Phase | Implemented | Tested | Accepted |
+|---|---|---|---|
+| 0. Discovery (report only) | – | – | Yes. Decisions 1–6 approved; 7–12 open |
+| 1A. Domain rules | Yes, uncommitted | Yes, unit tests | **Yes, 2026-12-26** |
+| Admin API baseline repair (two outdated tests) | Yes, uncommitted | Yes | **Yes, 2026-12-26** |
+| Migration protection (authorisation 7) | Yes, uncommitted | Yes, full MySQL regression | **Yes, 2026-12-26** |
+| 1B design with its six decisions | Report only | – | **Yes, 2026-12-26** |
+| 1B. Domain rules and database foundation, seven tables | Yes, uncommitted; on no Development or Production database | Yes, isolated MySQL server | **Yes, 2026-12-27** |
+| 1C. Partner APIs on the admin host, with the repaired application rule | Yes, uncommitted | Yes, also on the isolated MySQL server | **Yes, 2026-12-27** |
+| 1D. Portal pages for administrators and partners | Yes, uncommitted | Yes, portal tests and browser | **Yes, 2026-12-27** |
+| 2. Menus: rules, six tables, APIs, portal | Yes, uncommitted; on no Development or Production database | Yes, also on the isolated MySQL server and in a browser | Decisions D1 to D9 approved 2026-12-27, **result accepted 2026-12-27** |
+| 3A. Public read-only customer API | Yes, uncommitted | Yes, also on the isolated MySQL server | **Yes, 2026-12-27** |
+| 3B. Delivery by PIN code: one table, partner and administrator screens, customer API | Yes, uncommitted; on no Development or Production database | Yes, also on the isolated MySQL server | Yes, 2026-12-27 |
+| 3C. Pictures: processed at upload, two sizes, customer API | Yes, uncommitted; no migration; no storage in Production | Yes, also on the isolated MySQL server and on Linux | Awaits review |
+| Later phases: app, cart, orders | No | No | Not authorised |
+
+- **Phase 1A:** outlet kinds and services, status of businesses and outlets, opening hours, the decision whether an outlet takes an order, members
+  and permissions, money in paise. All in `backend/src/Restaurant/Domain/`.
+- **Approved decisions:** (1) purely vegetarian, without egg; (2) a separate cart and order domain for food; (3) businesses are organisations with the
+  members Owner, Manager and KitchenStaff, who can be restricted to outlets; (4) food amounts in whole paise, INR only; (5) partner endpoints in
+  `Dharma.Admin.Api` under their own policy, and `RESTAURANT` is not an administrator permission; (6) a menu belongs to one outlet.
+- **Phase 1B step 1:** rejection is final and a new attempt is a new application that names the old one; archive is separate; outlets are Draft, Active
+  or Deactivated; FSSAI licence with review, valid through its last local day; reason codes with a note for `other`; last-owner rule with the security
+  exception and the required administrator alert; new order reasons `licence_missing` and `licence_expired`.
+- **Businesses without a reachable owner (accepted in Phase 1B):** they may continue trading and are never suspended or deactivated automatically for this.
+  Administrators can find them and may suspend them. Deactivating an account is never blocked to keep an owner (document 29, §7a).
+- **Tests of step 1:** unit 1135 passed, architecture 53, and the tests without a database as before (Admin API 116, integration 60, migration safety 48).
+  The MySQL tests were not run, because this step may not connect to MySQL. Evidence: `test-results/restaurant-cloud-kitchen-phase-1b-step-1/`.
+- **Tests of Phase 1A (2026-12-26):** unit 1056 passed (168 of them new), architecture 46, Admin API 875 with 0 failures and 1 older skipped test, integration 214,
+  portal 633, mobile 490.
+- **Admin API baseline repair:** two tests did not know the committed administrator password feature. Only the tests changed, no authorization rule.
+- **Known problems, older than this work:** the mobile `typecheck` reports TS5101; Jest does not exit by itself.
+- **Evidence:** `test-results/restaurant-cloud-kitchen-phase-1a/`, `test-results/admin-api-baseline-repair/`, `test-results/restaurant-cloud-kitchen-phase-1b-design/`.
+- **Phase 1B decisions (2026-12-26):** approval only on the business; one role per user and business; always at least one active owner; rejection and
+  archive are separate; administrators add members; opening hours included; the `RESTAURANT` role was planned for 1C and then dropped, no such role is needed; orders only with a valid FSSAI licence; staged
+  rollout of the pending migrations; migrations only by an explicit command.
+- **Migration protection (authorisation 7, 2026-12-26):** built, tested and accepted, uncommitted. No API migrates or seeds at start; the EF tools have no
+  default database; `dharma-migrate` checks target, server, history and the reviewed SQL. Evidence: `test-results/migration-safety-protection/`.
+  Both APIs refuse to start in Development until its pending migrations are applied: nine since Phase 3B.
+- **Phase 1B step 2 (2026-12-27):** migration `AddFoodPartnerFoundation` with seven new tables, stores, services for businesses, members and outlets,
+  lock order, versions and audit (document 29, §12). Evidence: `test-results/restaurant-cloud-kitchen-phase-1b-step-2/`.
+- **Phase 1C (2026-12-27):** 34 endpoints for administrators and 13 for partners (document 29, §13); no migration or package.
+  Members of a food business can sign in to the admin host with a code, without any role (approved on 2026-12-27).
+  **Accepted rule for applications:** an administrator enters the first one for an existing account; only owners may apply for another business, not managers, kitchen staff or accounts without an active membership; self-registration is deferred.
+  **Repaired on 2026-12-27 after approval:** the partner route had accepted managers, kitchen staff and accounts without a membership too; they now get 403. Note: `test-results/restaurant-cloud-kitchen-phase-1c/20261227_091355/CORRECTION-20261227-business-applications.md`. Evidence: `test-results/restaurant-cloud-kitchen-phase-1c/`.
+- **Before the launch for customers:** a food-law adviser must confirm the FSSAI rules (document 29, §12).
+- **Later improvements:** a limit on applications per owner (product decision), a search of businesses by name, account lookup beyond the first 100, partner pages
+  without a new sign-in for somebody who already has a portal role (document 29, §14).
+- **Phase 1D (2026-12-27):** portal pages for administrators and food partners, no migration, no package, no change of an authorization policy (document 29, §14).
+  Evidence: `test-results/restaurant-cloud-kitchen-phase-1d/`.
+- **Phase 2 (2026-12-27):** menus per outlet with categories, dishes, sizes, add-ons, pictures, "sold out", publishing and copying
+  ([`architecture/30-restaurant-menus.md`](architecture/30-restaurant-menus.md)). Migration `AddFoodMenus`, no new package, no change of an accepted rule or of Pooja Samagri.
+  Evidence: `test-results/restaurant-cloud-kitchen-phase-2/`.
+- **Open before the launch, from Phase 2:** storage for pictures in Production (uploads answer 503 until then) and the tax duties behind the prices (tax adviser).
+- **Phase 2 accepted (2026-12-27).**
+- **Phase 3 (2026-12-27):** the design is approved: `test-results/restaurant-cloud-kitchen-phase-3/DESIGN.md`. **Step 3A** is built: the anonymous, read-only API `/api/v1/food/outlets` in `Dharma.Api`
+  ([`architecture/31-food-catalogue.md`](architecture/31-food-catalogue.md)). Only outlets with a valid verified licence and a published menu are public, until a food-law adviser has confirmed the rule. No migration, no new
+  package, no pictures, no PIN codes, no app screens. Evidence: `test-results/restaurant-cloud-kitchen-phase-3a/`.
+- **Phase 3A accepted (2026-12-27)**, including that an outlet without any active dish on its published menu is hidden.
+- **Phase 3B (2026-12-27):** each outlet has a list of at most 200 delivery PIN codes. Owners and assigned managers change it, administrators see it. The customer API answers for one PIN code and never lists
+  them ([`architecture/31-food-catalogue.md`](architecture/31-food-catalogue.md) §4). Migration `AddFoodOutletServiceAreas`, no new package, no app screens. The accepted order rules are unchanged, so Phase 4 must
+  check the PIN code itself. Evidence: `test-results/restaurant-cloud-kitchen-phase-3b/`.
+- **Phase 3B accepted (2026-12-27)** with four requirements for the launch: trusted proxies, a limit per client address, logs without PIN codes and query strings, and a check of the PIN code by Phase 4 itself
+  ([31](architecture/31-food-catalogue.md) §7, L1 to L4).
+- **Phase 3C (2026-12-27):** uploads are decoded and encoded again with SkiaSharp into two WebP files without any metadata; the original is not kept. Customers fetch pictures only through the API and only of
+  dishes on a public menu. Production has no storage, so uploads answer 503 there. Rules: [30](architecture/30-restaurant-menus.md) §6. Evidence: `test-results/restaurant-cloud-kitchen-phase-3c/`.
+- **Next task:** review of step 3C. Steps 3D and 3E are not authorised.

@@ -1,0 +1,6 @@
+Branch: feature/admin-panel-project
+HEAD: 58c45609b7ac9c951cea67be7baaa284d7034913
+Staged: 0
+Stashes:
+ee619f5f9d011aad6e6dbaef58c044efc3f2255a
+372a026e41298cbb8ab434efbcf2f675ccf40f70

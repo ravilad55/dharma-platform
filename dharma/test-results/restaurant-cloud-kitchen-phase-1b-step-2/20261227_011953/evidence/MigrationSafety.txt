@@ -1,0 +1,6 @@
+Test run for C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+WARNING: Overwriting results file: C:/Users/<user>/AppData/Local/Temp/claude/s/595232387167/scratchpad/s2/ev/MigrationSafety.trx
+Results File: C:/Users/<user>/AppData/Local/Temp/claude/s/595232387167/scratchpad/s2/ev/MigrationSafety.trx
+
+Passed!  - Failed:     0, Passed:    76, Skipped:     0, Total:    76, Duration: 1 m - Dharma.MigrationSafety.Tests.dll (net8.0)

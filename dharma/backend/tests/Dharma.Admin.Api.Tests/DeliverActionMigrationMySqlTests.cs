@@ -36,7 +36,13 @@ public sealed class DeliverActionMigrationMySqlTests(ITestOutputHelper output)
         Assert.Equal(Lines(before, "'dispatch', 'cancel'", "'dispatch', 'deliver', 'cancel'"), Lines(up));
         await using (var db = database.CreateContext())
         {
-            Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+            // AddDeliverOrderAction directly follows the reservations and is the last one applied here; later migrations may exist, and only they are pending.
+            var all = db.Database.GetMigrations().ToList();
+            var deliver = all.IndexOf(DeliverMigration);
+            Assert.True(deliver > 0, "The deliver migration does not exist.");
+            Assert.Equal(PreviousMigration, all[deliver - 1]);
+            Assert.Equal(all.Take(deliver + 1), await db.Database.GetAppliedMigrationsAsync());
+            Assert.Equal(all.Skip(deliver + 1), await db.Database.GetPendingMigrationsAsync());
             Assert.False(db.Database.HasPendingModelChanges());
         }
 

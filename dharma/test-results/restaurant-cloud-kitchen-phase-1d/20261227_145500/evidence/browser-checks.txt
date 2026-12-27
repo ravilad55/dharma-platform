@@ -1,0 +1,43 @@
+PASS admin starts at the dashboard 
+PASS the chosen account is the first owner 
+PASS owner without a role signs in and starts at the own business 
+PASS approved 
+PASS owner cannot activate or review a licence 
+PASS last owner is protected and explained 
+PASS server names what is missing for the activation 
+PASS outlet active after licence, services and hours 
+PASS 412 is explained and cannot be sent again 
+PASS owner sees the latest state 
+PASS one write only 
+PASS manager sees no contact data and cannot apply 
+PASS manager cannot create an outlet 
+PASS manager is refused /shops without a request 
+PASS manager is refused /orders without a request 
+PASS manager is refused /access-control without a request 
+PASS manager is refused /food/businesses without a request 
+PASS manager is refused /food/businesses/{id} without a request 
+PASS manager is refused /my-shop/orders without a request 
+PASS the server itself refuses the manager /admin/food/businesses 
+PASS the server itself refuses the manager /admin/users 
+PASS the server itself refuses the manager /admin/shops 
+PASS the server itself refuses the manager /auth/me 
+PASS the server itself refuses the manager /partner/shops 
+PASS no sideways scrolling on a phone (business) 
+PASS kitchen staff only pause and resume 
+PASS no sideways scrolling on a phone (outlet) 
+PASS a revoked manager loses the outlet with the next request 
+PASS and sees that there is no access 
+PASS a customer without membership gets no code 
+PASS owner applies for another business and sees it 
+PASS the internal note never reaches the owner 
+PASS a reload signs out, as before 
+browser messages: [
+  'admin: Failed to load resource: the server responded with a status of 404 (Not Found)',
+  'owner: Failed to load resource: the server responded with a status of 403 (Forbidden)',
+  'admin: Failed to load resource: the server responded with a status of 409 (Conflict)',
+  'owner: Failed to load resource: the server responded with a status of 412 (Precondition Failed)',
+  'manager: Failed to load resource: the server responded with a status of 403 (Forbidden)',
+  'kitchen: Failed to load resource: the server responded with a status of 403 (Forbidden)',
+  'manager: Failed to load resource: the server responded with a status of 404 (Not Found)'
+]
+failed: 0

@@ -1,0 +1,8 @@
+Test run for C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.Admin.Api.Tests\bin\Debug\net8.0\Dharma.Admin.Api.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.49]     Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [SKIP]
+  Skipped Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [1 ms]
+WARNING: Overwriting results file: C:/Users/<user>/AppData/Local/Temp/claude/s/595232387167/scratchpad/s2/ev/Admin.Api.trx
+Results File: C:/Users/<user>/AppData/Local/Temp/claude/s/595232387167/scratchpad/s2/ev/Admin.Api.trx
+
+Passed!  - Failed:     0, Passed:   934, Skipped:     1, Total:   935, Duration: 7 m 6 s - Dharma.Admin.Api.Tests.dll (net8.0)

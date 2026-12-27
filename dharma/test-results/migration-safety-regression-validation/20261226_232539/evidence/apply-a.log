@@ -1,0 +1,9 @@
+Target isolated-test, database dharma_it_migration_validation_20261226_231020_a, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applying 20 migration(s), script b3360f908e0f358e89608481bc9e350e65cb37fc1302d2595059ed3155614762.
+Done. The last migration is 20261222053057_AddAdminPasswordCredentials.
+Next: run dharma_grant_runtime_privileges (scripts/db/runtime-user-grants.sql) for the runtime accounts.
+
+real	0m8.689s
+user	0m0.000s
+sys	0m0.030s
+exit 0

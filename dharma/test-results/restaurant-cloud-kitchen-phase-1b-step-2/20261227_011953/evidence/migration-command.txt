@@ -1,0 +1,68 @@
+database dharma_it_food_20261227_002831
+created
+  contains 20260910110046_InitialFoundation
+  contains 20260910150149_IdentityFoundation
+  contains 20260910200000_IdentityCustomerAndAudit
+  contains 20260914060320_AddPoojaSamagriCatalog
+  contains 20260914083949_AddShoppingCart
+  contains 20260914182002_AddOrderPersistence
+  contains 20260914184510_AddCustomerAddresses
+  contains 20260914192252_AddOrderIdempotency
+  contains 20260915085227_AddCustomerOrderHistoryIndex
+  contains 20260924165458_AddPanditDiscovery
+  contains 20261016133614_AddBookingSlots
+  contains 20261214085603_AddAdminAuditEvents
+  contains 20261214094716_AddProductApprovalStatus
+  contains 20261214144613_AddShopOperatingModel
+  contains 20261216070847_AddInventoryItemsAndMovements
+  contains 20261216144726_AddInventoryStockCounts
+  contains 20261218195916_AddOrderActions
+  contains 20261219050736_AddInventoryReservations
+  contains 20261221114921_AddDeliverOrderAction
+  contains 20261222053057_AddAdminPasswordCredentials
+SHA-256: b3360f908e0f358e89608481bc9e350e65cb37fc1302d2595059ed3155614762
+Review the file, then record this hash. No database was contacted.
+== apply baseline
+Target isolated-test, database dharma_it_food_20261227_002831, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applying 20 migration(s), script b3360f908e0f358e89608481bc9e350e65cb37fc1302d2595059ed3155614762.
+Done. The last migration is 20261222053057_AddAdminPasswordCredentials.
+Next: run dharma_grant_runtime_privileges (scripts/db/runtime-user-grants.sql) for the runtime accounts.
+exit 0
+== status before
+Target isolated-test, database dharma_it_food_20261227_002831, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applied: 20, last: 20261222053057_AddAdminPasswordCredentials
+  pending     20261226185543_AddFoodPartnerFoundation
+exit 0
+20
+32
+== wrong hash is refused
+REFUSED, nothing was changed: The script file does not have the hash in --script-sha256. It was changed after the review, or it is another file.
+exit 2
+== apply the reviewed script
+Target isolated-test, database dharma_it_food_20261227_002831, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applying 1 migration(s), script 762152598e0d44b5eccf3d54d62c34cce0f530eb4e512399b42c909752d1fa94.
+Done. The last migration is 20261226185543_AddFoodPartnerFoundation.
+Next: run dharma_grant_runtime_privileges (scripts/db/runtime-user-grants.sql) for the runtime accounts.
+exit 0
+== status after
+Target isolated-test, database dharma_it_food_20261227_002831, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applied: 21, last: 20261226185543_AddFoodPartnerFoundation
+exit 0
+== second apply is refused
+Target isolated-test, database dharma_it_food_20261227_002831, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+REFUSED, nothing was changed: Unexpected migration history. Expected 20 migration(s) up to 20261222053057_AddAdminPasswordCredentials, found 21 up to 20261226185543_AddFoodPartnerFoundation, 0 of them unknown to this build. See dharma-migrate status.
+exit 2
+== new tables
+food_businesses	17
+food_outlet_closures	7
+food_outlet_hours	5
+food_outlet_staff	4
+food_outlets	39
+partner_memberships	9
+partner_organizations	6
+21
+39
+  512 C:/Users/<user>/AppData/Local/Temp/claude/s/595232387167/scratchpad/s2/ev/retail-schema-after.txt
+  512 C:/Users/<user>/AppData/Local/Temp/claude/s/595232387167/scratchpad/s2/ev/retail-schema-before.txt
+ 1024 total
+all existing tables: columns, indexes, checks, foreign keys and triggers unchanged

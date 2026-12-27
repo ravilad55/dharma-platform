@@ -1,0 +1,32 @@
+__EFMigrationsHistory | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+admin_audit_events | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+admin_password_credentials | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+auth_audit_events | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+booking_slots | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+cart_items | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+carts | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+customer_addresses | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+customer_profiles | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+inbox_messages | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+inventory_items | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+inventory_movements | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+inventory_reservations | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+inventory_stock_counts | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+order_action_requests | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+order_addresses | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+order_idempotency_records | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+order_items | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+order_status_history | ok | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142 | ERROR 1142
+orders | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+otp_challenges | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+outbox_messages | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+pandit_services | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+pandits | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+pooja_shops | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+product_categories | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+products | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+refresh_token_nodes | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+roles | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+sessions | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+user_roles | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142
+users | ok | ok | ok | ERROR 1142 | ERROR 1142 | ERROR 1142

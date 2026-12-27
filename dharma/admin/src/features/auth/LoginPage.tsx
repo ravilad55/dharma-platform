@@ -120,7 +120,7 @@ export function LoginPage() {
           <Typography color="text.secondary" sx={{ mb: 3 }}>
             {challenge
               ? `Enter the 6-digit code sent to ${challenge.maskedPhone}.`
-              : "Sign in with the phone number registered for your admin account."}
+              : "Sign in with the phone number registered for your admin or partner account."}
           </Typography>
 
           <Stack spacing={2}>

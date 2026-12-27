@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Dharma.Admin.Api.Authorization;
 using Dharma.Identity.Application;
@@ -19,6 +20,7 @@ namespace Dharma.Admin.Api.Tests;
 /// bare <c>[Authorize]</c>.</item>
 /// <item><c>/admin</c> and catalog endpoints require ADMIN; <c>/partner</c> endpoints require
 /// POOJA_SHOP and are scoped to a shop the caller owns.</item>
+/// <item><c>/partner/food</c> belongs to food partners and has a policy and sweeps of its own (<see cref="FoodEndpointPolicyTests"/>).</item>
 /// </list>
 /// </summary>
 public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : IClassFixture<AdminApiFactory>
@@ -28,6 +30,8 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         "POST api/v1/auth/request-otp",
         "POST api/v1/auth/verify-otp",
         "POST api/v1/auth/refresh",
+        // The password sign-in: its callers have no token yet. The service itself admits only active ADMIN accounts and limits attempts.
+        "POST api/v1/auth/admin/login",
         "GET api/v1",
         "* health/live",
         "* health/ready"
@@ -111,7 +115,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
 
     private static readonly HashSet<string> KnownPolicies = new(StringComparer.Ordinal)
     {
-        AdminAuthorization.AdminOnly, AdminAuthorization.PoojaShopOnly, AdminAuthorization.PortalUser, AdminAuthorization.ActiveSession
+        AdminAuthorization.AdminOnly, AdminAuthorization.PoojaShopOnly, AdminAuthorization.PortalUser, AdminAuthorization.ActiveSession, AdminAuthorization.FoodPartner
     };
 
     /// <summary>
@@ -196,6 +200,8 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
                 else if (!KnownPolicies.Contains(data.Policy)) problems.Add($"{endpoint.Key}: unknown policy {data.Policy}");
                 if (!string.IsNullOrEmpty(data.Roles)) problems.Add($"{endpoint.Key}: [Authorize(Roles)] trusts token claims; use a policy");
             }
+            // It checks no role, so it is allowed only where the food services check the membership.
+            if (endpoint.Policies.Contains(AdminAuthorization.FoodPartner) && !IsFoodPartner(endpoint)) problems.Add($"{endpoint.Key}: {AdminAuthorization.FoodPartner} is reserved for {FoodPartnerRoot}");
             foreach (var policy in endpoint.Policies)
                 if (RestrictedPolicyUse.TryGetValue(policy, out var allowed) && !allowed.Contains(endpoint.Key))
                     problems.Add($"{endpoint.Key}: {policy} is reserved for {string.Join(", ", allowed)}");
@@ -204,13 +210,64 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    /// <summary>The other direction of the allowlist: an entry whose endpoint is gone or protected by now must not stay behind as an open permission.</summary>
+    [Fact]
+    public void TheAnonymousEndpoints_AreExactlyTheAllowlist() =>
+        Assert.Equal(AnonymousAllowed.Order(StringComparer.Ordinal),
+            Endpoints().Where(endpoint => endpoint.Anonymous).Select(endpoint => endpoint.Key).Distinct().Order(StringComparer.Ordinal));
+
+    /// <summary>Why the password sign-in may be anonymous: it needs no token, but gives one only to an administrator with the right password.</summary>
+    [Fact]
+    public async Task ThePasswordSignIn_NeedsNoToken_ButAdmitsOnlyAdministratorsWithTheRightPassword()
+    {
+        const string password = "correct horse battery staple";
+        await SeedPasswordAsync(await factory.SeedUserAsync("+919420000041", RoleCodes.Admin), "policy.admin", password);
+        await SeedPasswordAsync(await factory.SeedUserAsync("+919420000042", RoleCodes.PoojaShop), "policy.owner", password);
+        using var client = factory.CreateClient();
+
+        async Task<(HttpStatusCode Status, string Body)> SignInAsync(string username, string secret)
+        {
+            using var response = await client.PostAsJsonAsync("/api/v1/auth/admin/login", new { username, password = secret });
+            return (response.StatusCode, await response.Content.ReadAsStringAsync());
+        }
+
+        var admitted = await SignInAsync("policy.admin", password);
+        Assert.Equal(HttpStatusCode.OK, admitted.Status);
+        Assert.Contains("accessToken", admitted.Body, StringComparison.Ordinal);
+
+        foreach (var (username, secret) in new[] { ("policy.admin", "wrong horse battery staple"), ("policy.owner", password), ("policy.nobody", password) })
+        {
+            var refused = await SignInAsync(username, secret);
+            Assert.Equal(HttpStatusCode.Unauthorized, refused.Status);
+            Assert.Contains(AdminPasswordAuthService.InvalidCredentialsCode, refused.Body, StringComparison.Ordinal);
+            Assert.DoesNotContain("accessToken", refused.Body, StringComparison.Ordinal);
+        }
+    }
+
+    private async Task SeedPasswordAsync(User user, string username, string password)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var now = DateTimeOffset.UtcNow;
+        await scope.ServiceProvider.GetRequiredService<IPasswordCredentialStore>().SaveAsync(new PasswordCredential
+        {
+            UserId = user.Id,
+            Username = username,
+            NormalizedUsername = Username.Normalize(username),
+            PasswordHash = scope.ServiceProvider.GetRequiredService<ICredentialHasher>().Hash(password),
+            CreatedAt = now,
+            UpdatedAt = now,
+            PasswordChangedAt = now
+        }, CancellationToken.None);
+    }
+
     [Fact]
     public void AdminAndCatalogEndpoints_RequireAdmin_PartnerEndpoints_RequireShopOwner()
     {
         var problems = new List<string>();
         foreach (var endpoint in Endpoints().Where(endpoint => !endpoint.Anonymous && !endpoint.Pattern.StartsWith("api/v1/auth/", StringComparison.Ordinal)))
         {
-            var required = endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal) ? AdminAuthorization.PoojaShopOnly : AdminAuthorization.AdminOnly;
+            var required = IsFoodPartner(endpoint) ? AdminAuthorization.FoodPartner
+                : endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal) ? AdminAuthorization.PoojaShopOnly : AdminAuthorization.AdminOnly;
             if (!endpoint.Policies.Contains(required)) problems.Add($"{endpoint.Key}: requires {required}");
         }
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
@@ -243,7 +300,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
     [Fact]
     public async Task EveryPartnerEndpoint_IsKnown_ShopScoped_AndRefusesAnotherOwnersShop()
     {
-        var partner = Endpoints().Where(endpoint => endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal)).ToArray();
+        var partner = Endpoints().Where(endpoint => endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal) && !IsFoodPartner(endpoint)).ToArray();
         Assert.Equal(KnownPartnerEndpoints.Order(StringComparer.Ordinal), partner.Select(endpoint => endpoint.Key).Order(StringComparer.Ordinal));
         Assert.All(partner.Where(endpoint => !OwnerFilteredPartnerEndpoints.Contains(endpoint.Key)),
             endpoint => Assert.Contains("{shopId:guid}", endpoint.Pattern, StringComparison.Ordinal));
@@ -355,6 +412,10 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         public string Key => $"{Method} {Pattern}";
         public HashSet<string> Policies => AuthorizeData.Select(data => data.Policy).OfType<string>().ToHashSet(StringComparer.Ordinal);
     }
+
+    private const string FoodPartnerRoot = "api/v1/partner/food/";
+
+    private static bool IsFoodPartner(EndpointInfo endpoint) => endpoint.Pattern.StartsWith(FoodPartnerRoot, StringComparison.Ordinal);
 
     private List<EndpointInfo> Endpoints()
     {

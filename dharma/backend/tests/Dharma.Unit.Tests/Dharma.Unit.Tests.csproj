@@ -32,6 +32,7 @@
     <ProjectReference Include="..\..\src\Identity\Infrastructure\Dharma.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Order\Domain\Dharma.Order.Domain.csproj" />
     <ProjectReference Include="..\..\src\Order\Application\Dharma.Order.Application.csproj" />
+    <ProjectReference Include="..\..\src\Restaurant\Domain\Dharma.Restaurant.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

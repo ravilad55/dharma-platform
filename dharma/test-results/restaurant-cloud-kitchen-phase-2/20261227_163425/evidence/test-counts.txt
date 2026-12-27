@@ -1,0 +1,14 @@
+Admin API: 1030 passed, 0 failed, 1 skipped
+  NotExecuted: Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections
+Integration: 214 passed, 0 failed, 0 skipped
+Migration safety, first run: 70 passed, 6 failed, 0 skipped
+  Failed: Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: True, environment: "Development")
+  Failed: Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstAnEmptyDatabase_CreatesNothing(admin: False, environment: "Development")
+  Failed: Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: True)
+  Failed: Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: False, environment: "Development")
+  Failed: Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: True, environment: "Development")
+  Failed: Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: False)
+Migration safety, repeated in full: 76 passed, 0 failed, 0 skipped
+Architecture: 59 passed, 0 failed, 0 skipped
+Unit: 1183 passed, 0 failed, 0 skipped
+Portal: 822 passed, 0 failed, 0 skipped

@@ -11,7 +11,7 @@ environment owner.
 |---|---|---|---|
 | B1 | **No production SMS/OTP provider.** `DevelopmentOtpProvider` refuses to send outside Development/Test. | Customer login returns 503 `otp_provider_unavailable`. Admin login returns the generic 202, but no code ever arrives (audited as `AdminOtpDeliveryFailed`). | Choose and integrate a provider (secret in Secrets Manager; timeout below the admin minimum response time). |
 | B2 | **No forwarded-header handling.** Behind CloudFront and the ALB, `HttpContext.Connection.RemoteIpAddress` is the proxy's address. | The per-IP OTP limit (`otp:request:ip:*`, 5 per 15 min) becomes one bucket shared by every user: a login denial of service. Audit IPs are also wrong. | `UseForwardedHeaders`, trusting only the ALB subnets, and taking the client IP from `CloudFront-Viewer-Address` only when the request carries the secret origin header (§5). |
-| B3 | **No production migration mechanism.** Only the customer host migrates, and only in Development. | The schema cannot be created or upgraded in staging or production. | An EF Core migration bundle run as a one-off ECS task by a DDL-capable database user, before services roll (§7). |
+| B3 | **No production migration mechanism.** Only the customer host migrates, and only in Development. | The schema cannot be created or upgraded in staging or production. | An EF Core migration bundle run as a one-off ECS task by a DDL-capable database user, before services roll (§7). Since 2026-12-26 migrations run only through the explicit command `dharma-migrate`, no API applies them, also not in Development, and the command verifies the named target first ([database-migrations.md](../development/database-migrations.md)). **Still open:** the target `production` is refused until its server is known, and there is no ECS task yet. Design: `test-results/restaurant-cloud-kitchen-phase-1b-design/20261226_212515/README.md` §3. |
 | B4 | **`/health/ready` checks no dependencies.** | Tasks report ready without MySQL or Redis. | Add MySQL and Redis readiness checks. Use `/health/live` for ALB and ECS liveness (§8). |
 | B5 | **Admin audit table and role-management API unapproved.** | Admin actions are not audited beyond authentication events, and roles change only through bootstrap or SQL. | Separate approval decisions (unchanged). |
 
@@ -86,6 +86,7 @@ or committed settings; an architecture test checks the settings files for JWT ke
 | `Authentication__PreviousSigningKeys__0__KeyId` / `__Key` | only during a rotation overlap | same | same secret |
 | `Authentication__Issuer` / `__Audience` | `dharma-api` / `dharma-customer` (committed) | `dharma-admin-api` / `dharma-admin-api` (committed) | appsettings |
 | `Authentication__AdminOtpMinimumResponseTime` | n/a | `00:00:02`, or above the provider's p99 latency | appsettings / task definition |
+| `FoodCatalogue__ConcurrentRequests` / `__WaitingRequests` | optional; 100 / 200 per process ([31](31-food-catalogue.md) §6) | n/a | task definition |
 | `Cors__AllowedOrigins__N` | empty (native app); add `https://…` only for a web client | empty (same-origin through CloudFront) | task definition |
 | SMS provider credentials (B1) | required | required | `dharma/<env>/sms` |
 | Origin-verify header value | CloudFront plus ALB rule | same | `dharma/<env>/edge/origin-verify` |
@@ -100,6 +101,8 @@ Startup refuses unsafe settings:
 **Database users (least privilege, same schema):**
 - `dharma_customer_api` and `dharma_admin_api` get DML only (`SELECT, INSERT, UPDATE, DELETE`) on
   `dharma.*`. Separate users make each host's sessions and slow queries attributable in RDS logs.
+- **Outdated since the inventory work:** the runtime users do not get data rights on all of `dharma.*`. The procedure in
+  `scripts/db/runtime-user-grants.sql` grants them table by table and must run again after every migration.
 - `dharma_migrator` has DDL and is used only by `dharma-migrate`.
 - The admin user could later be narrowed table by table once the admin modules exist.
 

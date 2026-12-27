@@ -1,0 +1,74 @@
+== copy A
+   mistake: (await source.GetMenuAsync(outletId, cancellationToken))?.Items.Select(entry => entry.Item).SingleOrDefault(item => item
+   mistake: var upright = SKMatrix.Identity;
+   mistake: _ = replaced;
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.APicture_IsTurnedAsTheCameraNoted(orientation: 6) [925 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.APicture_IsTurnedAsTheCameraNoted(orientation: 5) [192 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.APicture_IsTurnedAsTheCameraNoted(orientation: 4) [308 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.APicture_IsTurnedAsTheCameraNoted(orientation: 7) [381 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.APicture_IsTurnedAsTheCameraNoted(orientation: 2) [236 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.APicture_IsTurnedAsTheCameraNoted(orientation: 3) [320 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.APicture_IsTurnedAsTheCameraNoted(orientation: 8) [137 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.NothingHiddenIsCarriedOver(type: "image/jpeg", largeWidth: 960, largeHeight: 1280, smallWidth: 320, smallHeight: 427) [572 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.APicture_IsStoredReplacedAndRemoved_AndLeavesNoFile [384 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.AnUnprocessedOriginal_IsNotShownNorCopied_AndGoesWithTheNextChange [1 s]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.WhateverIsHidden_AnswersLikeWhatNeverExisted_OnEveryPath [605 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.AnUploadWithAPlaceInIt_IsNowhereAfterwards [931 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.OnlyThePicturesOfThePublicMenu_CanBeFetched [636 ms]
+Failed!  - Failed:    13, Passed:    64, Skipped:     0, Total:    77, Duration: 20 s - Dharma.Admin.Api.Tests.dll (net8.0)
+== copy B
+   mistake: return content.Length >= 0 ? content : throw
+   mistake: a check removed (see README section 8)
+   mistake: (images.IsAvailable || item.Id != Guid.Empty) && FoodImageKeys
+   mistake: throw;
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WhatIsNoPictureOrDamaged_IsRefused [243 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.WithoutAStorage_NoAddressIsGiven [868 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.AMissingUnsafeOrUnreachableFile_IsNoPicture_AndTheMenuStays [1 s]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.AReplacementThatFailsHalfway_KeepsThePictureOfBefore [1 s]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.ACopy_ThatFails_LeavesNeitherAMenuNorAFile [144 ms]
+Failed!  - Failed:     5, Passed:    72, Skipped:     0, Total:    77, Duration: 22 s - Dharma.Admin.Api.Tests.dll (net8.0)
+== copy C
+   mistake: a check removed (see README section 8)
+   mistake: if (codec.FrameCount > 99)
+   mistake: canvas.Clear(SKColors.Black);
+   mistake: IsKey(string? value) => value is not null && (KeyForm().IsMatch(value) || UnprocessedForm().IsMatch(value))
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WhatIsNoPictureOrDamaged_IsRefused [249 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WrongDimensions_AreRefusedBeforeAnythingIsDecoded(width: 60000, height: 60000) [229 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WrongDimensions_AreRefusedBeforeAnythingIsDecoded(width: 5001, height: 8000) [214 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.APicture_IsStoredReplacedAndRemoved_AndLeavesNoFile [1 s]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WhatATransparentPixelHolds_IsNotPassedOn [209 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.AnUnprocessedOriginal_IsNotShownNorCopied_AndGoesWithTheNextChange [1 s]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.TheAnswers_HaveExactlyThePublicProperties [389 ms]
+Failed!  - Failed:     7, Passed:    70, Skipped:     0, Total:    77, Duration: 21 s - Dharma.Admin.Api.Tests.dll (net8.0)
+
+Copy D: as C, and also a colour profile written into the result. The check of the exact form then stops every upload:
+== copy C
+   mistake: 
+   mistake: if (codec.FrameCount > 99)
+   mistake: canvas.Clear(SKColors.Black);
+   mistake: IsKey(string? value) => value is not null && (KeyForm().IsMatch(value) || UnprocessedForm().IsMatch(value))
+   mistake: SKColorType.Rgba8888, SKAlphaType.Opaque, SKColorSpace.CreateRgb(SKColorSpaceTransferFn.Srgb, SKColorSpaceXyz.
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.NothingHiddenIsCarriedOver(type: "image/jpeg", largeWidth: 960, largeHeight: 1280, smallWidth: 320, smallHeight: 427) [492 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.NothingHiddenIsCarriedOver(type: "image/webp", largeWidth: 960, largeHeight: 720, smallWidth: 320, smallHeight: 240) [411 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.NothingHiddenIsCarriedOver(type: "image/png", largeWidth: 960, largeHeight: 720, smallWidth: 320, smallHeight: 240) [326 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WhatIsNoPictureOrDamaged_IsRefused [167 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.WithoutAStorage_NoAddressIsGiven [582 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.AMissingUnsafeOrUnreachableFile_IsNoPicture_AndTheMenuStays [483 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WrongDimensions_AreRefusedBeforeAnythingIsDecoded(width: 60000, height: 60000) [22 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WrongDimensions_AreRefusedBeforeAnythingIsDecoded(width: 5001, height: 8000) [110 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.RandomDamage_NeverGivesAnythingElse [91 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.WhatATransparentPixelHolds_IsNotPassedOn [63 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.ACopy_IsAnIndependentDraft_WithItsOwnPictures [253 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.WhateverIsHidden_AnswersLikeWhatNeverExisted_OnEveryPath [438 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.APicture_IsStoredReplacedAndRemoved_AndLeavesNoFile [97 ms]
+Failed Dharma.Admin.Api.Tests.FoodImageProcessorTests.OnlyTheExactForm_CountsAsProcessed [382 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.AReplacementThatFailsHalfway_KeepsThePictureOfBefore [363 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.APicture_IsSentInTwoSizes_WithoutAnythingHidden [442 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.AnUnprocessedOriginal_IsNotShownNorCopied_AndGoesWithTheNextChange [509 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.OnlyThePicturesOfThePublicMenu_CanBeFetched [368 ms]
+Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.TheAnswers_HaveExactlyThePublicProperties [92 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.AnUploadWithAPlaceInIt_IsNowhereAfterwards [477 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.WithoutStorage_OnlyPicturesFail [200 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.RecordsOfAnotherOutlet_DoNotExistForThisOne [49 ms]
+Failed Dharma.Admin.Api.Tests.FoodMenuApiTests.ACopy_ThatFails_LeavesNeitherAMenuNorAFile [39 ms]
+Failed!  - Failed:    23, Passed:    54, Skipped:     0, Total:    77, Duration: 10 s - Dharma.Admin.Api.Tests.dll (net8.0)

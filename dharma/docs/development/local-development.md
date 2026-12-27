@@ -71,23 +71,17 @@ Without the variables, the MySQL suites (`Dharma.Integration.Tests` Address/Cart
 ConcurrentRefresh and `Dharma.Admin.Api.Tests` `AdminAuthorizationMySqlTests`) fail fast instead of
 connecting anywhere.
 
-Create or apply EF migrations from the repository root:
-
-```bash
-dotnet ef migrations add MigrationName \
-  --project backend/src/Dharma.Infrastructure/Dharma.Infrastructure.csproj \
-  --startup-project backend/src/Dharma.Api/Dharma.Api.csproj \
-  --output-dir Persistence/Migrations
-```
+Migrations have their own page: [database-migrations.md](database-migrations.md). **No API applies them,** and Development is not
+authorised at the moment: seven migrations are pending there. Until they are applied, both APIs refuse to start against that database.
 
 Run the APIs. There are two hosts over the same modules, infrastructure and MySQL database:
 
 ```bash
-# Customer API (mobile app), http://localhost:5000. In Development it applies migrations and seeds data.
+# Customer API (mobile app), http://localhost:5000. It never runs migrations or seeders.
 dotnet run --project backend/src/Dharma.Api/Dharma.Api.csproj
 
-# Admin API (admin portal: ADMIN and POOJA_SHOP), http://localhost:5100. It never runs migrations,
-# so start the customer API (or apply migrations) first.
+# Admin API (admin portal: ADMIN and POOJA_SHOP), http://localhost:5100. It never runs
+# migrations or seeders either.
 dotnet run --project backend/src/Dharma.Admin.Api/Dharma.Admin.Api.csproj
 ```
 
@@ -131,6 +125,9 @@ static files. Both hosts read this from `appsettings.Development.json`:
 - Local storage is for development only. It lives on one machine and is **not shared** between API
   instances or containers. In production a different provider (S3, not implemented yet) replaces it
   without code or data changes beyond copying the files (doc 26 §6.3).
+
+**Pictures of dishes** (`FoodImageStorage`) work the same way in `backend/storage/food-images`, also in both hosts, but only processed WebP files are stored there
+([30](../architecture/30-restaurant-menus.md) §6).
 
 **Back up** local images together with the database, so keys and files match. Stop the APIs (or
 make sure no uploads are running), then copy the folder:

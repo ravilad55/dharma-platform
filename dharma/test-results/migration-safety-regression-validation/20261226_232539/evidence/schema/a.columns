@@ -1,0 +1,292 @@
+admin_audit_events	Action	varchar(100)	NO	utf8mb4_0900_ai_ci		
+admin_audit_events	ActorSessionId	char(36)	YES	ascii_general_ci		
+admin_audit_events	ActorUserId	char(36)	NO	ascii_general_ci		
+admin_audit_events	Changes	json	YES			
+admin_audit_events	CorrelationId	varchar(128)	NO	utf8mb4_0900_ai_ci		
+admin_audit_events	Id	char(36)	NO	ascii_general_ci		
+admin_audit_events	OccurredAtUtc	datetime(6)	NO			
+admin_audit_events	Outcome	varchar(20)	NO	utf8mb4_0900_ai_ci		
+admin_audit_events	Reason	varchar(100)	YES	utf8mb4_0900_ai_ci		
+admin_audit_events	TargetId	varchar(100)	NO	utf8mb4_0900_ai_ci		
+admin_audit_events	TargetType	varchar(100)	NO	utf8mb4_0900_ai_ci		
+admin_password_credentials	CreatedAt	datetime(6)	NO			
+admin_password_credentials	NormalizedUsername	varchar(64)	NO	utf8mb4_0900_ai_ci		
+admin_password_credentials	PasswordChangedAt	datetime(6)	NO			
+admin_password_credentials	PasswordHash	varchar(256)	NO	utf8mb4_0900_ai_ci		
+admin_password_credentials	UpdatedAt	datetime(6)	NO			
+admin_password_credentials	UserId	char(36)	NO	ascii_general_ci		
+admin_password_credentials	Username	varchar(64)	NO	utf8mb4_0900_ai_ci		
+auth_audit_events	ChallengeId	char(36)	YES	ascii_general_ci		
+auth_audit_events	CorrelationId	varchar(100)	NO	utf8mb4_0900_ai_ci		
+auth_audit_events	EventType	varchar(100)	NO	utf8mb4_0900_ai_ci		
+auth_audit_events	Id	char(36)	NO	ascii_general_ci		
+auth_audit_events	OccurredAt	datetime(6)	NO			
+auth_audit_events	Outcome	varchar(50)	NO	utf8mb4_0900_ai_ci		
+auth_audit_events	Reason	varchar(100)	YES	utf8mb4_0900_ai_ci		
+auth_audit_events	SafeMetadata	varchar(1000)	YES	utf8mb4_0900_ai_ci		
+auth_audit_events	SessionId	char(36)	YES	ascii_general_ci		
+auth_audit_events	UserId	char(36)	YES	ascii_general_ci		
+booking_slots	CreatedAtUtc	datetime(6)	NO			
+booking_slots	EndAtUtc	datetime(6)	NO			
+booking_slots	Id	char(36)	NO	ascii_general_ci		
+booking_slots	PanditId	char(36)	NO	ascii_general_ci		
+booking_slots	ServiceId	char(36)	NO	ascii_general_ci		
+booking_slots	StartAtUtc	datetime(6)	NO			
+booking_slots	Status	int	NO			
+booking_slots	UpdatedAtUtc	datetime(6)	NO			
+cart_items	CartId	char(36)	NO	ascii_general_ci		
+cart_items	CreatedAtUtc	datetime(6)	NO			
+cart_items	Currency	varchar(3)	NO	utf8mb4_0900_ai_ci		
+cart_items	Id	char(36)	NO	ascii_general_ci		
+cart_items	ProductId	char(36)	NO	ascii_general_ci		
+cart_items	Quantity	int	NO			
+cart_items	UnitPrice	decimal(18,2)	NO			
+cart_items	UpdatedAtUtc	datetime(6)	NO			
+carts	CreatedAtUtc	datetime(6)	NO			
+carts	Currency	varchar(3)	NO	utf8mb4_0900_ai_ci		
+carts	CustomerId	char(36)	NO	ascii_general_ci		
+carts	Id	char(36)	NO	ascii_general_ci		
+carts	ShopId	char(36)	YES	ascii_general_ci		
+carts	Status	int	NO			
+carts	UpdatedAtUtc	datetime(6)	NO			
+customer_addresses	AddressLine1	varchar(300)	NO	utf8mb4_0900_ai_ci		
+customer_addresses	AddressLine2	varchar(300)	YES	utf8mb4_0900_ai_ci		
+customer_addresses	City	varchar(100)	NO	utf8mb4_0900_ai_ci		
+customer_addresses	ContactName	varchar(200)	NO	utf8mb4_0900_ai_ci		
+customer_addresses	ContactPhone	varchar(32)	NO	utf8mb4_0900_ai_ci		
+customer_addresses	Country	varchar(2)	NO	utf8mb4_0900_ai_ci		
+customer_addresses	CreatedAtUtc	datetime(6)	NO			
+customer_addresses	CustomerId	char(36)	NO	ascii_general_ci		
+customer_addresses	DefaultForCustomerId	char(36)	YES	ascii_general_ci		
+customer_addresses	Id	char(36)	NO	ascii_general_ci		
+customer_addresses	IsDefault	tinyint(1)	NO			
+customer_addresses	Label	varchar(100)	NO	utf8mb4_0900_ai_ci		
+customer_addresses	Latitude	decimal(9,6)	YES			
+customer_addresses	Longitude	decimal(9,6)	YES			
+customer_addresses	PostalCode	varchar(20)	NO	utf8mb4_0900_ai_ci		
+customer_addresses	State	varchar(100)	NO	utf8mb4_0900_ai_ci		
+customer_addresses	UpdatedAtUtc	datetime(6)	NO			
+customer_profiles	CreatedAt	datetime(6)	NO			
+customer_profiles	Preferences	varchar(4000)	YES	utf8mb4_0900_ai_ci		
+customer_profiles	UpdatedAt	datetime(6)	NO			
+customer_profiles	UserId	char(36)	NO	ascii_general_ci		
+inbox_messages	Consumer	varchar(250)	NO	utf8mb4_0900_ai_ci		
+inbox_messages	EventId	char(36)	NO	ascii_general_ci		
+inbox_messages	ProcessedAt	datetime(6)	NO			
+inventory_items	CreatedAtUtc	datetime(6)	NO			
+inventory_items	LastMovementNumber	int	NO			
+inventory_items	LowStockThreshold	int	YES			
+inventory_items	OnHandQuantity	int	NO			
+inventory_items	ProductId	char(36)	NO	ascii_general_ci		
+inventory_items	ReservedQuantity	int	NO			
+inventory_items	Unit	varchar(10)	NO	utf8mb4_0900_ai_ci		
+inventory_items	UpdatedAtUtc	datetime(6)	NO			
+inventory_movements	ActorType	varchar(20)	NO	utf8mb4_0900_ai_ci		
+inventory_movements	ActorUserId	char(36)	YES	ascii_general_ci		
+inventory_movements	CorrelationId	varchar(128)	NO	utf8mb4_0900_ai_ci		
+inventory_movements	Id	char(36)	NO	ascii_general_ci		
+inventory_movements	MovementNumber	int	NO			
+inventory_movements	Note	varchar(500)	YES	utf8mb4_0900_ai_ci		
+inventory_movements	OccurredAtUtc	datetime(6)	NO			
+inventory_movements	OnHandAfter	int	NO			
+inventory_movements	OnHandBefore	int	NO			
+inventory_movements	OnHandDelta	int	NO			
+inventory_movements	OrderId	char(36)	YES	ascii_general_ci		
+inventory_movements	OrderQuantity	int	YES			
+inventory_movements	OrderStockPhase	tinyint	YES		STORED GENERATED	(case when (cast(`Type` as char charset binary) = _utf8mb4\\'Reserved\\') then 1 when (cast(`Type` as char charset binary) in (_utf8mb4\\'Released\\',_utf8mb4\\'Dispatched\\')) then 2 end)
+inventory_movements	ProductId	char(36)	NO	ascii_general_ci		
+inventory_movements	ReasonCode	varchar(50)	YES	utf8mb4_0900_ai_ci		
+inventory_movements	ReferenceNumber	varchar(100)	YES	utf8mb4_0900_ai_ci		
+inventory_movements	RequestFingerprint	varchar(64)	NO	utf8mb4_0900_ai_ci		
+inventory_movements	RequestKey	varchar(120)	NO	utf8mb4_0900_bin		
+inventory_movements	RequestLine	int	NO			
+inventory_movements	ReservedAfter	int	NO			
+inventory_movements	ReservedDelta	int	NO			
+inventory_movements	ShopId	char(36)	NO	ascii_general_ci		
+inventory_movements	Type	varchar(30)	NO	utf8mb4_0900_ai_ci		
+inventory_reservations	CreatedAtUtc	datetime(6)	NO			
+inventory_reservations	OrderId	char(36)	NO	ascii_general_ci		
+inventory_reservations	OrderItemId	char(36)	NO	ascii_general_ci		
+inventory_reservations	ProductId	char(36)	NO	ascii_general_ci		
+inventory_reservations	Quantity	int	NO			
+inventory_stock_counts	ActorType	varchar(20)	NO	utf8mb4_0900_ai_ci		
+inventory_stock_counts	ActorUserId	char(36)	NO	ascii_general_ci		
+inventory_stock_counts	CorrelationId	varchar(128)	NO	utf8mb4_0900_ai_ci		
+inventory_stock_counts	CountedQuantity	int	NO			
+inventory_stock_counts	ExpectedQuantity	int	NO			
+inventory_stock_counts	Id	char(36)	NO	ascii_general_ci		
+inventory_stock_counts	MovementId	char(36)	YES	ascii_general_ci		
+inventory_stock_counts	Note	varchar(500)	YES	utf8mb4_0900_ai_ci		
+inventory_stock_counts	OccurredAtUtc	datetime(6)	NO			
+inventory_stock_counts	ProductId	char(36)	NO	ascii_general_ci		
+inventory_stock_counts	RequestFingerprint	varchar(64)	NO	utf8mb4_0900_ai_ci		
+inventory_stock_counts	RequestKey	varchar(120)	NO	utf8mb4_0900_bin		
+inventory_stock_counts	ReservedQuantity	int	NO			
+inventory_stock_counts	ResultVersionUtc	datetime(6)	NO			
+inventory_stock_counts	ShopId	char(36)	NO	ascii_general_ci		
+order_action_requests	ActorType	varchar(10)	NO	utf8mb4_0900_ai_ci		
+order_action_requests	ActorUserId	char(36)	YES	ascii_general_ci		
+order_action_requests	CorrelationId	varchar(128)	NO	utf8mb4_0900_ai_ci		
+order_action_requests	FromStatus	int	NO			
+order_action_requests	Id	char(36)	NO	ascii_general_ci		
+order_action_requests	Note	varchar(500)	YES	utf8mb4_0900_ai_ci		
+order_action_requests	OccurredAtUtc	datetime(6)	NO			
+order_action_requests	Operation	varchar(20)	NO	utf8mb4_0900_ai_ci		
+order_action_requests	OrderId	char(36)	NO	ascii_general_ci		
+order_action_requests	ReasonCode	varchar(30)	YES	utf8mb4_0900_ai_ci		
+order_action_requests	RequestFingerprint	varchar(64)	NO	utf8mb4_0900_ai_ci		
+order_action_requests	RequestKey	varchar(120)	NO	utf8mb4_0900_bin		
+order_action_requests	ResultVersion	bigint	NO			
+order_action_requests	StatusHistoryId	char(36)	YES	ascii_general_ci		
+order_action_requests	ToStatus	int	NO			
+order_addresses	AddressLine1	varchar(300)	NO	utf8mb4_0900_ai_ci		
+order_addresses	AddressLine2	varchar(300)	YES	utf8mb4_0900_ai_ci		
+order_addresses	City	varchar(100)	NO	utf8mb4_0900_ai_ci		
+order_addresses	ContactName	varchar(200)	NO	utf8mb4_0900_ai_ci		
+order_addresses	ContactPhone	varchar(32)	NO	utf8mb4_0900_ai_ci		
+order_addresses	Country	varchar(2)	NO	utf8mb4_0900_ai_ci		
+order_addresses	Id	char(36)	NO	ascii_general_ci		
+order_addresses	Latitude	decimal(9,6)	YES			
+order_addresses	Longitude	decimal(9,6)	YES			
+order_addresses	OrderId	char(36)	NO	ascii_general_ci		
+order_addresses	PostalCode	varchar(20)	NO	utf8mb4_0900_ai_ci		
+order_addresses	State	varchar(100)	NO	utf8mb4_0900_ai_ci		
+order_idempotency_records	CreatedAtUtc	datetime(6)	NO			
+order_idempotency_records	CustomerId	char(36)	NO	ascii_general_ci		
+order_idempotency_records	Id	char(36)	NO	ascii_general_ci		
+order_idempotency_records	Key	varchar(250)	NO	utf8mb4_0900_ai_ci		
+order_idempotency_records	OrderId	char(36)	NO	ascii_general_ci		
+order_idempotency_records	RequestFingerprint	varchar(64)	NO	utf8mb4_0900_ai_ci		
+order_items	Currency	varchar(3)	NO	utf8mb4_0900_ai_ci		
+order_items	DiscountAmount	decimal(18,2)	NO			
+order_items	Id	char(36)	NO	ascii_general_ci		
+order_items	LineTotal	decimal(18,2)	NO			
+order_items	OrderId	char(36)	NO	ascii_general_ci		
+order_items	ProductId	char(36)	NO	ascii_general_ci		
+order_items	ProductNameSnapshot	varchar(200)	NO	utf8mb4_0900_ai_ci		
+order_items	Quantity	int	NO			
+order_items	SkuSnapshot	varchar(100)	NO	utf8mb4_0900_ai_ci		
+order_items	TaxAmount	decimal(18,2)	NO			
+order_items	UnitPrice	decimal(18,2)	NO			
+order_status_history	Actor	varchar(100)	NO	utf8mb4_0900_ai_ci		
+order_status_history	CreatedAtUtc	datetime(6)	NO			
+order_status_history	FromStatus	int	YES			
+order_status_history	Id	char(36)	NO	ascii_general_ci		
+order_status_history	OrderId	char(36)	NO	ascii_general_ci		
+order_status_history	Reason	varchar(1000)	YES	utf8mb4_0900_ai_ci		
+order_status_history	ToStatus	int	NO			
+orders	CreatedAtUtc	datetime(6)	NO			
+orders	Currency	varchar(3)	NO	utf8mb4_0900_ai_ci		
+orders	CustomerId	char(36)	NO	ascii_general_ci		
+orders	DeliveryFee	decimal(18,2)	NO			
+orders	DiscountAmount	decimal(18,2)	NO			
+orders	Id	char(36)	NO	ascii_general_ci		
+orders	OrderNumber	varchar(32)	NO	utf8mb4_0900_ai_ci		
+orders	ReservationExpiresAtUtc	datetime(6)	YES			
+orders	ShopId	char(36)	NO	ascii_general_ci		
+orders	Status	int	NO			
+orders	Subtotal	decimal(18,2)	NO			
+orders	TaxAmount	decimal(18,2)	NO			
+orders	TotalAmount	decimal(18,2)	NO			
+orders	UpdatedAtUtc	datetime(6)	NO			
+orders	Version	bigint	NO			
+otp_challenges	AttemptCount	int	NO			
+otp_challenges	CodeHash	varchar(512)	NO	utf8mb4_0900_ai_ci		
+otp_challenges	ConsumedAt	datetime(6)	YES			
+otp_challenges	CreatedAt	datetime(6)	NO			
+otp_challenges	ExpiresAt	datetime(6)	NO			
+otp_challenges	Id	char(36)	NO	ascii_general_ci		
+otp_challenges	PhoneNormalized	varchar(32)	NO	utf8mb4_0900_ai_ci		
+otp_challenges	ResendAvailableAt	datetime(6)	NO			
+otp_challenges	State	int	NO			
+outbox_messages	EventType	varchar(250)	NO	utf8mb4_0900_ai_ci		
+outbox_messages	Id	char(36)	NO	ascii_general_ci		
+outbox_messages	IdempotencyKey	varchar(250)	YES	utf8mb4_0900_ai_ci		
+outbox_messages	OccurredAt	datetime(6)	NO			
+outbox_messages	Payload	longtext	NO	utf8mb4_0900_ai_ci		
+outbox_messages	PublishedAt	datetime(6)	YES			
+pandit_services	CreatedAtUtc	datetime(6)	NO			
+pandit_services	Currency	varchar(3)	NO	utf8mb4_0900_ai_ci		
+pandit_services	Description	varchar(2000)	YES	utf8mb4_0900_ai_ci		
+pandit_services	DurationMinutes	int	NO			
+pandit_services	Id	char(36)	NO	ascii_general_ci		
+pandit_services	IsActive	tinyint(1)	NO			
+pandit_services	Name	varchar(200)	NO	utf8mb4_0900_ai_ci		
+pandit_services	PanditId	char(36)	NO	ascii_general_ci		
+pandit_services	Price	decimal(18,2)	NO			
+pandit_services	UpdatedAtUtc	datetime(6)	NO			
+pandits	City	varchar(100)	NO	utf8mb4_0900_ai_ci		
+pandits	CreatedAtUtc	datetime(6)	NO			
+pandits	DisplayName	varchar(200)	NO	utf8mb4_0900_ai_ci		
+pandits	ExperienceYears	int	NO			
+pandits	Id	char(36)	NO	ascii_general_ci		
+pandits	ImageUrl	varchar(500)	YES	utf8mb4_0900_ai_ci		
+pandits	IsActive	tinyint(1)	NO			
+pandits	IsAvailable	tinyint(1)	NO			
+pandits	Languages	varchar(500)	NO	utf8mb4_0900_ai_ci		
+pandits	Rating	decimal(3,2)	NO			
+pandits	ReviewCount	int	NO			
+pandits	ShortDescription	varchar(2000)	YES	utf8mb4_0900_ai_ci		
+pandits	State	varchar(100)	NO	utf8mb4_0900_ai_ci		
+pandits	UpdatedAtUtc	datetime(6)	NO			
+pooja_shops	City	varchar(100)	YES	utf8mb4_0900_ai_ci		
+pooja_shops	ContactEmail	varchar(254)	YES	utf8mb4_0900_ai_ci		
+pooja_shops	ContactPhone	varchar(32)	YES	utf8mb4_0900_ai_ci		
+pooja_shops	CreatedAtUtc	datetime(6)	NO			
+pooja_shops	Description	varchar(500)	YES	utf8mb4_0900_ai_ci		
+pooja_shops	Id	char(36)	NO	ascii_general_ci		
+pooja_shops	IsActive	tinyint(1)	NO			
+pooja_shops	Name	varchar(200)	NO	utf8mb4_0900_ai_ci		
+pooja_shops	OperatedBy	varchar(20)	NO	utf8mb4_0900_ai_ci		
+pooja_shops	OwnerUserId	char(36)	YES	ascii_general_ci		
+pooja_shops	UpdatedAtUtc	datetime(6)	NO			
+product_categories	CreatedAtUtc	datetime(6)	NO			
+product_categories	Description	varchar(500)	YES	utf8mb4_0900_ai_ci		
+product_categories	Id	char(36)	NO	ascii_general_ci		
+product_categories	IsActive	tinyint(1)	NO			
+product_categories	Name	varchar(100)	NO	utf8mb4_0900_ai_ci		
+product_categories	SortOrder	int	NO			
+product_categories	UpdatedAtUtc	datetime(6)	NO			
+products	ApprovalStatus	varchar(20)	NO	utf8mb4_0900_ai_ci		
+products	CategoryId	char(36)	NO	ascii_general_ci		
+products	CreatedAtUtc	datetime(6)	NO			
+products	Currency	varchar(3)	NO	utf8mb4_0900_ai_ci		
+products	Description	varchar(2000)	YES	utf8mb4_0900_ai_ci		
+products	Id	char(36)	NO	ascii_general_ci		
+products	ImageUrl	varchar(500)	YES	utf8mb4_0900_ai_ci		
+products	IsActive	tinyint(1)	NO			
+products	IsAvailable	tinyint(1)	NO			
+products	Name	varchar(200)	NO	utf8mb4_0900_ai_ci		
+products	PoojaShopId	char(36)	NO	ascii_general_ci		
+products	Price	decimal(18,2)	NO			
+products	Sku	varchar(100)	NO	utf8mb4_0900_ai_ci		
+products	UpdatedAtUtc	datetime(6)	NO			
+refresh_token_nodes	ConsumedAt	datetime(6)	YES			
+refresh_token_nodes	ExpiresAt	datetime(6)	NO			
+refresh_token_nodes	FamilyId	char(36)	NO	ascii_general_ci		
+refresh_token_nodes	Id	char(36)	NO	ascii_general_ci		
+refresh_token_nodes	RevokedAt	datetime(6)	YES			
+refresh_token_nodes	SessionId	char(36)	NO	ascii_general_ci		
+refresh_token_nodes	TokenHash	varchar(128)	NO	utf8mb4_0900_ai_ci		
+roles	Code	varchar(50)	NO	utf8mb4_0900_ai_ci		
+roles	Description	varchar(200)	YES	utf8mb4_0900_ai_ci		
+roles	Id	char(36)	NO	ascii_general_ci		
+sessions	CreatedAt	datetime(6)	NO			
+sessions	ExpiresAt	datetime(6)	NO			
+sessions	FamilyId	char(36)	NO	ascii_general_ci		
+sessions	Id	char(36)	NO	ascii_general_ci		
+sessions	LastSeenAt	datetime(6)	NO			
+sessions	State	int	NO			
+sessions	UserId	char(36)	NO	ascii_general_ci		
+user_roles	AssignedAt	datetime(6)	NO			
+user_roles	RoleId	char(36)	NO	ascii_general_ci		
+user_roles	UserId	char(36)	NO	ascii_general_ci		
+users	CreatedAt	datetime(6)	NO			
+users	CreatedBy	varchar(100)	YES	utf8mb4_0900_ai_ci		
+users	DisplayName	varchar(200)	YES	utf8mb4_0900_ai_ci		
+users	Id	char(36)	NO	ascii_general_ci		
+users	IsActive	tinyint(1)	NO			
+users	PhoneLookupHash	varchar(128)	NO	utf8mb4_0900_ai_ci		
+users	PhoneNormalized	varchar(32)	NO	utf8mb4_0900_ai_ci		
+users	UpdatedAt	datetime(6)	NO			
+users	UpdatedBy	varchar(100)	YES	utf8mb4_0900_ai_ci		

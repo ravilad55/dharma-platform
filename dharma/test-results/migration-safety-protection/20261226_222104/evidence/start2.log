@@ -1,0 +1,4 @@
+Test run for C:\Data\TestProjects\dharma-platform\dharma\backend\tests\Dharma.MigrationSafety.Tests\bin\Debug\net8.0\Dharma.MigrationSafety.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14, Duration: 59 s - Dharma.MigrationSafety.Tests.dll (net8.0)

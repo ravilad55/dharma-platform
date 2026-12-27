@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Proves that no API migrates and that dharma-migrate refuses everything unexpected. A project of its own, because it needs both hosts and
+       the migrator. Its databases never get beyond the migrations that are already applied elsewhere (see SafetyDatabase). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <NoWarn>CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.20" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.20" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Compile Include="..\Shared\IsolatedTestInfrastructure.cs" Link="Shared\IsolatedTestInfrastructure.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Dharma.Migrator\Dharma.Migrator.csproj" />
+    <ProjectReference Include="..\..\src\Dharma.Api\Dharma.Api.csproj" Aliases="CustomerApi" />
+    <ProjectReference Include="..\..\src\Dharma.Admin.Api\Dharma.Admin.Api.csproj" Aliases="AdminApi" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,33 @@
+GRANT USAGE ON *.* TO `dharma_val_231020`@`%`
+GRANT SELECT ON `dharma\\_it\\_migration\\_validation\\_20261226\\_231020\\_a`.* TO `dharma_val_231020`@`%`
+GRANT INSERT ON `dharma_it_migration_validation_20261226_231020_a`.`admin_audit_events` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`admin_password_credentials` TO `dharma_val_231020`@`%`
+GRANT INSERT ON `dharma_it_migration_validation_20261226_231020_a`.`auth_audit_events` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`booking_slots` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`cart_items` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`carts` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`customer_addresses` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`customer_profiles` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`inbox_messages` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`inventory_items` TO `dharma_val_231020`@`%`
+GRANT INSERT ON `dharma_it_migration_validation_20261226_231020_a`.`inventory_movements` TO `dharma_val_231020`@`%`
+GRANT INSERT ON `dharma_it_migration_validation_20261226_231020_a`.`inventory_reservations` TO `dharma_val_231020`@`%`
+GRANT INSERT ON `dharma_it_migration_validation_20261226_231020_a`.`inventory_stock_counts` TO `dharma_val_231020`@`%`
+GRANT INSERT ON `dharma_it_migration_validation_20261226_231020_a`.`order_action_requests` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`order_addresses` TO `dharma_val_231020`@`%`
+GRANT INSERT ON `dharma_it_migration_validation_20261226_231020_a`.`order_idempotency_records` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`order_items` TO `dharma_val_231020`@`%`
+GRANT INSERT ON `dharma_it_migration_validation_20261226_231020_a`.`order_status_history` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`orders` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`otp_challenges` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`outbox_messages` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`pandit_services` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`pandits` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`pooja_shops` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`product_categories` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`products` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`refresh_token_nodes` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`roles` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`sessions` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`user_roles` TO `dharma_val_231020`@`%`
+GRANT INSERT, UPDATE, DELETE ON `dharma_it_migration_validation_20261226_231020_a`.`users` TO `dharma_val_231020`@`%`

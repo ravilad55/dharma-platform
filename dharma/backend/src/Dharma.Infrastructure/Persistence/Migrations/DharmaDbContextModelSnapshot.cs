@@ -368,6 +368,770 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.ToTable("customer_addresses", (string)null);
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodAddOnGroupRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("MaxChoices")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinChoices")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId", "SortOrder");
+
+                    b.ToTable("food_addon_groups", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_addon_groups_choices", "`MinChoices` >= 0 AND `MinChoices` <= `MaxChoices` AND `MaxChoices` BETWEEN 1 AND 30");
+
+                            t.HasCheckConstraint("CK_food_addon_groups_name", "TRIM(`Name`) <> ''");
+
+                            t.HasCheckConstraint("CK_food_addon_groups_order", "`SortOrder` >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodAddOnRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DietaryMark")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<long>("PriceMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("SoldOutAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId", "SortOrder");
+
+                    b.ToTable("food_addons", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_addons_dietary", "CAST(`DietaryMark` AS BINARY) = 'vegetarian'");
+
+                            t.HasCheckConstraint("CK_food_addons_name", "TRIM(`Name`) <> ''");
+
+                            t.HasCheckConstraint("CK_food_addons_order", "`SortOrder` >= 0");
+
+                            t.HasCheckConstraint("CK_food_addons_price", "`PriceMinor` BETWEEN 0 AND 10000000");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodBusinessRecord", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ArchiveNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("ArchiveReasonCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTimeOffset?>("ArchivedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("ArchivedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Gstin")
+                        .HasMaxLength(15)
+                        .HasColumnType("varchar(15)");
+
+                    b.Property<Guid?>("PreviousOrganizationId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("RejectedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("RejectedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("RejectionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("RejectionReasonCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("OrganizationId");
+
+                    b.HasIndex("ArchivedByUserId");
+
+                    b.HasIndex("PreviousOrganizationId");
+
+                    b.HasIndex("RejectedByUserId");
+
+                    b.HasIndex("Status", "CreatedAtUtc");
+
+                    b.ToTable("food_businesses", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_businesses_archive", "(`ArchivedAtUtc` IS NULL) = (`ArchivedByUserId` IS NULL) AND (`ArchivedAtUtc` IS NULL) = (`ArchiveReasonCode` IS NULL)");
+
+                            t.HasCheckConstraint("CK_food_businesses_archive_note", "(`ArchiveNote` IS NULL OR (`ArchiveReasonCode` IS NOT NULL AND TRIM(`ArchiveNote`) <> '')) AND (`ArchiveReasonCode` IS NULL OR `ArchiveReasonCode` <> 'other' OR `ArchiveNote` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_food_businesses_archive_status", "`ArchivedAtUtc` IS NULL OR CAST(`Status` AS BINARY) <> 'Approved'");
+
+                            t.HasCheckConstraint("CK_food_businesses_previous", "`PreviousOrganizationId` IS NULL OR `PreviousOrganizationId` <> `OrganizationId`");
+
+                            t.HasCheckConstraint("CK_food_businesses_rejected", "(CAST(`Status` AS BINARY) = 'Rejected') = (`RejectedAtUtc` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_food_businesses_rejection", "(`RejectedAtUtc` IS NULL) = (`RejectedByUserId` IS NULL) AND (`RejectedAtUtc` IS NULL) = (`RejectionReasonCode` IS NULL)");
+
+                            t.HasCheckConstraint("CK_food_businesses_rejection_note", "(`RejectionNote` IS NULL OR (`RejectionReasonCode` IS NOT NULL AND TRIM(`RejectionNote`) <> '')) AND (`RejectionReasonCode` IS NULL OR `RejectionReasonCode` <> 'other' OR `RejectionNote` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_food_businesses_status", "CAST(`Status` AS BINARY) IN ('PendingApproval', 'Approved', 'Suspended', 'Rejected')");
+
+                            t.HasCheckConstraint("CK_food_businesses_version", "`Version` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodItemVariantRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long>("PriceMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("SinglePriceKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("char(36)")
+                        .HasComputedColumnSql("IF(`Name` IS NULL AND `DeletedAtUtc` IS NULL, `ItemId`, NULL)", true);
+
+                    b.Property<DateTimeOffset?>("SoldOutAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SinglePriceKey")
+                        .IsUnique();
+
+                    b.HasIndex("ItemId", "SortOrder");
+
+                    b.ToTable("food_item_variants", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_item_variants_name", "`Name` IS NULL OR TRIM(`Name`) <> ''");
+
+                            t.HasCheckConstraint("CK_food_item_variants_order", "`SortOrder` >= 0");
+
+                            t.HasCheckConstraint("CK_food_item_variants_price", "`PriceMinor` BETWEEN 1 AND 10000000");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodMenuCategoryRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("NameKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasComputedColumnSql("IF(`DeletedAtUtc` IS NULL, `Name`, NULL)", true);
+
+                    b.Property<Guid>("OutletId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OutletId", "NameKey")
+                        .IsUnique();
+
+                    b.ToTable("food_menu_categories", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_menu_categories_name", "TRIM(`Name`) <> ''");
+
+                            t.HasCheckConstraint("CK_food_menu_categories_order", "`SortOrder` >= 0");
+
+                            t.HasCheckConstraint("CK_food_menu_categories_version", "`Version` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodMenuItemRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("AvailabilityVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTimeOffset>("DietaryConfirmedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("DietaryConfirmedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("DietaryMark")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("ImageKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("NameKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)")
+                        .HasComputedColumnSql("IF(`DeletedAtUtc` IS NULL, `Name`, NULL)", true);
+
+                    b.Property<Guid>("OutletId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("SoldOutAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DietaryConfirmedByUserId");
+
+                    b.HasIndex("OutletId");
+
+                    b.HasIndex("CategoryId", "NameKey")
+                        .IsUnique();
+
+                    b.HasIndex("CategoryId", "OutletId");
+
+                    b.ToTable("food_menu_items", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_menu_items_dietary", "CAST(`DietaryMark` AS BINARY) = 'vegetarian'");
+
+                            t.HasCheckConstraint("CK_food_menu_items_name", "TRIM(`Name`) <> ''");
+
+                            t.HasCheckConstraint("CK_food_menu_items_order", "`SortOrder` >= 0");
+
+                            t.HasCheckConstraint("CK_food_menu_items_versions", "`Version` >= 1 AND `AvailabilityVersion` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodMenuRecord", b =>
+                {
+                    b.Property<Guid>("OutletId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("OutletId");
+
+                    b.ToTable("food_menus", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_menus_status", "CAST(`Status` AS BINARY) IN ('Draft', 'Published')");
+
+                            t.HasCheckConstraint("CK_food_menus_version", "`Version` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletClosureRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("CancelledAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset>("EndsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("OutletId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTimeOffset>("StartsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OutletId", "EndsAtUtc");
+
+                    b.ToTable("food_outlet_closures", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_outlet_closures_period", "`EndsAtUtc` > `StartsAtUtc`");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletHoursRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<TimeOnly>("ClosesAt")
+                        .HasColumnType("time(6)");
+
+                    b.Property<sbyte>("DayOfWeek")
+                        .HasColumnType("tinyint");
+
+                    b.Property<TimeOnly>("OpensAt")
+                        .HasColumnType("time(6)");
+
+                    b.Property<Guid>("OutletId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OutletId", "DayOfWeek", "OpensAt")
+                        .IsUnique();
+
+                    b.ToTable("food_outlet_hours", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_outlet_hours_day", "`DayOfWeek` BETWEEN 0 AND 6");
+
+                            t.HasCheckConstraint("CK_food_outlet_hours_times", "`OpensAt` >= '00:00:00' AND `OpensAt` < '24:00:00' AND `ClosesAt` >= '00:00:00' AND `ClosesAt` < '24:00:00' AND (`OpensAt` <> `ClosesAt` OR `OpensAt` = '00:00:00')");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("AddressLine1")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("AddressLine2")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("ArchiveNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("ArchiveReasonCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTimeOffset?>("ArchivedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("ArchivedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateOnly?>("FssaiExpiresOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("FssaiNumber")
+                        .HasMaxLength(14)
+                        .HasColumnType("varchar(14)");
+
+                    b.Property<string>("FssaiRefusalReasonCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTimeOffset?>("FssaiRefusedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset?>("FssaiSubmittedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("FssaiSubmittedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("FssaiVerifiedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("FssaiVerifiedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<bool>("OffersDelivery")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("OffersDineIn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("OffersTakeaway")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("PauseVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.Property<DateTimeOffset?>("PausedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset?>("PausedUntilUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateOnly?>("SubmittedFssaiExpiresOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("SubmittedFssaiNumber")
+                        .HasMaxLength(14)
+                        .HasColumnType("varchar(14)");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArchivedByUserId");
+
+                    b.HasIndex("FssaiSubmittedAtUtc");
+
+                    b.HasIndex("FssaiSubmittedByUserId");
+
+                    b.HasIndex("FssaiVerifiedByUserId");
+
+                    b.HasIndex("Status", "FssaiExpiresOn");
+
+                    b.HasIndex("Status", "PostalCode");
+
+                    b.HasIndex("OrganizationId", "Status", "Name");
+
+                    b.ToTable("food_outlets", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_outlets_archive", "(`ArchivedAtUtc` IS NULL) = (`ArchivedByUserId` IS NULL) AND (`ArchivedAtUtc` IS NULL) = (`ArchiveReasonCode` IS NULL)");
+
+                            t.HasCheckConstraint("CK_food_outlets_archive_note", "(`ArchiveNote` IS NULL OR (`ArchiveReasonCode` IS NOT NULL AND TRIM(`ArchiveNote`) <> '')) AND (`ArchiveReasonCode` IS NULL OR `ArchiveReasonCode` <> 'other' OR `ArchiveNote` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_food_outlets_archive_status", "`ArchivedAtUtc` IS NULL OR CAST(`Status` AS BINARY) <> 'Active'");
+
+                            t.HasCheckConstraint("CK_food_outlets_dine_in", "CAST(`Kind` AS BINARY) <> 'CloudKitchen' OR `OffersDineIn` = 0");
+
+                            t.HasCheckConstraint("CK_food_outlets_kind", "CAST(`Kind` AS BINARY) IN ('Restaurant', 'CloudKitchen')");
+
+                            t.HasCheckConstraint("CK_food_outlets_licence", "(`FssaiNumber` IS NULL) = (`FssaiExpiresOn` IS NULL) AND (`FssaiNumber` IS NULL) = (`FssaiVerifiedAtUtc` IS NULL) AND (`FssaiNumber` IS NULL) = (`FssaiVerifiedByUserId` IS NULL)");
+
+                            t.HasCheckConstraint("CK_food_outlets_licence_numbers", "(`FssaiNumber` IS NULL OR REGEXP_LIKE(`FssaiNumber`, '^[0-9]{14}$')) AND (`SubmittedFssaiNumber` IS NULL OR REGEXP_LIKE(`SubmittedFssaiNumber`, '^[0-9]{14}$'))");
+
+                            t.HasCheckConstraint("CK_food_outlets_licence_refused", "(`FssaiRefusedAtUtc` IS NULL) = (`FssaiRefusalReasonCode` IS NULL) AND (`FssaiRefusedAtUtc` IS NULL OR `SubmittedFssaiNumber` IS NULL)");
+
+                            t.HasCheckConstraint("CK_food_outlets_licence_status", "CAST(`Status` AS BINARY) = 'Draft' OR `FssaiNumber` IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_food_outlets_licence_submitted", "(`SubmittedFssaiNumber` IS NULL) = (`SubmittedFssaiExpiresOn` IS NULL) AND (`SubmittedFssaiNumber` IS NULL) = (`FssaiSubmittedAtUtc` IS NULL) AND (`SubmittedFssaiNumber` IS NULL) = (`FssaiSubmittedByUserId` IS NULL)");
+
+                            t.HasCheckConstraint("CK_food_outlets_pause", "`PausedUntilUtc` IS NULL OR (`PausedAtUtc` IS NOT NULL AND `PausedUntilUtc` > `PausedAtUtc`)");
+
+                            t.HasCheckConstraint("CK_food_outlets_services", "CAST(`Status` AS BINARY) <> 'Active' OR `OffersDineIn` = 1 OR `OffersTakeaway` = 1 OR `OffersDelivery` = 1");
+
+                            t.HasCheckConstraint("CK_food_outlets_status", "CAST(`Status` AS BINARY) IN ('Draft', 'Active', 'Deactivated')");
+
+                            t.HasCheckConstraint("CK_food_outlets_versions", "`Version` >= 1 AND `PauseVersion` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletServiceAreaRecord", b =>
+                {
+                    b.Property<Guid>("OutletId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(6)
+                        .HasColumnType("varchar(6)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("OutletId", "PostalCode");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("PostalCode", "OutletId");
+
+                    b.ToTable("food_outlet_service_areas", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_food_outlet_service_areas_postal_code", "REGEXP_LIKE(`PostalCode`, '^[1-9][0-9]{5}$')");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletStaffRecord", b =>
+                {
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("OutletId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("AssignedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("MembershipId", "OutletId");
+
+                    b.HasIndex("MembershipId", "OrganizationId")
+                        .HasDatabaseName("IX_food_outlet_staff_Membership");
+
+                    b.HasIndex("OutletId", "OrganizationId")
+                        .HasDatabaseName("IX_food_outlet_staff_Outlet");
+
+                    b.ToTable("food_outlet_staff", (string)null);
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.IdentityCustomerProfileRecord", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1373,6 +2137,102 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.ToTable("pandit_services", (string)null);
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PartnerMembershipRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("RevokedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Status");
+
+                    b.HasIndex("OrganizationId", "Role", "Status");
+
+                    b.ToTable("partner_memberships", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_partner_memberships_revoked", "(CAST(`Status` AS BINARY) = 'Revoked') = (`RevokedAtUtc` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_partner_memberships_role", "CAST(`Role` AS BINARY) IN ('Owner', 'Manager', 'KitchenStaff')");
+
+                            t.HasCheckConstraint("CK_partner_memberships_status", "CAST(`Status` AS BINARY) IN ('Active', 'Revoked')");
+
+                            t.HasCheckConstraint("CK_partner_memberships_version", "`Version` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PartnerOrganizationRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("LegalName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayName");
+
+                    b.ToTable("partner_organizations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_partner_organizations_version", "`Version` >= 1");
+                        });
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaShopRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1603,6 +2463,168 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodAddOnGroupRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodMenuItemRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodAddOnRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodAddOnGroupRecord", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodBusinessRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ArchivedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PartnerOrganizationRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Dharma.Infrastructure.Persistence.FoodBusinessRecord", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodBusinessRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RejectedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodItemVariantRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodMenuItemRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodMenuCategoryRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodMenuRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OutletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodMenuItemRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DietaryConfirmedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodMenuCategoryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId", "OutletId")
+                        .HasPrincipalKey("Id", "OutletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_food_menu_items_food_menu_categories_Category");
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodMenuRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodOutletRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Dharma.Infrastructure.Persistence.FoodMenuRecord", "OutletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletClosureRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodOutletRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OutletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletHoursRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodOutletRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OutletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ArchivedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("FssaiSubmittedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("FssaiVerifiedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodBusinessRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletServiceAreaRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodOutletRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OutletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.FoodOutletStaffRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PartnerMembershipRecord", null)
+                        .WithMany()
+                        .HasForeignKey("MembershipId", "OrganizationId")
+                        .HasPrincipalKey("Id", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_food_outlet_staff_partner_memberships_Membership");
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.FoodOutletRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OutletId", "OrganizationId")
+                        .HasPrincipalKey("Id", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_food_outlet_staff_food_outlets_Outlet");
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.IdentityCustomerProfileRecord", b =>
                 {
                     b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
@@ -1807,6 +2829,21 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Pandit");
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PartnerMembershipRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PartnerOrganizationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaShopRecord", b =>

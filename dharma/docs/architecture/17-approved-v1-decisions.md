@@ -66,7 +66,7 @@ Expiry wins unless a conditional MySQL transaction commits confirmation first. W
 - Add `idempotency_records`, `outbox_messages`, `processed_events`, and `payment_webhook_receipts` as durable infrastructure tables.
 - Avoid arbitrary polymorphic foreign keys. Use explicit owner/merchant/partner/review relationships and database/application invariants.
 - Bookings/orders store immutable address, price, tax, fee, discount, and INR currency snapshots.
-- One merchant per cart/order.
+- One merchant per cart/order. (Added 2026-12-26: food has a separate cart and order domain and stores amounts as whole paise; all approved food decisions are in [29](29-restaurant-domain.md) §1.)
 - Finite inventory is reserved and released in one MySQL transaction under a database row lock (`SELECT … FOR UPDATE`) on the product's inventory row. Quantities are checked only after the lock is held, and `CHECK` constraints are the second line of defence; concurrent checkout cannot oversell. (Amended 2026-12-16, decision T4 in [28](28-inventory-management.md); it replaces the earlier version-based wording.)
 - One review is allowed per completed eligible booking/order, with moderation, editing/deletion policy, and aggregate recalculation/rebuild behavior.
 
