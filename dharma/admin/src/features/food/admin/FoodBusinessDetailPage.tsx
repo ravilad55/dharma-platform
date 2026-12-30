@@ -27,7 +27,7 @@ import { useNotice } from "../useNotice";
 import { AccountName } from "./AccountName";
 import { ContactDialog, NamesDialog } from "./BusinessEditDialogs";
 import { MembersSection } from "./MembersSection";
-import { businessesPath, businessPath, outletPath } from "./paths";
+import { businessesPath, businessPath, foodOrdersPath, outletPath } from "./paths";
 
 type Action =
   | "approve"
@@ -136,6 +136,14 @@ function BusinessDetail({ businessId }: { businessId: string }) {
       />
       <Box sx={{ mb: 2 }}>
         <BusinessStatusChip status={status} archived={archive !== null} />
+        <Button
+          size="small"
+          component={RouterLink}
+          to={`${foodOrdersPath}?businessId=${encodeURIComponent(business.id)}`}
+          sx={{ ml: 1 }}
+        >
+          Orders
+        </Button>
       </Box>
 
       {rejection ? (
@@ -314,7 +322,7 @@ function BusinessDialog({
           onClose={onClose}
         >
           Archiving puts the business away for good. It is no decision on an application: to refuse
-          one, reject it. All outlets must be archived first.
+          one, reject it. All outlets must be archived and all food orders must have ended first.
         </DecisionDialog>
       );
   }

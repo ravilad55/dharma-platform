@@ -34,6 +34,11 @@ public interface IFoodOutletService
     Task<FoodOutletDetails> CancelClosureAsync(FoodCaller caller, Guid outletId, Guid closureId, string? ifMatch, CancellationToken cancellationToken = default);
     /// <summary>Always the whole list, for owners and assigned managers. There is no way for an administrator: they only see it (decision 1b of phase 3).</summary>
     Task<FoodOutletDetails> SetDeliveryAreaAsync(AuditActor member, Guid outletId, IReadOnlyCollection<string?> postalCodes, string? ifMatch, CancellationToken cancellationToken = default);
+    /// <summary>All three together, in paise. For owners and assigned managers, like the delivery area.</summary>
+    Task<FoodOutletDetails> SetOrderTermsAsync(AuditActor member, Guid outletId, long minimumOrderMinor, long deliveryFeeMinor, string? collectionInstructions, string? ifMatch,
+        CancellationToken cancellationToken = default);
+    /// <summary>Whether customers may pay in cash, and up to which total in paise (null: any). For owners and assigned managers, like the order terms.</summary>
+    Task<FoodOutletDetails> SetCashTermsAsync(AuditActor member, Guid outletId, bool isEnabled, long? maximumMinor, string? ifMatch, CancellationToken cancellationToken = default);
     /// <param name="caller">Administrator or member.</param>
     /// <param name="outletId">The outlet.</param>
     /// <param name="until">Null: until somebody resumes.</param>
@@ -112,8 +117,12 @@ internal sealed class FoodOutletService(IFoodTransactions transactions, IFoodSto
             outlet with { Operation = OutletLifecycle.Deactivate(outlet.Operation, By(administrator)) }, cancellationToken);
 
     public Task<FoodOutletDetails> ArchiveAsync(AuditActor administrator, Guid outletId, ArchiveReason reason, string? note, string? ifMatch, CancellationToken cancellationToken = default) =>
-        ChangeAsync(administrator, outletId, "food.outlet.archive", ifMatch, (outlet, now) =>
-            outlet with { Operation = OutletLifecycle.Archive(outlet.Operation, By(administrator), reason, note, now) }, cancellationToken);
+        ChangeSettingsAsync(new FoodCaller(administrator, IsAdministrator: true), outletId, "food.outlet.archive", ifMatch, async (unit, outlet, now, ct) =>
+        {
+            // Counted under the lock on the outlet: a new order needs it as well, so none can slip in between.
+            var open = await unit.Received.CountNotOverAsync(outlet.BusinessId, outletId, ct);
+            return outlet with { Operation = OutletLifecycle.Archive(outlet.Operation, By(administrator), reason, note, now, open) };
+        }, cancellationToken);
 
     public Task<FoodOutletDetails> SubmitLicenceAsync(AuditActor administrator, Guid outletId, string number, DateOnly expiresOn, string? ifMatch, CancellationToken cancellationToken = default) =>
         LicenceAsync(administrator, outletId, "food.licence.submit", ifMatch, (outlet, now) => outlet.Licence.Submit(By(administrator), new FssaiLicence(number, expiresOn), now), cancellationToken);
@@ -165,6 +174,18 @@ internal sealed class FoodOutletService(IFoodTransactions transactions, IFoodSto
             await unit.Store.StageDeliveryAreaAsync(outletId, area, member.UserId, now, ct);
             return outlet with { DeliveryArea = area };
         }, cancellationToken, AreaValues);
+
+    public Task<FoodOutletDetails> SetOrderTermsAsync(AuditActor member, Guid outletId, long minimumOrderMinor, long deliveryFeeMinor, string? collectionInstructions, string? ifMatch,
+        CancellationToken cancellationToken = default)
+    {
+        var instructions = FoodInput.OptionalText(collectionInstructions, "collectionInstructions", FoodOrderTerms.CollectionInstructionsMaxLength);
+        return ChangeSettingsAsync(new FoodCaller(member, IsAdministrator: false), outletId, "food.outlet.order_terms", ifMatch, (_, outlet, _, _) =>
+            Task.FromResult(outlet with { Terms = FoodOrderTerms.Create(minimumOrderMinor, deliveryFeeMinor, instructions) with { Cash = outlet.Terms.Cash } }), cancellationToken, TermValues);
+    }
+
+    public Task<FoodOutletDetails> SetCashTermsAsync(AuditActor member, Guid outletId, bool isEnabled, long? maximumMinor, string? ifMatch, CancellationToken cancellationToken = default) =>
+        ChangeSettingsAsync(new FoodCaller(member, IsAdministrator: false), outletId, "food.outlet.cash_terms", ifMatch, (_, outlet, _, _) =>
+            Task.FromResult(outlet with { Terms = outlet.Terms with { Cash = FoodCashTerms.Create(isEnabled, maximumMinor) } }), cancellationToken, CashValues);
 
     public Task<FoodPauseDetails> PauseAsync(FoodCaller caller, Guid outletId, DateTimeOffset? until, string? ifMatch, CancellationToken cancellationToken = default) =>
         ChangePauseAsync(caller, outletId, "food.outlet.pause", ifMatch, (_, now) =>
@@ -345,6 +366,17 @@ internal sealed class FoodOutletService(IFoodTransactions transactions, IFoodSto
             values[string.Create(CultureInfo.InvariantCulture, $"deliveryPostalCodes{values.Count}")] = string.Join(' ', part);
         return values;
     }
+
+    private static Dictionary<string, string?> TermValues(FoodOutletDetails outlet) => new()
+    {
+        ["minimumOrderMinor"] = outlet.Terms.MinimumOrder.MinorUnits.ToString(CultureInfo.InvariantCulture),
+        ["deliveryFeeMinor"] = outlet.Terms.DeliveryFee.MinorUnits.ToString(CultureInfo.InvariantCulture), ["collectionInstructions"] = outlet.Terms.CollectionInstructions
+    };
+
+    private static Dictionary<string, string?> CashValues(FoodOutletDetails outlet) => new()
+    {
+        ["cashOnDelivery"] = outlet.Terms.Cash.IsEnabled ? "true" : "false", ["cashMaximumMinor"] = outlet.Terms.Cash.Maximum?.MinorUnits.ToString(CultureInfo.InvariantCulture)
+    };
 
     private static Dictionary<string, string?> Values(FoodPauseDetails pause) => new()
     {

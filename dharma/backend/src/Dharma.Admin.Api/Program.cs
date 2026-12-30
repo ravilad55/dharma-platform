@@ -1,4 +1,5 @@
 using Dharma.Admin.Api.Authorization;
+using Dharma.Admin.Api.Food;
 using Dharma.Admin.Api.Operations;
 using Dharma.Api.Hosting;
 using Dharma.Identity.Application;
@@ -21,6 +22,7 @@ builder.Services.AddAdminAuthorization();
 // Reads only the five inventory request bodies (InventoryJsonInputFormatter.CanReadType); every other body keeps the framework's formatter.
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(mvc => mvc.InputFormatters.Insert(0, new Dharma.Admin.Api.Controllers.InventoryJsonInputFormatter()));
 builder.Services.AddDharmaInfrastructure(builder.Configuration, builder.Environment);
+builder.Services.AddFoodOrderLimits(builder.Configuration);
 
 var app = builder.Build();
 
@@ -53,6 +55,8 @@ if (credentialsCommand is not null)
 await app.Services.CheckDatabaseSchemaAsync();
 
 app.UseDharmaHost(hostOptions);
+// After the sign-in: the limit belongs to a user.
+app.UseRateLimiter();
 app.Run();
 
 public partial class Program;

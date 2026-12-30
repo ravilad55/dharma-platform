@@ -1,0 +1,48 @@
+production-after-qa
+  PASS switch hidden
+  PASS no word about food
+  PASS five tabs
+  PASS all tabs open
+  PASS Pooja Samagri product goes into the cart
+  PASS nothing asked about food
+  PASS /food opened directly: Home
+  PASS /food/{outlet} opened directly: Home
+  PASS /food/{outlet}/items/{dish} opened directly: Home
+  PASS still nothing asked about food
+  PASS no errors in the page
+setting-missing
+  PASS switch hidden
+  PASS no word about food
+  PASS five tabs
+  PASS all tabs open
+  PASS Pooja Samagri product goes into the cart
+  PASS nothing asked about food
+  PASS /food opened directly: Home
+  PASS /food/{outlet} opened directly: Home
+  PASS /food/{outlet}/items/{dish} opened directly: Home
+  PASS still nothing asked about food
+  PASS no errors in the page
+invalid
+  PASS switch hidden
+  PASS no word about food
+  PASS five tabs
+  PASS all tabs open
+  PASS Pooja Samagri product goes into the cart
+  PASS nothing asked about food
+  PASS /food opened directly: Home
+  PASS /food/{outlet} opened directly: Home
+  PASS /food/{outlet}/items/{dish} opened directly: Home
+  PASS still nothing asked about food
+  PASS no errors in the page
+qa-release
+  PASS switch visible
+  PASS five tabs
+  PASS switch opens food
+  PASS and back to Pooja Samagri
+  PASS all tabs open
+  PASS Pooja Samagri product goes into the cart
+  PASS /food opened directly: food
+  PASS /food/{outlet} opened directly: food
+  PASS /food/{outlet}/items/{dish} opened directly: food
+  PASS no errors in the page
+all 43 passed

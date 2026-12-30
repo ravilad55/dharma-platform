@@ -21,6 +21,7 @@ public sealed class FoodEndpointPolicyTests(AdminApiFactory factory) : IClassFix
     private const string Menu = Outlet + "/menu";
     private const string MenuCategory = Menu + "/categories/{categoryId:guid}";
     private const string MenuItem = Menu + "/items/{itemId:guid}";
+    private const string Order = Outlet + "/orders/{orderId:guid}";
     private static readonly object Decision = new { reason = "other", note = "Test" };
     private static readonly object Services = new { dineIn = false, takeaway = true, delivery = true };
     private static readonly object Closure = new { startsAt = "2090-01-01T00:00:00Z", endsAt = "2090-01-02T00:00:00Z" };
@@ -44,7 +45,8 @@ public sealed class FoodEndpointPolicyTests(AdminApiFactory factory) : IClassFix
         ("POST", Outlet + "/activate", null, 'o'), ("POST", Outlet + "/deactivate", null, 'o'), ("POST", Outlet + "/archive", Decision, 'o'),
         ("POST", Outlet + "/licence/submit", new { number = "10012345678901", expiresOn = "2090-12-31" }, 'o'), ("POST", Outlet + "/licence/accept", null, 'o'),
         ("POST", Outlet + "/licence/refuse", new { reason = "licence_expired" }, 'o'),
-        ("GET", Menu, null, null), ("GET", MenuItem + "/image", null, null)
+        ("GET", Menu, null, null), ("GET", MenuItem + "/image", null, null),
+        ("GET", "orders", null, null), ("GET", "orders/{orderId:guid}", null, null)
     ];
 
     private static readonly (string Method, string Route, object? Body, char? Version)[] PartnerEndpoints =
@@ -53,6 +55,8 @@ public sealed class FoodEndpointPolicyTests(AdminApiFactory factory) : IClassFix
         ("GET", Business + "/outlets", null, null), ("POST", Business + "/outlets", FoodApiKit.Outlet(), null),
         ("GET", Outlet, null, null), ("PUT", Outlet + "/contact", Profile, 'o'), ("PUT", Outlet + "/services", Services, 'o'), ("PUT", Outlet + "/hours", AllWeek, 'o'),
         ("PUT", Outlet + "/delivery-area", new { postalCodes = new[] { "411038" } }, 'o'),
+        ("PUT", Outlet + "/order-terms", new { minimumOrderMinor = 19900, deliveryFeeMinor = 3500, collectionInstructions = "Back door" }, 'o'),
+        ("PUT", Outlet + "/cash-on-delivery", new { enabled = true, maximumMinor = 50000 }, 'o'),
         ("POST", Outlet + "/closures", Closure, 'o'), ("POST", Outlet + "/closures/{closureId:guid}/cancel", null, 'o'), ("POST", Outlet + "/pause", null, 'p'), ("POST", Outlet + "/resume", null, 'p'),
         ("GET", Menu, null, null), ("POST", Menu, null, null), ("POST", Menu + "/copy", Of(world => new { sourceOutletId = world.Source, vegetarianConfirmed = true }), null),
         ("POST", Menu + "/publish", null, 'n'), ("POST", Menu + "/unpublish", null, 'n'), ("PUT", Menu + "/category-order", Of(world => new { ids = new[] { world.EmptyCategory, world.Category } }), 'n'),
@@ -60,7 +64,10 @@ public sealed class FoodEndpointPolicyTests(AdminApiFactory factory) : IClassFix
         ("PUT", MenuCategory + "/item-order", new { ids = Array.Empty<Guid>() }, 'n'), ("POST", Menu + "/items", Of(world => FoodMenuApiKit.Dish(world.Category, "Samosa")), null),
         ("GET", MenuItem, null, null), ("PUT", MenuItem, Of(world => FoodMenuApiKit.Dish(world.Category)), 'i'), ("DELETE", MenuItem, null, 'i'),
         ("GET", MenuItem + "/image", null, null), ("PUT", MenuItem + "/image", Of(_ => FoodMenuApiKit.Upload()), 'i'), ("DELETE", MenuItem + "/image", null, 'i'),
-        ("PUT", MenuItem + "/availability", Of(world => new { target = "item", id = world.Item, soldOut = true }), 's')
+        ("PUT", MenuItem + "/availability", Of(world => new { target = "item", id = world.Item, soldOut = true }), 's'),
+        ("GET", Business + "/orders", null, null), ("GET", Outlet + "/kitchen", null, null), ("GET", Order, null, null),
+        ("POST", Order + "/accept", null, 'r'), ("POST", Order + "/reject", new { reason = "too_busy" }, 'r'), ("POST", Order + "/start-preparing", null, 'r'), ("POST", Order + "/ready-for-pickup", null, 'r'),
+        ("POST", Order + "/ready-for-dispatch", null, 'r'), ("POST", Order + "/dispatch", new { note = "Rider called" }, 'r'), ("POST", Order + "/complete", null, 'r'), ("POST", Order + "/cancel", new { reason = "cannot_fulfil" }, 'r')
     ];
 
     /// <summary>A body that names records of the business.</summary>
@@ -171,7 +178,8 @@ public sealed class FoodEndpointPolicyTests(AdminApiFactory factory) : IClassFix
         var kit = await CreateAsync(factory);
         var world = await WorldAsync(kit);
         var user = role switch { "owner" => world.Owner, "manager" => world.Manager, _ => world.Kitchen };
-        foreach (var endpoint in PartnerEndpoints.Where(endpoint => endpoint.Route.StartsWith(Outlet, StringComparison.Ordinal) && !endpoint.Route.StartsWith(Menu, StringComparison.Ordinal)))
+        foreach (var endpoint in PartnerEndpoints.Where(endpoint => endpoint.Route.StartsWith(Outlet, StringComparison.Ordinal) && !endpoint.Route.StartsWith(Menu, StringComparison.Ordinal)
+                     && !endpoint.Route.StartsWith(Order, StringComparison.Ordinal))) // the steps of an order: FoodPartnerOrderApiTests
         {
             var closure = Guid.NewGuid().ToString();
             if (endpoint.Route.Contains("closureId", StringComparison.Ordinal))
@@ -257,13 +265,13 @@ public sealed class FoodEndpointPolicyTests(AdminApiFactory factory) : IClassFix
     }
 
     private sealed record World(string Business, string Outlet, string Unassigned, string Membership, FoodUser Owner, FoodUser Manager, FoodUser Kitchen, string Closure,
-        string Spare, string Source, string Category, string EmptyCategory, string Item);
+        string Spare, string Source, string Category, string EmptyCategory, string Item, string Order);
 
     /// <summary>
     /// An approved business. Manager and kitchen staff are assigned to the first outlet, which has a menu, and to the spare one, which has none, but not to
     /// the one called unassigned.
     /// </summary>
-    private static async Task<World> WorldAsync(FoodApiKit kit)
+    private async Task<World> WorldAsync(FoodApiKit kit)
     {
         var (business, owner) = await kit.ApprovedAsync();
         var outlet = await kit.AddOutletAsync(business, owner);
@@ -276,13 +284,14 @@ public sealed class FoodEndpointPolicyTests(AdminApiFactory factory) : IClassFix
         var empty = await kit.AddCategoryAsync(outlet, owner, "Empty");
         var item = Id(await kit.AddItemAsync(outlet, owner, FoodMenuApiKit.Dish(category)));
         await kit.SetImageAsync(outlet, owner, item);
-        return new World(business, outlet, unassigned, membership, owner, manager, kitchen, Guid.NewGuid().ToString(), spare, outlet, category, empty, item);
+        return new World(business, outlet, unassigned, membership, owner, manager, kitchen, Guid.NewGuid().ToString(), spare, outlet, category, empty, item, factory.Food.PlantOrder(Guid.Parse(business), Guid.Parse(outlet)).Id.ToString());
     }
 
     private static string Url(string root, string route, World world) => $"{root}/{route}".Replace("{businessId:guid}", world.Business, StringComparison.Ordinal)
         .Replace("{membershipId:guid}", world.Membership, StringComparison.Ordinal)
         .Replace("{outletId:guid}", root == PartnerRoot && route is Menu + "/copy" ? world.Spare : world.Outlet, StringComparison.Ordinal)
-        .Replace("{categoryId:guid}", world.EmptyCategory, StringComparison.Ordinal).Replace("{itemId:guid}", world.Item, StringComparison.Ordinal).Replace("{closureId:guid}", world.Closure, StringComparison.Ordinal);
+        .Replace("{categoryId:guid}", world.EmptyCategory, StringComparison.Ordinal).Replace("{itemId:guid}", world.Item, StringComparison.Ordinal).Replace("{closureId:guid}", world.Closure, StringComparison.Ordinal)
+        .Replace("{orderId:guid}", world.Order, StringComparison.Ordinal);
 
     private static object? BodyOf(object? body, World world) => body is Func<World, object> create ? create(world) : body;
 
@@ -301,6 +310,7 @@ public sealed class FoodEndpointPolicyTests(AdminApiFactory factory) : IClassFix
                     'c' => Version((await kit.MenuAsync(world.Outlet)).GetProperty("categories").EnumerateArray().Single(category => Id(category) == world.EmptyCategory)),
                     'i' => Version(await kit.ItemAsync(world.Outlet, world.Item)),
                     's' => FoodMenuApiKit.Availability(await kit.ItemAsync(world.Outlet, world.Item)),
+                    'r' => "\"r1-1\"",
                     'm' => Version(await kit.FindMemberAsync(world.Business, world.Membership)),
                     'g' => Version((await kit.GetAsync($"{AdminRoot}/businesses/{world.Business}", kit.Admin)).GetProperty("names")),
                     _ => Version(await kit.GetAsync($"{AdminRoot}/businesses/{world.Business}", kit.Admin))

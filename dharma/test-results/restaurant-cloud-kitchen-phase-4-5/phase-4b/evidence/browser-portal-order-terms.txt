@@ -1,0 +1,13 @@
+PASS nothing set: free delivery and no minimum 
+PASS wrong amounts are named and nothing is sent 
+PASS stored in whole paise 
+PASS the dialog starts with the saved values 
+PASS an outdated dialog cannot replace the newer terms 
+PASS the manager sees the latest 
+PASS no sideways scrolling on a phone 
+PASS kitchen staff only see the terms 
+PASS the server refuses kitchen staff 
+PASS administrators only see the terms 
+PASS the server has no way for administrators 
+PASS no unexpected browser messages 
+all passed

@@ -1,0 +1,6 @@
+production-1 | exit 0 | food in the bundle: OFF
+qa-release | exit 0 | food in the bundle: ON
+production-after-qa | exit 0 | food in the bundle: OFF
+invalid | exit 0 | food in the bundle: OFF
+no-environment-named | exit 0 | food in the bundle: OFF
+setting-missing | exit 0 | food in the bundle: OFF

@@ -66,6 +66,15 @@ internal sealed class FoodOutletRecord
     public bool OffersDineIn { get; set; }
     public bool OffersTakeaway { get; set; }
     public bool OffersDelivery { get; set; }
+    /// <summary>Paise. For delivery only.</summary>
+    public long MinimumOrderMinor { get; set; }
+    /// <summary>Paise, the same for every delivery.</summary>
+    public long DeliveryFeeMinor { get; set; }
+    public string? CollectionInstructions { get; set; }
+    /// <summary>Whether customers may pay in cash.</summary>
+    public bool CashEnabled { get; set; }
+    /// <summary>Paise of a whole order. Null: no limit.</summary>
+    public long? CashMaximumMinor { get; set; }
     public string ContactPhone { get; set; } = string.Empty;
     public string AddressLine1 { get; set; } = string.Empty;
     public string? AddressLine2 { get; set; }

@@ -92,6 +92,27 @@ The requirements explicitly document 13 customer screens. The shared state contr
 - States: Skeleton; no restaurants; retry/pagination.
 - Auth: Browse policy open or auth approval. Authorization: published restaurant records.
 
+**As built (2026-12-27; the food cart 2026-12-28; ordering 2026-12-30)** as "Restaurants & Cloud Kitchens". Requests and rules: `architecture/31-food-catalogue.md` §8, `architecture/32-food-cart.md` §7 and `architecture/37-food-ordering-app.md`.
+
+| Screen | Shows |
+|---|---|
+| List | Name, kind, city, open or closed, delivery to the PIN code, takeaway, dine-in. Search, filters, 20 more at the end |
+| PIN code (sheet) | Six digits, or the one of the selected address |
+| Filters (sheet) | Kind, services, open now, delivers to the PIN code; the number of results |
+| Outlet | Hours, services, FSSAI number, menu with categories. A restaurant's address; of a cloud kitchen only city and state |
+| Dish | Large picture, mark, sizes, add-ons with their rules, price of the choices, quantity, Add to Food Cart |
+| Food Cart | Outlet, dishes with choices, quantity, price and changes of price, what cannot be ordered, subtotal of the server. Own states for empty, expired and outlet not available |
+| Food Checkout | Delivery or takeaway, address or place of collection, dishes, amounts of the server, payment method. Own states for changed prices, everything that stands in the way, and an order without an answer |
+| Payment | Pay, waiting, failed, too late, under review |
+| Confirmation | Number, time, total, payment, address or place of collection |
+| Food Orders, Food Order | State of the order and of the payment, what has happened and when, why it has ended, dishes, amounts, address. No time of delivery and no position |
+| Questions | Before a cart of another place is replaced, before an expired one is replaced, before the cart is emptied, before a cash order |
+
+- Every screen has a loading, empty, failed and offline state with Try Again.
+- Vegetarian marks are the restaurant's own statement, and the app says so.
+- Not built, because the API has none of it: ratings, delivery time, offers, distance, pictures of outlets.
+- Signing in is required, like everywhere in the app.
+
 ## 10. Delivery Partner Request
 
 - Purpose: Create a simple delivery request with pickup, drop, package.

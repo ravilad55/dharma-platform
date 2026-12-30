@@ -1,0 +1,8 @@
+PASS no switch on Home 
+PASS five tabs 
+PASS /food opened directly leads to Home 
+PASS /food/cart opened directly leads to Home 
+PASS cart of Pooja Samagri works 
+PASS the app never asked about food 
+PASS no errors in the page 
+all 7 passed

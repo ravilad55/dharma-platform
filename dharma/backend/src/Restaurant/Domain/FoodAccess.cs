@@ -22,10 +22,16 @@ public enum FoodCapability
     /// <summary>Pause and resume.</summary>
     PauseOutlet = 6,
     ViewOrders = 7,
-    /// <summary>Accept, reject, prepare, make ready, dispatch and complete.</summary>
-    ProcessOrders = 8,
-    /// <summary>Cancel after acceptance, or record that an order failed.</summary>
-    CancelOrders = 9
+    /// <summary>Start preparing and make ready. Until phase 5 this also was to include accepting and handing over (doc 38 §3).</summary>
+    PrepareOrders = 8,
+    /// <summary>End an order after it was accepted.</summary>
+    CancelOrders = 9,
+    /// <summary>Accept or reject.</summary>
+    DecideOrders = 10,
+    /// <summary>Dispatch and complete.</summary>
+    HandOverOrders = 11,
+    /// <summary>Who the customer is, what the order costs and how it is paid.</summary>
+    ViewOrderCustomers = 12
 }
 
 /// <summary>The permissions of each role. A capability that is not listed is denied.</summary>
@@ -34,11 +40,11 @@ public static class FoodRolePermissions
     private static readonly HashSet<FoodCapability> KitchenStaff =
     [
         FoodCapability.ViewOutlet, FoodCapability.ViewMenu, FoodCapability.ManageAvailability,
-        FoodCapability.PauseOutlet, FoodCapability.ViewOrders, FoodCapability.ProcessOrders
+        FoodCapability.PauseOutlet, FoodCapability.ViewOrders, FoodCapability.PrepareOrders
     ];
 
     private static readonly HashSet<FoodCapability> Manager =
-        [.. KitchenStaff, FoodCapability.ManageOutletSettings, FoodCapability.ManageMenu, FoodCapability.CancelOrders];
+        [.. KitchenStaff, FoodCapability.ManageOutletSettings, FoodCapability.ManageMenu, FoodCapability.CancelOrders, FoodCapability.DecideOrders, FoodCapability.HandOverOrders, FoodCapability.ViewOrderCustomers];
 
     // The same as a manager's today. An owner differs by reaching every outlet of the business.
     private static readonly HashSet<FoodCapability> Owner = [.. Manager];

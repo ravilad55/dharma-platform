@@ -13,7 +13,9 @@ public sealed class LedgerProtectionTests
     private static readonly string[] AppendOnlyTables =
     [
         "admin_audit_events", "auth_audit_events", "inventory_movements", "inventory_stock_counts",
-        "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records"
+        "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records",
+        "food_order_items", "food_order_item_addons", "food_order_contacts", "food_order_events",
+        "food_payment_events", "food_payment_notifications"
     ];
 
     [Fact]
@@ -33,7 +35,7 @@ public sealed class LedgerProtectionTests
     [Fact]
     public void TheDbContextGuardCoversExactlyTheAppendOnlyTablesOfTheGrantsScript()
     {
-        var code = File.ReadAllText(Path.Combine(DependencyRulesTests.BackendRoot(), "src", "Dharma.Infrastructure", "Persistence", "DharmaDbContext.cs"));
+        var code = ContextAndFoodOrders();
 
         var guarded = Regex.Matches(code, @"if \(HasModifiedOrDeleted<(\w+)>\(\)\)").Select(match => match.Groups[1].Value)
             .Select(record => Regex.Match(code, $@"Entity<{record}>\(entity =>\s*\{{[^}}]*?ToTable\(""(\w+)""").Groups[1].Value);
@@ -46,7 +48,7 @@ public sealed class LedgerProtectionTests
     public void NoSourceFileChangesAnAppendOnlyTablePastTheGuard()
     {
         var source = Path.Combine(DependencyRulesTests.BackendRoot(), "src");
-        var context = File.ReadAllText(Path.Combine(source, "Dharma.Infrastructure", "Persistence", "DharmaDbContext.cs"));
+        var context = ContextAndFoodOrders();
         var names = AppendOnlyTables.Select(table => Regex.Match(context, $@"Entity<(\w+)>\(entity =>\s*\{{[^}}]*?ToTable\(""{table}""").Groups[1].Value)
             .SelectMany(record => new[] { record, Regex.Match(context, $@"DbSet<{record}> (\w+)").Groups[1].Value }).ToArray();
         names.Should().HaveCount(2 * AppendOnlyTables.Length).And.NotContain(string.Empty);
@@ -62,6 +64,11 @@ public sealed class LedgerProtectionTests
             .Where(file => File.ReadAllText(file) is var code && (bulk.IsMatch(code) || sql.IsMatch(code)))
             .Should().BeEmpty();
     }
+
+    /// <summary>The mappings of the food orders and of their payments are in files of their own.</summary>
+    private static readonly string[] MappingFiles = ["DharmaDbContext.cs", "FoodOrderRecords.cs", "FoodPaymentRecords.cs"];
+
+    private static string ContextAndFoodOrders() => string.Concat(MappingFiles.Select(file => File.ReadAllText(Path.Combine(DependencyRulesTests.BackendRoot(), "src", "Dharma.Infrastructure", "Persistence", file))));
 
     private static string[] ListedIn(string code, string variable) =>
         Regex.Matches(code, $@"DECLARE {variable} .* DEFAULT '([^']*)';").Should().ContainSingle().Which.Groups[1].Value.Split(',');

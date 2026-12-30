@@ -1,0 +1,11 @@
+The following packages should be updated for best compatibility with the installed expo version:
+  expo@57.0.23 - expected version: ~57.0.34
+  expo-asset@57.0.17 - expected version: ~57.0.22
+  expo-constants@57.0.18 - expected version: ~57.0.25
+  expo-crypto@57.0.3 - expected version: ~57.0.4
+  expo-linking@57.0.10 - expected version: ~57.0.14
+  expo-router@57.0.21 - expected version: ~57.0.32
+  jest-expo@57.0.5 - expected version: ~57.0.6
+Your project may not work correctly until you install the expected versions of the packages.
+Found outdated dependencies
+exit code 1

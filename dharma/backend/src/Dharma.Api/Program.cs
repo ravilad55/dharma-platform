@@ -1,6 +1,7 @@
 using Dharma.Api.Authorization;
 using Dharma.Api.Food;
 using Dharma.Api.Hosting;
+using Dharma.Api.Payments;
 using Dharma.Api.Reservations;
 using Dharma.Identity.Application;
 using Dharma.Infrastructure;
@@ -16,6 +17,8 @@ builder.AddDharmaHost(hostOptions);
 builder.Services.AddCustomerAuthorization();
 builder.Services.AddDharmaInfrastructure(builder.Configuration, builder.Environment);
 builder.Services.AddReservationExpiry();
+builder.Services.AddFoodPayments();
+builder.Services.AddFoodOrderWorker();
 builder.Services.AddFoodCatalogueHttp(builder.Configuration);
 
 var app = builder.Build();

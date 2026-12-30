@@ -1,0 +1,19 @@
+PASS Home shows Pooja Samagri 
+PASS no switch, no word Food 
+PASS five tabs 
+PASS tab categories, no word Food 
+PASS tab orders, no word Food 
+PASS tab profile, no word Food 
+PASS tab cart, no word Food 
+PASS the API itself still answers 
+PASS /food opened directly leads to Home 
+PASS /food/checkout opened directly leads to Home 
+PASS /food/orders opened directly leads to Home 
+PASS /food/orders/{id} opened directly leads to Home 
+PASS /food/orders/{id}/payment opened directly leads to Home 
+PASS /food/orders/{id}/confirmation opened directly leads to Home 
+PASS /food/{id} opened directly leads to Home 
+PASS /food/{id}/items/{id} opened directly leads to Home 
+PASS the app asked nothing about food 
+PASS no unexpected browser messages 
+all 18 passed

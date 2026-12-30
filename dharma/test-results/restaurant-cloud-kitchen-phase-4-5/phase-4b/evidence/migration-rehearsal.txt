@@ -1,0 +1,73 @@
+server ok: d6dc0ba2-f774-11f1-8877-26da3485ed0e
+  contains 20261228071250_AddFoodCarts
+SHA-256: ff7c19cee2239cdd7edb56f169ecccd933d57511fe05bcb809f0c29a5a76846a
+Review the file, then record this hash. No database was contacted.
+Target isolated-test, database dharma_it_p4b_rehearsal, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applying 24 migration(s), script ff7c19cee2239cdd7edb56f169ecccd933d57511fe05bcb809f0c29a5a76846a.
+Done. The last migration is 20261228071250_AddFoodCarts.
+Next: run dharma_grant_runtime_privileges (scripts/db/runtime-user-grants.sql) for the runtime accounts.
+exit 0
+  contains 20261228093727_AddFoodCheckout
+SHA-256: 67f622fcabcc93c93e62567900d45f21a3c628e112d1f0562d9ac7f960e23c2a
+Review the file, then record this hash. No database was contacted.
+Target isolated-test, database dharma_it_p4b_rehearsal, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applying 1 migration(s), script 67f622fcabcc93c93e62567900d45f21a3c628e112d1f0562d9ac7f960e23c2a.
+Done. The last migration is 20261228093727_AddFoodCheckout.
+Next: run dharma_grant_runtime_privileges (scripts/db/runtime-user-grants.sql) for the runtime accounts.
+exit 0
+--- schema difference:
+517a518,520
+>   `CollectionInstructions` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+>   `DeliveryFeeMinor` bigint NOT NULL DEFAULT '0',
+>   `MinimumOrderMinor` bigint NOT NULL DEFAULT '0',
+540a544
+>   CONSTRAINT `CK_food_outlets_order_terms` CHECK (((`MinimumOrderMinor` between 0 and 1000000) and (`DeliveryFeeMinor` between 0 and 100000))),
+544a549,578
+> ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+> /*!40101 SET character_set_client = @saved_cs_client */;
+> DROP TABLE IF EXISTS `food_quotes`;
+> /*!40101 SET @saved_cs_client     = @@character_set_client */;
+> /*!50503 SET character_set_client = utf8mb4 */;
+> CREATE TABLE `food_quotes` (
+>   `CustomerId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+>   `QuoteId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+>   `OutletId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+>   `CartVersion` bigint NOT NULL,
+>   `Fulfilment` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `AddressId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+>   `ItemsMinor` bigint NOT NULL,
+>   `DeliveryFeeMinor` bigint NOT NULL,
+>   `AddedTaxMinor` bigint NOT NULL,
+>   `TotalMinor` bigint NOT NULL,
+>   `PreviousTotalMinor` bigint DEFAULT NULL,
+>   `NeedsConfirmation` tinyint(1) NOT NULL,
+>   `ConfirmedAtUtc` datetime(6) DEFAULT NULL,
+>   `Fingerprint` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `CreatedAtUtc` datetime(6) NOT NULL,
+>   `ExpiresAtUtc` datetime(6) NOT NULL,
+>   PRIMARY KEY (`CustomerId`),
+>   UNIQUE KEY `IX_food_quotes_QuoteId` (`QuoteId`),
+>   KEY `IX_food_quotes_OutletId` (`OutletId`),
+>   CONSTRAINT `FK_food_quotes_food_outlets_OutletId` FOREIGN KEY (`OutletId`) REFERENCES `food_outlets` (`Id`) ON DELETE RESTRICT,
+>   CONSTRAINT `FK_food_quotes_users_CustomerId` FOREIGN KEY (`CustomerId`) REFERENCES `users` (`Id`) ON DELETE RESTRICT,
+>   CONSTRAINT `CK_food_quotes_amounts` CHECK (((`ItemsMinor` >= 1) and (`DeliveryFeeMinor` >= 0) and (`AddedTaxMinor` >= 0) and (`TotalMinor` = ((`ItemsMinor` + `DeliveryFeeMinor`) + `AddedTaxMinor`)))),
+>   CONSTRAINT `CK_food_quotes_fulfilment` CHECK (((cast(`Fulfilment` as char charset binary) in (_utf8mb4'Takeaway',_utf8mb4'Delivery')) and ((cast(`Fulfilment` as char charset binary) = _utf8mb4'Delivery') = (`AddressId` is not null)))),
+>   CONSTRAINT `CK_food_quotes_times` CHECK ((`ExpiresAtUtc` > `CreatedAtUtc`))
+removed lines: 0
+25	20261228093727_AddFoodCheckout
+50
+--- again:
+Target isolated-test, database dharma_it_p4b_rehearsal, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+REFUSED, nothing was changed: Unexpected migration history. Expected 24 migration(s) up to 20261228071250_AddFoodCarts, found 25 up to 20261228093727_AddFoodCheckout, 0 of them unknown to this build. See dharma-migrate status.
+--- other server id:
+REFUSED, nothing was changed: The server does not have the identity in --server-uuid. It is another server.
+--- statements:
+7:ALTER TABLE `food_outlets` ADD `CollectionInstructions` varchar(300) CHARACTER SET utf8mb4 NULL;
+9:ALTER TABLE `food_outlets` ADD `DeliveryFeeMinor` bigint NOT NULL DEFAULT 0;
+11:ALTER TABLE `food_outlets` ADD `MinimumOrderMinor` bigint NOT NULL DEFAULT 0;
+13:CREATE TABLE `food_quotes` (
+38:ALTER TABLE `food_outlets` ADD CONSTRAINT `CK_food_outlets_order_terms` CHECK (`MinimumOrderMinor` BETWEEN 0 AND 1000000 AND `DeliveryFee
+40:CREATE INDEX `IX_food_quotes_OutletId` ON `food_quotes` (`OutletId`);
+42:CREATE UNIQUE INDEX `IX_food_quotes_QuoteId` ON `food_quotes` (`QuoteId`);
+44:INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
+0

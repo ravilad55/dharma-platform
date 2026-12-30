@@ -92,6 +92,12 @@ public sealed record FoodOutletProfileDto(
 
 public sealed record FoodServicesDto(bool DineIn, bool Takeaway, bool Delivery);
 
+/// <summary>Amounts in paise.</summary>
+public sealed record FoodOrderTermsDto(long MinimumOrderMinor, long DeliveryFeeMinor, string? CollectionInstructions);
+
+/// <summary>Cash on delivery or at the counter. The maximum is in paise; null means no limit.</summary>
+public sealed record FoodCashTermsDto(bool Enabled, long? MaximumMinor);
+
 public sealed record FoodClosureDto(Guid Id, DateTimeOffset StartsAtUtc, DateTimeOffset EndsAtUtc, string? Reason);
 
 /// <param name="IsPaused">Whether the pause is in force now. One whose time is over stays stored until somebody resumes.</param>
@@ -120,7 +126,7 @@ public sealed record FoodOrderStateDto(bool IsDiscoverable, string Takeaway, str
 /// </summary>
 public sealed record FoodOutletCommonDto(
     string Kind, string Status, string BusinessStatus, FoodOutletProfileDto Profile, FoodServicesDto? Services, IReadOnlyList<FoodPeriodDto>? Hours, IReadOnlyList<FoodClosureDto> Closures,
-    IReadOnlyList<string> DeliveryPostalCodes, FoodPauseDto Pause, FoodOrderStateDto Orders)
+    IReadOnlyList<string> DeliveryPostalCodes, FoodOrderTermsDto OrderTerms, FoodCashTermsDto CashOnDelivery, FoodPauseDto Pause, FoodOrderStateDto Orders)
 {
     internal static FoodOutletCommonDto Of(FoodOutletDetails outlet, DateTimeOffset now)
     {
@@ -131,7 +137,8 @@ public sealed record FoodOutletCommonDto(
             state.Services is { } services ? new(services.DineIn, services.Takeaway, services.Delivery) : null,
             state.Hours is { } hours ? [.. hours.Periods.Select(period => new FoodPeriodDto(FoodCodes.Of(period.Day), Time(period.OpensAt), Time(period.ClosesAt)))] : null,
             [.. outlet.Closures.Select(closure => new FoodClosureDto(closure.Id, closure.StartsAtUtc, closure.EndsAtUtc, closure.Reason))],
-            outlet.DeliveryArea.PostalCodes, FoodPauseDto.Of(outlet.Pause, now), FoodOrderStateDto.Of(state, now));
+            outlet.DeliveryArea.PostalCodes, new(outlet.Terms.MinimumOrder.MinorUnits, outlet.Terms.DeliveryFee.MinorUnits, outlet.Terms.CollectionInstructions),
+            new(outlet.Terms.Cash.IsEnabled, outlet.Terms.Cash.Maximum?.MinorUnits), FoodPauseDto.Of(outlet.Pause, now), FoodOrderStateDto.Of(state, now));
     }
 
     private static string Time(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);

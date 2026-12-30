@@ -1,0 +1,32 @@
+PASS the quote offers cash and online 
+PASS cash: placed and unpaid 
+PASS cash cannot be paid online 
+PASS cash limit: the quote says so 
+PASS cash limit: the order is refused 
+PASS cash off: the order is refused 
+PASS online: waits, with a deadline in ten minutes 
+PASS payment: only signed in, only my order 
+PASS five starts at once: one payment 
+PASS amount from the order, neither stored nor compressed 
+PASS the app says paid: nothing happens 
+PASS a signed notification alone does not pay either 
+PASS no, wrong and changed signature, unknown provider 
+PASS an old signed notification 
+PASS a notification that is too large 
+PASS asked again within three seconds: the provider is spared 
+PASS declined, by notification 
+PASS a second attempt 
+PASS paid: five equal notifications at once 
+PASS nothing left to pay 
+PASS the same again later 
+PASS the declined attempt is paid as well: for review 
+PASS not paid in time: expired by the worker 
+PASS an expired order takes no payment 
+PASS money after the end: kept for review, no order 
+PASS a wrong amount never places an order 
+PASS the outlet has paused meanwhile: for review 
+PASS provider unreachable: neither paid nor failed 
+PASS reachable again: placed 
+PASS no app, no notification: the worker finds it within a minute 
+PASS cart and orders of Pooja Samagri are the same 
+all 31 passed

@@ -1,0 +1,21 @@
+PASS Home 
+PASS address saved 
+PASS address on Home 
+PASS food uses the PIN code of the address 
+PASS and asks the server for it 
+PASS nothing is stored for it 
+PASS Categories from food 
+PASS back to food 
+PASS Home tab leads to Pooja Samagri 
+PASS product details 
+PASS added to the cart 
+PASS cart 
+PASS checkout with the address 
+PASS order confirmed 
+PASS order history 
+PASS order details 
+PASS profile 
+PASS saved addresses 
+PASS logged out 
+PASS no unexpected browser messages 
+all 20 passed

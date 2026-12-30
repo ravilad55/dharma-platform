@@ -62,6 +62,8 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
             services.AddScoped<IFoodStore>(host => Food.Read(host.GetRequiredService<IIdentityStore>()));
             services.AddScoped<IPartnerMembers>(host => Food.Read(host.GetRequiredService<IIdentityStore>()));
             services.AddScoped<IFoodMenuReader>(host => Food.Read(host.GetRequiredService<IIdentityStore>()));
+            services.AddScoped<IFoodPartnerOrderStore>(host => Food.Read(host.GetRequiredService<IIdentityStore>()));
+            services.AddScoped<IFoodOrderStore>(host => Food.Read(host.GetRequiredService<IIdentityStore>()));
             services.AddSingleton<IFoodImageStorage>(FoodImages);
             services.AddSingleton<IFoodTransactions>(Food.Transactions);
             services.AddSingleton<ILoggerProvider>(Logs);

@@ -67,6 +67,24 @@ public sealed class PartnerFoodOutletsController(IFoodOutletService outlets, Tim
         [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
         ChangeAsync(() => outlets.SetDeliveryAreaAsync(this.Actor(), outletId, request?.PostalCodes ?? throw FoodException.InvalidField("postalCodes"), ifMatch, cancellationToken));
 
+    /// <summary>
+    /// Minimum order, flat delivery fee and collection instructions, always all three. Administrators only see them. Customers get them with their next quote; orders
+    /// that exist do not change.
+    /// </summary>
+    [HttpPut("order-terms")]
+    [ProducesResponseType(typeof(PartnerFoodOutletDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> SetOrderTerms(Guid outletId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] FoodOrderTermsRequest? request,
+        [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
+        ChangeAsync(() => outlets.SetOrderTermsAsync(this.Actor(), outletId, request?.MinimumOrderMinor ?? throw FoodException.InvalidField("minimumOrderMinor"),
+            request.DeliveryFeeMinor ?? throw FoodException.InvalidField("deliveryFeeMinor"), request.CollectionInstructions, ifMatch, cancellationToken));
+
+    /// <summary>Whether customers may pay in cash, and up to which total. Off until somebody turns it on. Orders that exist do not change.</summary>
+    [HttpPut("cash-on-delivery")]
+    [ProducesResponseType(typeof(PartnerFoodOutletDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> SetCashTerms(Guid outletId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] FoodCashTermsRequest? request,
+        [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
+        ChangeAsync(() => outlets.SetCashTermsAsync(this.Actor(), outletId, request?.Enabled ?? throw FoodException.InvalidField("enabled"), request.MaximumMinor, ifMatch, cancellationToken));
+
     [HttpPost("closures")]
     [ProducesResponseType(typeof(PartnerFoodOutletDto), StatusCodes.Status200OK)]
     public Task<IActionResult> AddClosure(Guid outletId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] FoodClosureRequest? request,

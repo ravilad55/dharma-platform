@@ -1,0 +1,24 @@
+FIRST RUN
+NOTICED quote is not marked as used ['FoodOrderServiceTests.AQuote_BecomesOneOrder_WithItsOwnAmountsAndACopyOfEverything', 'FoodOrderServiceTests.AQuote_ServesOnlyItsCustomer_OnlyOnce_AndOnlyUntilItExpires']
+NOTICED cart is not emptied ['FoodOrderServiceTests.AQuote_BecomesOneOrder_WithItsOwnAmountsAndACopyOfEverything']
+NOTICED changed price without consent ['FoodOrderServiceTests.ANewPrice_NeedsConsentToExactlyThisQuote']
+NOTICED changes since the quote do not count ['FoodOrderServiceTests.WhateverHasChangedSinceTheQuote_NeedsANewQuote']
+MISSED  account is not checked under the lock App,Version=v8.0)
+NOTICED expiry is not checked after waiting ['FoodOrderServiceTests.AQuoteThatExpiresWhileTheRequestWaits_IsRefused']
+NOTICED used quote can order again ['FoodOrderServiceTests.AQuote_ServesOnlyItsCustomer_OnlyOnce_AndOnlyUntilItExpires']
+switch is ignored BUILD FAILED error CS9113: Parameter 'ordering' is unread. 
+NOTICED key accepts another request ['FoodOrderServiceTests.TheSameRequestAgain_FindsTheSameOrder_AndAnotherOneIsRefused']
+NOTICED street of a cloud kitchen is copied ['FoodOrderServiceTests.TheStreetOfACloudKitchen_IsNotEvenInAnOrder']
+NOTICED address changed after its check ['FoodOrderServiceTests.AnAddressThatChangesAfterItWasChecked_IsNotCopied']
+NOTICED online order is placed at once ['FoodOrderTests.AnOnlineOrderWaitsForItsPayment_AndCashIsPaidLater']
+NOTICED order of anybody can be read ['FoodOrderMySqlTests.NobodyReachesTheOrderOrTheQuoteOfSomebodyElse']
+NOTICED private answers are compressed ['FoodOrderMySqlTests.NobodyReachesTheOrderOrTheQuoteOfSomebodyElse']
+NOTICED key counts for everybody ['FoodOrderMySqlTests.ARepeatedRequest_FindsTheOrder_AndAKeyBelongsToOneCustomerAndOneRequest']
+NOTICED cart is read without its lock ['FoodOrderMySqlTests.SimultaneousRequests_PlaceOneOrder']
+NOTICED outlet is not locked ['FoodOrderMySqlTests.AChangeThatIsSavedWhileTheOrderWaits_Counts']
+NOTICED business is not locked ['FoodOrderMySqlTests.AChangeThatIsSavedWhileTheOrderWaits_Counts']
+
+SECOND RUN, after the test for the account was completed
+NOTICED account is not checked under the lock ['FoodOrderServiceTests.ADeactivatedAccount_CannotOrder']
+NOTICED switch is ignored ['FoodOrderServiceTests.WhereOrderingIsSwitchedOff_NoOrderIsPlaced']
+NOTICED account is not locked at all ['FoodOrderMySqlTests.AChangeThatIsSavedWhileTheOrderWaits_Counts']

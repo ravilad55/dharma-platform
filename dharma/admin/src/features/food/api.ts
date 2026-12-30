@@ -18,6 +18,8 @@ import type {
   FoodMemberInput,
   FoodMemberRole,
   FoodNames,
+  FoodCashTerms,
+  FoodOrderTerms,
   FoodOutlet,
   FoodOutletContactInput,
   FoodOutletInput,
@@ -186,5 +188,18 @@ export const foodPartnerApi = {
       `/partner/food/outlets/${segment(outlet.id)}/delivery-area`,
       outlet.version,
       { postalCodes },
+    ),
+  /** Always all three. Administrators only see them, too. */
+  setOrderTerms: (outlet: Versioned, terms: FoodOrderTerms) =>
+    put<PartnerFoodOutlet>(
+      `/partner/food/outlets/${segment(outlet.id)}/order-terms`,
+      outlet.version,
+      terms,
+    ),
+  setCashTerms: (outlet: Versioned, terms: FoodCashTerms) =>
+    put<PartnerFoodOutlet>(
+      `/partner/food/outlets/${segment(outlet.id)}/cash-on-delivery`,
+      outlet.version,
+      terms,
     ),
 };

@@ -43,6 +43,9 @@ public sealed partial class InMemoryFood
 
         public Task<FoodMenuItem?> FindItemAsync(Guid outletId, Guid itemId, CancellationToken cancellationToken) => Task.FromResult(ItemsOf(outletId).SingleOrDefault(item => item.Item.Id == itemId));
 
+        public Task<IReadOnlyList<FoodMenuItem>> FindItemsAsync(Guid outletId, IReadOnlyCollection<Guid> itemIds, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<FoodMenuItem>>([.. ItemsOf(outletId).Where(item => itemIds.Contains(item.Item.Id))]);
+
         public async Task<FoodMenu?> GetMenuAsync(Guid outletId, CancellationToken cancellationToken)
         {
             if (Now.Menus.Heads.GetValueOrDefault(outletId) is not { } head) return null;

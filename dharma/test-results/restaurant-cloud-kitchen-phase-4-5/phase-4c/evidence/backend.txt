@@ -1,0 +1,15 @@
+FULL RUN, nothing else running
+  Skipped Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [1 ms]
+Passed!  - Failed:     0, Passed:  1205, Skipped:     1, Total:  1206, Duration: 22 m 50 s - Dharma.Admin.Api.Tests.dll (net8.0)
+exit code 0 after 1382 s
+Passed!  - Failed:     0, Passed:    75, Skipped:     0, Total:    75, Duration: 16 s - Dharma.Architecture.Tests.dll (net8.0)
+exit code 0 after 22 s
+Passed!  - Failed:     0, Passed:   214, Skipped:     0, Total:   214, Duration: 6 m 30 s - Dharma.Integration.Tests.dll (net8.0)
+exit code 0 after 406 s
+Passed!  - Failed:     0, Passed:    76, Skipped:     0, Total:    76, Duration: 6 m 8 s - Dharma.MigrationSafety.Tests.dll (net8.0)
+exit code 0 after 379 s
+Passed!  - Failed:     0, Passed:  1255, Skipped:     0, Total:  1255, Duration: 10 s - Dharma.Unit.Tests.dll (net8.0)
+exit code 0 after 22 s
+
+AFTER THE FULL RUN: one test was completed (FoodOrderServiceTests). All order tests again:
+Passed!  - Failed:     0, Passed:    64, Skipped:     0, Total:    64, Duration: 1 m 58 s - Dharma.Admin.Api.Tests.dll (net8.0)

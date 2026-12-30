@@ -14,7 +14,8 @@ namespace Dharma.Api.Food;
 public static class FoodCatalogueHttp
 {
     public const string LimitPolicy = "food-catalogue";
-    public const string PathPrefix = "/api/v1/food";
+    /// <summary>The only answers that are compressed. Cart, checkout and orders are private to a customer, and so is whatever comes later unless it is named here.</summary>
+    public const string PublicPath = "/api/v1/food/outlets";
 
     public static IServiceCollection AddFoodCatalogueHttp(this IServiceCollection services, IConfiguration configuration)
     {
@@ -57,7 +58,7 @@ public static class FoodCatalogueHttp
     /// <summary>After the shared pipeline, so that a refused request still has its correlation id and CORS headers.</summary>
     public static WebApplication UseFoodCatalogueHttp(this WebApplication app)
     {
-        app.UseWhen(context => context.Request.Path.StartsWithSegments(PathPrefix), branch => branch.UseResponseCompression());
+        app.UseWhen(context => context.Request.Path.StartsWithSegments(PublicPath), branch => branch.UseResponseCompression());
         app.UseRateLimiter();
         return app;
     }

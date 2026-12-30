@@ -69,6 +69,18 @@ internal sealed class FoodHost : IAsyncDisposable
         services.AddScoped<IFoodMenuService, FoodMenuService>();
         services.AddSingleton<IFoodImageProcessor, FoodImageProcessor>();
         services.AddSingleton<IFoodImageStorage>(Images);
+        // Orders for partners, their time limit and their notices (doc 38).
+        services.AddLogging();
+        services.AddScoped<IFoodOrderStore, EfFoodOrderStore>();
+        services.AddScoped<IFoodPartnerOrderStore, EfFoodPartnerOrderStore>();
+        services.AddScoped<IFoodPartnerOrderService, FoodPartnerOrderService>();
+        services.AddScoped<IFoodOutletReader, EfFoodCatalogueReader>();
+        services.AddScoped<IFoodCartStore, EfFoodCartStore>();
+        services.AddScoped<IFoodQuoteStore, EfFoodQuoteStore>();
+        services.AddScoped<IFoodCustomerReader, EfFoodCustomerReader>();
+        services.AddScoped<IFoodCartTransactions, EfFoodCartTransactions>();
+        services.AddSingleton<IFoodPaymentLog, FoodPaymentLog>();
+        services.AddScoped<IFoodOrderExpiry, FoodOrderExpiry>();
         provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
@@ -91,6 +103,9 @@ internal sealed class FoodHost : IAsyncDisposable
     public Task<T> Outlets<T>(Func<IFoodOutletService, Task<T>> call) => CallAsync(call);
     public Task<T> Menus<T>(Func<IFoodMenuService, Task<T>> call) => CallAsync(call);
     public Task<T> Partner<T>(Func<IFoodPartnerService, Task<T>> call) => CallAsync(call);
+
+    public Task<T> Orders<T>(Func<IFoodPartnerOrderService, Task<T>> call) => CallAsync(call);
+    public Task<FoodOrderExpiryRun> ExpireAsync() => CallAsync<IFoodOrderExpiry, FoodOrderExpiryRun>(service => service.RunAsync(1000));
 
     private async Task<T> CallAsync<TService, T>(Func<TService, Task<T>> call) where TService : notnull
     {

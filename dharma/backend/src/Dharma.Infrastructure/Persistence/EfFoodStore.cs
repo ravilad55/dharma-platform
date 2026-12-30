@@ -177,6 +177,8 @@ internal sealed class EfFoodStore(DharmaDbContext dbContext, PartnerLockOrder or
         (record.PostalCode, record.Country, record.Latitude, record.Longitude) = (profile.PostalCode, profile.Country, profile.Latitude, profile.Longitude);
         record.TimeZoneId = state.TimeZone.Id;
         (record.OffersDineIn, record.OffersTakeaway, record.OffersDelivery) = (state.Services?.DineIn ?? false, state.Services?.Takeaway ?? false, state.Services?.Delivery ?? false);
+        (record.MinimumOrderMinor, record.DeliveryFeeMinor, record.CollectionInstructions) = (outlet.Terms.MinimumOrder.MinorUnits, outlet.Terms.DeliveryFee.MinorUnits, outlet.Terms.CollectionInstructions);
+        (record.CashEnabled, record.CashMaximumMinor) = (outlet.Terms.Cash.IsEnabled, outlet.Terms.Cash.Maximum?.MinorUnits);
         (record.FssaiNumber, record.FssaiExpiresOn) = (licence.Verified?.Licence.Number, licence.Verified?.Licence.ExpiresOn);
         (record.FssaiVerifiedAtUtc, record.FssaiVerifiedByUserId) = (licence.Verified?.VerifiedAtUtc, licence.Verified?.VerifiedByUserId);
         (record.SubmittedFssaiNumber, record.SubmittedFssaiExpiresOn) = (licence.Submitted?.Licence.Number, licence.Submitted?.Licence.ExpiresOn);
@@ -215,7 +217,10 @@ internal sealed class EfFoodStore(DharmaDbContext dbContext, PartnerLockOrder or
             ToArchive(row.ArchivedAtUtc, row.ArchivedByUserId, row.ArchiveReasonCode, row.ArchiveNote));
         return new FoodOutletDetails(row.Id, row.OrganizationId, row.Kind,
             new FoodOutletProfile(row.Name, row.ContactPhone, row.AddressLine1, row.City, row.State, row.PostalCode, row.Country, row.Description, row.AddressLine2, row.Latitude, row.Longitude),
-            state, closures, DeliveryArea.Restore(area), new FoodPauseDetails(row.PausedAtUtc, row.PausedUntilUtc, row.PauseVersion), row.Version);
+            state, closures, DeliveryArea.Restore(area), new FoodPauseDetails(row.PausedAtUtc, row.PausedUntilUtc, row.PauseVersion), row.Version)
+        {
+            Terms = FoodOrderTerms.Restore(row.MinimumOrderMinor, row.DeliveryFeeMinor, row.CollectionInstructions) with { Cash = FoodCashTerms.Restore(row.CashEnabled, row.CashMaximumMinor) }
+        };
     }
 
     private static ArchiveEntry? ToArchive(DateTimeOffset? at, Guid? by, string? code, string? note) => at is { } archivedAt ? ArchiveEntry.Restore(code!, note, by!.Value, archivedAt) : null;

@@ -208,7 +208,8 @@ function OutletActionDialog({
           done={`${name} was archived.`}
           onClose={onClose}
         >
-          Archiving puts the outlet away for good. Its members no longer see it.
+          Archiving puts the outlet away for good. Its members no longer see it. All its food orders
+          must have ended first.
         </DecisionDialog>
       );
   }

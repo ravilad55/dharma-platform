@@ -1,0 +1,55 @@
+PASS food needs the customer sign-in 
+PASS Home starts with Pooja Samagri 
+PASS five tabs 
+PASS no food request before the switch 
+PASS food list 
+PASS 24 public outlets 
+PASS hidden outlets stay hidden, no private data 
+PASS no delivery promise without a PIN code 
+PASS further page loaded 
+PASS wrong PIN code is refused 
+PASS cloud kitchen delivers to 560001 
+PASS filter: one outlet 
+PASS filter: cloud kitchen 
+PASS search 
+PASS closed outlet with its next opening 
+PASS one request for the typed text 
+PASS filters count 
+PASS details 
+PASS serviceability of the real API 
+PASS ordering is not possible 
+PASS licence 
+PASS address of the restaurant 
+PASS other PIN code 
+PASS inactive dishes and categories are missing 
+PASS price of the sizes 
+PASS sold-out size 
+PASS small processed picture 
+PASS picture: WebP without hidden data, five minutes 
+PASS category Drinks comes to the top 
+PASS chip Drinks is marked 
+PASS category Breads comes to the top 
+PASS chip Breads is marked 
+PASS dish rules 
+PASS free add-on 
+PASS price of the choices 
+PASS a cart, but no order and no payment 
+PASS back to the list 
+PASS cloud kitchen opened directly 
+PASS PIN code remembered after a restart 
+PASS no address of the cloud kitchen 
+PASS dish without its picture 
+PASS placeholder at 503 
+PASS list from the browser's 30-second copy 
+PASS server failure 
+PASS recovers 
+PASS offline 
+PASS online again 
+PASS no sideways scrolling at 320 px 
+PASS back to Pooja Samagri 
+PASS PIN code is stored alone 
+PASS PIN code is gone after logging out 
+PASS looking around only reads 
+PASS no PIN code in the browser's console or in an address 
+PASS no unexpected browser messages 
+all 54 passed

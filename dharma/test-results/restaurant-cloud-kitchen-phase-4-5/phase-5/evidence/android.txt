@@ -1,0 +1,145 @@
+== order
+PASS in the cart 
+PASS asks for an address 
+PASS back in the checkout with the new address 
+PASS total of the server 
+PASS online payment of the test bank is offered 
+PASS asks first 
+PASS back button means no 
+PASS order received 
+PASS back does not lead to the checkout 
+PASS payment screen 
+PASS claimed success is not believed 
+PASS paid after the answer of the server 
+PASS says paid 
+PASS detail 
+PASS list of food orders 
+PASS two orders 
+PASS five tabs 
+PASS no crash and no error in the log 
+all 18 passed
+== large
+PASS list 
+PASS order 
+PASS order button on the small screen 
+PASS both answers of the question are on the screen 
+PASS no crash 
+all 5 passed
+== progress
+PASS list has the order 
+PASS order received 
+PASS not accepted yet 
+PASS accepted, without a tap 
+PASS back from another app: ready 
+PASS collected 
+PASS cash wording 
+PASS history has every step 
+PASS list says so 
+PASS fixed sentence 
+PASS nothing to pay 
+PASS no internal note 
+PASS no crash 
+all 13 passed
+== a1
+PASS Home starts with Pooja Samagri 
+PASS five tabs 
+PASS food list 
+PASS number of places 
+PASS keyboard is open and the button is above it 
+PASS wrong PIN code refused 
+PASS cloud kitchen delivers 
+PASS filter counts 
+PASS back button closes the sheet 
+PASS not served by the real API 
+PASS no old notice about ordering 
+PASS category comes to the top 
+PASS a far category too 
+all 13 passed
+== b1
+PASS PIN code is still there after a restart 
+dishes on screen: ['Example Thali, vegetarian according to the restaurant, From ', 'Simple Thali, vegetarian according to the restaurant, ₹90, v', 'Example Curd Rice, vegetarian according to the restaurant, ₹', 'Rice 1, vegetarian according to the restaurant, ₹45.50, view']
+choices: ['Regular, ₹120', 'Large, ₹180.50', 'Family, ₹450, sold out']
+PASS no old notice about ordering 
+PASS back: menu 
+PASS back: list 
+PASS back: Pooja Samagri 
+PASS cloud kitchen: city and state only 
+PASS no address 
+PASS buttons of the filters are on the small screen 
+PASS PIN button above the keyboard 
+all 9 passed
+== b2
+PASS airplane mode: says so 
+PASS works again after Try Again 
+PASS same screen after a minute in the background 
+new requests after return: ['GET /api/v1/food/outlets/d1a91fdc-1198-4f81-8369-8f89e3bbc95e/menu', 'GET /api/v1/food/outlets/d1a91fdc-1198-4f81-8369-8f89e3bbc95e/serviceability?pin=560001', 'GET /api/v1/food/outlets/d1a91fdc-1198-4f81-8369-8f89e3bbc95e', 'GET /api/v1/food/cart']
+PASS data is refreshed after the return 
+PASS next customer has no PIN code 
+PASS PIN code and web addresses are not in the log of the app 
+log lines of the app read: 414
+PASS no crash 
+all 7 passed
+== b3
+PASS large text: the menu is reached 
+['product-48a28f33-5e74-44a1-882a-e30522490855', 'product-8610896a-0a52-4d5a-83a6-f7f6059da178', 'product-fc90e548-9f1d-45e6-8c19-6ab2d8b60de6']
+Go back | Product Details | Cart, 0 items | Brass diya | Category 48a28f335e7444a1882ae30522490855 | Brass diya | ₹100 | Quantity | Decrease quantity | 1 | Increase quantity | Product Information | Category: Category 48a28f335e7444a1882ae30522490855 
+PASS Samagri: product is in the cart 
+PASS no crash 
+all 3 passed
+== c1
+PASS five tabs 
+PASS no cart bar while it is empty 
+PASS added 
+PASS sum of the server 
+PASS bar on the outlet 
+PASS size and add-on 
+PASS cart line 
+PASS three of it 
+PASS removed 
+PASS subtotal 
+PASS cart is there after a restart 
+PASS price change 
+PASS asks before replacing 
+PASS kept 
+PASS replaced 
+PASS expired 
+PASS back to the list 
+PASS no bar 
+PASS bar on the small screen 
+PASS without a connection: not confirmed 
+PASS unchanged on the server 
+PASS tab Cart has no food 
+PASS no crash 
+all 23 passed
+== buy-on
+PASS Home with Pooja Samagri 
+PASS the switch is there 
+PASS five tabs 
+PASS product 
+PASS added 
+PASS in the cart 
+PASS checkout of Pooja Samagri with the address 
+PASS order confirmed 
+PASS order history 
+PASS no food order in it 
+PASS switch in Orders only with food on 
+PASS no crash 
+all 12 passed
+== buy-off
+PASS Home with Pooja Samagri 
+PASS no switch and no word about food 
+PASS five tabs 
+PASS tab categories: no word about food 
+PASS tab orders: no word about food 
+PASS tab profile: no word about food 
+PASS product 
+PASS added 
+PASS in the cart 
+PASS checkout of Pooja Samagri with the address 
+PASS order confirmed 
+PASS order history 
+PASS no food order in it 
+PASS switch in Orders only with food on 
+PASS the app asked nothing about food 
+PASS no crash 
+all 16 passed

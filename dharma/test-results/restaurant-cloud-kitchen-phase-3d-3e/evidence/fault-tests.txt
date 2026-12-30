@@ -1,0 +1,16 @@
+First run: 10 of 12 noticed. The last two lines are the repetition after the corrections.
+
+MISSED  menu list setting removed | Tests:       92 passed, 92 total
+NOTICED PIN code stays after sign-out | Tests:       4 failed, 88 passed, 92 total
+NOTICED PIN code may start with 0 | Tests:       2 failed, 90 passed, 92 total
+NOTICED any picture address accepted | Tests:       5 failed, 87 passed, 92 total
+NOTICED open now is on by default | Tests:       6 failed, 86 passed, 92 total
+NOTICED old search is not cancelled | Tests:       2 failed, 90 passed, 92 total
+NOTICED one letter is searched | Tests:       1 failed, 91 passed, 92 total
+NOTICED no refresh after a minute | Tests:       4 failed, 88 passed, 92 total
+NOTICED refusals are repeated | Tests:       3 failed, 89 passed, 92 total
+NOTICED failed picture is never tried again | Tests:       2 failed, 90 passed, 92 total
+MISSED  list sorted by the app | Tests:       92 passed, 92 total
+NOTICED food is a pushed copy, back does not reach Home | Tests:       1 failed, 91 passed, 92 total
+NOTICED menu list setting removed | Tests:       1 failed, 91 passed, 92 total
+NOTICED list sorted by the app | Tests:       1 failed, 91 passed, 92 total

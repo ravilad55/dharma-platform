@@ -11,7 +11,7 @@ public sealed class FoodStoredValuesTests
     public void ADecidedBusiness_IsRestoredAsItWas()
     {
         var rejected = FoodBusiness.Apply(Id).Reject(Food.Admin, RejectionReason.Other, "No kitchen", Food.Noon);
-        var archived = rejected.Archive(Food.Admin, ArchiveReason.Rejected, null, Food.Noon.AddDays(1), 0);
+        var archived = rejected.Archive(Food.Admin, ArchiveReason.Rejected, null, Food.Noon.AddDays(1), 0, 0);
         foreach (var business in new[] { FoodBusiness.Apply(Id), FoodBusiness.ApplyAgain(Guid.NewGuid(), rejected), rejected, archived })
             Assert.Equal(business, FoodBusiness.Restore(business.Id, business.PreviousApplicationId, business.Status,
                 business.Rejection is { } no ? BusinessRejection.Restore(no.Code, no.Note, no.RejectedByUserId, no.RejectedAtUtc) : null,

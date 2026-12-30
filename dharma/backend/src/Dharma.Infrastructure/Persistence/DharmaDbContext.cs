@@ -59,14 +59,31 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     internal DbSet<FoodAddOnGroupRecord> FoodAddOnGroups => Set<FoodAddOnGroupRecord>();
     internal DbSet<FoodAddOnRecord> FoodAddOns => Set<FoodAddOnRecord>();
 
-    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions, order history and checkout keys.</summary>
+    // Food carts of customers: only EfFoodCartStore uses them.
+    internal DbSet<FoodCartRecord> FoodCarts => Set<FoodCartRecord>();
+    internal DbSet<FoodCartItemRecord> FoodCartItems => Set<FoodCartItemRecord>();
+    internal DbSet<FoodCartItemAddOnRecord> FoodCartItemAddOns => Set<FoodCartItemAddOnRecord>();
+    // The last checkout quote of each customer: only EfFoodQuoteStore uses it.
+    internal DbSet<FoodQuoteRecord> FoodQuotes => Set<FoodQuoteRecord>();
+    // Food orders: only EfFoodOrderStore and EfFoodPartnerOrderStore use them.
+    internal DbSet<FoodOrderRecord> FoodOrders => Set<FoodOrderRecord>();
+    internal DbSet<FoodOrderContactRecord> FoodOrderContacts => Set<FoodOrderContactRecord>();
+    internal DbSet<FoodOrderItemRecord> FoodOrderItems => Set<FoodOrderItemRecord>();
+    internal DbSet<FoodOrderItemAddOnRecord> FoodOrderItemAddOns => Set<FoodOrderItemAddOnRecord>();
+    internal DbSet<FoodOrderEventRecord> FoodOrderEvents => Set<FoodOrderEventRecord>();
+    // Payments of food orders: only EfFoodPaymentStore uses them.
+    internal DbSet<FoodPaymentAttemptRecord> FoodPaymentAttempts => Set<FoodPaymentAttemptRecord>();
+    internal DbSet<FoodPaymentEventRecord> FoodPaymentEvents => Set<FoodPaymentEventRecord>();
+    internal DbSet<FoodPaymentNotificationRecord> FoodPaymentNotifications => Set<FoodPaymentNotificationRecord>();
+
+    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions, order history, checkout keys, the copies in food orders, and the events and notifications of their payments.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         GuardAppendOnlyRecords();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions, order history and checkout keys.</summary>
+    /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions, order history, checkout keys, the copies in food orders, and the events and notifications of their payments.</summary>
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         GuardAppendOnlyRecords();
@@ -91,6 +108,18 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             throw new InvalidOperationException("The status history of orders is append-only and cannot be modified or deleted.");
         if (HasModifiedOrDeleted<OrderIdempotencyRecord>())
             throw new InvalidOperationException("The keys of checkout requests are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<FoodOrderItemRecord>())
+            throw new InvalidOperationException("The dishes of food orders are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<FoodOrderItemAddOnRecord>())
+            throw new InvalidOperationException("The add-ons of food orders are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<FoodOrderContactRecord>())
+            throw new InvalidOperationException("The contacts of food orders are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<FoodOrderEventRecord>())
+            throw new InvalidOperationException("The events of food orders are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<FoodPaymentEventRecord>())
+            throw new InvalidOperationException("The events of food payments are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<FoodPaymentNotificationRecord>())
+            throw new InvalidOperationException("The notifications of payment providers are append-only and cannot be modified or deleted.");
     }
 
     private bool HasModifiedOrDeleted<TRecord>() where TRecord : class =>
@@ -122,6 +151,10 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             entity.Property(message => message.Payload).IsRequired();
             entity.Property(message => message.IdempotencyKey).HasMaxLength(250);
             entity.HasIndex(message => new { message.PublishedAt, message.OccurredAt });
+            entity.Property(message => message.Attempts).HasDefaultValue(0);
+            entity.Property(message => message.LastError).HasMaxLength(100);
+            entity.HasIndex(message => message.IdempotencyKey).IsUnique();
+            entity.HasIndex(message => message.NextAttemptAtUtc);
         });
 
         modelBuilder.Entity<CartRecord>(entity =>
@@ -606,6 +639,10 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
 
         FoodPartnerModel.Configure(modelBuilder);
         FoodMenuModel.Configure(modelBuilder);
+        FoodCartModel.Configure(modelBuilder);
+        FoodQuoteModel.Configure(modelBuilder);
+        FoodOrderModel.Configure(modelBuilder);
+        FoodPaymentModel.Configure(modelBuilder);
     }
 }
 
@@ -617,6 +654,12 @@ public sealed class OutboxRecord
     public DateTimeOffset OccurredAt { get; set; }
     public DateTimeOffset? PublishedAt { get; set; }
     public string? IdempotencyKey { get; set; }
+    /// <summary>How often somebody has tried to hand it over.</summary>
+    public int Attempts { get; set; }
+    /// <summary>Null: never again, because it was handed over or given up.</summary>
+    public DateTimeOffset? NextAttemptAtUtc { get; set; }
+    /// <summary>A code or the type of the error, never its message.</summary>
+    public string? LastError { get; set; }
 }
 
 public sealed class InboxRecord

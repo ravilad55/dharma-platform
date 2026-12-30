@@ -8,6 +8,8 @@ import { getAddresses } from "../../src/api/addresses";
 import { useAuthStore } from "../../src/auth/store";
 import { borderRadius, colors, DharmaSearchBar, EmptyState, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../src/design-system";
 import { useCartQuantities } from "../../src/features/cart/useCartQuantities";
+import { isFoodEnabled } from "../../src/features/food/foodEnabled";
+import { MarketplaceSwitch } from "../../src/features/food/MarketplaceSwitch";
 import { CategoryCard } from "../../src/features/marketplace/CategoryCard";
 import { categoryImage, findCategories, selectDailyEssentials, selectFestivalProducts } from "../../src/features/marketplace/homeSections";
 import { MarketplaceHeader } from "../../src/features/marketplace/MarketplaceHeader";
@@ -79,6 +81,7 @@ export default function HomeScreen() {
             locationDisabled={cart.locked}
             onLocationPress={() => router.push("/(protected)/address-select?from=home")}
           />
+          {isFoodEnabled() ? <MarketplaceSwitch active="samagri" /> : null}
           <DharmaSearchBar value={search} onChangeText={setSearch} onSubmit={submitSearch} placeholder="Search pooja samagri" style={styles.search} />
           {search.trim() ? (
             <View style={styles.suggestions} testID="search-suggestions">

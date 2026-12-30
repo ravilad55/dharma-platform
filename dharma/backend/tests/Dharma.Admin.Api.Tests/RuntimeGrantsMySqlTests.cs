@@ -461,7 +461,8 @@ public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestO
         var intended = $"dharma_it_wc{id}{wildcard}a";
         var lookalike = $"dharma_it_wc{id}{instead}a";
         var escaped = intended.Replace("_", "\\_", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal);
-        string[] tables = ["admin_audit_events", "auth_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records", History, "roles"];
+        string[] tables = ["admin_audit_events", "auth_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records",
+            "food_order_items", "food_order_item_addons", "food_order_contacts", "food_order_events", "food_payment_events", "food_payment_notifications", History, "roles"];
         string[] Attempts(string database, string table) =>
         [
             $"SELECT * FROM `{database}`.`{table}`", $"INSERT INTO `{database}`.`{table}` VALUES (1)", $"UPDATE `{database}`.`{table}` SET `Id` = 2",
@@ -557,7 +558,8 @@ public sealed class RuntimeGrantsMySqlTests(RuntimeGrantsFixture fixture, ITestO
         var tables = await ShopMigrationKit.RowsAsync(fixture.Root, "SELECT `TABLE_NAME` FROM information_schema.TABLES WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_TYPE` = 'BASE TABLE'");
         var to = $"TO `{account.User}`@`{account.Host}`";
         return tables.Select(row => row[0]).Where(table => table != History)
-            .Select(table => $"GRANT {(table is "admin_audit_events" or "auth_audit_events" or "inventory_movements" or "inventory_stock_counts" or "inventory_reservations" or "order_action_requests" or "order_status_history" or "order_idempotency_records" ? "INSERT" : "INSERT, UPDATE, DELETE")} ON `{fixture.Database}`.`{table}` {to}")
+            .Select(table => $"GRANT {(table is "admin_audit_events" or "auth_audit_events" or "inventory_movements" or "inventory_stock_counts" or "inventory_reservations" or "order_action_requests" or "order_status_history" or "order_idempotency_records"
+                or "food_order_items" or "food_order_item_addons" or "food_order_contacts" or "food_order_events" or "food_payment_events" or "food_payment_notifications" ? "INSERT" : "INSERT, UPDATE, DELETE")} ON `{fixture.Database}`.`{table}` {to}")
             .Append($"GRANT USAGE ON *.* {to}").Append($"GRANT SELECT ON `{fixture.EscapedDatabase}`.* {to}")
             .Order(StringComparer.Ordinal).ToArray();
     }

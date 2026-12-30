@@ -1,0 +1,11 @@
+PASS PIN code is still there after a restart 
+dishes on screen: ['Example Thali, vegetarian according to the restaurant, From ', 'Simple Thali, vegetarian according to the restaurant, ₹90, v', 'Example Curd Rice, vegetarian according to the restaurant, ₹', 'Rice 1, vegetarian according to the restaurant, ₹45.50, view']
+choices: ['Regular, ₹120', 'Large, ₹180.50', 'Family, ₹450, sold out', 'Roti, Free']
+PASS says that nothing can be ordered 
+PASS back: menu 
+PASS back: list 
+PASS back: Pooja Samagri 
+PASS cloud kitchen: city and state only 
+PASS no address 
+PASS buttons of the filters are on the small screen 
+PASS PIN button above the keyboard 

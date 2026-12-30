@@ -21,9 +21,13 @@ public sealed class FoodPartnerAccessTests
         // The mapping of the menu names the outlet once more, for its foreign key.
         FilesMatching(@"\bFood(?:Businesses|Outlets|OutletStaff|OutletHours|OutletClosures|OutletServiceAreas)\b|\bFood(?:Business|Outlet)\w*Record\b|\bfood_(?:businesses|outlets|outlet_\w+)\b").Should().BeEquivalentTo(
             Persistence + "DharmaDbContext.cs", Persistence + "FoodPartnerRecords.cs", Persistence + "FoodPartnerModel.cs", Persistence + "EfFoodStore.cs", Persistence + "FoodMenuModel.cs",
-            Persistence + "EfFoodCatalogueReader.cs");
+            Persistence + "EfFoodCatalogueReader.cs", Persistence + "FoodCartRecords.cs", Persistence + "EfFoodCartStore.cs", Persistence + "FoodQuoteRecords.cs",
+            // An order names its outlet.
+            Persistence + "FoodOrderRecords.cs");
         FilesMatching(@"\bdbContext\.Food(?:Menus|MenuCategories|MenuItems|ItemVariants|AddOnGroups|AddOns)\b|\bFood(?:Menu|MenuCategory|MenuItem|ItemVariant|AddOnGroup|AddOn)Record\b|\bfood_(?:menus|menu_(?:categories|items)|item_variants|addon\w*)\b").Should().BeEquivalentTo(
-            Persistence + "DharmaDbContext.cs", Persistence + "FoodMenuRecords.cs", Persistence + "FoodMenuModel.cs", Persistence + "EfFoodMenuStore.cs", Persistence + "EfFoodCatalogueReader.cs");
+            Persistence + "DharmaDbContext.cs", Persistence + "FoodMenuRecords.cs", Persistence + "FoodMenuModel.cs", Persistence + "EfFoodMenuStore.cs", Persistence + "EfFoodCatalogueReader.cs",
+            // The cart refers to dishes, and reads their names.
+            Persistence + "FoodCartRecords.cs", Persistence + "EfFoodCartStore.cs");
     }
 
     [Fact]
@@ -35,7 +39,7 @@ public sealed class FoodPartnerAccessTests
         menuRecords.Should().HaveCount(6);
         records.Concat(menuRecords).Select(match => match.Groups[1].Value).Should().OnlyContain(visibility => visibility == "internal");
         Regex.Matches(CodeOf(Persistence + "DharmaDbContext.cs"), @"^\s*(\w+) DbSet<(?:Partner|Food)\w+Record>", RegexOptions.Multiline).Select(match => match.Groups[1].Value)
-            .Should().HaveCount(8 + 6).And.OnlyContain(visibility => visibility == "internal");
+            .Should().HaveCount(8 + 6 + 3 + 1 + 5 + 3).And.OnlyContain(visibility => visibility == "internal");
         foreach (var (file, type) in new[] { ("EfPartnerMembers.cs", "EfPartnerMembers"), ("EfFoodStore.cs", "EfFoodStore"), ("EfFoodTransactions.cs", "EfFoodTransactions"), ("PartnerLockOrder.cs", "PartnerLockOrder"),
             ("EfFoodMenuStore.cs", "EfFoodMenuStore"), ("EfFoodMenuReader.cs", "EfFoodMenuReader"), ("EfFoodCatalogueReader.cs", "EfFoodCatalogueReader"), ("CachedFoodCatalogueSource.cs", "CachedFoodCatalogueSource") })
             CodeOf(Persistence + file).Should().MatchRegex($@"\ninternal sealed (?:partial )?class {type}\(");
@@ -75,7 +79,9 @@ public sealed class FoodPartnerAccessTests
     {
         FilesMatching(@"\bIPartnerMembers\b").Should().BeEquivalentTo(
             "Dharma.Shared/Abstractions/PartnerMembers.cs", "Identity/Application/AuthService.cs", Application + "FoodStore.cs", Application + "FoodBusinessService.cs", Application + "FoodMemberService.cs",
-            Application + "FoodOutletService.cs", Application + "FoodPartnerService.cs", Application + "FoodMenuService.cs", Persistence + "EfPartnerMembers.cs", Persistence + "EfFoodTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs");
+            Application + "FoodOutletService.cs", Application + "FoodPartnerService.cs", Application + "FoodMenuService.cs", Persistence + "EfPartnerMembers.cs", Persistence + "EfFoodTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs",
+            // An order takes the lock on the customer's account through it, and nothing else (FoodOrderAccessTests).
+            Application + "FoodOrderStore.cs", Persistence + "EfFoodCartTransactions.cs", Application + "FoodPartnerOrderService.cs");
         // A membership admits to the sign-in (AuthService), but there is no account role for it.
         FilesMatching(@"""RESTAURANT""|Role\.Restaurant\b").Should().BeEmpty();
     }
@@ -102,20 +108,21 @@ public sealed class FoodPartnerAccessTests
         // Only the assignments, the weekly hours and PIN codes of the delivery area are ever deleted; the audit log keeps the old ones. Everything else is kept.
         Regex.Matches(CodeOf(Persistence + "EfFoodStore.cs") + CodeOf(Persistence + "EfPartnerMembers.cs"), @"(\w+)\.Remove\w*\(").Select(match => match.Groups[1].Value)
             .Should().BeEquivalentTo("FoodOutletHours", "FoodOutletStaff", "FoodOutletServiceAreas");
-        FilesMatching(@"\bIFoodTransactions\b").Should().BeEquivalentTo(Application + "FoodStore.cs", Application + "FoodBusinessService.cs", Application + "FoodMemberService.cs",
+        FilesMatching(@"\bIFoodTransactions\b").Should().BeEquivalentTo(Application + "FoodStore.cs", Application + "FoodPartnerOrderService.cs", Application + "FoodBusinessService.cs", Application + "FoodMemberService.cs",
             Application + "FoodOutletService.cs", Application + "FoodPartnerService.cs", Application + "FoodMenuService.cs", Persistence + "EfFoodTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs");
     }
 
     /// <summary>
-    /// The public catalogue (doc 31) reads and never changes anything. It is the only thing about food that the customer host knows, and only its controller
-    /// uses it. The reader does not even name the columns that customers must not see.
+    /// The public catalogue (doc 31) reads and never changes anything. Together with the food cart, its checkout, the orders and their payments (FoodCartAccessTests, FoodCheckoutAccessTests, FoodOrderAccessTests, FoodPaymentAccessTests) it is all that the customer host knows about
+    /// food, and only its controller uses it. The reader does not even name the columns that customers must not see.
     /// </summary>
     [Fact]
-    public void TheCustomerHostKnowsOnlyTheReadOnlyCatalogue()
+    public void TheCustomerHostKnowsOnlyTheReadOnlyCatalogueTheCartItsCheckoutItsOrdersAndTheirPayments()
     {
         FilesMatching(@"\bIFoodCatalogue\b").Should().BeEquivalentTo(Application + "FoodCatalogueContracts.cs", Application + "FoodCatalogue.cs", "Dharma.Infrastructure/DependencyInjection.cs",
             "Dharma.Api/Controllers/FoodOutletsController.cs");
-        FilesMatching(@"\bDharma\.Restaurant\b").Where(file => file.StartsWith("Dharma.Api/", StringComparison.Ordinal)).Should().BeEquivalentTo("Dharma.Api/Controllers/FoodOutletsController.cs");
+        FilesMatching(@"\bDharma\.Restaurant\b").Where(file => file.StartsWith("Dharma.Api/", StringComparison.Ordinal)).Should().BeEquivalentTo("Dharma.Api/Controllers/FoodOutletsController.cs", "Dharma.Api/Controllers/FoodCartController.cs",
+            "Dharma.Api/Controllers/FoodCheckoutController.cs", "Dharma.Api/Controllers/FoodOrdersController.cs", "Dharma.Api/Controllers/FoodPaymentsController.cs", "Dharma.Api/Payments/FoodPaymentWorker.cs", "Dharma.Api/Food/FoodOrderWorker.cs");
         CodeOf("Dharma.Api/Controllers/FoodOutletsController.cs").Should().NotMatchRegex(@"\[Http(?!Get\b)\w+|\bIFood(?!Catalogue\b)\w+");
         var reader = CodeOf(Persistence + "EfFoodCatalogueReader.cs");
         reader.Should().NotMatchRegex(@"FOR (?:UPDATE|SHARE)|FromSql|dbContext(?:\.\w+)?\.(?:Add|Remove|Update|Attach)\w*\(|SaveChanges|Execute(?:Update|Delete|Sql)");

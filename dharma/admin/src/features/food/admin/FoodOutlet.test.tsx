@@ -65,6 +65,20 @@ describe("an outlet for administrators", () => {
     expect(screen.queryByRole("button", { name: "Activate" })).toBeNull();
   });
 
+  it("says why an outlet with open orders is not archived, and keeps the dialog open", async () => {
+    const { api, user, open } = await openOutlet(adminOutlet({ status: "deactivated" }), {
+      [`POST ${url}/archive`]: new Refusal(409, "outlet_has_open_orders"),
+    });
+    const form = await open("Archive");
+    expect(form.getByText(/All its food orders must have ended first/)).toBeVisible();
+    await user.click(form.getByRole("combobox", { name: /reason/i }));
+    await user.click(await screen.findByRole("option", { name: "Business closed" }));
+    await user.click(form.getByRole("button", { name: "Archive" }));
+    expect(await form.findByText(/still has food orders that have not ended/)).toBeVisible();
+    expect(api.changes()).toHaveLength(1);
+    expect(screen.queryByText(/was archived/)).toBeNull();
+  });
+
   it("changes nothing on an archived outlet", async () => {
     await openOutlet(
       adminOutlet(
@@ -97,6 +111,31 @@ describe("an outlet for administrators", () => {
     expect(screen.getByText("2 PIN codes")).toBeVisible();
     expect(screen.getByRole("button", { name: "Change services" })).toBeVisible();
     expect(screen.queryByRole("button", { name: /PIN codes/ })).toBeNull();
+  });
+
+  it("shows the order terms, but offers no way to change them", async () => {
+    await openOutlet(
+      adminOutlet({
+        orderTerms: {
+          minimumOrderMinor: 19_900,
+          deliveryFeeMinor: 3550,
+          collectionInstructions: "Ring at the back door",
+        },
+      }),
+    );
+    expect(screen.getByRole("heading", { name: "Order terms" })).toBeVisible();
+    for (const text of ["₹199", "₹35.50", "Ring at the back door"]) {
+      expect(screen.getByText(text)).toBeVisible();
+    }
+    expect(screen.queryByRole("button", { name: /order terms/i })).toBeNull();
+  });
+
+  it("shows the cash settings, but offers no way to change them", async () => {
+    await openOutlet(adminOutlet({ cashOnDelivery: { enabled: true, maximumMinor: 150_000 } }));
+    expect(screen.getByRole("heading", { name: "Cash on delivery" })).toBeVisible();
+    expect(screen.getByText("Accepted")).toBeVisible();
+    expect(screen.getByText("₹1,500")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /cash/i })).toBeNull();
   });
 
   it("does not show an outlet under another business", async () => {

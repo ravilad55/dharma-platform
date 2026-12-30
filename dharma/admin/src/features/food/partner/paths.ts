@@ -9,3 +9,13 @@ export function ownOutletPath(outletId: string): string {
 export function ownMenuPath(outletId: string): string {
   return `${ownOutletPath(outletId)}/menu`;
 }
+
+export const ownOrdersPath = "/partner/food/orders";
+
+export function ownOrderPath(outletId: string, orderId: string): string {
+  return `${ownOrdersPath}/${encodeURIComponent(outletId)}/${encodeURIComponent(orderId)}`;
+}
+
+export function kitchenPath(businessId: string): string {
+  return `/partner/food/kitchen?business=${encodeURIComponent(businessId)}`;
+}

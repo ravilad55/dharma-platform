@@ -1,0 +1,39 @@
+Starting Metro Bundler
+
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+Web Bundled 43180ms node_modules\expo-router\entry.js (1068 modules)
+
+› Assets (29):
+assets\marketplace\banner\home-banner.64f6d3fa23cbab9b6d263ef5e14dba92.jpg (168KB)
+assets\marketplace\categories\diyas.471ac53cb40f6f9aea94b54ad139428e.jpg (67KB)
+assets\marketplace\categories\flowers.52b9b939b7868b69cee1aad4a1b26591.jpg (72KB)
+assets\marketplace\categories\incense.4352cdb86dd79f87e5572a6d7910e5bc.jpg (78KB)
+assets\marketplace\categories\kits.5da04ac660d4654c649d143f3cdf47d6.jpg (77KB)
+assets\marketplace\categories\more.39a839e032e8abfc0eeac791b5f67c02.jpg (46KB)
+assets\pooja-samagri\brass-diya-set.bc409880a305cd1601d454b0d7c43f6a.jpg (284KB)
+assets\pooja-samagri\griha-pravesh-kit.98d5d461c9d9073b090cc0c04f0b5768.jpg (242KB)
+assets\pooja-samagri\marigold-flowers.c24d66af5952e3c853997a0fdc30eab2.jpg (282KB)
+assets\pooja-samagri\sandalwood-incense.d5260b9f8d343f93ae52271771970eee.jpg (119KB)
+assets\pooja-samagri\satyanarayan-kit.c8675aa4954d4e997868b07dfe4dbd16.jpg (257KB)
+node_modules\expo-router\assets\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)
+node_modules\expo-router\assets\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)
+node_modules\expo-router\assets\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)
+node_modules\expo-router\assets\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)
+node_modules\expo-router\assets\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)
+node_modules\expo-router\assets\react-navigation\elements\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)
+node_modules\expo-router\assets\react-navigation\elements\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)
+node_modules\expo-router\assets\react-navigation\elements\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)
+node_modules\expo-router\assets\react-navigation\elements\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)
+node_modules\expo-router\assets\react-navigation\elements\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)
+node_modules\expo-router\assets\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)
+node_modules\expo-router\assets\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)
+
+› web bundles (1):
+_expo/static/js/web/entry-804665c8a3ba25d4c6ab92f54e266155.js (1.7MB)
+
+› Files (2):
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: C:/Users/***/AppData/Local/Temp/claude/s/595232387167/scratchpad/p3d/run/dist
+exit code 0 after 53 s: expo export --platform web

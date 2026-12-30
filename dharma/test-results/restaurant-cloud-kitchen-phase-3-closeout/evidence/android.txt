@@ -1,0 +1,10 @@
+PASS Home with Pooja Samagri 
+PASS no switch and no word about food 
+PASS five tabs 
+PASS tab categories 
+PASS tab orders 
+PASS tab profile 
+PASS Samagri product is in the cart 
+PASS the app asked nothing about food 
+PASS no crash 
+all 9 passed

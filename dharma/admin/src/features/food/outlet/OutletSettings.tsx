@@ -4,21 +4,34 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
-import type { OutletSettingsApi } from "../api";
+import type { foodPartnerApi, OutletSettingsApi } from "../api";
 import { type CloseDialog, ConfirmChange } from "../ChangeDialog";
 import { dayLabels, days, labelOf, orderStateLabels, sortedByDay } from "../labels";
+import { formatPaise } from "../menu/money";
 import { Facts, Section } from "../Section";
 import { formatInstant } from "../time";
 import type { FoodClosure, FoodOrderState, FoodOutlet, FoodOutletCommon } from "../types";
+import { CashTermsDialog } from "./CashTermsDialog";
 import { ClosureDialog } from "./ClosureDialog";
 import { DeliveryAreaDialog } from "./DeliveryAreaDialog";
 import { HoursDialog } from "./HoursDialog";
+import { OrderTermsDialog } from "./OrderTermsDialog";
 import { PauseDialog } from "./PauseDialog";
 import { ServicesDialog } from "./ServicesDialog";
 
 /** Each dialog keeps the outlet as it was when the dialog opened: that version is the one it sends. */
 type OpenDialog = { outlet: FoodOutlet } & (
-  | { kind: "services" | "delivery-area" | "hours" | "closure" | "pause" | "resume" }
+  | {
+      kind:
+        | "services"
+        | "delivery-area"
+        | "order-terms"
+        | "cash"
+        | "hours"
+        | "closure"
+        | "pause"
+        | "resume";
+    }
   | { kind: "cancel-closure"; closure: FoodClosure }
 );
 
@@ -44,7 +57,11 @@ function describeHours(hours: NonNullable<FoodOutletCommon["hours"]>): [string, 
   });
 }
 
-type SetDeliveryArea = (outlet: FoodOutlet, postalCodes: string[]) => Promise<unknown>;
+/** What only members may change. */
+type MemberSettingsApi = Pick<
+  typeof foodPartnerApi,
+  "setDeliveryArea" | "setOrderTerms" | "setCashTerms"
+>;
 
 function OrderState({ state }: { state: FoodOrderState }) {
   return (
@@ -62,15 +79,15 @@ function OrderState({ state }: { state: FoodOrderState }) {
 export function OutletSettings({
   outlet,
   api,
-  setDeliveryArea,
+  memberApi,
   mayManage,
   mayPause,
   notify,
 }: {
   outlet: FoodOutlet;
   api: OutletSettingsApi;
-  /** Only for members. Without it, the delivery area can only be read. */
-  setDeliveryArea?: SetDeliveryArea;
+  /** Without it, delivery area, order terms and cash settings can only be read. */
+  memberApi?: MemberSettingsApi;
   mayManage: boolean;
   mayPause: boolean;
   notify: CloseDialog;
@@ -80,7 +97,17 @@ export function OutletSettings({
     setDialog(null);
     notify(notice);
   };
-  const { closures, deliveryPostalCodes, hours, orders, pause, profile, services } = outlet.outlet;
+  const {
+    cashOnDelivery,
+    closures,
+    deliveryPostalCodes,
+    hours,
+    orders,
+    orderTerms,
+    pause,
+    profile,
+    services,
+  } = outlet.outlet;
   const deliversNowhere = services?.delivery === true && deliveryPostalCodes.length === 0;
   const timeZone = profile.timeZoneId;
   const at = (value: string) => formatInstant(value, timeZone);
@@ -138,7 +165,7 @@ export function OutletSettings({
       <Section
         title="Delivery PIN codes"
         actions={
-          mayManage && setDeliveryArea
+          mayManage && memberApi
             ? open(
                 "delivery-area",
                 deliveryPostalCodes.length ? "Change PIN codes" : "Set PIN codes",
@@ -164,6 +191,42 @@ export function OutletSettings({
             </Typography>
           </>
         )}
+      </Section>
+
+      <Section
+        title="Order terms"
+        actions={mayManage && memberApi ? open("order-terms", "Change order terms") : null}
+      >
+        <Facts
+          items={[
+            [
+              "Minimum order for delivery",
+              orderTerms.minimumOrderMinor ? formatPaise(orderTerms.minimumOrderMinor) : "None",
+            ],
+            [
+              "Delivery fee",
+              orderTerms.deliveryFeeMinor ? formatPaise(orderTerms.deliveryFeeMinor) : "Free",
+            ],
+            ["Collection instructions", orderTerms.collectionInstructions ?? "None"],
+          ]}
+        />
+      </Section>
+
+      <Section
+        title="Cash on delivery"
+        actions={mayManage && memberApi ? open("cash", "Change cash settings") : null}
+      >
+        <Facts
+          items={[
+            ["Cash", cashOnDelivery.enabled ? "Accepted" : "Not accepted"],
+            [
+              "Highest order value for cash",
+              cashOnDelivery.maximumMinor === null
+                ? "No maximum"
+                : formatPaise(cashOnDelivery.maximumMinor),
+            ],
+          ]}
+        />
       </Section>
 
       <Section
@@ -217,12 +280,7 @@ export function OutletSettings({
       </Section>
 
       {dialog ? (
-        <SettingsDialog
-          dialog={dialog}
-          api={api}
-          setDeliveryArea={setDeliveryArea}
-          onClose={close}
-        />
+        <SettingsDialog dialog={dialog} api={api} memberApi={memberApi} onClose={close} />
       ) : null}
     </>
   );
@@ -231,12 +289,12 @@ export function OutletSettings({
 function SettingsDialog({
   dialog,
   api,
-  setDeliveryArea,
+  memberApi,
   onClose,
 }: {
   dialog: OpenDialog;
   api: OutletSettingsApi;
-  setDeliveryArea?: SetDeliveryArea;
+  memberApi?: MemberSettingsApi;
   onClose: CloseDialog;
 }) {
   const { outlet } = dialog;
@@ -252,10 +310,26 @@ function SettingsDialog({
         />
       );
     case "delivery-area":
-      return setDeliveryArea ? (
+      return memberApi ? (
         <DeliveryAreaDialog
           outlet={outlet}
-          run={(postalCodes) => setDeliveryArea(outlet, postalCodes)}
+          run={(postalCodes) => memberApi.setDeliveryArea(outlet, postalCodes)}
+          onClose={onClose}
+        />
+      ) : null;
+    case "order-terms":
+      return memberApi ? (
+        <OrderTermsDialog
+          outlet={outlet}
+          run={(terms) => memberApi.setOrderTerms(outlet, terms)}
+          onClose={onClose}
+        />
+      ) : null;
+    case "cash":
+      return memberApi ? (
+        <CashTermsDialog
+          outlet={outlet}
+          run={(terms) => memberApi.setCashTerms(outlet, terms)}
           onClose={onClose}
         />
       ) : null;

@@ -194,6 +194,22 @@ export interface FoodPause {
   version: string;
 }
 
+/** Amounts in paise. */
+export interface FoodOrderTerms {
+  /** For delivery only. 0: none. */
+  minimumOrderMinor: number;
+  /** The same for every delivery. 0: free. */
+  deliveryFeeMinor: number;
+  collectionInstructions: string | null;
+}
+
+export interface FoodCashTerms {
+  /** Cash for delivery and takeaway. */
+  enabled: boolean;
+  /** Paise, for the whole order with delivery fee and tax. Null: no maximum. */
+  maximumMinor: number | null;
+}
+
 export interface FoodOutletCommon {
   kind: FoodOutletKind;
   status: FoodOutletStatus;
@@ -204,6 +220,8 @@ export interface FoodOutletCommon {
   closures: FoodClosure[];
   /** Where it delivers. Empty: nowhere, also if `orders.delivery` is `accepted`. */
   deliveryPostalCodes: string[];
+  orderTerms: FoodOrderTerms;
+  cashOnDelivery: FoodCashTerms;
   pause: FoodPause;
   orders: { isDiscoverable: boolean; takeaway: FoodOrderState; delivery: FoodOrderState };
 }

@@ -1,0 +1,14 @@
+PASS Home starts with Pooja Samagri 
+PASS five tabs 
+PASS food list 
+PASS number of places 
+PASS keyboard is open and the button is above it 
+PASS wrong PIN code refused 
+PASS cloud kitchen delivers 
+PASS filter counts 
+PASS back button closes the sheet 
+PASS not served by the real API 
+PASS ordering soon 
+PASS category comes to the top 
+PASS a far category too 
+all 13 passed

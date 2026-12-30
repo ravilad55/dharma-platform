@@ -1,0 +1,32 @@
+First run
+NOTICED payment of anybody can be started ['FoodPaymentMySqlTests.NobodyPaysOrChecksTheOrderOfSomebodyElse']
+MISSED  late money places the order reApp,Version=v8.0)
+NOTICED outlet is not asked again ['FoodPaymentMySqlTests.MoneyForAnOrderThatIsNoLongerPossible_EndsTheOrder_AndIsKeptForAReview']
+NOTICED second payment is not marked ['FoodPaymentMySqlTests.AfterAFailure_TheSecondAttemptPaysTheOrder']
+NOTICED signature error is swallowed ['FoodPaymentMySqlTests.ANotificationWithoutAValidSignature_IsRefused_AndLeavesNoTrace']
+NOTICED notification waits as long as a customer ['FoodPaymentMySqlTests.ANotification_IsAnsweredWithinSeconds_AlsoIfTheProviderIsSlow_AndTheWorkerDoesTheRest']
+MISSED  order is not locked oreApp,Version=v8.0)
+MISSED  window has no end for a new payment oreApp,Version=v8.0)
+NOTICED attempts without end ['FoodPaymentMySqlTests.AFailedPayment_CanBeTriedAgain_ButNotForever']
+NOTICED cash limit is only in the quote ['FoodPaymentMySqlTests.Cash_NeedsTheConsentOfTheOutlet_AndRespectsItsLimit']
+online order without a provider BUILD FAILED ["oodOrderService.cs(12,189): error CS9113: Parameter 'gateways' is unread.
+MISSED  payment of anybody can be checked reApp,Version=v8.0)
+NOTICED wrong amount is accepted ['FoodPaymentMySqlTests.MoneyForAnOrderThatIsNoLongerPossible_EndsTheOrder_AndIsKeptForAReview']
+NOTICED account is not asked again ['FoodPaymentMySqlTests.MoneyForAnOrderThatIsNoLongerPossible_EndsTheOrder_AndIsKeptForAReview']
+NOTICED repeated notification is handled again ['FoodPaymentMySqlTests.ARepeatedNotification_ChangesNothing']
+MISSED  worker is not told of a notification oreApp,Version=v8.0)
+NOTICED open attempt is not used again ['FoodPaymentMySqlTests.StartingTwice_AlsoAtTheSameMoment_GivesOnePayment']
+NOTICED uncertain counts as unpaid at once ['FoodPaymentMySqlTests.AnUncertainResult_IsNeitherPaidNorForgotten']
+NOTICED contradiction is believed ['FoodPaymentMySqlTests.AnAnswerThatContradictsTheProviderItself_IsNotUsed']
+payment starts although ordering is off BUILD FAILED ["entService.cs(13,136): error CS9113: Parameter 'ordering' is unread.
+NOTICED cash without consent ['FoodPaymentMySqlTests.Cash_NeedsTheConsentOfTheOutlet_AndRespectsItsLimit']
+NOTICED failed attempt is never asked again ['FoodPaymentMySqlTests.AfterAFailure_TheSecondAttemptPaysTheOrder']
+
+Repeat after the tests were tightened
+NOTICED payment of anybody can be checked ['FoodPaymentMySqlTests.NobodyPaysOrChecksTheOrderOfSomebodyElse']
+NOTICED worker is not told of a notification ['FoodPaymentMySqlTests.ASavedNotification_IsNotForgotten_IfItsRequestBreaksOff']
+NOTICED window has no end for a new payment ['FoodPaymentMySqlTests.AnUncertainResult_IsNeitherPaidNorForgotten']
+NOTICED online order without a provider ['FoodPaymentMySqlTests.WithoutAProvider_OnlineOrdersAreRefused_AndTheCartIsKept']
+NOTICED late money places the order ['FoodPaymentMySqlTests.AnUncertainResult_IsNeitherPaidNorForgotten']
+NOTICED order is not locked ['FoodPaymentMySqlTests.AStart_WaitsForTheOrder_AndSeesWhatHasHappenedMeanwhile']
+NOTICED payment starts although ordering is off ['FoodPaymentMySqlTests.WhileOrderingIsSwitchedOff_NoPaymentStarts_ButAnOpenOneIsSettled']

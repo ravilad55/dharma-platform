@@ -140,7 +140,7 @@ public sealed class FoodLicenceTests
         Assert.True(accepted.IsAccepted);
         var business = new Guid("22222222-0000-0000-0000-000000000001");
         var cook = FoodMembership.Create(Food.Admin.UserId, business, FoodMemberRole.KitchenStaff, isActive: true, [business]);
-        Assert.Equal(FoodAccessResult.Granted, FoodAccess.Check(cook.UserId, [cook], new OutletRef(business, business), FoodCapability.ProcessOrders));
+        Assert.Equal(FoodAccessResult.Granted, FoodAccess.Check(cook.UserId, [cook], new OutletRef(business, business), FoodCapability.PrepareOrders));
     }
 
     private static OutletOperatingState OpenAllWeek(string zone, string expiresOn) =>

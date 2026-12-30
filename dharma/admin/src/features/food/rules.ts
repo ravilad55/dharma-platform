@@ -146,6 +146,12 @@ export type HoursValues = z.infer<typeof hoursSchema>;
 
 export const deliveryAreaLimit = 200;
 
+/** ₹10,000 and ₹1,000. The server has the same limits against typing mistakes. */
+export const maxMinimumOrderMinor = 1_000_000;
+export const maxDeliveryFeeMinor = 100_000;
+export const maxCashMaximumMinor = 5_000_000;
+export const collectionInstructionsLimit = 300;
+
 /** PIN codes as people type or paste them, separated by spaces, commas, semicolons or lines. Each is kept once. */
 export function parsePostalCodes(text: string): { codes: string[]; invalid: string[] } {
   const entries = [...new Set(text.split(/[\s,;]+/).filter(Boolean))];

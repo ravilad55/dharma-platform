@@ -1,0 +1,25 @@
+NOTICED key not kept before sending 13 
+NOTICED open attempt gets a new key 10 
+NOTICED no answer counts as refused 11 
+NOTICED busy counts as a refusal 2 
+NOTICED second tap sends again 1 
+NOTICED attempt of another customer accepted 1 
+NOTICED online offered without a component 1 
+NOTICED server not asked after the component 4 
+NOTICED no asking while waiting 2 
+NOTICED two payments at once 1 
+NOTICED quote not renewed at its end 1 
+NOTICED cart stays after the order 3 
+NOTICED cash order without a question 12 
+NOTICED unpaid order shown as confirmed 1 
+NOTICED changed price ordered at once 9 
+NOTICED food address stays after sign-out 1 
+NOTICED food switch in Orders without the setting 3 
+NOTICED checkout open although food is off 3 
+NOTICED address for food also changes Pooja Samagri 1 
+Repeated after the test was tightened:
+NOTICED late answer replaces a newer one 1 
+Server:
+NOTICED list shows orders of everybody 
+NOTICED oldest first 
+NOTICED page is ignored 

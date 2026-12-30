@@ -1,0 +1,24 @@
+PASS five tabs 
+PASS no cart bar while it is empty 
+PASS added 
+PASS sum of the server 
+PASS bar on the outlet 
+PASS size and add-on 
+PASS cart line 
+PASS three of it 
+PASS removed 
+PASS subtotal 
+PASS cart is there after a restart 
+PASS price change 
+PASS asks before replacing 
+PASS kept 
+PASS replaced 
+PASS expired 
+PASS back to the list 
+PASS no bar 
+PASS bar on the small screen 
+PASS without a connection: not confirmed 
+PASS unchanged on the server 
+PASS tab Cart has no food 
+PASS no crash 
+all 23 passed

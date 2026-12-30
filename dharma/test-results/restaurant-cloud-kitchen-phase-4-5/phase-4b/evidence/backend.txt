@@ -1,0 +1,28 @@
+FIRST FULL RUN
+Failed!  - Failed:     2, Passed:  1142, Skipped:     1, Total:  1145, Duration: 23 m 21 s - Dharma.Admin.Api.Tests.dll (net8.0)
+exit code 1 after 1413 s
+  Failed Dharma.Admin.Api.Tests.FoodCatalogueMySqlTests.TheNumberOfQueries_DoesNotGrowWithTheOutlets_AndNothingIsWrittenOrLocked [45 s]
+  Failed Dharma.Admin.Api.Tests.CheckoutMySqlTests.AnAcceptance_AndAnotherChange_RunOneAfterTheOther(first: "change", second: "accept", outcome: "done", left: "7 at 120.00") [20 s]
+Passed!  - Failed:     0, Passed:    69, Skipped:     0, Total:    69, Duration: 19 s - Dharma.Architecture.Tests.dll (net8.0)
+exit code 0 after 26 s
+Passed!  - Failed:     0, Passed:   214, Skipped:     0, Total:   214, Duration: 9 m 11 s - Dharma.Integration.Tests.dll (net8.0)
+exit code 0 after 573 s
+Failed!  - Failed:     2, Passed:    74, Skipped:     0, Total:    76, Duration: 8 m 19 s - Dharma.MigrationSafety.Tests.dll (net8.0)
+exit code 1 after 516 s
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: True) [22 s]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: False) [1 s]
+Passed!  - Failed:     0, Passed:  1236, Skipped:     0, Total:  1236, Duration: 14 s - Dharma.Unit.Tests.dll (net8.0)
+exit code 0 after 24 s
+
+SECOND FULL RUN of the two suites with failures, nothing else running
+Passed!  - Failed:     0, Passed:  1144, Skipped:     1, Total:  1145, Duration: 10 m 33 s - Dharma.Admin.Api.Tests.dll (net8.0)
+exit code 0 after 638 s
+Passed!  - Failed:     0, Passed:    76, Skipped:     0, Total:    76, Duration: 3 m 33 s - Dharma.MigrationSafety.Tests.dll (net8.0)
+exit code 0 after 217 s
+
+CATALOGUE TEST ALONE
+  Failed Dharma.Admin.Api.Tests.FoodCatalogueMySqlTests.TheNumberOfQueries_DoesNotGrowWithTheOutlets_AndNothingIsWrittenOrLocked [41 s]
+  Failed Dharma.Admin.Api.Tests.FoodCatalogueMySqlTests.TheNumberOfQueries_DoesNotGrowWithTheOutlets_AndNothingIsWrittenOrLocked [42 s]
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 12 s - Dharma.Admin.Api.Tests.dll (net8.0)
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 42 s - Dharma.Admin.Api.Tests.dll (net8.0)
+  Failed Dharma.Admin.Api.Tests.FoodCatalogueMySqlTests.TheNumberOfQueries_DoesNotGrowWithTheOutlets_AndNothingIsWrittenOrLocked [42 s]

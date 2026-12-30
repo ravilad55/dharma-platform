@@ -1,0 +1,7 @@
+NOTICED switch always visible | Tests:       3 failed, 16 passed, 19 total
+NOTICED addresses not guarded | Tests:       9 failed, 10 passed, 19 total
+NOTICED missing setting means on | Tests:       10 failed, 9 passed, 19 total
+NOTICED Production file says true | Tests:       5 failed, 14 passed, 19 total
+NOTICED Development file says false | Tests:       3 failed, 16 passed, 19 total
+NOTICED type error in a food screen | error TS2322 / error TS7006
+NOTICED type error in Home | error TS2322 / error TS7006

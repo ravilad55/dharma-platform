@@ -10,6 +10,8 @@ Use AWS SNS topics with SQS queues/subscriptions. The architecture requires dura
 
 Write an outbox row in the same MySQL transaction as the state change. A dispatcher publishes the event, records attempts, and retries transient failures. Consumers record processed event IDs or use an equivalent idempotent effect key.
 
+> **As built (2026-12-30):** no AWS service is used or provisioned. Notices about food orders use the outbox in MySQL and wait for a channel, which is not chosen: [38](38-food-order-management.md) §6.
+
 ## Envelope
 
 ```json

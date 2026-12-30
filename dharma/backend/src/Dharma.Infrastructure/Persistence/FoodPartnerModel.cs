@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Dharma.Restaurant.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -96,6 +97,8 @@ internal static class FoodPartnerModel
                 table.HasCheckConstraint("CK_food_outlets_archive", AllOrNone("ArchivedAtUtc", "ArchivedByUserId", "ArchiveReasonCode"));
                 table.HasCheckConstraint("CK_food_outlets_archive_note", Note("ArchiveReasonCode", "ArchiveNote"));
                 table.HasCheckConstraint("CK_food_outlets_archive_status", "`ArchivedAtUtc` IS NULL OR CAST(`Status` AS BINARY) <> 'Active'");
+                table.HasCheckConstraint("CK_food_outlets_order_terms", $"`MinimumOrderMinor` BETWEEN 0 AND {FoodOrderTerms.HighestMinimumOrder.MinorUnits} AND `DeliveryFeeMinor` BETWEEN 0 AND {FoodOrderTerms.HighestDeliveryFee.MinorUnits}");
+                table.HasCheckConstraint("CK_food_outlets_cash", $"`CashMaximumMinor` IS NULL OR `CashMaximumMinor` BETWEEN 1 AND {FoodCashTerms.HighestMaximum.MinorUnits}");
                 table.HasCheckConstraint("CK_food_outlets_versions", "`Version` >= 1 AND `PauseVersion` >= 1");
             });
             entity.HasKey(outlet => outlet.Id);
@@ -108,6 +111,10 @@ internal static class FoodPartnerModel
             entity.Property(outlet => outlet.OffersDineIn).HasDefaultValue(false);
             entity.Property(outlet => outlet.OffersTakeaway).HasDefaultValue(false);
             entity.Property(outlet => outlet.OffersDelivery).HasDefaultValue(false);
+            entity.Property(outlet => outlet.MinimumOrderMinor).HasDefaultValue(0L);
+            entity.Property(outlet => outlet.DeliveryFeeMinor).HasDefaultValue(0L);
+            entity.Property(outlet => outlet.CashEnabled).HasDefaultValue(false);
+            entity.Property(outlet => outlet.CollectionInstructions).HasMaxLength(FoodOrderTerms.CollectionInstructionsMaxLength);
             entity.Property(outlet => outlet.ContactPhone).HasMaxLength(32).IsRequired();
             entity.Property(outlet => outlet.AddressLine1).HasMaxLength(300).IsRequired();
             entity.Property(outlet => outlet.AddressLine2).HasMaxLength(300);

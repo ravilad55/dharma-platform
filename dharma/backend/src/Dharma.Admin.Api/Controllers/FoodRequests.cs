@@ -88,6 +88,17 @@ public sealed record FoodHoursRequest(IReadOnlyList<FoodPeriodDto?>? Periods)
 /// <summary>Always the whole list; an empty one means that the outlet delivers nowhere.</summary>
 public sealed record FoodDeliveryAreaRequest(IReadOnlyList<string?>? PostalCodes);
 
+/// <summary>Always all three. Amounts are whole paise.</summary>
+/// <param name="MinimumOrderMinor">For delivery; 0 for none.</param>
+/// <param name="DeliveryFeeMinor">The same for every delivery; 0 for none.</param>
+/// <param name="CollectionInstructions">What customers read before they collect an order. Missing: none.</param>
+public sealed record FoodOrderTermsRequest(long? MinimumOrderMinor, long? DeliveryFeeMinor, string? CollectionInstructions);
+
+/// <summary>Always both.</summary>
+/// <param name="Enabled">Whether customers may pay in cash.</param>
+/// <param name="MaximumMinor">The highest total for cash in paise. Missing: no limit.</param>
+public sealed record FoodCashTermsRequest(bool? Enabled, long? MaximumMinor);
+
 /// <summary>Both times with <c>Z</c> or an offset.</summary>
 public sealed record FoodClosureRequest(string? StartsAt, string? EndsAt, string? Reason);
 

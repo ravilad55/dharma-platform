@@ -1,0 +1,25 @@
+PASS without a sign-in 
+PASS without a key 
+PASS unknown payment method 
+PASS quote of somebody else 
+PASS order for cash with the amounts of the quote 
+PASS where to find it 
+PASS neither stored nor compressed 
+PASS the food cart is empty 
+PASS same request again: same order 
+PASS same key, another request 
+PASS the quote is used 
+PASS five at once with one key: one order 
+PASS five at once with five keys: one order 
+PASS dearer after the quote 
+PASS a new price needs consent 
+PASS online waits for its payment 
+PASS the first order still has its old price 
+PASS sold out 
+PASS paused 
+PASS licence expired 
+PASS takeaway from a restaurant says where 
+PASS takeaway from a cloud kitchen keeps the street secret 
+PASS order of somebody else is unknown 
+PASS cart and orders of Pooja Samagri are the same 
+all 24 passed

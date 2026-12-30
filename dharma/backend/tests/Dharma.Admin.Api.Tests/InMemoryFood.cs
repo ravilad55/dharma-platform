@@ -34,6 +34,7 @@ public sealed partial class InMemoryFood : IDisposable
         public ImmutableDictionary<Guid, (Guid Outlet, FoodClosure Closure, bool Cancelled)> Closures { get; init; } = ImmutableDictionary<Guid, (Guid, FoodClosure, bool)>.Empty;
         public ImmutableHashSet<(Guid Membership, Guid Outlet)> Staff { get; init; } = [];
         public MenuTables Menus { get; init; } = new();
+        public ImmutableDictionary<Guid, StoredFoodOrder> Orders { get; init; } = ImmutableDictionary<Guid, StoredFoodOrder>.Empty;
     }
 
     internal Tables Stored => committed;
@@ -59,6 +60,7 @@ public sealed partial class InMemoryFood : IDisposable
         services.AddScoped<IFoodStore>(scope => scope.GetRequiredService<Session>());
         services.AddScoped<IFoodMenuStore>(scope => scope.GetRequiredService<Session>());
         services.AddScoped<IPartnerMembers>(scope => scope.GetRequiredService<Session>());
+        services.AddScoped<IFoodPartnerOrderStore>(scope => scope.GetRequiredService<Session>());
         services.AddScoped<ITransactionBoundary>(scope => new Boundary(this, scope.GetRequiredService<Session>()));
         services.AddSingleton(host.GetRequiredService<IAdminAuditTrail>());
         return new EfFoodTransactions(services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), host.GetRequiredService<TimeProvider>(), NullLogger<EfFoodTransactions>.Instance);

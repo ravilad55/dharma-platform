@@ -12,12 +12,17 @@ const adminFood = [
   `/food/businesses/${businessId}`,
   `/food/businesses/${businessId}/outlets/${outletId}`,
   `/food/businesses/${businessId}/outlets/${outletId}/menu`,
+  "/food/orders",
+  "/food/orders/order-1",
 ];
 const partnerFood = [
   "/partner/food/business",
   "/partner/food/outlets",
   `/partner/food/outlets/${outletId}`,
   `/partner/food/outlets/${outletId}/menu`,
+  "/partner/food/orders",
+  "/partner/food/kitchen",
+  `/partner/food/orders/${outletId}/order-1`,
 ];
 
 describe("separation of administrators, shop owners and food partners", () => {

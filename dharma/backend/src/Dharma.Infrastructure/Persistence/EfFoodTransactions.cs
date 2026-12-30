@@ -20,7 +20,7 @@ internal sealed partial class EfFoodTransactions(IServiceScopeFactory scopes, Ti
             await using var scope = scopes.CreateAsyncScope();
             var services = scope.ServiceProvider;
             var unit = new FoodUnit(command, services.GetRequiredService<IFoodStore>(), services.GetRequiredService<IFoodMenuStore>(),
-                services.GetRequiredService<IPartnerMembers>(), services.GetRequiredService<IAdminAuditTrail>(), clock);
+                services.GetRequiredService<IPartnerMembers>(), services.GetRequiredService<IFoodPartnerOrderStore>(), services.GetRequiredService<IAdminAuditTrail>(), clock);
             T result = default!;
             await services.GetRequiredService<ITransactionBoundary>().ExecuteAsync(async ct => result = await work(unit, ct), Settings, cancellationToken);
             return result;

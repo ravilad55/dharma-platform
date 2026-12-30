@@ -1,0 +1,76 @@
+PASS app: received, but not accepted 
+PASS card: state, outlet, customer, items, total, cash 
+PASS never 'not paid' for cash 
+PASS board has the order 
+PASS dish and quantity 
+PASS kitchen staff cannot accept 
+PASS server refuses it as well 
+PASS address for the manager 
+PASS fee and total 
+PASS accepted 
+PASS app: accepted, without a tap 
+PASS kitchen staff cannot dispatch 
+PASS server refuses dispatch and completion 
+PASS a step cannot be left out 
+PASS there is no way to set a state 
+PASS dispatched 
+PASS app: on its way 
+PASS cash is not recorded 
+PASS completed 
+PASS app: delivered 
+PASS app: the whole history with times 
+PASS app: cash wording 
+PASS events in order, with who did it 
+PASS amounts and payment did not change 
+PASS a notice for each change, sent by nobody, without personal data 
+PASS kitchen staff never received a name, number, address, amount or payment 
+PASS the same request again changes nothing 
+PASS a day later the customer is hidden 
+PASS takeaway: no reason about delivery 
+PASS a note is needed 
+PASS rejected 
+PASS the note is in the history 
+PASS app: a fixed sentence 
+PASS app: nothing to pay 
+PASS app: the note is not sent 
+PASS the worker of the customer API ended it 
+PASS portal: not accepted in time 
+PASS nothing can be done any more 
+PASS app: why it ended 
+PASS a paused outlet accepts what it already has 
+PASS cancelled 
+PASS app: why it was cancelled 
+PASS two people accept at once: one does 
+PASS lost answer: nothing is claimed 
+PASS and the real state is shown 
+PASS not paid: unknown to the outlet 
+PASS paid: a new order 
+PASS a partner cannot change the payment 
+PASS rejected 
+PASS the payment is reviewed, not refunded 
+PASS app: Dharma checks the payment 
+PASS app: no refund promised 
+PASS filter by state 
+PASS filter by reference 
+PASS owner on a phone 
+PASS orders fit a phone 
+PASS order 
+PASS one order fits a phone 
+PASS kitchen 
+PASS the board fits a phone 
+PASS another outlet has its own board 
+PASS the manager is not assigned to it 
+PASS tablet 
+PASS the board fits a tablet 
+PASS another business finds nothing 
+PASS and the page says so 
+PASS administrators see the orders 
+PASS without names in the list 
+PASS one order 
+PASS administrators cannot take a step 
+PASS customers cannot use the partner API 
+PASS access ends at once 
+PASS cart and orders of Pooja Samagri are the same 
+PASS no unexpected messages in the portal 
+PASS no unexpected browser messages 
+all 75 passed

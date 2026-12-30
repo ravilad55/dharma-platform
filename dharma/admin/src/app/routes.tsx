@@ -11,11 +11,16 @@ import { NotFoundPage } from "@/features/errors/NotFoundPage";
 import { FoodBusinessDetailPage } from "@/features/food/admin/FoodBusinessDetailPage";
 import { FoodBusinessesPage } from "@/features/food/admin/FoodBusinessesPage";
 import { FoodMenuPage } from "@/features/food/admin/FoodMenuPage";
+import { FoodOrderPage } from "@/features/food/admin/FoodOrderPage";
+import { FoodOrdersPage } from "@/features/food/admin/FoodOrdersPage";
 import { FoodOutletPage } from "@/features/food/admin/FoodOutletPage";
 import { MyFoodBusinessPage } from "@/features/food/partner/MyFoodBusinessPage";
 import { MyFoodMenuPage } from "@/features/food/partner/MyFoodMenuPage";
+import { MyFoodOrderPage } from "@/features/food/partner/MyFoodOrderPage";
+import { MyFoodOrdersPage } from "@/features/food/partner/MyFoodOrdersPage";
 import { MyFoodOutletPage } from "@/features/food/partner/MyFoodOutletPage";
 import { MyFoodOutletsPage } from "@/features/food/partner/MyFoodOutletsPage";
+import { MyKitchenPage } from "@/features/food/partner/MyKitchenPage";
 import { MyShopOrderDetailPage } from "@/features/orders/MyShopOrderDetailPage";
 import { MyShopOrdersPage } from "@/features/orders/MyShopOrdersPage";
 import { OrderDetailPage } from "@/features/orders/OrderDetailPage";
@@ -167,6 +172,22 @@ export const routes: RouteObject[] = [
             ),
           },
           {
+            path: "food/orders",
+            element: (
+              <RequireRole allowed={admin}>
+                <FoodOrdersPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "food/orders/:orderId",
+            element: (
+              <RequireRole allowed={admin}>
+                <FoodOrderPage />
+              </RequireRole>
+            ),
+          },
+          {
             path: "partner/food/business",
             element: (
               <RequireFoodPartner>
@@ -195,6 +216,30 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFoodPartner>
                 <MyFoodMenuPage />
+              </RequireFoodPartner>
+            ),
+          },
+          {
+            path: "partner/food/orders",
+            element: (
+              <RequireFoodPartner>
+                <MyFoodOrdersPage />
+              </RequireFoodPartner>
+            ),
+          },
+          {
+            path: "partner/food/kitchen",
+            element: (
+              <RequireFoodPartner>
+                <MyKitchenPage />
+              </RequireFoodPartner>
+            ),
+          },
+          {
+            path: "partner/food/orders/:outletId/:orderId",
+            element: (
+              <RequireFoodPartner>
+                <MyFoodOrderPage />
               </RequireFoodPartner>
             ),
           },

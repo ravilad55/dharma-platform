@@ -1,0 +1,5 @@
+ Test Files  62 passed (62)
+      Tests  832 passed (832)
+tsc 0
+lint 0
+prettier: all matched files use Prettier code style

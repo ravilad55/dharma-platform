@@ -33,6 +33,61 @@ public static class FoodCodes
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown outlet kind.")
     };
 
+    public static string Of(FoodOrderStatus status) => status switch
+    {
+        FoodOrderStatus.PendingPayment => "pending_payment",
+        FoodOrderStatus.Placed => "placed",
+        FoodOrderStatus.Expired => "expired",
+        FoodOrderStatus.Cancelled => "cancelled",
+        FoodOrderStatus.Accepted => "accepted",
+        FoodOrderStatus.Rejected => "rejected",
+        FoodOrderStatus.Preparing => "preparing",
+        FoodOrderStatus.ReadyForPickup => "ready_for_pickup",
+        FoodOrderStatus.ReadyForDispatch => "ready_for_dispatch",
+        FoodOrderStatus.Dispatched => "dispatched",
+        FoodOrderStatus.Completed => "completed",
+        _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown order status.")
+    };
+
+    public static string Of(FoodOrderStep step) => step switch
+    {
+        FoodOrderStep.Accept => "accept",
+        FoodOrderStep.Reject => "reject",
+        FoodOrderStep.StartPreparing => "start_preparing",
+        FoodOrderStep.ReadyForPickup => "ready_for_pickup",
+        FoodOrderStep.ReadyForDispatch => "ready_for_dispatch",
+        FoodOrderStep.Dispatch => "dispatch",
+        FoodOrderStep.Complete => "complete",
+        FoodOrderStep.Cancel => "cancel",
+        _ => throw new ArgumentOutOfRangeException(nameof(step), step, "Unknown step.")
+    };
+
+    public static string Of(FulfilmentType fulfilment) => fulfilment switch
+    {
+        FulfilmentType.Delivery => "delivery",
+        FulfilmentType.Takeaway => "takeaway",
+        _ => throw new ArgumentOutOfRangeException(nameof(fulfilment), fulfilment, "Unknown fulfilment.")
+    };
+
+    public static string Of(FoodPaymentMethod method) => method switch
+    {
+        FoodPaymentMethod.Cod => "cod",
+        FoodPaymentMethod.Online => "online",
+        _ => throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown payment method.")
+    };
+
+    public static string Of(FoodPaymentStatus status) => status switch
+    {
+        FoodPaymentStatus.Pending => "pending",
+        FoodPaymentStatus.Initiated => "initiated",
+        FoodPaymentStatus.Succeeded => "succeeded",
+        FoodPaymentStatus.Failed => "failed",
+        FoodPaymentStatus.Cancelled => "cancelled",
+        FoodPaymentStatus.RefundPending => "refund_pending",
+        FoodPaymentStatus.Refunded => "refunded",
+        _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown payment status.")
+    };
+
     public static string Of(FoodMemberRole role) => role switch
     {
         FoodMemberRole.Owner => "owner",

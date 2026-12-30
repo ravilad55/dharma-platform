@@ -37,7 +37,7 @@ public sealed class FoodOrderAcceptanceTests
     [Fact]
     public void AnArchivedOutlet_Refuses_EvenIfItWereActive()
     {
-        var archived = OutletLifecycle.Archive(Open with { Outlet = OutletStatus.Draft }, Food.Admin, ArchiveReason.BusinessClosed, null, Noon) with { Outlet = OutletStatus.Active };
+        var archived = OutletLifecycle.Archive(Open with { Outlet = OutletStatus.Draft }, Food.Admin, ArchiveReason.BusinessClosed, null, Noon, 0) with { Outlet = OutletStatus.Active };
 
         AssertRefused(OrderAcceptanceReason.OutletInactive, archived);
         Assert.False(OrderAcceptance.IsDiscoverable(archived));

@@ -1,0 +1,6 @@
+== app
+Test Suites: 54 passed, 54 total
+Tests:       734 passed, 734 total
+== portal
+ Test Files  62 passed (62)
+      Tests  840 passed (840)

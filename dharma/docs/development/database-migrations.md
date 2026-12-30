@@ -3,7 +3,7 @@
 **No API applies migrations, in any environment.** The only program that does is `dharma-migrate` (`backend/src/Dharma.Migrator`).
 This replaces older notes in the documents 24 to 28 which say that `Dharma.Api` migrates when it starts in Development.
 
-> **Development and Production are not authorised.** By the project's records, nine migrations are pending on Development, the newest is `AddFoodOutletServiceAreas` (one new table, no change to an existing one; not looked up there). They follow the approved, staged rollout:
+> **Development and Production are not authorised.** By the project's records, fourteen migrations are pending on Development, the newest is `AddFoodOrderProgress` (new columns in `food_orders`, `food_order_events` and `outbox_messages`; not looked up there). Run `runtime-user-grants.sql` again after `AddFoodOrders` and after `AddFoodPayments`, because both have append-only tables. They follow the approved, staged rollout:
 > `test-results/restaurant-cloud-kitchen-phase-1b-design/20261226_212515/README.md` §4.
 
 ## What an API does with an outdated schema

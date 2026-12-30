@@ -125,6 +125,8 @@ export const common = (over: Partial<FoodOutletCommon> = {}): FoodOutletCommon =
   hours: [{ day: "monday", opensAt: "09:00", closesAt: "21:00" }],
   closures: [],
   deliveryPostalCodes: [],
+  orderTerms: { minimumOrderMinor: 0, deliveryFeeMinor: 0, collectionInstructions: null },
+  cashOnDelivery: { enabled: false, maximumMinor: null },
   pause: { isPaused: false, pausedAtUtc: null, pausedUntilUtc: null, version: "p1-1" },
   orders: { isDiscoverable: true, takeaway: "accepted", delivery: "fulfilment_not_offered" },
   ...over,

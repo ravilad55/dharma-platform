@@ -6,6 +6,7 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SelfImprovementOutlinedIcon from "@mui/icons-material/SelfImprovementOutlined";
+import SoupKitchenOutlinedIcon from "@mui/icons-material/SoupKitchenOutlined";
 import RestaurantOutlinedIcon from "@mui/icons-material/RestaurantOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import type { ReactNode } from "react";
@@ -114,6 +115,13 @@ export const navSections: NavSection[] = [
         availability: "available",
       },
       {
+        label: "Food orders",
+        path: "/food/orders",
+        icon: <ReceiptLongOutlinedIcon />,
+        roles: admin,
+        availability: "available",
+      },
+      {
         label: "My shop orders",
         path: "/my-shop/orders",
         icon: <ReceiptLongOutlinedIcon />,
@@ -133,6 +141,20 @@ export const navSections: NavSection[] = [
     title: "My food business",
     foodPartner: true,
     items: [
+      {
+        label: "Orders",
+        path: "/partner/food/orders",
+        icon: <ReceiptLongOutlinedIcon />,
+        roles: [],
+        availability: "available",
+      },
+      {
+        label: "Kitchen",
+        path: "/partner/food/kitchen",
+        icon: <SoupKitchenOutlinedIcon />,
+        roles: [],
+        availability: "available",
+      },
       {
         label: "My business",
         path: "/partner/food/business",

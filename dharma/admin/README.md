@@ -92,8 +92,12 @@ Axios directly.
   not empty opens the partner pages only (`src/features/food`).
 - Menus of outlets (`src/features/food/menu`) are changed by partners only. Administrators see them
   without any action. Prices are typed in rupees and sent as whole paise.
-- The delivery PIN codes of an outlet are changed by owners and assigned managers. Administrators
-  only see them: the admin API has no endpoint for it.
+- The delivery PIN codes, order terms and cash settings of an outlet are changed by owners and
+  assigned managers. Administrators only see them: the admin API has no endpoint for it.
+- Food orders (`src/features/food/orders`) are worked on by members only; administrators see them.
+  The server says which steps the caller may take, and the page offers no others. The pages ask
+  again every 15 seconds and count the time to accept from the clock of the server
+  (`docs/architecture/38-food-order-management.md`).
 - Access and refresh tokens are held **in memory only**, never in `localStorage`/`sessionStorage`.
   Reloading the page requires signing in again. An HttpOnly refresh cookie would remove that
   limitation but needs backend support.

@@ -9,6 +9,7 @@ using Dharma.Pandit.Application;
 using Dharma.PoojaSamagri.Application;
 using Dharma.Order.Application;
 using Dharma.Restaurant.Application;
+using Dharma.Restaurant.Domain;
 using Dharma.Customer.Application;
 using Dharma.SharedKernel.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -84,6 +85,31 @@ public static class DependencyInjection
         services.AddScoped<EfFoodCatalogueReader>();
         services.AddSingleton<IFoodCatalogueSource, CachedFoodCatalogueSource>();
         services.AddScoped<IFoodCatalogue, FoodCatalogue>();
+        // The food cart of customers (doc 32). Only Dharma.Api has endpoints for it.
+        services.AddScoped<IFoodOutletReader>(sp => sp.GetRequiredService<EfFoodCatalogueReader>());
+        services.AddScoped<IFoodCartStore, EfFoodCartStore>();
+        services.AddScoped<IFoodCartTransactions, EfFoodCartTransactions>();
+        services.AddScoped<IFoodCartService, FoodCartService>();
+        // The checkout of the food cart (doc 33). Only Dharma.Api has endpoints for it.
+        services.AddScoped<IFoodQuoteStore, EfFoodQuoteStore>();
+        services.AddScoped<IFoodCustomerReader, EfFoodCustomerReader>();
+        services.AddSingleton<IFoodTaxCalculator, TaxesIncludedInPrices>();
+        services.AddScoped<IFoodCheckoutService, FoodCheckoutService>();
+        // Food orders (doc 34). Only Dharma.Api has endpoints for them.
+        services.AddScoped<IFoodOrderStore, EfFoodOrderStore>();
+        services.AddScoped<IFoodOrderService, FoodOrderService>();
+        // The same orders for their outlet (doc 38): Dharma.Admin.Api has the endpoints, Dharma.Api ends what nobody accepts and hands over the notices.
+        services.AddScoped<IFoodPartnerOrderStore, EfFoodPartnerOrderStore>();
+        services.AddScoped<IFoodPartnerOrderService, FoodPartnerOrderService>();
+        services.AddScoped<IFoodOrderExpiry, FoodOrderExpiry>();
+        services.AddScoped<IFoodNoticeDispatcher, FoodNoticeDispatcher>();
+        // Their online payments (doc 35). No provider is chosen, so no IPaymentGateway is registered, and online payment is not available.
+        services.AddSingleton<FoodPaymentGateways>();
+        services.AddSingleton<IFoodPaymentLog, FoodPaymentLog>();
+        services.AddScoped<IFoodPaymentStore, EfFoodPaymentStore>();
+        services.AddScoped<IFoodPaymentService, FoodPaymentService>();
+        // Fail closed: Production takes no food order unless somebody turns it on, and that needs phase 5 and the approval of the product owner.
+        services.AddSingleton(new FoodOrdering(configuration.GetValue<bool?>("FoodOrdering:Enabled") ?? (environment.IsDevelopment() || environment.IsEnvironment("Test"))) { AcceptanceTime = AcceptanceTimeOf(configuration) });
         services.AddSingleton<IFoodImageProcessor, FoodImageProcessor>();
         services.AddSingleton(FoodImageStorageFactory.Create(configuration, environment));
         services.AddScoped<IAddressService, AddressService>();
@@ -125,6 +151,14 @@ public static class DependencyInjection
     {
         services.AddScoped<ICustomerProductImageService, CustomerProductImageService>();
         services.AddSingleton(ProductImageStorageFactory.Create(configuration, environment));
+    }
+
+    /// <summary><c>FoodOrdering:AcceptanceMinutes</c>, for the whole system (doc 38 §4).</summary>
+    private static TimeSpan AcceptanceTimeOf(IConfiguration configuration)
+    {
+        const int longest = 120;
+        if (configuration.GetValue<int?>("FoodOrdering:AcceptanceMinutes") is not { } minutes) return FoodOrderLifecycle.DefaultAcceptanceTime;
+        return minutes is >= 1 and <= longest ? TimeSpan.FromMinutes(minutes) : throw new InvalidOperationException($"FoodOrdering:AcceptanceMinutes must be from 1 to {longest}.");
     }
 
     // Without these settings the registrations above fall back to in-memory persistence and no-op

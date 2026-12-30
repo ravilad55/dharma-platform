@@ -1,0 +1,150 @@
+server ok: d6dc0ba2-f774-11f1-8877-26da3485ed0e
+  contains 20261228142113_AddFoodOrders
+SHA-256: 3d1e419e410794a51d3516e643f4ff3a57b6abb6e2a849be69ef02ff92670056
+Review the file, then record this hash. No database was contacted.
+Target isolated-test, database dharma_it_p4d_rehearsal, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applying 26 migration(s), script 3d1e419e410794a51d3516e643f4ff3a57b6abb6e2a849be69ef02ff92670056.
+Done. The last migration is 20261228142113_AddFoodOrders.
+Next: run dharma_grant_runtime_privileges (scripts/db/runtime-user-grants.sql) for the runtime accounts.
+exit 0
+  contains 20261228170816_AddFoodPayments
+SHA-256: 854013676aa50ca86519da22dd22b6224379c67a45f400fbc715bda3a9bf8686
+Review the file, then record this hash. No database was contacted.
+Target isolated-test, database dharma_it_p4d_rehearsal, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+Applying 1 migration(s), script 854013676aa50ca86519da22dd22b6224379c67a45f400fbc715bda3a9bf8686.
+Done. The last migration is 20261228170816_AddFoodPayments.
+Next: run dharma_grant_runtime_privileges (scripts/db/runtime-user-grants.sql) for the runtime accounts.
+exit 0
+--- schema difference:
+446c446
+<   CONSTRAINT `CK_food_order_events_codes` CHECK ((((`FromStatus` is null) or (cast(`FromStatus` as char charset binary) in (_utf8mb4'PendingPayment',_utf8mb4'Placed'))) and (cast(`ToStatus` as char charset binary) in (_utf8mb4'PendingPayment',_utf8mb4'Placed')) and (cast(`ActorType` as char charset binary) = _utf8mb4'Customer') and (`ActorUserId` is not null))),
+---
+>   CONSTRAINT `CK_food_order_events_codes` CHECK ((((`FromStatus` is null) or (cast(`FromStatus` as char charset binary) in (_utf8mb4'PendingPayment',_utf8mb4'Placed',_utf8mb4'Expired',_utf8mb4'Cancelled'))) and (cast(`ToStatus` as char charset binary) in (_utf8mb4'PendingPayment',_utf8mb4'Placed',_utf8mb4'Expired',_utf8mb4'Cancelled')) and (cast(`ActorType` as char charset binary) in (_utf8mb4'Customer',_utf8mb4'System')) and ((cast(`ActorType` as char charset binary) = _utf8mb4'Customer') = (`ActorUserId` is not null)))),
+522a523,525
+>   `NextPaymentCheckAtUtc` datetime(6) DEFAULT NULL,
+>   `PaymentDueAtUtc` datetime(6) DEFAULT NULL,
+>   `PaymentNeedsReview` tinyint(1) NOT NULL DEFAULT '0',
+527a531
+>   KEY `IX_food_orders_NextPaymentCheckAtUtc` (`NextPaymentCheckAtUtc`),
+531c535
+<   CONSTRAINT `CK_food_orders_codes` CHECK (((cast(`OutletKind` as char charset binary) in (_utf8mb4'Restaurant',_utf8mb4'CloudKitchen')) and (cast(`Fulfilment` as char charset binary) in (_utf8mb4'Takeaway',_utf8mb4'Delivery')) and (cast(`Status` as char charset binary) in (_utf8mb4'PendingPayment',_utf8mb4'Placed')) and (cast(`PaymentMethod` as char charset binary) in (_utf8mb4'Cod',_utf8mb4'Online')) and (cast(`PaymentStatus` as char charset binary) = _utf8mb4'Pending'))),
+---
+>   CONSTRAINT `CK_food_orders_codes` CHECK (((cast(`OutletKind` as char charset binary) in (_utf8mb4'Restaurant',_utf8mb4'CloudKitchen')) and (cast(`Fulfilment` as char charset binary) in (_utf8mb4'Takeaway',_utf8mb4'Delivery')) and (cast(`Status` as char charset binary) in (_utf8mb4'PendingPayment',_utf8mb4'Placed',_utf8mb4'Expired',_utf8mb4'Cancelled')) and (cast(`PaymentMethod` as char charset binary) in (_utf8mb4'Cod',_utf8mb4'Online')))),
+533c537,538
+<   CONSTRAINT `CK_food_orders_payment` CHECK (((cast(`Status` as char charset binary) = _utf8mb4'PendingPayment') = ((cast(`PaymentMethod` as char charset binary) = _utf8mb4'Online') and (cast(`PaymentStatus` as char charset binary) = _utf8mb4'Pending')))),
+---
+>   CONSTRAINT `CK_food_orders_payment` CHECK ((((cast(`PaymentMethod` as char charset binary) = _utf8mb4'Cod') and (cast(`Status` as char charset binary) = _utf8mb4'Placed') and (cast(`PaymentStatus` as char charset binary) = _utf8mb4'Pending')) or ((cast(`PaymentMethod` as char charset binary) = _utf8mb4'Online') and (((cast(`Status` as char charset binary) = _utf8mb4'PendingPayment') and (cast(`PaymentStatus` as char charset binary) in (_utf8mb4'Pending',_utf8mb4'Initiated',_utf8mb4'Failed'))) or ((cast(`Status` as char charset binary) in (_utf8mb4'Placed',_utf8mb4'Cancelled')) and (cast(`PaymentStatus` as char charset binary) in (_utf8mb4'Succeeded',_utf8mb4'RefundPending',_utf8mb4'Refunded'))) or ((cast(`Status` as char charset binary) = _utf8mb4'Expired') and (cast(`PaymentStatus` as char charset binary) in (_utf8mb4'Cancelled',_utf8mb4'Succeeded',_utf8mb4'RefundPending',_utf8mb4'Refunded'))))))),
+>   CONSTRAINT `CK_food_orders_payment_time` CHECK ((((cast(`PaymentMethod` as char charset binary) = _utf8mb4'Online') = (`PaymentDueAtUtc` is not null)) and ((cast(`PaymentMethod` as char charset binary) = _utf8mb4'Online') or ((`NextPaymentCheckAtUtc` is null) and (0 = `PaymentNeedsReview`))) and ((cast(`Status` as char charset binary) <> _utf8mb4'PendingPayment') or (`NextPaymentCheckAtUtc` is not null)))),
+646a652,653
+>   `CashEnabled` tinyint(1) NOT NULL DEFAULT '0',
+>   `CashMaximumMinor` bigint DEFAULT NULL,
+662a670
+>   CONSTRAINT `CK_food_outlets_cash` CHECK (((`CashMaximumMinor` is null) or (`CashMaximumMinor` between 1 and 5000000))),
+674a683,754
+> ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+> /*!40101 SET character_set_client = @saved_cs_client */;
+> DROP TABLE IF EXISTS `food_payment_attempts`;
+> /*!40101 SET @saved_cs_client     = @@character_set_client */;
+> /*!50503 SET character_set_client = utf8mb4 */;
+> CREATE TABLE `food_payment_attempts` (
+>   `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+>   `OrderId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+>   `Number` int NOT NULL,
+>   `Provider` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `Status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `AmountMinor` bigint NOT NULL,
+>   `Currency` char(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `GatewayOrderId` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin DEFAULT NULL,
+>   `GatewayPaymentId` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin DEFAULT NULL,
+>   `FailureCode` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+>   `PaidAmountMinor` bigint DEFAULT NULL,
+>   `PaidCurrency` char(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+>   `PaidAtUtc` datetime(6) DEFAULT NULL,
+>   `ReviewReason` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+>   `ReviewSinceUtc` datetime(6) DEFAULT NULL,
+>   `CheckedAtUtc` datetime(6) DEFAULT NULL,
+>   `CreatedAtUtc` datetime(6) NOT NULL,
+>   `UpdatedAtUtc` datetime(6) NOT NULL,
+>   PRIMARY KEY (`Id`),
+>   UNIQUE KEY `IX_food_payment_attempts_OrderId_Number` (`OrderId`,`Number`),
+>   UNIQUE KEY `IX_food_payment_attempts_Provider_GatewayOrderId` (`Provider`,`GatewayOrderId`),
+>   UNIQUE KEY `IX_food_payment_attempts_Provider_GatewayPaymentId` (`Provider`,`GatewayPaymentId`),
+>   KEY `IX_food_payment_attempts_ReviewSinceUtc` (`ReviewSinceUtc`),
+>   CONSTRAINT `FK_food_payment_attempts_food_orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `food_orders` (`Id`) ON DELETE RESTRICT,
+>   CONSTRAINT `CK_food_payment_attempts_codes` CHECK (((cast(`Status` as char charset binary) in (_utf8mb4'Pending',_utf8mb4'Initiated',_utf8mb4'Succeeded',_utf8mb4'Failed',_utf8mb4'Cancelled',_utf8mb4'RefundPending',_utf8mb4'Refunded')) and (`Provider` <> _utf8mb4''))),
+>   CONSTRAINT `CK_food_payment_attempts_open` CHECK (((cast(`Status` as char charset binary) <> _utf8mb4'Initiated') or (`GatewayOrderId` is not null))),
+>   CONSTRAINT `CK_food_payment_attempts_paid` CHECK ((((cast(`Status` as char charset binary) in (_utf8mb4'Succeeded',_utf8mb4'RefundPending',_utf8mb4'Refunded')) = (`PaidAtUtc` is not null)) and ((`PaidAtUtc` is null) = (`PaidAmountMinor` is null)) and ((`PaidAtUtc` is null) = (`PaidCurrency` is null)) and ((`PaidAtUtc` is null) = (`GatewayPaymentId` is null)) and ((`PaidAtUtc` is null) or ((`GatewayOrderId` is not null) and (`PaidAmountMinor` >= 1))))),
+>   CONSTRAINT `CK_food_payment_attempts_request` CHECK (((`Number` between 1 and 5) and (`AmountMinor` >= 1) and (cast(`Currency` as char charset binary) = _utf8mb4'INR'))),
+>   CONSTRAINT `CK_food_payment_attempts_review` CHECK ((((`ReviewReason` is null) = (`ReviewSinceUtc` is null)) and ((`ReviewReason` is null) or (`PaidAtUtc` is not null)) and ((`ReviewReason` is null) or (cast(`ReviewReason` as char charset binary) in (_utf8mb4'paid_late',_utf8mb4'paid_twice',_utf8mb4'wrong_amount',_utf8mb4'outlet_unavailable',_utf8mb4'account_inactive')))))
+> ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+> /*!40101 SET character_set_client = @saved_cs_client */;
+> DROP TABLE IF EXISTS `food_payment_events`;
+> /*!40101 SET @saved_cs_client     = @@character_set_client */;
+> /*!50503 SET character_set_client = utf8mb4 */;
+> CREATE TABLE `food_payment_events` (
+>   `AttemptId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+>   `Sequence` int NOT NULL,
+>   `FromStatus` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+>   `ToStatus` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `Source` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `Reason` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+>   `CorrelationId` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `CreatedAtUtc` datetime(6) NOT NULL,
+>   PRIMARY KEY (`AttemptId`,`Sequence`),
+>   CONSTRAINT `FK_food_payment_events_food_payment_attempts_AttemptId` FOREIGN KEY (`AttemptId`) REFERENCES `food_payment_attempts` (`Id`) ON DELETE RESTRICT,
+>   CONSTRAINT `CK_food_payment_events_codes` CHECK ((((`FromStatus` is null) or (cast(`FromStatus` as char charset binary) in (_utf8mb4'Pending',_utf8mb4'Initiated',_utf8mb4'Succeeded',_utf8mb4'Failed',_utf8mb4'Cancelled',_utf8mb4'RefundPending',_utf8mb4'Refunded'))) and (cast(`ToStatus` as char charset binary) in (_utf8mb4'Pending',_utf8mb4'Initiated',_utf8mb4'Succeeded',_utf8mb4'Failed',_utf8mb4'Cancelled',_utf8mb4'RefundPending',_utf8mb4'Refunded')) and (cast(`Source` as char charset binary) in (_utf8mb4'Customer',_utf8mb4'Provider',_utf8mb4'System')))),
+>   CONSTRAINT `CK_food_payment_events_sequence` CHECK (((`Sequence` >= 1) and ((`Sequence` = 1) = (`FromStatus` is null))))
+> ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+> /*!40101 SET character_set_client = @saved_cs_client */;
+> DROP TABLE IF EXISTS `food_payment_notifications`;
+> /*!40101 SET @saved_cs_client     = @@character_set_client */;
+> /*!50503 SET character_set_client = utf8mb4 */;
+> CREATE TABLE `food_payment_notifications` (
+>   `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+>   `Provider` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `EventId` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
+>   `Kind` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `AttemptId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+>   `PayloadHash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+>   `OccurredAtUtc` datetime(6) DEFAULT NULL,
+>   `ReceivedAtUtc` datetime(6) NOT NULL,
+>   PRIMARY KEY (`Id`),
+>   UNIQUE KEY `IX_food_payment_notifications_Provider_EventId` (`Provider`,`EventId`),
+>   KEY `IX_food_payment_notifications_AttemptId` (`AttemptId`),
+>   CONSTRAINT `FK_food_payment_notifications_food_payment_attempts_AttemptId` FOREIGN KEY (`AttemptId`) REFERENCES `food_payment_attempts` (`Id`) ON DELETE RESTRICT,
+>   CONSTRAINT `CK_food_payment_notifications_values` CHECK (((`Provider` <> _utf8mb4'') and (`EventId` <> _utf8mb4'') and regexp_like(`PayloadHash`,_utf8mb4'^[0-9A-F]{64}$',_utf8mb4'c')))
+removed lines: 3
+27	20261228170816_AddFoodPayments
+58
+--- again:
+Target isolated-test, database dharma_it_p4d_rehearsal, server d6dc0ba2-f774-11f1-8877-26da3485ed0e
+REFUSED, nothing was changed: Unexpected migration history. Expected 26 migration(s) up to 20261228142113_AddFoodOrders, found 27 up to 20261228170816_AddFoodPayments, 0 of them unknown to this build. See dharma-migrate status.
+--- other server id:
+REFUSED, nothing was changed: The server does not have the identity in --server-uuid. It is another server.
+--- statements:
+7:ALTER TABLE `food_orders` DROP CONSTRAINT `CK_food_orders_codes`;
+9:ALTER TABLE `food_orders` DROP CONSTRAINT `CK_food_orders_payment`;
+11:ALTER TABLE `food_order_events` DROP CONSTRAINT `CK_food_order_events_codes`;
+13:ALTER TABLE `food_outlets` ADD `CashEnabled` tinyint(1) NOT NULL DEFAULT FALSE;
+15:ALTER TABLE `food_outlets` ADD `CashMaximumMinor` bigint NULL;
+17:ALTER TABLE `food_orders` ADD `NextPaymentCheckAtUtc` datetime(6) NULL;
+19:ALTER TABLE `food_orders` ADD `PaymentDueAtUtc` datetime(6) NULL;
+21:ALTER TABLE `food_orders` ADD `PaymentNeedsReview` tinyint(1) NOT NULL DEFAULT FALSE;
+23:UPDATE `food_orders` SET `PaymentDueAtUtc` = DATE_ADD(`CreatedAtUtc`, INTERVAL 10 MINUTE), `NextPaymentCheckAtUtc` = DATE_ADD(`CreatedAtU
+25:CREATE TABLE `food_payment_attempts` (
+53:CREATE TABLE `food_payment_events` (
+68:CREATE TABLE `food_payment_notifications` (
+82:ALTER TABLE `food_outlets` ADD CONSTRAINT `CK_food_outlets_cash` CHECK (`CashMaximumMinor` IS NULL OR `CashMaximumMinor` BETWEEN 1 AND 50
+84:CREATE INDEX `IX_food_orders_NextPaymentCheckAtUtc` ON `food_orders` (`NextPaymentCheckAtUtc`);
+86:ALTER TABLE `food_orders` ADD CONSTRAINT `CK_food_orders_codes` CHECK (CAST(`OutletKind` AS BINARY) IN ('Restaurant', 'CloudKitchen') AND
+88:ALTER TABLE `food_orders` ADD CONSTRAINT `CK_food_orders_payment` CHECK ((CAST(`PaymentMethod` AS BINARY) = 'Cod' AND CAST(`Status` AS BI
+90:ALTER TABLE `food_orders` ADD CONSTRAINT `CK_food_orders_payment_time` CHECK ((CAST(`PaymentMethod` AS BINARY) = 'Online') = (`PaymentDue
+92:ALTER TABLE `food_order_events` ADD CONSTRAINT `CK_food_order_events_codes` CHECK ((`FromStatus` IS NULL OR CAST(`FromStatus` AS BINARY) 
+94:CREATE UNIQUE INDEX `IX_food_payment_attempts_OrderId_Number` ON `food_payment_attempts` (`OrderId`, `Number`);
+96:CREATE UNIQUE INDEX `IX_food_payment_attempts_Provider_GatewayOrderId` ON `food_payment_attempts` (`Provider`, `GatewayOrderId`);
+98:CREATE UNIQUE INDEX `IX_food_payment_attempts_Provider_GatewayPaymentId` ON `food_payment_attempts` (`Provider`, `GatewayPaymentId`);
+100:CREATE INDEX `IX_food_payment_attempts_ReviewSinceUtc` ON `food_payment_attempts` (`ReviewSinceUtc`);
+102:CREATE INDEX `IX_food_payment_notifications_AttemptId` ON `food_payment_notifications` (`AttemptId`);
+104:CREATE UNIQUE INDEX `IX_food_payment_notifications_Provider_EventId` ON `food_payment_notifications` (`Provider`, `EventId`);
+106:INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
+0

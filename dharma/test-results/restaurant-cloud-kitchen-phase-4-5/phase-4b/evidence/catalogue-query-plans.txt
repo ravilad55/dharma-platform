@@ -1,0 +1,100 @@
+Slow plan, statistics still empty after the bulk copy:
+food_addon_groups	0	2026-12-28 10:23:08
+food_addons	0	2026-12-28 10:23:08
+food_businesses	1	2026-12-28 10:23:11
+food_cart_item_addons	0	2026-12-28 10:23:08
+food_cart_items	0	2026-12-28 10:23:08
+food_carts	0	2026-12-28 10:23:08
+food_item_variants	0	2026-12-28 10:23:08
+food_menu_categories	0	2026-12-28 10:23:08
+food_menu_items	0	2026-12-28 10:23:08
+food_menus	0	2026-12-28 10:23:07
+food_outlet_closures	0	2026-12-28 10:23:07
+food_outlet_hours	7	2026-12-28 10:23:12
+food_outlet_service_areas	0	2026-12-28 10:23:08
+food_outlet_staff	0	2026-12-28 10:23:07
+food_outlets	0	2026-12-28 10:23:09
+food_quotes	0	2026-12-28 10:23:09
+-> Remove duplicate (f0, f, f1) rows using temporary table (weedout)  (cost=1258 rows=0.0656)
+    -> Nested loop inner join  (cost=1258 rows=0.0656)
+        -> Nested loop inner join  (cost=1256 rows=0.729)
+            -> Nested loop inner join  (cost=1235 rows=7.29)
+                -> Inner hash join (no condition)  (cost=1002 rows=81)
+                    -> Filter: ((dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f2.DeletedAtUtc is null) and (0 <> dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f2.IsActive))  (cost=1001 rows=900)
+                        -> Table scan on f2  (cost=1001 rows=10000)
+                    -> Hash
+                        -> Filter: (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f0.ArchivedAtUtc is null)  (cost=1.1 rows=1)
+                            -> Index lookup on f0 using IX_food_businesses_Status_CreatedAtUtc (Status='Approved')  (cost=1.1 rows=1)
+                -> Filter: ((dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f.OrganizationId = dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f0.OrganizationId) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f.`Status` = 'Active') and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f.ArchivedAtUtc is null) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f.FssaiNumber is not null) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f.FssaiExpiresOn >= <cache>(cast('2026-12-27' as datetime))))  (cost=0.25 rows=0.09)
+                    -> Single-row index lookup on f using PRIMARY (Id=dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f2.OutletId)  (cost=0.25 rows=1)
+            -> Filter: (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f1.`Status` = 'Published')  (cost=0.25 rows=0.1)
+                -> Single-row index lookup on f1 using PRIMARY (OutletId=dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f2.OutletId)  (cost=0.25 rows=1)
+        -> Filter: ((0 <> dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f3.IsActive) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f3.DeletedAtUtc is null))  (cost=0.0226 rows=0.09)
+            -> Single-row index lookup on f3 using PRIMARY (Id=dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f2.CategoryId)  (cost=0.0226 rows=1)
+-> Select #2 (subquery in projection; dependent)
+    -> Limit: 1 row(s)  (cost=11.1e+6 rows=1)
+        -> Hash antijoin (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f7.ItemId = dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f6.ItemId)  (cost=11.1e+6 rows=9000)
+            -> Remove duplicate f4 rows using temporary table (weedout)  (cost=2074 rows=0.9)
+                -> Nested loop inner join  (cost=2074 rows=0.9)
+                    -> Nested loop inner join  (cost=2070 rows=10)
+                        -> Filter: ((dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f6.DeletedAtUtc is null) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f6.SoldOutAtUtc is null))  (cost=2000 rows=200)
+                            -> Table scan on f6  (cost=2000 rows=20000)
+                        -> Filter: ((dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f4.DeletedAtUtc is null) and (0 <> dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f4.IsActive) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f4.SoldOutAtUtc is null) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f4.OutletId = dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f.Id))  (cost=0.25 rows=0.05)
+                            -> Single-row index lookup on f4 using PRIMARY (Id=dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f6.ItemId)  (cost=0.25 rows=1)
+                    -> Filter: ((0 <> dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f5.IsActive) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f5.DeletedAtUtc is null))  (cost=0.251 rows=0.09)
+                        -> Single-row index lookup on f5 using PRIMARY (Id=dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f4.CategoryId)  (cost=0.251 rows=1)
+            -> Hash
+                -> Filter: ((dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f7.DeletedAtUtc is null) and ((select #6) < dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f7.MinChoices))  (cost=11.1e+6 rows=10000)
+                    -> Table scan on f7  (cost=11.1e+6 rows=10000)
+                    -> Select #6 (subquery in condition; dependent)
+                        -> Aggregate: count(0)  (cost=1984 rows=1)
+                            -> Filter: ((dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f8.GroupId = dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f7.Id) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f8.DeletedAtUtc is null) and (dharma_it_food_2845ecb3f645420d813deb1859bfd16c.f8.SoldOutAtUtc is null))  (cost=1982 rows=20)
+                                -> Table scan on f8  (cost=1982 rows=20000)
+
+
+Same query after ANALYZE TABLE:
+dharma_it_food_2845ecb3f645420d813deb1859bfd16c.food_outlets	analyze	status	OK
+dharma_it_food_2845ecb3f645420d813deb1859bfd16c.food_menus	analyze	status	OK
+dharma_it_food_2845ecb3f645420d813deb1859bfd16c.food_menu_items	analyze	status	OK
+dharma_it_food_2845ecb3f645420d813deb1859bfd16c.food_menu_categories	analyze	status	OK
+dharma_it_food_2845ecb3f645420d813deb1859bfd16c.food_item_variants	analyze	status	OK
+dharma_it_food_2845ecb3f645420d813deb1859bfd16c.food_addon_groups	analyze	status	OK
+dharma_it_food_2845ecb3f645420d813deb1859bfd16c.food_addons	analyze	status	OK
+dharma_it_food_2845ecb3f645420d813deb1859bfd16c.food_businesses	analyze	status	OK
+-> Nested loop semijoin  (cost=150 rows=0.065) (actual time=0.824..27 rows=1000 loops=1)
+    -> Nested loop inner join  (cost=128 rows=0.795) (actual time=0.719..8.79 rows=1000 loops=1)
+        -> Inner hash join (f.OrganizationId = f0.OrganizationId)  (cost=105 rows=7.95) (actual time=0.49..3.95 rows=1000 loops=1)
+            -> Filter: ((f.`Status` = 'Active') and (f.ArchivedAtUtc is null) and (f.FssaiNumber is not null) and (f.FssaiExpiresOn >= <cache>(cast('2026-12-27' as datetime))))  (cost=104 rows=88.4) (actual time=0.0657..2.68 rows=1000 loops=1)
+                -> Table scan on f  (cost=104 rows=982) (actual time=0.0562..1.84 rows=1000 loops=1)
+            -> Hash
+                -> Filter: (f0.ArchivedAtUtc is null)  (cost=0.35 rows=1) (actual time=0.0528..0.0546 rows=1 loops=1)
+                    -> Index lookup on f0 using IX_food_businesses_Status_CreatedAtUtc (Status='Approved')  (cost=0.35 rows=1) (actual time=0.0509..0.0524 rows=1 loops=1)
+        -> Filter: (f1.`Status` = 'Published')  (cost=0.25 rows=0.1) (actual time=0.00414..0.00429 rows=1 loops=1000)
+            -> Single-row index lookup on f1 using PRIMARY (OutletId=f.Id)  (cost=0.25 rows=1) (actual time=0.00364..0.00369 rows=1 loops=1000)
+    -> Nested loop inner join  (cost=4.63 rows=0.0817) (actual time=0.0177..0.0177 rows=1 loops=1000)
+        -> Filter: ((f2.DeletedAtUtc is null) and (0 <> f2.IsActive))  (cost=2.53 rows=0.908) (actual time=0.0143..0.0143 rows=1 loops=1000)
+            -> Index lookup on f2 using IX_food_menu_items_OutletId (OutletId=f.Id)  (cost=2.53 rows=10.1) (actual time=0.0139..0.0139 rows=1 loops=1000)
+        -> Filter: ((0 <> f3.IsActive) and (f3.DeletedAtUtc is null))  (cost=0.0205 rows=0.09) (actual time=0.00304..0.00304 rows=1 loops=1000)
+            -> Single-row index lookup on f3 using PRIMARY (Id=f2.CategoryId)  (cost=0.0205 rows=1) (actual time=0.00271..0.00271 rows=1 loops=1000)
+-> Select #2 (subquery in projection; dependent)
+    -> Limit: 1 row(s)  (cost=2.57 rows=437e-6) (actual time=0.0528..0.0529 rows=1 loops=1000)
+        -> Nested loop antijoin  (cost=2.57 rows=437e-6) (actual time=0.0525..0.0525 rows=1 loops=1000)
+            -> Nested loop semijoin  (cost=2.57 rows=409e-6) (actual time=0.0294..0.0294 rows=1 loops=1000)
+                -> Nested loop inner join  (cost=2.56 rows=0.00817) (actual time=0.0181..0.0181 rows=1 loops=1000)
+                    -> Filter: ((f4.DeletedAtUtc is null) and (0 <> f4.IsActive) and (f4.SoldOutAtUtc is null))  (cost=2.53 rows=0.0908) (actual time=0.013..0.013 rows=1 loops=1000)
+                        -> Index lookup on f4 using IX_food_menu_items_OutletId (OutletId=f.Id)  (cost=2.53 rows=10.1) (actual time=0.0126..0.0126 rows=1 loops=1000)
+                    -> Filter: ((0 <> f5.IsActive) and (f5.DeletedAtUtc is null))  (cost=0.349 rows=0.09) (actual time=0.00459..0.00459 rows=1 loops=1000)
+                        -> Single-row index lookup on f5 using PRIMARY (Id=f4.CategoryId)  (cost=0.349 rows=1) (actual time=0.00424..0.00424 rows=1 loops=1000)
+                -> Filter: ((f6.DeletedAtUtc is null) and (f6.SoldOutAtUtc is null))  (cost=0.0547 rows=0.05) (actual time=0.0109..0.0109 rows=1 loops=1000)
+                    -> Index lookup on f6 using IX_food_item_variants_ItemId_SortOrder (ItemId=f4.Id)  (cost=0.0547 rows=1.93) (actual time=0.0106..0.0106 rows=1 loops=1000)
+            -> Filter: ((f7.DeletedAtUtc is null) and ((select #6) < f7.MinChoices))  (cost=14.3 rows=1.07) (actual time=0.0225..0.0225 rows=0 loops=1000)
+                -> Index lookup on f7 using IX_food_addon_groups_ItemId_SortOrder (ItemId=f4.Id)  (cost=14.3 rows=1.07) (actual time=0.00668..0.00746 rows=1 loops=1000)
+                -> Select #6 (subquery in condition; dependent)
+                    -> Aggregate: count(0)  (cost=0.535 rows=1) (actual time=0.0135..0.0136 rows=1 loops=1000)
+                        -> Filter: ((f8.DeletedAtUtc is null) and (f8.SoldOutAtUtc is null))  (cost=0.53 rows=0.05) (actual time=0.0114..0.0125 rows=2 loops=1000)
+                            -> Index lookup on f8 using IX_food_addons_GroupId_SortOrder (GroupId=f7.Id)  (cost=0.53 rows=2.1) (actual time=0.0111..0.0119 rows=2 loops=1000)
+
+
+real	0m0.727s
+user	0m0.092s
+sys	0m0.121s

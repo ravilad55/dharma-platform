@@ -1,0 +1,14 @@
+[xUnit.net 00:08:36.06]     Dharma.Admin.Api.Tests.DevDataCopyMigrationMySqlTests.ShopMigration_OnACopyOfTheDevelopmentData_IsExact_InBothDirections [SKIP]
+Passed!  - Failed:     0, Passed:  1126, Skipped:     1, Total:  1127, Duration: 13 m 26 s - Dharma.Admin.Api.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:   214, Skipped:     0, Total:   214, Duration: 4 m 49 s - Dharma.Integration.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:    76, Skipped:     0, Total:    76, Duration: 1 m 41 s - Dharma.MigrationSafety.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:  1233, Skipped:     0, Total:  1233, Duration: 8 s - Dharma.Unit.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:    65, Skipped:     0, Total:    65, Duration: 14 s - Dharma.Architecture.Tests.dll (net8.0)
+First run, before two tests were adapted:
+  Failed Dharma.Admin.Api.Tests.FoodCatalogueApiTests.TheCustomerApi_HasOnlyTheseFoodRoutes_AllAnonymousAndForReading [112 ms]
+Failed!  - Failed:     1, Passed:  1125, Skipped:     1, Total:  1127, Duration: 14 m 18 s - Dharma.Admin.Api.Tests.dll (net8.0)
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: False, environment: "Development") [18 s]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_AgainstADatabaseThatIsBehind_ChangesNothing(admin: True, environment: "Development") [15 s]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: True) [14 s]
+  Failed Dharma.MigrationSafety.Tests.ApiStartupMySqlTests.Start_WithAReadOnlyAccount_DoesNotEvenTryToChangeTheSchema(admin: False) [16 s]
+Failed!  - Failed:     4, Passed:    72, Skipped:     0, Total:    76, Duration: 4 m 38 s - Dharma.MigrationSafety.Tests.dll (net8.0)

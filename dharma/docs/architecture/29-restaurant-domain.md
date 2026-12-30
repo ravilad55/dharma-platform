@@ -2,7 +2,7 @@
 
 **Status on 2026-12-27:** Phase 1A is accepted by the product owner, with the decisions of §1 and the permissions of §7. The Phase 1B design and
 its six decisions are approved. Phase 1B (domain rules: §4, §4a, §6, §7a; database foundation: §12) is accepted. Phase 1C (partner APIs and the sign-in of partners:
-§13) and Phase 1D (portal pages: §14) are accepted. **Phase 2 (menus) is accepted: [30](30-restaurant-menus.md). Phase 3 (customer catalogue, delivery area): [31](31-food-catalogue.md).** Nothing is committed. No Development or Production
+§13) and Phase 1D (portal pages: §14) are accepted. **Phase 2 (menus) is accepted: [30](30-restaurant-menus.md). Phase 3 (customer catalogue, delivery area): [31](31-food-catalogue.md). Phase 4A (food cart): [32](32-food-cart.md). Phase 4B (checkout quote, order terms of an outlet): [33](33-food-checkout.md). Phase 4C (orders): [34](34-food-orders.md). Phase 4D (payments, cash settings of an outlet): [35](35-food-payments.md).** Nothing is committed. No Development or Production
 database has the new tables. There is no app screen for food.
 
 Discovery report with the reasons behind the decisions: `test-results/restaurant-cloud-kitchen-discovery/20261226_200000/README.md`.
@@ -55,10 +55,10 @@ Only administrators perform these actions. Every combination that is not listed 
 | Business | PendingApproval | Reject | Rejected (final) | Reason code |
 | Business | Approved | Suspend | Suspended | |
 | Business | Suspended | Reinstate | Approved | |
-| Business | PendingApproval, Suspended, Rejected | Archive | Status unchanged | Reason code; all outlets archived (`business_has_outlets`) |
+| Business | PendingApproval, Suspended, Rejected | Archive | Status unchanged | Reason code; all outlets archived (`business_has_outlets`); no open food order ([38](38-food-order-management.md) §4) |
 | Outlet | Draft, Deactivated | Activate | Active | Business approved; verified licence, not expired; services; opening hours |
 | Outlet | Active | Deactivate | Deactivated | None, always possible |
-| Outlet | Draft, Deactivated | Archive | Status unchanged | Reason code |
+| Outlet | Draft, Deactivated | Archive | Status unchanged | Reason code; no open food order ([38](38-food-order-management.md) §4) |
 
 - **Only the business says whether Dharma approved it.** `Draft` means "being set up, never open", not "waiting for approval".
 - **An outlet of a suspended business takes no orders**, whatever its own status. The suspension does not change the outlet's status, so after a
@@ -66,7 +66,7 @@ Only administrators perform these actions. Every combination that is not listed 
 - A refused activation names what is missing with the codes of §6, for example `licence_missing`.
 - Owners and staff cannot deactivate an outlet; they pause it.
 - Refusals: `business_action_forbidden`, `business_status_conflict`, `business_archived`, `outlet_action_forbidden`, `outlet_status_conflict`,
-  `outlet_archived`.
+  `outlet_archived`, `outlet_has_open_orders`, `business_has_open_orders`.
 
 **After a rejection.** An application that can be corrected stays PendingApproval. A rejected one never changes again. A new attempt is a new
 application (`FoodBusiness.ApplyAgain`) with an identity of its own; its `PreviousApplicationId` names the rejected one. Only a rejected application
@@ -145,8 +145,9 @@ The codes are part of the contract and are spelled out in the code. The caller s
 | View the outlet, its menu and its orders | Yes | Yes | Yes |
 | Mark dishes as sold out or available | Yes | Yes | Yes |
 | Pause and resume | Yes | Yes | Yes |
-| Process orders (accept to complete) | Yes | Yes | Yes |
-| Outlet settings (hours, closures, delivery area) | Yes | Yes | No |
+| Start preparing, make ready | Yes | Yes | Yes |
+| Accept, reject, dispatch, complete; see customer, amounts and payment | Yes | Yes | No |
+| Outlet settings (hours, closures, delivery area, order terms, cash on delivery) | Yes | Yes | No |
 | Manage the menu | Yes | Yes | No |
 | Cancel after acceptance, record a failed order | Yes | Yes | No |
 | Approve, suspend, activate, deactivate | No | No | No (administrators only) |
@@ -155,7 +156,7 @@ The codes are part of the contract and are spelled out in the code. The caller s
 - Managers and kitchen staff reach only the outlets they are assigned to; without an assignment, none.
 - An inactive membership gives nothing. Roles in one business have no effect in another, even if a membership names a foreign outlet.
 - `OutletNotReachable` and `PermissionDenied` are different results: an API must answer the first as if the outlet did not exist.
-- Adding and changing members: §12. The matrix was confirmed with the acceptance of Phase 1A.
+- Adding and changing members: §12. The matrix was confirmed with the acceptance of Phase 1A. The product owner changed it for orders on 2026-12-30: [38](38-food-order-management.md) §3.
 
 ## 7a. The last owner (`FoodOwnership.cs`)
 
@@ -194,8 +195,8 @@ The codes are part of the contract and are spelled out in the code. The caller s
 | Account deactivation, the owner alert of §7a, notifications | With the persistence and later |
 | Licences submitted by owners | Together with the partner portal (§13) |
 | Menus, dietary mark, copying, pictures | Built in Phase 2: [30](30-restaurant-menus.md) |
-| PIN codes, minimum order | Decision 7 |
-| Food cart, checkout, orders, order states | Decisions 8 to 10 |
+| PIN codes, minimum order, delivery fee | Built: [31](31-food-catalogue.md) §4, [33](33-food-checkout.md) §2 |
+| Orders, order states | Decisions 8 to 10. Cart, quote and the placing of an order are built: [32](32-food-cart.md), [33](33-food-checkout.md), [34](34-food-orders.md). What partners do with orders is not |
 | Payment gateway, delivery integration | Not planned without a separate decision |
 
 ## 10. Validation and next phase
@@ -302,7 +303,7 @@ Report and evidence: `test-results/restaurant-cloud-kitchen-phase-1b-step-2/`.
 | See the contact data and GSTIN of the business | Yes | No (`null`) | No (`null`) |
 | See outlets | All | Assigned ones | Assigned ones |
 | Create an outlet (as draft) | Yes | No (403) | No (403) |
-| Description and contact phone, services, hours, closures; since Phase 3B the delivery area ([31](31-food-catalogue.md) §4) | Yes | Assigned ones | No (403) |
+| Description and contact phone, services, hours, closures; since Phase 3B the delivery area ([31](31-food-catalogue.md) §4), since Phase 4B the order terms ([33](33-food-checkout.md) §2), since Phase 4D cash on delivery ([35](35-food-payments.md) §2) | Yes | Assigned ones | No (403) |
 | Pause and resume | Yes | Assigned ones | Assigned ones |
 
 Only administrators approve, reject, suspend, reinstate and archive a business; correct its names and profile; change name, address and time zone of an outlet;
@@ -357,7 +358,7 @@ Built in the existing portal (`admin/src/features/food`), accepted on 2026-12-27
 - Somebody with a portal role and a membership has both sets of pages. A membership added after the sign-in appears for them at the next sign-in.
 - The portal hides what a role cannot do; only the API decides. A business that the list does not contain is never requested.
 
-**Actions of members on the screen:** owners create outlets and apply for another business; owners and managers change contact, description, services, delivery PIN codes, hours and closures; kitchen staff
+**Actions of members on the screen:** owners create outlets and apply for another business; owners and managers change contact, description, services, delivery PIN codes, order terms, cash settings, hours and closures; kitchen staff
 only pause and resume.
 
 **Changes**

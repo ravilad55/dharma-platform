@@ -61,7 +61,9 @@ describe("sign-in of food partners", () => {
     expect(await screen.findByRole("heading", { name: "Test Kitchen" })).toBeVisible();
     expect(getSessionTokens()?.accessToken).toBe("access");
     expect(api.unexpected).toEqual([]);
-    expect(await navigation()).toHaveTextContent(/^My food businessMy businessMy outlets$/);
+    expect(await navigation()).toHaveTextContent(
+      /^My food businessOrdersKitchenMy businessMy outlets$/,
+    );
   });
 
   it("refuses an account without role and membership, and ends its session", async () => {

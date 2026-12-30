@@ -1,0 +1,25 @@
+PASS without a sign-in 
+PASS empty cart 
+PASS two thalis 
+PASS below the minimum 
+PASS takeaway: no minimum, no fee, where to collect 
+PASS delivery: dishes, fee and total of the server 
+PASS PIN code outside the area 
+PASS address of somebody else 
+PASS quote of somebody else 
+PASS no address 
+PASS unknown way 
+PASS the old quote is over after a new price 
+PASS the new price needs consent and names both totals 
+PASS after consent it is ready 
+PASS sold out 
+PASS paused 
+PASS licence expired 
+PASS the consent still counts for the same offer 
+PASS PIN code removed: old quote over 
+PASS PIN code removed: blocked 
+PASS cart changed: old quote over 
+PASS expired cart 
+PASS the cart of Pooja Samagri is the same 
+PASS no order was made 
+all 24 passed

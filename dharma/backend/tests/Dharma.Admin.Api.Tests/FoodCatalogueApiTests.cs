@@ -534,10 +534,27 @@ public sealed class FoodCatalogueApiTests : IDisposable
 
     /// <summary>The customer API must not get a partner endpoint by accident.</summary>
     [Fact]
-    public void TheCustomerApi_HasOnlyTheseFoodRoutes_AllAnonymousAndForReading()
+    public void TheCustomerApi_HasOnlyTheseFoodRoutes_TheCatalogueAnonymousAndForReading_CartCheckoutOrdersAndPaymentsForCustomers()
     {
         var actions = host.Services.GetRequiredService<IActionDescriptorCollectionProvider>().ActionDescriptors.Items.OfType<ControllerActionDescriptor>()
             .Where(action => action.AttributeRouteInfo!.Template!.Contains("food", StringComparison.OrdinalIgnoreCase) || action.ControllerName.Contains("Food", StringComparison.Ordinal)).ToArray();
+        var cart = actions.Where(action => action.ControllerName is "FoodCart" or "FoodCheckout" or "FoodOrders" or "FoodPayments").ToArray();
+        // The provider has no account. It signs what it sends.
+        var webhook = cart.Single(action => action.ActionName == "Notify");
+        Assert.Equal("api/v1/food/payments/webhooks/{provider}", webhook.AttributeRouteInfo!.Template);
+        Assert.Contains(webhook.EndpointMetadata, metadata => metadata is IAllowAnonymous);
+        actions = [.. actions.Where(action => action != webhook)];
+        cart = [.. cart.Where(action => action != webhook)];
+        Assert.Equal(["DELETE api/v1/food/cart", "DELETE api/v1/food/cart/items/{lineId:guid}", "GET api/v1/food/cart", "GET api/v1/food/orders", "GET api/v1/food/orders/{orderId:guid}", "POST api/v1/food/cart/items",
+            "POST api/v1/food/checkout/quote", "POST api/v1/food/checkout/quotes/{quoteId:guid}/confirm", "POST api/v1/food/orders",
+            "POST api/v1/food/orders/{orderId:guid}/payment", "POST api/v1/food/orders/{orderId:guid}/payment/check", "PUT api/v1/food/cart/items/{lineId:guid}"],
+            cart.Select(action => $"{action.ActionConstraints!.OfType<HttpMethodActionConstraint>().Single().HttpMethods.Single()} {action.AttributeRouteInfo!.Template}").Order(StringComparer.Ordinal));
+        Assert.All(cart, action =>
+        {
+            Assert.DoesNotContain(action.EndpointMetadata, metadata => metadata is IAllowAnonymous);
+            Assert.Equal(["CustomerOnly"], action.EndpointMetadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Select(data => data.Policy));
+        });
+        actions = [.. actions.Except(cart)];
         Assert.Equal(["api/v1/food/outlets", "api/v1/food/outlets/{outletId:guid}", "api/v1/food/outlets/{outletId:guid}/menu", "api/v1/food/outlets/{outletId:guid}/menu/items/{itemId:guid}",
             "api/v1/food/outlets/{outletId:guid}/menu/items/{itemId:guid}/image",
             "api/v1/food/outlets/{outletId:guid}/serviceability"],

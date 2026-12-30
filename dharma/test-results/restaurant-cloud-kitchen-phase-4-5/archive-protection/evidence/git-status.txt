@@ -1,0 +1,462 @@
+ M dharma/admin/README.md
+ M dharma/admin/src/api/errors.ts
+ M dharma/admin/src/app/routes.tsx
+ M dharma/admin/src/features/auth/partnerSignIn.test.tsx
+ M dharma/admin/src/features/food/admin/FoodBusinessDetailPage.tsx
+ M dharma/admin/src/features/food/admin/FoodOutlet.test.tsx
+ M dharma/admin/src/features/food/admin/FoodOutletPage.tsx
+ M dharma/admin/src/features/food/admin/paths.ts
+ M dharma/admin/src/features/food/api.ts
+ M dharma/admin/src/features/food/outlet/OutletSettings.tsx
+ M dharma/admin/src/features/food/partner/MyFoodOutletPage.tsx
+ M dharma/admin/src/features/food/partner/partner.test.tsx
+ M dharma/admin/src/features/food/partner/paths.ts
+ M dharma/admin/src/features/food/rules.ts
+ M dharma/admin/src/features/food/separation.test.tsx
+ M dharma/admin/src/features/food/testData.ts
+ M dharma/admin/src/features/food/types.ts
+ M dharma/admin/src/layout/navigation.tsx
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/FoodRequests.cs
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/FoodResponses.cs
+ M dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerFoodOutletsController.cs
+ M dharma/backend/src/Dharma.Admin.Api/Program.cs
+ M dharma/backend/src/Dharma.Api/Food/FoodCatalogueHttp.cs
+ M dharma/backend/src/Dharma.Api/Program.cs
+ M dharma/backend/src/Dharma.Infrastructure/DependencyInjection.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/DharmaDbContext.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodCatalogueReader.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodMenuStore.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodStore.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodTransactions.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/FoodPartnerModel.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/FoodPartnerRecords.cs
+ M dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/DharmaDbContextModelSnapshot.cs
+ M dharma/backend/src/Restaurant/Application/FoodBusinessService.cs
+ M dharma/backend/src/Restaurant/Application/FoodContracts.cs
+ M dharma/backend/src/Restaurant/Application/FoodMenuStore.cs
+ M dharma/backend/src/Restaurant/Application/FoodOutletService.cs
+ M dharma/backend/src/Restaurant/Application/FoodQueries.cs
+ M dharma/backend/src/Restaurant/Application/FoodStore.cs
+ M dharma/backend/src/Restaurant/Domain/FoodAccess.cs
+ M dharma/backend/src/Restaurant/Domain/FoodBusiness.cs
+ M dharma/backend/src/Restaurant/Domain/OutletLifecycle.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/AdminApiFactory.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/FoodCatalogueApiTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/FoodEndpointPolicyTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/FoodPartnerGrantsMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/FoodTestKit.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/InMemoryFood.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/InMemoryFoodMenus.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/ReservationMigrationMySqlTests.cs
+ M dharma/backend/tests/Dharma.Admin.Api.Tests/RuntimeGrantsMySqlTests.cs
+ M dharma/backend/tests/Dharma.Architecture.Tests/FoodPartnerAccessTests.cs
+ M dharma/backend/tests/Dharma.Architecture.Tests/LedgerProtectionTests.cs
+ M dharma/backend/tests/Dharma.Architecture.Tests/OrderActionStoreAccessTests.cs
+ M dharma/backend/tests/Dharma.MigrationSafety.Tests/ApiStartupMySqlTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/AppendOnlyGuardTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/FoodAccessTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/FoodBusinessTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/FoodLicenceTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/FoodOrderAcceptanceTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/FoodOutletRulesTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/FoodOwnershipTests.cs
+ M dharma/backend/tests/Dharma.Unit.Tests/FoodStoredValuesTests.cs
+ M dharma/docs/AI_PROJECT_STATUS.md
+ M dharma/docs/architecture/00-index.md
+ M dharma/docs/architecture/03-module-boundaries.md
+ M dharma/docs/architecture/04-database-design.md
+ M dharma/docs/architecture/08-events.md
+ M dharma/docs/architecture/17-approved-v1-decisions.md
+ M dharma/docs/architecture/29-restaurant-domain.md
+ M dharma/docs/architecture/31-food-catalogue.md
+ M dharma/docs/development/database-migrations.md
+ M dharma/docs/ux/navigation.md
+ M dharma/docs/ux/screen-inventory.md
+ M dharma/mobile/app/(protected)/_layout.tsx
+ M dharma/mobile/app/(protected)/address-create.tsx
+ M dharma/mobile/app/(protected)/home.tsx
+ M dharma/mobile/app/(protected)/orders/index.tsx
+ M dharma/mobile/app/_layout.tsx
+ M dharma/mobile/metro.config.js
+ M dharma/mobile/src/design-system/LineIcon.tsx
+ M dharma/mobile/src/features/marketplace/MarketplaceTabBar.tsx
+ M dharma/mobile/src/utils/money.ts
+ M dharma/mobile/tsconfig.json
+ M dharma/scripts/db/runtime-user-grants.sql
+?? dharma/admin/src/features/food/admin/FoodOrderPage.tsx
+?? dharma/admin/src/features/food/admin/FoodOrdersPage.tsx
+?? dharma/admin/src/features/food/orders/OrderDetail.tsx
+?? dharma/admin/src/features/food/orders/OrderFilters.tsx
+?? dharma/admin/src/features/food/orders/OrderList.tsx
+?? dharma/admin/src/features/food/orders/OrderParts.tsx
+?? dharma/admin/src/features/food/orders/OrderStepDialogs.tsx
+?? dharma/admin/src/features/food/orders/api.ts
+?? dharma/admin/src/features/food/orders/filters.ts
+?? dharma/admin/src/features/food/orders/hooks.ts
+?? dharma/admin/src/features/food/orders/labels.ts
+?? dharma/admin/src/features/food/orders/orders.test.tsx
+?? dharma/admin/src/features/food/orders/rules.test.ts
+?? dharma/admin/src/features/food/orders/rules.ts
+?? dharma/admin/src/features/food/orders/testData.ts
+?? dharma/admin/src/features/food/orders/types.ts
+?? dharma/admin/src/features/food/outlet/CashTermsDialog.tsx
+?? dharma/admin/src/features/food/outlet/OrderTermsDialog.tsx
+?? dharma/admin/src/features/food/partner/MyFoodOrderPage.tsx
+?? dharma/admin/src/features/food/partner/MyFoodOrdersPage.tsx
+?? dharma/admin/src/features/food/partner/MyKitchenPage.tsx
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/AdminFoodOrdersController.cs
+?? dharma/backend/src/Dharma.Admin.Api/Controllers/PartnerFoodOrdersController.cs
+?? dharma/backend/src/Dharma.Admin.Api/Food/FoodOrderLimits.cs
+?? dharma/backend/src/Dharma.Api/Controllers/FoodCartController.cs
+?? dharma/backend/src/Dharma.Api/Controllers/FoodCheckoutController.cs
+?? dharma/backend/src/Dharma.Api/Controllers/FoodOrdersController.cs
+?? dharma/backend/src/Dharma.Api/Controllers/FoodPaymentsController.cs
+?? dharma/backend/src/Dharma.Api/Food/FoodOrderWorker.cs
+?? dharma/backend/src/Dharma.Api/Payments/FoodPaymentWorker.cs
+?? dharma/backend/src/Dharma.Infrastructure/Messaging/FoodNoticeDispatcher.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodCartStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodCartTransactions.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodOrderStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodPartnerOrderStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodPaymentStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/EfFoodQuoteStore.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/FoodCartRecords.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/FoodOrderRecords.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/FoodPaymentLog.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/FoodPaymentRecords.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/FoodQuoteRecords.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261228071250_AddFoodCarts.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261228071250_AddFoodCarts.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261228093727_AddFoodCheckout.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261228093727_AddFoodCheckout.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261228142113_AddFoodOrders.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261228142113_AddFoodOrders.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261228170816_AddFoodPayments.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261228170816_AddFoodPayments.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261230103638_AddFoodOrderProgress.Designer.cs
+?? dharma/backend/src/Dharma.Infrastructure/Persistence/Migrations/20261230103638_AddFoodOrderProgress.cs
+?? dharma/backend/src/Dharma.Shared/Abstractions/PaymentGateway.cs
+?? dharma/backend/src/Restaurant/Application/FoodCartContracts.cs
+?? dharma/backend/src/Restaurant/Application/FoodCartPricing.cs
+?? dharma/backend/src/Restaurant/Application/FoodCartService.cs
+?? dharma/backend/src/Restaurant/Application/FoodCartStore.cs
+?? dharma/backend/src/Restaurant/Application/FoodCheckoutContracts.cs
+?? dharma/backend/src/Restaurant/Application/FoodCheckoutService.cs
+?? dharma/backend/src/Restaurant/Application/FoodNotices.cs
+?? dharma/backend/src/Restaurant/Application/FoodOrderContracts.cs
+?? dharma/backend/src/Restaurant/Application/FoodOrderService.cs
+?? dharma/backend/src/Restaurant/Application/FoodOrderStore.cs
+?? dharma/backend/src/Restaurant/Application/FoodPartnerOrderContracts.cs
+?? dharma/backend/src/Restaurant/Application/FoodPartnerOrderService.cs
+?? dharma/backend/src/Restaurant/Application/FoodPartnerOrderStore.cs
+?? dharma/backend/src/Restaurant/Application/FoodPaymentContracts.cs
+?? dharma/backend/src/Restaurant/Application/FoodPaymentLog.cs
+?? dharma/backend/src/Restaurant/Application/FoodPaymentService.cs
+?? dharma/backend/src/Restaurant/Application/FoodPaymentStore.cs
+?? dharma/backend/src/Restaurant/Application/FoodQuoteStore.cs
+?? dharma/backend/src/Restaurant/Application/FoodTaxes.cs
+?? dharma/backend/src/Restaurant/Domain/FoodCart.cs
+?? dharma/backend/src/Restaurant/Domain/FoodOrder.cs
+?? dharma/backend/src/Restaurant/Domain/FoodOrderTerms.cs
+?? dharma/backend/src/Restaurant/Domain/FoodPayment.cs
+?? dharma/backend/src/Restaurant/Domain/FoodQuote.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodCartMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodCartSchemaMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodCheckoutMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodCheckoutSchemaMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodOrderMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodOrderProgressSchemaMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodOrderSchemaMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodOrderServiceTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodOrderTermsApiTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodPartnerOrderApiTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodPartnerOrderMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodPaymentMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/FoodPaymentSchemaMySqlTests.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/InMemoryFoodOrders.cs
+?? dharma/backend/tests/Dharma.Admin.Api.Tests/TestPaymentGateway.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/FoodCartAccessTests.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/FoodCheckoutAccessTests.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/FoodOrderAccessTests.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/FoodPartnerOrderAccessTests.cs
+?? dharma/backend/tests/Dharma.Architecture.Tests/FoodPaymentAccessTests.cs
+?? dharma/backend/tests/Dharma.Integration.Tests/FoodOrderHostTests.cs
+?? dharma/backend/tests/Dharma.Integration.Tests/FoodPaymentHostTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodCartTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodCheckoutTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodOrderLifecycleTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodOrderTests.cs
+?? dharma/backend/tests/Dharma.Unit.Tests/FoodPaymentTests.cs
+?? dharma/docs/architecture/32-food-cart.md
+?? dharma/docs/architecture/33-food-checkout.md
+?? dharma/docs/architecture/34-food-orders.md
+?? dharma/docs/architecture/35-food-payments.md
+?? dharma/docs/architecture/36-payment-provider-comparison.md
+?? dharma/docs/architecture/37-food-ordering-app.md
+?? dharma/docs/architecture/38-food-order-management.md
+?? dharma/mobile/.env.development
+?? dharma/mobile/.env.production
+?? dharma/mobile/.env.test
+?? dharma/mobile/app/(protected)/food/[outletId]/index.tsx
+?? dharma/mobile/app/(protected)/food/[outletId]/items/[itemId].tsx
+?? dharma/mobile/app/(protected)/food/cart.tsx
+?? dharma/mobile/app/(protected)/food/checkout.tsx
+?? dharma/mobile/app/(protected)/food/index.tsx
+?? dharma/mobile/app/(protected)/food/orders/[orderId]/confirmation.tsx
+?? dharma/mobile/app/(protected)/food/orders/[orderId]/index.tsx
+?? dharma/mobile/app/(protected)/food/orders/[orderId]/payment.tsx
+?? dharma/mobile/app/(protected)/food/orders/index.tsx
+?? dharma/mobile/src/api/food.ts
+?? dharma/mobile/src/api/foodCart.ts
+?? dharma/mobile/src/api/foodOrders.ts
+?? dharma/mobile/src/features/food/AddToFoodCart.tsx
+?? dharma/mobile/src/features/food/BottomSheet.tsx
+?? dharma/mobile/src/features/food/DishRow.tsx
+?? dharma/mobile/src/features/food/FilterSheet.tsx
+?? dharma/mobile/src/features/food/FoodCartBar.tsx
+?? dharma/mobile/src/features/food/FoodCartLineCard.tsx
+?? dharma/mobile/src/features/food/FoodImage.tsx
+?? dharma/mobile/src/features/food/FoodParts.tsx
+?? dharma/mobile/src/features/food/MarketplaceSwitch.tsx
+?? dharma/mobile/src/features/food/OutletCard.tsx
+?? dharma/mobile/src/features/food/OutletHead.tsx
+?? dharma/mobile/src/features/food/PinSheet.tsx
+?? dharma/mobile/src/features/food/cartText.ts
+?? dharma/mobile/src/features/food/dishChoices.ts
+?? dharma/mobile/src/features/food/foodEnabled.ts
+?? dharma/mobile/src/features/food/foodRoutes.ts
+?? dharma/mobile/src/features/food/foodText.ts
+?? dharma/mobile/src/features/food/order/AddressSheet.tsx
+?? dharma/mobile/src/features/food/order/FoodOrderCard.tsx
+?? dharma/mobile/src/features/food/order/OrderDetails.tsx
+?? dharma/mobile/src/features/food/order/OrderParts.tsx
+?? dharma/mobile/src/features/food/order/OrderScreen.tsx
+?? dharma/mobile/src/features/food/order/ResultHead.tsx
+?? dharma/mobile/src/features/food/order/attemptStorage.ts
+?? dharma/mobile/src/features/food/order/foodAddress.ts
+?? dharma/mobile/src/features/food/order/orderText.ts
+?? dharma/mobile/src/features/food/order/paymentHandoff.ts
+?? dharma/mobile/src/features/food/order/placeOrder.ts
+?? dharma/mobile/src/features/food/order/useFoodOrders.ts
+?? dharma/mobile/src/features/food/pinStorage.ts
+?? dharma/mobile/src/features/food/pinStore.ts
+?? dharma/mobile/src/features/food/useFood.ts
+?? dharma/mobile/src/features/food/useFoodCart.ts
+?? dharma/mobile/tests/food/food-cart.test.tsx
+?? dharma/mobile/tests/food/food-checkout.test.tsx
+?? dharma/mobile/tests/food/food-dish.test.tsx
+?? dharma/mobile/tests/food/food-enabled.test.tsx
+?? dharma/mobile/tests/food/food-home.test.tsx
+?? dharma/mobile/tests/food/food-navigation.test.tsx
+?? dharma/mobile/tests/food/food-orders.test.tsx
+?? dharma/mobile/tests/food/food-outlet.test.tsx
+?? dharma/mobile/tests/food/food-payment.test.tsx
+?? dharma/mobile/tests/food/food-pin.test.tsx
+?? dharma/mobile/tests/food/food-place.test.ts
+?? dharma/mobile/tests/food/food-text.test.ts
+?? dharma/mobile/tests/food/foodKit.tsx
+?? dharma/mobile/tests/food/mocks.tsx
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/android-production.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/android.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/app-tests-first-run-3-timeouts.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/app-tests.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/browser-production.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/browser-qa-release.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/browser.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/builds.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/commit-576b32d-files.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/commit-576b32d-sizes.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/fault-tests.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/lint.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/typecheck-without-test-types.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3-closeout/evidence/typecheck.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/admin-api.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/android-1.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/android-2.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/android-3.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/android-4.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/android-crash.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/api-examples.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/architecture.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/browser-food.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/browser-samagri.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/build.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/fault-tests.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/integration.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/migration-safety.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/mobile-expo-check.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/mobile-expo-config.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/mobile-tests.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/mobile-typecheck-as-configured.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/mobile-typecheck.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/mobile-web-export.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/portal-static.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/portal-tests.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-01-home.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-02-food.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-03-pin-keyboard.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-04-with-pin.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-05-filters.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-06-outlet.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-07-category.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-08-category.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-09-dish.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-10-choices.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-11-kitchen.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-12-large-text-list.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-13-large-text-filters.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-14-large-text-pin.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-15-large-text-outlet.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-16-offline.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-17-logout.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-18-next-customer.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-19-samagri-product.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/android-20-samagri-cart.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/samagri-cart.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/samagri-checkout.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/samagri-confirmation.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/samagri-orders.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-01-home.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-02-food-home.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-03-list-end.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-04-pin-error.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-05-delivers.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-06-filters.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-07-outlet.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-08-menu.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-09-category.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-10-dish.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-11-choices.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-12-cloud-kitchen.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-13-no-picture.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-14-failure.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-15-offline.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/screens/web-16-narrow.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-3d-3e/evidence/unit.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/archive-protection/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/archive-protection/evidence/backend.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/archive-protection/evidence/git-status.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/archive-protection/evidence/planted-faults.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/archive-protection/evidence/portal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/AddFoodCarts.sql
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/android-cart.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/android-samagri.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/app.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/backend.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/browser-cart.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/browser-food-off.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/browser-food.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/browser-samagri.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/planted-faults.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/portal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/screens/sheet-android.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/evidence/screens/sheet-cart.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/AddFoodCheckout.sql
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/app.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/backend.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/browser-cart.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/browser-food.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/browser-portal-order-terms.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/browser-samagri.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/catalogue-query-plans.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/http-checkout.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/migration-rehearsal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/planted-faults.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/portal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/screens/terms-01-wrong.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/screens/terms-02-dialog.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/screens/terms-03-saved.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/screens/terms-04-kitchen-phone.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/evidence/screens/terms-05-administrator.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/AddFoodOrders.sql
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/backend.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/browser-cart.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/browser-food.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/browser-samagri.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/git-status.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/http-checkout.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/http-orders.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/migration-rehearsal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/evidence/planted-faults.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/AddFoodPayments.sql
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/backend.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/browser-cart.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/browser-food.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/browser-samagri.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/git-status.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/http-checkout.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/http-orders.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/http-payments.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/migration-rehearsal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/planted-faults.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/evidence/portal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/android.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/app-and-portal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/backend.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/browser-cart.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/browser-food.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/browser-off.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/browser-ordering.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/browser-paying.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/browser-samagri.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/git-status.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/http-checkout.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/http-orders.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/http-payments.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/planted-faults.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-05-dialog.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-06-confirmation.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-09-waiting.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-10-paid.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-14-food-orders.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-18-large-checkout.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-off-home.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-off-orders.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/android-samagri-confirmation.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/browser-04-delivery.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/browser-05-payment-method.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/browser-07-price-changed.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/browser-08-confirmation.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/browser-09-order.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/browser-10-list.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/evidence/screens/browser-11-unclear.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/README.md
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/android.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/app-and-portal.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/backend.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/browser-cart.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/browser-food.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/browser-managing.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/browser-off.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/browser-ordering.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/browser-paying.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/browser-samagri.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/git-status.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/http-checkout.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/http-orders.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/http-payments.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/planted-faults.txt
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/android-17-large-order.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/android-p1-received.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/android-p4-history.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/android-p5-list.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/android-p6-rejected.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-02-portal-orders.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-03-kitchen-new.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-04-portal-order.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-07-app-dispatched.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-10-portal-reject.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-11-app-rejected.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-13-app-expired.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-14-portal-lost-answer.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-18-phone-order.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-20-tablet-kitchen.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-21-admin-orders.png
+?? dharma/test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/evidence/screens/browser-22-admin-order.png

@@ -1,0 +1,33 @@
+PASS two ways to pay 
+PASS not placed before it is paid 
+PASS waits on the server 
+PASS the component says success, the server does not 
+PASS still unpaid 
+PASS no confirmation for an unpaid order 
+PASS waiting after a restart 
+PASS declined 
+PASS the order says so 
+PASS paid 
+PASS placed and paid on the server 
+PASS says paid 
+PASS the app never sends a result 
+PASS two ways to pay 
+PASS closed 
+PASS moves on by itself 
+PASS two ways to pay 
+PASS ends by itself 
+PASS expired 
+PASS detail of it 
+PASS no payment any more 
+PASS two ways to pay 
+PASS money without a valid order 
+PASS for review 
+PASS no promise of a refund 
+PASS two ways to pay 
+PASS provider unreachable 
+PASS not paid 
+PASS the list has all states 
+PASS cancelled 
+PASS cart and orders of Pooja Samagri are the same 
+PASS no unexpected browser messages 
+all 32 passed

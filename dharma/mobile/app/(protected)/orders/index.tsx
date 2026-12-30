@@ -6,6 +6,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { getErrorMessage } from "../../../src/api/errors";
 import { useAuthStore } from "../../../src/auth/store";
 import { borderRadius, colors, EmptyState, ErrorState, LineIcon, Skeleton, spacing, typography } from "../../../src/design-system";
+import { isFoodEnabled } from "../../../src/features/food/foodEnabled";
+import { OrdersSwitch } from "../../../src/features/food/MarketplaceSwitch";
 import { MarketplaceTabBar } from "../../../src/features/marketplace/MarketplaceTabBar";
 import { TabHeader } from "../../../src/features/marketplace/TabHeader";
 import { OrderCard } from "../../../src/features/orders/OrderCard";
@@ -100,6 +102,7 @@ export default function OrdersScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <TabHeader title="My Orders" />
+      {isFoodEnabled() ? <OrdersSwitch active="samagri" /> : null}
       <View style={styles.content}>{renderContent()}</View>
       <MarketplaceTabBar activeTab="orders" />
     </SafeAreaView>

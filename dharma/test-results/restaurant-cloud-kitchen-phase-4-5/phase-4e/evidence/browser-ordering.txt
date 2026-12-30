@@ -1,0 +1,44 @@
+PASS a cart of Pooja Samagri 
+PASS asks for an address 
+PASS the new address is used 
+PASS minimum of the outlet 
+PASS no order below it 
+PASS where to collect 
+PASS instructions 
+PASS no fee 
+PASS the server would take online payment 
+PASS the app without a provider does not offer it 
+PASS total of the server with the fee 
+PASS asks before a cash order 
+PASS price changed in the meantime: refused 
+PASS both totals 
+PASS and the dish 
+PASS nothing was ordered 
+PASS dialog with the new total 
+PASS confirmation 
+PASS the order on the server is the one on the screen 
+PASS only quote and method are sent 
+PASS detail 
+PASS honest about the restaurant 
+PASS address of the order 
+PASS nothing invented 
+PASS the list of Pooja Samagri does not have it 
+PASS food orders 
+PASS five tabs 
+PASS the food cart is empty 
+PASS no answer: nothing is claimed 
+PASS still open after a restart 
+PASS found again 
+PASS one order, one key 
+PASS cloud kitchen 
+PASS no cash and no provider 
+PASS no way to pay: no order 
+PASS paused 
+PASS no sideways scrolling at 320 px 
+PASS cart and orders of Pooja Samagri are the same 
+PASS the device keeps no address and no amount 
+PASS not for somebody else 
+PASS nor its confirmation 
+PASS own empty list 
+PASS no unexpected browser messages 
+all 43 passed

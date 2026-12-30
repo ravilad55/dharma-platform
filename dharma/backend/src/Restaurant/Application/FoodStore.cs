@@ -65,10 +65,11 @@ internal sealed record FoodCommand(AuditActor Actor, string Action, string Targe
     public const string Menu = "food_menu";
     public const string MenuCategory = "food_menu_category";
     public const string MenuItem = "food_menu_item";
+    public const string Order = "food_order";
 }
 
 /// <summary>What one command works with, inside its transaction.</summary>
-internal sealed record FoodUnit(FoodCommand Command, IFoodStore Store, IFoodMenuStore Menus, IPartnerMembers Members, IAdminAuditTrail Audit, TimeProvider Clock)
+internal sealed record FoodUnit(FoodCommand Command, IFoodStore Store, IFoodMenuStore Menus, IPartnerMembers Members, IFoodPartnerOrderStore Received, IAdminAuditTrail Audit, TimeProvider Clock)
 {
     /// <summary>In microseconds, as MySQL stores it. Read it after the locks, because a command may have waited.</summary>
     public DateTimeOffset Now => EntityVersion.Truncate(Clock.GetUtcNow());

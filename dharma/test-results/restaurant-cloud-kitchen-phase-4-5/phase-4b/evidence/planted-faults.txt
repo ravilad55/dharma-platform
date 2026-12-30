@@ -1,0 +1,22 @@
+FIRST RUN
+NOTICED fingerprint is not compared ['FoodCheckoutMySqlTests.ANewPrice_MustBeConfirmed_AndTheConsentIsForExactlyThisQuote', 'FoodCheckoutMySqlTests.ARequestThatNamesNothingValid_IsRefused_AndStoresNot
+NOTICED delivery area is not checked ['FoodCheckoutMySqlTests.WhatStandsInTheWay_BlocksANewQuote_AndEndsTheOldOne']
+NOTICED address of anybody ['FoodCheckoutMySqlTests.ARequestThatNamesNothingValid_IsRefused_AndStoresNothing']
+NOTICED minimum counts the fee ['FoodCheckoutMySqlTests.WhatStandsInTheWay_BlocksANewQuote_AndEndsTheOldOne']
+NOTICED fee for takeaway ['FoodCheckoutMySqlTests.Takeaway_NeedsNoPin_HasNoFeeAndNoMinimum_AndSaysWhereToCollect']
+NOTICED new price without consent ['FoodCheckoutMySqlTests.ANewPrice_MustBeConfirmed_AndTheConsentIsForExactlyThisQuote']
+NOTICED consent survives another offer ['FoodCheckoutMySqlTests.ANewPrice_MustBeConfirmed_AndTheConsentIsForExactlyThisQuote']
+NOTICED cart version not checked under the lock ['FoodCheckoutMySqlTests.SimultaneousRequests_NeverSaveAQuoteForACartThatIsGone']
+MISSED  inactive account accepted oreApp,Version=v8.0)
+NOTICED quote outlives its cart ['FoodCheckoutTests.AQuote_LivesTenMinutes_ButNeverLongerThanItsCart']
+NOTICED expired quote confirmed ['FoodCheckoutMySqlTests.AQuote_ExpiresAfterTenMinutes_OrWithItsCart']
+NOTICED no highest fee ['FoodCheckoutTests.Terms_AreWholePaiseWithinTheirLimits']
+NOTICED tax does not reach the total ['FoodCheckoutMySqlTests.AnotherTaxModel_ReachesTheTotal_AndEndsQuotesOfTheOldOne']
+quote saved without the lock BUILD FAILED rs\RaviLad\AppData\Local\Temp\claude\s\595232387167\scratchpad\e2e\backend\tests\Dharma.Architecture.Tests\obj\project.assets.json' not found. Run a NuGet pac
+
+SECOND RUN: the fault that had not been built, and the missed one again
+MISSED  inactive account accepted oreApp,Version=v8.0)
+NOTICED quote saved without the lock ['FoodCheckoutAccessTests.AQuoteIsSavedOnlyUnderTheLockOnTheCart']
+
+AFTER THE TEST WAS COMPLETED
+NOTICED inactive account accepted ['FoodCheckoutMySqlTests.OnlyAnActiveSignedInCustomer_ReachesTheQuote']

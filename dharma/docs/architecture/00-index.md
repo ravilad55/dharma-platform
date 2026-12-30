@@ -33,5 +33,12 @@ This directory is the implementation-ready architecture set for the Dharma Custo
 - [29 Restaurants and Cloud Kitchens: Decisions, Domain Rules, Database Foundation and Partner APIs (Phases 1A to 1D)](29-restaurant-domain.md)
 - [30 Menus of Restaurants and Cloud Kitchens (Phase 2)](30-restaurant-menus.md)
 - [31 Public Food Catalogue (Phase 3)](31-food-catalogue.md)
+- [32 Food Cart (Phase 4A)](32-food-cart.md)
+- [33 Food Checkout Quote (Phase 4B)](33-food-checkout.md)
+- [34 Food Orders (Phase 4C)](34-food-orders.md)
+- [35 Food Payments (Phase 4D)](35-food-payments.md)
+- [36 Comparison of Payment Providers for India](36-payment-provider-comparison.md)
+- [37 Food Ordering in the App (Phase 4E)](37-food-ordering-app.md)
+- [38 Food Order Management (Phase 5)](38-food-order-management.md)
 
 The index is an aid to review; it does not introduce additional product scope.

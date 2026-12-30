@@ -1,0 +1,6 @@
+PASS large text: notice about ordering 
+['product-aa107894-4ba4-4e46-b361-8dd66861ee88', 'product-ba63a1e8-3c61-4bd3-9ec8-fa6b8eadd00f', 'product-d4c8d76d-922f-465a-98ca-dc2ca9d2639e']
+Go back | Product Details | Cart, 0 items | Brass diya | Category aa1078944ba44e46b3618dd66861ee88 | Brass diya | ₹100 | Quantity | Decrease quantity | 1 | Increase quantity | Product Information | Category: Category aa1078944ba44e46b3618dd66861ee88 
+PASS Samagri: product is in the cart 
+PASS no crash 
+all 3 passed

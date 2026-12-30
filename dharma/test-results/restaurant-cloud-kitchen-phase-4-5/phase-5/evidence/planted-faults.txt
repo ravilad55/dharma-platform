@@ -1,0 +1,47 @@
+Backend, first run:
+NOTICED unauthorized order access: order of another outlet 1 ['FoodPartnerOrderApiTests.AnOrder_IsFoundOnlyInItsOwnOutlet_AndAnOrderWithoutPaymentNowhere']
+NOTICED wrong outlet: list of an outlet that is not assigned 1 ['FoodPartnerOrderApiTests.Lists_ShowOnlyReachableOutlets_AndFilterAndCount']
+NOTICED unauthorized transition: from any state 3 ['FoodPartnerOrderApiTests.APausedOrClosedOutlet_StillWorks_ButASuspendedOrInactiveOneAcceptsNothing', 'FoodPartnerOrderApiTests.AWholeDelivery_IsRecordedStepByStep_AndNothingOfThe
+NOTICED expired acceptance is accepted 1 ['FoodPartnerOrderApiTests.AnAnswerAfterTheTime_EndsTheOrder_AndIsRefused']
+NOTICED kitchen staff see the customer and the amounts 2 ['FoodPartnerOrderApiTests.KitchenStaff_SeeNoCustomerNoAmountAndNoPayment_Anywhere', 'FoodPartnerOrderApiTests.Lists_ShowOnlyReachableOutlets_AndFilterAndCount']
+NOTICED payment-state bypass: unpaid orders reach the kitchen 1 ['FoodPartnerOrderApiTests.AnOrder_IsFoundOnlyInItsOwnOutlet_AndAnOrderWithoutPaymentNowhere']
+NOTICED duplicate completion: a repetition is a new step 1 ['FoodPartnerOrderApiTests.TheSameStepAgain_ChangesNothing_ButSomebodyElsesOrAnotherOneIsRefused']
+NOTICED event without the person 2 ['FoodPartnerOrderApiTests.AWholeDelivery_IsRecordedStepByStep_AndNothingOfTheOrderItselfChanges', 'FoodPartnerOrderApiTests.TheSameStepAgain_ChangesNothing_ButSomebodyElsesOrAnotherOneIsRefused'
+NOTICED notice counts as sent although it failed 1 ['FoodPartnerOrderMySqlTests.AChannelThatFails_IsTriedAgainLater_AndGivenUpInTheEnd_WhileTheOrderGoesOn']
+MISSED  concurrent changes: the row is not locked 0 oreApp,Version=v8.0)
+NOTICED rejected paid order needs no review 1 ['FoodPartnerOrderApiTests.APaidOrderThatIsRejectedOrCancelled_NeedsAReview_ButACashOrderDoesNot']
+NOTICED customer visible for ever 1 ['FoodPartnerOrderApiTests.TheCustomer_IsShownUntilADayAfterTheEnd']
+NOTICED wrong outlet: step on an order of another outlet 1 ['FoodPartnerOrderApiTests.AnOrder_IsFoundOnlyInItsOwnOutlet_AndAnOrderWithoutPaymentNowhere']
+MISSED  wrong business: outlet of another business in the list 0 oreApp,Version=v8.0)
+NOTICED duplicate acceptance: version is not compared 1 ['FoodPartnerOrderMySqlTests.TwoPeopleAcceptAtOnce_OneDoes_AndTheOtherLearnsThatTheOrderHasChanged']
+NOTICED kitchen staff may accept 2 ['FoodPartnerOrderApiTests.EachStep_IsPossibleOnlyFromItsState_AndOnlyForItsRoles', 'FoodPartnerOrderApiTests.TheBoard_HoldsOpenWorkOfOneOutlet_OldestFirst']
+NOTICED kitchen staff filter by payment 1 ['FoodPartnerOrderApiTests.Lists_ShowOnlyReachableOutlets_AndFilterAndCount']
+NOTICED payment-state bypass: unpaid orders are found 1 ['FoodPartnerOrderMySqlTests.ListsAndTheKitchen_ShowWhatEachRoleMaySee']
+MISSED  event corruption: wrong state before 0 oreApp,Version=v8.0)
+NOTICED notification failure stops the run 1 ['FoodPartnerOrderMySqlTests.AChannelThatFails_IsTriedAgainLater_AndGivenUpInTheEnd_WhileTheOrderGoesOn']
+NOTICED two servers send the same notice 1 ['FoodPartnerOrderMySqlTests.ANotice_IsHandedOverOnce_WithoutAnythingPersonal_AlsoWithTwoServers']
+NOTICED expiry ends an order that was accepted meanwhile 1 ['FoodPartnerOrderMySqlTests.AcceptedInTheLastSecond_WhileTheTimeRunsOut_OnlyOneOfTheTwoHappens']
+NOTICED internal reason reaches customers 1 ['FoodOrderLifecycleTests.CustomersReadCodesThatTheyMayKnow_AndNeverWhatAReviewHasFound']
+NOTICED limit of requests for everybody together 7 ['FoodPartnerOrderApiTests.ALostMembershipOrAssignment_CountsAtOnce', 'FoodPartnerOrderApiTests.APaidOrderThatIsRejectedOrCancelled_NeedsAReview_ButACashOrderDoesNot']
+Backend, repeated after three tests were tightened:
+NOTICED wrong business: outlet of another business in the list 1 ['FoodPartnerOrderApiTests.Lists_ShowOnlyReachableOutlets_AndFilterAndCount']
+NOTICED event corruption: wrong state before 1 ['FoodPartnerOrderMySqlTests.AnOrderGoesItsWay_TheCustomerSeesEveryStep_AndNothingItConsistsOfChanges']
+NOTICED concurrent changes: the row is not locked 1 ['FoodPartnerOrderMySqlTests.AStepAndTheEndOfTheTime_LockTheOrder_BeforeTheyDecide']
+Portal:
+NOTICED customer and payment shown to kitchen staff as filter 2 ['shows kitchen staff no customer, no payment and no such filter 262ms'] ['Tests  1 failed | 86 passed (87)', 'Tests 1 ⎯⎯⎯⎯⎯⎯⎯']
+NOTICED time from the clock of the computer 5 ['Samosa")).toBeVisible();'] ['Tests  2 failed | 85 passed (87)', 'Tests 2 ⎯⎯⎯⎯⎯⎯⎯']
+NOTICED step sent without the version that is shown 8 ['asks for a reason before it rejects, and for a note if it is Other 882ms'] ['Tests  4 failed | 83 passed (87)', 'Tests 4 ⎯⎯⎯⎯⎯⎯⎯']
+NOTICED cash shown as not paid 6 ['says how cash is paid, and never that it was 8ms'] ['Tests  3 failed | 84 passed (87)', 'Tests 3 ⎯⎯⎯⎯⎯⎯⎯']
+NOTICED orders are not read again 2 ['finds new orders by itself, and says so when it cannot 8380ms'] ['Tests  1 failed | 86 passed (87)', 'Tests 1 ⎯⎯⎯⎯⎯⎯⎯']
+NOTICED administrators get the page of members 2 ['lists the orders of one business without names, and cannot change anything 5199ms'] ['Tests  1 failed | 86 passed (87)', 'Tests 1 ⎯⎯⎯⎯⎯⎯⎯']
+NOTICED refused list stays on the screen 2 ['finds new orders by itself, and says so when it cannot 8270ms'] ['Tests  1 failed | 86 passed (87)', 'Tests 1 ⎯⎯⎯⎯⎯⎯⎯']
+NOTICED Other without a note 4 ['asks for a reason before it rejects, and for a note if it is Other 5440ms'] ['Tests  2 failed | 85 passed (87)', 'Tests 2 ⎯⎯⎯⎯⎯⎯⎯']
+App:
+NOTICED placed shown as accepted 6 ['Food order › keeps an order on the screen that cannot be loaded again, and does not show one of somebody else'] ['Tests:       3 failed, 42 passed, 45 total']
+NOTICED not accepted shown as not paid 2 ['The progress of a food order › explains every end in fixed words, without a refund that nobody has promised'] ['Tests:       1 failed, 44 passed, 45 total']
+NOTICED ended cash order still to be paid 2 ['The progress of a food order › never says that cash was paid or is missing'] ['Tests:       1 failed, 44 passed, 45 total']
+NOTICED unknown reason shown as it is 2 ['The progress of a food order › explains every end in fixed words, without a refund that nobody has promised'] ['Tests:       1 failed, 44 passed, 45 total']
+NOTICED page of an open order does not ask again 3 ['The progress of a food order › asks again every 20 seconds while the order is under way, and shows the next state'] ['Tests:       1 failed, 44 passed, 45 total']
+NOTICED history without times 3 ['The progress of a food order › says that Dharma checks the payment of a paid order that was not accepted'] ['Tests:       2 failed, 43 passed, 45 total']
+NOTICED accepted order shown as not active 2 ['Confirmation › still confirms an order that has already been accepted'] ['Tests:       1 failed, 44 passed, 45 total']
+NOTICED ended order stays on the payment page 3 ['The progress of a food order › leads from the payment to the order when it is expired'] ['Tests:       2 failed, 43 passed, 45 total']

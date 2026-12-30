@@ -106,13 +106,29 @@ public sealed class FoodOutletRulesTests
     }
 
     [Fact]
+    public void AnOutletWithOpenOrders_CannotBeArchived()
+    {
+        var closed = Food.Ready with { Outlet = OutletStatus.Deactivated };
+        AssertRefused(OutletLifecycle.HasOpenOrders, () => OutletLifecycle.Archive(closed, Food.Admin, ArchiveReason.BusinessClosed, null, Food.Noon, 1));
+        // An active one is refused for its status first.
+        AssertRefused(OutletLifecycle.InvalidTransition, () => OutletLifecycle.Archive(Food.Ready, Food.Admin, ArchiveReason.BusinessClosed, null, Food.Noon, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => OutletLifecycle.Archive(closed, Food.Admin, ArchiveReason.BusinessClosed, null, Food.Noon, -1));
+        Assert.NotNull(OutletLifecycle.Archive(closed, Food.Admin, ArchiveReason.BusinessClosed, null, Food.Noon, 0).Archived);
+    }
+
+    /// <summary>An order that waits for its payment counts as well. A new state must be sorted in here deliberately.</summary>
+    [Fact]
+    public void AnOrderIsOpen_UntilItHasEnded() =>
+        Assert.Equal([.. FoodOrderLifecycle.Open.Append(FoodOrderStatus.PendingPayment).Order()], FoodOrderLifecycle.NotOver.Order());
+
+    [Fact]
     public void AnArchivedOutlet_CannotBeChangedAnyMore()
     {
-        var archived = OutletLifecycle.Archive(Food.Ready with { Outlet = OutletStatus.Deactivated }, Food.Admin, ArchiveReason.Other, " moved ", Food.Noon);
+        var archived = OutletLifecycle.Archive(Food.Ready with { Outlet = OutletStatus.Deactivated }, Food.Admin, ArchiveReason.Other, " moved ", Food.Noon, 0);
 
         Assert.Equal(("other", "moved", Food.Admin.UserId, Food.Noon), (archived.Archived!.Code, archived.Archived.Note, archived.Archived.ArchivedByUserId, archived.Archived.ArchivedAtUtc));
         foreach (var action in Enum.GetValues<OutletAction>()) AssertRefused(OutletLifecycle.AlreadyArchived, () => Change(archived, action, Food.Admin));
-        AssertRefused(InternalNote.Required, () => OutletLifecycle.Archive(Food.Ready with { Outlet = OutletStatus.Draft }, Food.Admin, ArchiveReason.Other, " ", Food.Noon));
+        AssertRefused(InternalNote.Required, () => OutletLifecycle.Archive(Food.Ready with { Outlet = OutletStatus.Draft }, Food.Admin, ArchiveReason.Other, " ", Food.Noon, 0));
     }
 
     [Theory]
@@ -134,7 +150,7 @@ public sealed class FoodOutletRulesTests
     {
         OutletAction.Activate => OutletLifecycle.Activate(state, by, Food.Noon),
         OutletAction.Deactivate => OutletLifecycle.Deactivate(state, by),
-        OutletAction.Archive => OutletLifecycle.Archive(state, by, ArchiveReason.BusinessClosed, null, Food.Noon),
+        OutletAction.Archive => OutletLifecycle.Archive(state, by, ArchiveReason.BusinessClosed, null, Food.Noon, 0),
         _ => throw new ArgumentOutOfRangeException(nameof(action))
     };
 

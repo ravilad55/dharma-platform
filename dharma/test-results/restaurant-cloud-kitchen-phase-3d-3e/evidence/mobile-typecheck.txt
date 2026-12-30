@@ -1,0 +1,1 @@
+exit code 0 after 22 s: npx tsc --noEmit --ignoreDeprecations 6.0 --types jest,node

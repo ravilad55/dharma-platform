@@ -1,0 +1,10 @@
+PASS airplane mode: says so 
+PASS works again after Try Again 
+PASS same screen after a minute in the background 
+new requests after return: ['GET /api/v1/food/outlets/902634ef-da4a-4ede-a184-e2aabac42fa6/menu', 'GET /api/v1/food/outlets/902634ef-da4a-4ede-a184-e2aabac42fa6/serviceability?pin=560001', 'GET /api/v1/food/outlets/902634ef-da4a-4ede-a184-e2aabac42fa6']
+PASS data is refreshed after the return 
+PASS next customer has no PIN code 
+PASS PIN code and web addresses are not in the log of the app 
+log lines of the app read: 402
+PASS no crash 
+all 7 passed

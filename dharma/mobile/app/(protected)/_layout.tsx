@@ -5,6 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useAuthStore } from "../../src/auth/store";
 import { colors } from "../../src/design-system";
+import { isFoodEnabled } from "../../src/features/food/foodEnabled";
+import { useFoodAddressStore } from "../../src/features/food/order/foodAddress";
 import { useOrderReviewStore } from "../../src/features/orders/orderReviewStore";
 import { SessionPending } from "../../src/features/session/SessionPending";
 
@@ -23,6 +25,7 @@ export default function ProtectedLayout() {
     if (!signedOut) return;
     queryClient.clear();
     useOrderReviewStore.getState().setSelectedAddressId(null);
+    useFoodAddressStore.getState().choose(null);
   }, [signedOut, queryClient]);
 
   // A screen that was opened directly, without the start page that normally restores the session. Its requests must wait for it.
@@ -42,6 +45,18 @@ export default function ProtectedLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       {tabScreens.map((name) => <Stack.Screen key={name} name={name} options={{ animation: "none" }} />)}
+      {/* Without the setting, an address of food opened directly leads to Home. */}
+      <Stack.Protected guard={isFoodEnabled()}>
+        <Stack.Screen name="food/index" options={{ animation: "none" }} />
+        <Stack.Screen name="food/cart" />
+        <Stack.Screen name="food/checkout" />
+        <Stack.Screen name="food/orders/index" options={{ animation: "none" }} />
+        <Stack.Screen name="food/orders/[orderId]/index" />
+        <Stack.Screen name="food/orders/[orderId]/payment" />
+        <Stack.Screen name="food/orders/[orderId]/confirmation" />
+        <Stack.Screen name="food/[outletId]/index" />
+        <Stack.Screen name="food/[outletId]/items/[itemId]" />
+      </Stack.Protected>
     </Stack>
   );
 }

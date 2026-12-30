@@ -22,8 +22,11 @@ public sealed class FoodAccessTests
         { FoodCapability.ManageAvailability, true, true, true },
         { FoodCapability.PauseOutlet, true, true, true },
         { FoodCapability.ViewOrders, true, true, true },
-        { FoodCapability.ProcessOrders, true, true, true },
-        { FoodCapability.CancelOrders, true, true, false }
+        { FoodCapability.PrepareOrders, true, true, true },
+        { FoodCapability.CancelOrders, true, true, false },
+        { FoodCapability.DecideOrders, true, true, false },
+        { FoodCapability.HandOverOrders, true, true, false },
+        { FoodCapability.ViewOrderCustomers, true, true, false }
     };
 
     [Theory]

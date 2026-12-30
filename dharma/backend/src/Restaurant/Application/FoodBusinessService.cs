@@ -115,8 +115,8 @@ internal sealed class FoodBusinessService(IFoodTransactions transactions, IFoodS
 
     public Task<FoodBusinessDetails> ArchiveAsync(AuditActor administrator, Guid businessId, ArchiveReason reason, string? note, string? ifMatch, CancellationToken cancellationToken = default) =>
         DecideAsync(administrator, businessId, "food.business.archive", ifMatch, async (unit, business, by, now, ct) =>
-            // Nobody can add or archive an outlet meanwhile: both lock the business (shared).
-            business.Archive(by, reason, note, now, await unit.Store.CountOutletsNotArchivedAsync(businessId, ct)), cancellationToken);
+            // Nobody can add or archive an outlet or place an order meanwhile: all of them lock the business (shared).
+            business.Archive(by, reason, note, now, await unit.Store.CountOutletsNotArchivedAsync(businessId, ct), await unit.Received.CountNotOverAsync(businessId, null, ct)), cancellationToken);
 
     public Task<FoodBusinessDetails?> GetAsync(Guid businessId, CancellationToken cancellationToken = default) => reads.GetBusinessAsync(businessId, cancellationToken);
 

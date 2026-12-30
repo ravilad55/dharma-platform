@@ -113,7 +113,7 @@ function OwnOutlet({ outletId }: { outletId: string }) {
       <OutletSettings
         outlet={outlet}
         api={foodPartnerApi}
-        setDeliveryArea={foodPartnerApi.setDeliveryArea}
+        memberApi={foodPartnerApi}
         mayManage={mayManage && open}
         mayPause={mayPause && open}
         notify={notify}

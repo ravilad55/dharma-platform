@@ -196,6 +196,8 @@ describe("one outlet of a partner", () => {
       "Pause",
       "Change services",
       "Set PIN codes",
+      "Change order terms",
+      "Change cash settings",
       "Change hours",
       "Add closure",
       "Change contact",
@@ -389,6 +391,127 @@ describe("one outlet of a partner", () => {
     await user.click(form.getByRole("button", { name: "Save PIN codes" }));
     expect(await form.findByText("An outlet can deliver to at most 200 PIN codes.")).toBeVisible();
     expect(api.changes()[0]!.body).toEqual({ postalCodes: [] });
+  });
+
+  it("saves the order terms in whole paise after naming every wrong field", async () => {
+    const { api, user } = await openOutlet("manager", partnerOutlet(), {
+      [`PUT ${url}/order-terms`]: partnerOutlet({
+        orderTerms: {
+          minimumOrderMinor: 19_900,
+          deliveryFeeMinor: 115,
+          collectionInstructions: null,
+        },
+      }),
+    });
+    expect(screen.getByText("Free")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Change order terms" }));
+    const form = within(await screen.findByRole("dialog"));
+    const minimum = form.getByLabelText("Minimum order for delivery");
+    const fee = form.getByLabelText("Delivery fee");
+    const instructions = form.getByLabelText("Collection instructions");
+    expect(minimum).toHaveValue("");
+    fireEvent.change(minimum, { target: { value: "10000.01" } });
+    fireEvent.change(fee, { target: { value: "-5" } });
+    fireEvent.change(instructions, { target: { value: "x".repeat(301) } });
+    await user.click(form.getByRole("button", { name: "Save order terms" }));
+    expect(minimum).toHaveAccessibleDescription(/^Enter an amount from ₹0 to ₹10,000, /);
+    expect(fee).toHaveAccessibleDescription(/^Enter an amount from ₹0 to ₹1,000, /);
+    expect(instructions).toHaveAccessibleDescription("Use at most 300 characters. There are 301.");
+    expect(api.changes()).toEqual([]);
+    fireEvent.change(minimum, { target: { value: "199" } });
+    // 100 * 1.15 is not 115 for a computer.
+    fireEvent.change(fee, { target: { value: "1.15" } });
+    fireEvent.change(instructions, { target: { value: "  " } });
+    await user.click(form.getByRole("button", { name: "Save order terms" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("The order terms were saved.");
+    expect(api.changes()).toEqual([
+      expect.objectContaining({
+        path: `${url}/order-terms`,
+        ifMatch: '"o1-1"',
+        body: { minimumOrderMinor: 19_900, deliveryFeeMinor: 115, collectionInstructions: null },
+      }),
+    ]);
+  });
+
+  it("starts with the saved order terms and shows a refusal of the server", async () => {
+    const outlet = partnerOutlet({
+      orderTerms: {
+        minimumOrderMinor: 0,
+        deliveryFeeMinor: 3550,
+        collectionInstructions: "Ring at the back door",
+      },
+    });
+    const { api, user } = await openOutlet("owner", outlet, {
+      [`PUT ${url}/order-terms`]: new Refusal(400, "delivery_fee_invalid"),
+    });
+    await user.click(screen.getByRole("button", { name: "Change order terms" }));
+    const form = within(await screen.findByRole("dialog"));
+    expect(form.getByLabelText("Delivery fee")).toHaveValue("35.50");
+    await user.click(form.getByRole("button", { name: "Save order terms" }));
+    expect(await form.findByText("The delivery fee must be from ₹0 to ₹1,000.")).toBeVisible();
+    expect(api.changes()[0]!.body).toEqual(outlet.outlet.orderTerms);
+  });
+
+  it("offers kitchen staff no way to change the order terms", async () => {
+    await openOutlet("kitchen_staff", partnerOutlet());
+    expect(screen.getByRole("heading", { name: "Order terms" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /order terms/i })).toBeNull();
+  });
+
+  it("takes no cash until an owner or manager turns it on, with an amount in whole paise", async () => {
+    const { api, user } = await openOutlet("owner", partnerOutlet(), {
+      [`PUT ${url}/cash-on-delivery`]: partnerOutlet({
+        cashOnDelivery: { enabled: true, maximumMinor: 150_050 },
+      }),
+    });
+    expect(screen.getByText("Not accepted")).toBeVisible();
+    expect(screen.getByText("No maximum")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Change cash settings" }));
+    const form = within(await screen.findByRole("dialog"));
+    const maximum = form.getByLabelText("Highest order value for cash");
+    expect(form.getByRole("checkbox", { name: "Accept cash" })).not.toBeChecked();
+    await user.click(form.getByRole("checkbox", { name: "Accept cash" }));
+    for (const wrong of ["0", "-1", "50000.01", "abc"]) {
+      fireEvent.change(maximum, { target: { value: wrong } });
+      await user.click(form.getByRole("button", { name: "Save cash settings" }));
+      expect(maximum).toHaveAccessibleDescription(/^Enter an amount above ₹0, up to ₹50,000, /);
+    }
+    expect(api.changes()).toEqual([]);
+    fireEvent.change(maximum, { target: { value: "1500.50" } });
+    await user.click(form.getByRole("button", { name: "Save cash settings" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("The cash settings were saved.");
+    expect(api.changes()).toEqual([
+      expect.objectContaining({
+        path: `${url}/cash-on-delivery`,
+        ifMatch: '"o1-1"',
+        body: { enabled: true, maximumMinor: 150_050 },
+      }),
+    ]);
+  });
+
+  it("starts with the saved cash settings and shows a refusal of the server", async () => {
+    const outlet = partnerOutlet({ cashOnDelivery: { enabled: true, maximumMinor: 200_000 } });
+    const { api, user } = await openOutlet("manager", outlet, {
+      [`PUT ${url}/cash-on-delivery`]: new Refusal(400, "cash_maximum_invalid"),
+    });
+    expect(screen.getByText("₹2,000")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Change cash settings" }));
+    const form = within(await screen.findByRole("dialog"));
+    expect(form.getByRole("checkbox", { name: "Accept cash" })).toBeChecked();
+    fireEvent.change(form.getByLabelText("Highest order value for cash"), {
+      target: { value: "" },
+    });
+    await user.click(form.getByRole("button", { name: "Save cash settings" }));
+    expect(
+      await form.findByText("The highest order value for cash must be from ₹0.01 to ₹50,000."),
+    ).toBeVisible();
+    expect(api.changes()[0]!.body).toEqual({ enabled: true, maximumMinor: null });
+  });
+
+  it("offers kitchen staff no way to change the cash settings", async () => {
+    await openOutlet("kitchen_staff", partnerOutlet());
+    expect(screen.getByRole("heading", { name: "Cash on delivery" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /cash/i })).toBeNull();
   });
 
   it("saves the whole week of opening hours", async () => {

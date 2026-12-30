@@ -21,6 +21,9 @@ internal sealed class EfFoodMenuStore(DharmaDbContext dbContext) : IFoodMenuStor
     public async Task<FoodMenuItem?> FindItemAsync(Guid outletId, Guid itemId, CancellationToken cancellationToken) =>
         (await LoadAsync(Items(outletId).Where(row => row.Id == itemId), cancellationToken)).SingleOrDefault();
 
+    public async Task<IReadOnlyList<FoodMenuItem>> FindItemsAsync(Guid outletId, IReadOnlyCollection<Guid> itemIds, CancellationToken cancellationToken) =>
+        itemIds.Count == 0 ? [] : await LoadAsync(Items(outletId).Where(row => itemIds.Contains(row.Id)), cancellationToken);
+
     public async Task<FoodMenu?> GetMenuAsync(Guid outletId, CancellationToken cancellationToken)
     {
         if (await FindMenuAsync(outletId, cancellationToken) is not { } head) return null;

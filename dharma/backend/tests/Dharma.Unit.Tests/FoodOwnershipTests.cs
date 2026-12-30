@@ -97,7 +97,7 @@ public sealed class FoodOwnershipTests
         var suspended = Approved(Third).Suspend(Food.Admin);
         var empty = FoodBusiness.Apply(new Guid("22222222-0000-0000-0000-000000000004"));
         var rejected = FoodBusiness.Apply(new Guid("22222222-0000-0000-0000-000000000005")).Reject(Food.Admin, RejectionReason.NotEligible, null, Food.Noon);
-        var archived = Approved(new Guid("22222222-0000-0000-0000-000000000006")).Suspend(Food.Admin).Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Food.Noon, 0);
+        var archived = Approved(new Guid("22222222-0000-0000-0000-000000000006")).Suspend(Food.Admin).Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Food.Noon, 0, 0);
         FoodMember[] members = [Member(Ann), Member(Ben, business: Second, account: false), Member(Ben, business: Third, active: false)];
 
         var alerts = FoodOwnership.NeedingAnOwner([covered, stranded, suspended, empty, rejected, archived], members);

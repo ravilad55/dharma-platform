@@ -15,6 +15,21 @@ A product opens `samagri/[productId]` (since 2026-12-20) from every product card
 Home stays at the bottom of the stack; the other tabs lie on top of it and replace each other, so Back leads to Home (`useTabNavigation`).
 Pandit booking is deferred. Its screens and routes stay in the app, but nothing links to them. Notifications have no backend yet; the bell on Home says so.
 
+Food (built 2026-12-27; the cart 2026-12-28; ordering 2026-12-30) belongs to the Home tab; there is no sixth tab. A switch under the header of Home changes between Pooja Samagri and Food:
+
+- `food/index`: restaurants and cloud kitchens with search, filters and the PIN code. It lies on top of Home, without animation. The Home tab, the switch and Back lead to Home.
+- `food/[outletId]`: one outlet with its menu. The categories stay at the top and lead to their part.
+- `food/[outletId]/items/[itemId]`: one dish with sizes, add-ons and quantity, and the button "Add to Food Cart".
+- `food/cart`: the food cart. A bar at the bottom of the three screens above leads to it as soon as something is in it. Back returns to the screen before; "Add More Dishes" leads to the menu of its outlet. A cart of another place is replaced only after a question.
+- `food/checkout`: way, address, amounts, payment method (`architecture/37-food-ordering-app.md`). It is replaced by `food/orders/[orderId]/confirmation` or, for an online order, by `food/orders/[orderId]/payment`, so going back never returns to it.
+- `food/orders` and `food/orders/[orderId]`: the food orders. They belong to the tab Orders; a switch under its title changes between Pooja Samagri and Food.
+  An order that is under way asks for news every 20 seconds (`architecture/38-food-order-management.md` §7).
+- `address-create?from=food` returns to the food checkout.
+
+The switches and the food screens exist only with `FOOD_MARKETPLACE_ENABLED` (`architecture/31-food-catalogue.md` §7a). Without it, also in Production, a food address leads to Home.
+
+Home starts with Pooja Samagri, as before. The tab Cart is always the cart of Pooja Samagri; nothing in Food leads to it or to its checkout; the two lists of orders are linked by the switch. Another tab opened from Food returns to Food with Back. PIN code and filters are sheets on the list, not routes. The routes `restaurants/…` of the proposal below are replaced by these.
+
 Buying: `cart` -> `order-review` (titled Checkout) -> `orders/confirmation/[orderId]` -> `orders/[orderId]` or the shop. The confirmation replaces the checkout, so going back never returns to it. An order that was given up with Cancel This Order opens `orders/[orderId]` instead.
 
 A protected screen that is opened directly first restores the session (`(protected)/_layout.tsx`).

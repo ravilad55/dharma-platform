@@ -28,7 +28,7 @@ public sealed class FoodException(string code, int status, string message, bool 
     {
         OutletTimeZone.Unknown or OpeningHours.InvalidPeriod or OpeningHours.OverlappingPeriods or OpeningHours.InvalidClosure or FssaiLicence.InvalidNumber
             or InternalNote.Required or InternalNote.TooLong or FoodMembership.OwnerWithOutlets or OutletServices.CloudKitchenDineIn or OutletServices.NoService
-            or DeliveryArea.InvalidPostalCode or DeliveryArea.RepeatedPostalCode or DeliveryArea.TooManyPostalCodes
+            or DeliveryArea.InvalidPostalCode or DeliveryArea.RepeatedPostalCode or DeliveryArea.TooManyPostalCodes or FoodOrderTerms.InvalidMinimumOrder or FoodOrderTerms.InvalidDeliveryFee or FoodCashTerms.InvalidMaximum
             or MenuRules.InvalidPrice or MenuRules.InvalidVariants or MenuRules.InvalidAddOns or MenuRules.ConfirmationRequired
             => new FoodException(refusal.Code, 400, refusal.Message, audited: false),
         FoodBusiness.NotAllowed or OutletLifecycle.NotAllowed or OutletLicence.NotAllowed => new FoodException(refusal.Code, 403, refusal.Message),
@@ -55,6 +55,7 @@ public static partial class FoodETag
     public static string MenuCategory(long version) => Of('c', version);
     public static string MenuItem(long version) => Of('i', version);
     public static string Availability(long version) => Of('s', version);
+    public static string Order(long version) => Of('r', version);
 
     /// <summary>The version in an <c>If-Match</c> value. <paramref name="kind"/> is the letter of the expected resource.</summary>
     internal static long Require(string? ifMatch, char kind)
@@ -74,7 +75,7 @@ public static partial class FoodETag
 
     private static string Of(char kind, long version) => string.Create(CultureInfo.InvariantCulture, $"{kind}1-{version}");
 
-    [GeneratedRegex("^([gbmopncis])1-([1-9][0-9]{0,18})$")]
+    [GeneratedRegex("^([gbmopncisr])1-([1-9][0-9]{0,18})$")]
     private static partial Regex Form();
 }
 
@@ -125,6 +126,8 @@ public sealed record FoodOutletDetails(
     Guid Id, Guid BusinessId, OutletKind Kind, FoodOutletProfile Profile, OutletOperatingState Operation, IReadOnlyList<FoodClosure> Closures,
     DeliveryArea DeliveryArea, FoodPauseDetails Pause, long Version)
 {
+    /// <summary>Minimum order, delivery fee, collection instructions (doc 33 §2) and cash (doc 35 §2). They belong to the version as well.</summary>
+    public FoodOrderTerms Terms { get; init; } = FoodOrderTerms.None;
     public string ETag => FoodETag.Outlet(Version);
 }
 

@@ -55,7 +55,7 @@ Expiry wins unless a conditional MySQL transaction commits confirmation first. W
 
 ## Payments
 
-- Use Stripe PaymentIntent with INR currency.
+- Use Stripe PaymentIntent with INR currency. (Added 2026-12-29: for food, the product owner has left the provider open; [35](35-food-payments.md) §7, comparison in [36](36-payment-provider-comparison.md).)
 - Amounts, taxes, fees, discounts, and currency are calculated/server-snapshotted by Dharma; mobile totals are advisory.
 - Stripe signed webhooks are authoritative. Provider event IDs, Dharma payment attempts, refund IDs, and idempotency keys are deduplicated durably.
 - Payment success with lost mobile network converges through webhook/status polling. Payment success with failed booking finalization creates `AWAITING_RECONCILIATION`, retries finalization safely, and refunds/voids if the slot cannot be committed.

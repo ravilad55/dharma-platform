@@ -1,0 +1,9 @@
+NOTICED 4 ['FoodPartnerOrderApiTests.AnOutletWithAnOpenOrder_CannotBeArchived', 'FoodPartnerOrderMySqlTests.AnOrderThatIsSavedWhileTheArchivingWaits_IsNoticed'] | outlet rule missing
+NOTICED 2 ['FoodPartnerOrderMySqlTests.ABusiness_IsNotArchived_WhileAnArchivedOutletHasAnOpenOrder', 'FoodPartnerOrderMySqlTests.AnOrderThatIsSavedWhileTheArchivingWaits_IsNoticed'] | business rule missing
+NOTICED 1 ['FoodPartnerOrderMySqlTests.AnOrderThatWaitsForItsPayment_KeepsTheOutletAsWell'] | order waiting for payment not counted
+NOTICED 2 ['FoodPartnerOrderMySqlTests.ABusiness_IsNotArchived_WhileAnArchivedOutletHasAnOpenOrder', 'FoodPartnerOrderMySqlTests.AnOutletWithAnOpenOrder_IsArchivedOnlyAfterItsEnd_AndThePartnerCanStill | orders of every business counted
+NOTICED 2 ['FoodPartnerOrderMySqlTests.AnOrderThatIsSavedWhileTheArchivingWaits_IsNoticed', 'FoodPartnerOrderMySqlTests.CompletedAndArchivedAtOnce_TheOrderIsNeverLost'] | outlet not locked exclusively
+NOTICED 1 ['FoodPartnerOrderMySqlTests.AnOrderThatIsSavedWhileTheArchivingWaits_IsNoticed'] | business not locked exclusively
+missed in the first run: orders of other outlets counted
+after the test was extended:
+NOTICED 1 ['FoodPartnerOrderMySqlTests.AnOutletWithAnOpenOrder_IsArchivedOnlyAfterItsEnd_AndThePartnerCanStillFinishIt'] | orders of other outlets counted

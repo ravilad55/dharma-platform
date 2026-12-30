@@ -11,3 +11,9 @@ export function outletPath(businessId: string, outletId: string): string {
 export function menuPath(businessId: string, outletId: string): string {
   return `${outletPath(businessId, outletId)}/menu`;
 }
+
+export const foodOrdersPath = "/food/orders";
+
+export function foodOrderPath(orderId: string): string {
+  return `${foodOrdersPath}/${encodeURIComponent(orderId)}`;
+}

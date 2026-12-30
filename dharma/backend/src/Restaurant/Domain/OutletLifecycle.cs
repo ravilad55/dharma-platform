@@ -27,6 +27,7 @@ public static class OutletLifecycle
     public const string NotAllowed = "outlet_action_forbidden";
     public const string InvalidTransition = "outlet_status_conflict";
     public const string AlreadyArchived = "outlet_archived";
+    public const string HasOpenOrders = "outlet_has_open_orders";
 
     public static bool MayPerform(FoodActor actor, OutletAction action) => Enum.IsDefined(action) && actor == FoodActor.Administrator;
 
@@ -49,11 +50,16 @@ public static class OutletLifecycle
         return outlet! with { Outlet = OutletStatus.Deactivated };
     }
 
-    /// <summary>Puts the outlet away for good and leaves its status as it is. An active one must be deactivated first.</summary>
-    public static OutletOperatingState Archive(OutletOperatingState outlet, ActingUser by, ArchiveReason reason, string? note, DateTimeOffset at)
+    /// <summary>Puts the outlet away for good and leaves its status as it is. An active one must be deactivated first, and its orders must have ended.</summary>
+    /// <param name="openOrders">How many of its orders have not ended yet (<see cref="FoodOrderLifecycle.NotOver"/>).</param>
+    public static OutletOperatingState Archive(OutletOperatingState outlet, ActingUser by, ArchiveReason reason, string? note, DateTimeOffset at, int openOrders)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(openOrders);
         Require(outlet, OutletAction.Archive, by, outlet?.Outlet is OutletStatus.Draft or OutletStatus.Deactivated);
-        return outlet! with { Archived = new ArchiveEntry(reason, note, by, at) };
+        var entry = new ArchiveEntry(reason, note, by, at);
+        // Its members would lose the order, and the customer would wait for ever.
+        if (openOrders > 0) throw new FoodRuleException(HasOpenOrders, "The outlet still has orders that have not ended. Archive it when they have.");
+        return outlet! with { Archived = entry };
     }
 
     private static void Require(OutletOperatingState? outlet, OutletAction action, ActingUser by, bool statusAllowsIt)

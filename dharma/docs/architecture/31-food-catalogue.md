@@ -1,14 +1,14 @@
 # 31 Public Food Catalogue (Phase 3)
 
-**Status on 2026-12-27:** the design is approved. Steps 3A, the read-only customer API, and 3B, delivery by PIN code (§4), are accepted. Step 3C, pictures ([30](30-restaurant-menus.md) §6), is built and tested and
-awaits review. All are uncommitted. Steps 3D (app) and 3E (final regression) are not authorised yet. Step 3B has one migration, `AddFoodOutletServiceAreas`, which is on no Development or Production database.
+**Status on 2026-12-28:** steps 3A (read-only customer API), 3B (delivery by PIN code, §4) and 3C (pictures, [30](30-restaurant-menus.md) §6) are accepted. Steps 3D (the app, §8) and 3E (regression) are
+accepted too. Step 3B has one migration, `AddFoodOutletServiceAreas`, which is on no Development or Production database. The food cart is phase 4A: [32](32-food-cart.md).
 
 Outlets and businesses: [29](29-restaurant-domain.md). Menus: [30](30-restaurant-menus.md). Design with all decisions: `test-results/restaurant-cloud-kitchen-phase-3/DESIGN.md`. Report:
-`test-results/restaurant-cloud-kitchen-phase-3a/README.md`, `…-phase-3b/README.md` and `…-phase-3c/README.md`.
+`test-results/restaurant-cloud-kitchen-phase-3a/README.md`, `…-phase-3b/README.md`, `…-phase-3c/README.md` and `…-phase-3d-3e/README.md`.
 
 ## 1. Endpoints of `Dharma.Api`
 
-All are `GET`, need no sign-in and change nothing.
+All are `GET`, need no sign-in and change nothing. The only other food addresses of this host are those of the cart ([32](32-food-cart.md) §1) the checkout ([33](33-food-checkout.md) §1) and the orders ([34](34-food-orders.md) §1), which need a signed-in customer.
 
 | Route | Answer | `Cache-Control` |
 |---|---|---|
@@ -59,7 +59,7 @@ rule itself is unchanged; the addition is `PublicListing` in the domain.
 | `sold_out` | No dish can be ordered |
 
 - The PIN code counts last: a closed outlet is `closed`, whether it serves the PIN code or not. Takeaway never depends on it.
-- Ordering does not exist yet. These codes are information, not a promise.
+- Ordering does not exist yet, only a cart. These codes are information, not a promise.
 - `opening` gives `isOpen` and the next change in local time. A closure is shown without the partner's reason, if it applies now or begins within seven days.
 - A dish is `isSoldOut` also if all its sizes are, or if a group has fewer add-ons left than its minimum.
 - Prices are whole paise in `priceMinor`. `dietaryMark` is the statement of the partner, not a certificate by Dharma.
@@ -139,16 +139,68 @@ An architecture test keeps partner services, writing and private columns out of 
 
 ## 7. Before the launch
 
-**Required by the product owner (2026-12-27).** They do not reopen step 3B. None is done yet.
+**Required by the product owner (2026-12-27).** They do not reopen step 3B. L1 to L3 are not done, and L4 is done in part, checked again on 2026-12-28.
 
 | # | Requirement | Depends on |
 |---|---|---|
 | L1 | Configure the trusted proxies, before any rule uses a forwarded client address | Hosting |
 | L2 | Limit requests for each client address: PIN code questions, the list and the other discovery endpoints. Otherwise anybody can find out the PIN codes of an outlet by asking for many | L1 |
 | L3 | Logs of the application, the proxy and the hosting keep no customer PIN codes and no complete query strings | Hosting |
-| L4 | Phase 4 checks the delivery PIN code itself, against the database at that moment, in the checkout and again when the order is created. Never with the copies of §6 | Phase 4 |
+| L4 | Phase 4 checks the delivery PIN code itself, against the database at that moment, in the checkout and again when the order is created. Never with the copies of §6. **Done: the checkout in phase 4B ([33](33-food-checkout.md)), the order in phase 4C ([34](34-food-orders.md) §4)** | Phase 4C, awaits review |
 
 | Also open | Needed |
 |---|---|
+| Large imports | After many outlets or menus were added at once, run `ANALYZE TABLE` for the food tables. Until MySQL has counted the rows, the list of outlets can take more than 30 seconds instead of less than one (measured 2026-12-28 with 1,000 outlets) |
 | Storage for pictures in Production | Decision and costs ([30](30-restaurant-menus.md) §6) |
 | Licence display, allergens, calories, name of the seller | Food-law adviser, before the launch |
+| Showing food to customers | Off in Production (§7a). Needs phases 4 and 5, all points above and the approval of the product owner |
+
+## 7a. The setting FOOD_MARKETPLACE_ENABLED
+
+In the app its name is `EXPO_PUBLIC_FOOD_MARKETPLACE_ENABLED`, because Expo passes on only settings with this prefix. The value is **fixed when the app is built**.
+
+| Build | Value from | Food |
+|---|---|---|
+| Development, `npx expo start` | `mobile/.env.development` | On |
+| Test, with `NODE_ENV=test npx expo start` | `mobile/.env.test` | On |
+| **Every release build**: `expo export`, Android, iOS | `mobile/.env.production` | **Off** |
+| Release build for QA | `EXPO_PUBLIC_FOOD_MARKETPLACE_ENABLED=true` set for this one build | On |
+| Missing, empty or anything but exactly `true` | – | Off |
+
+- **Off** means: no switch on Home, and an address of food opened directly leads to Home. The five tabs and Pooja Samagri are the same as before. No screen or endpoint is removed.
+- **It protects nothing.** The food API stays public and answers as before.
+- A value in the environment or in `.env.local` wins over the file. A computer that builds for Production must have neither. Check the finished app: Home must show no switch.
+- An app that is already installed keeps its value. Turning food on needs a new release.
+- `metro.config.js` puts the public settings into the key of Metro's cache. Without that, a Production build could reuse the value of an earlier QA build.
+- **On in Production** only after phases 4 and 5 are accepted, all launch blockers of §7 are cleared, and the product owner has approved it separately.
+
+## 8. How the app uses the API
+
+Screens and routes: [`ux/navigation.md`](../ux/navigation.md). Code: `mobile/src/api/food.ts` and `mobile/src/features/food/`.
+
+| Screen | Requests |
+|---|---|
+| List | `/outlets` with search, filters and PIN code, 20 per page |
+| Outlet | `/outlets/{id}`, `/menu`, and `/serviceability` if there is a PIN code |
+| Dish | `/menu/items/{itemId}` |
+| Pictures | The address in `imageUrl` with `size=small` in lists and `size=large` for a dish |
+
+- **Only `GET`,** except for the cart ([32](32-food-cart.md) §7). The API needs no sign-in, but the app does: food lies behind the same login as everything else.
+- **The order is that of the server.** The app sorts nothing and starts without any filter.
+- **Delivery is never guessed.** The app shows the answer of the server for the PIN code; without a PIN code it asks for one. An unknown code from the server claims nothing.
+- **PIN code:** typed by the customer, otherwise that of the selected address. Only a typed one is stored, as six digits in the secure storage of the phone, and removed at sign-out or when the session ends. It
+  is sent only as `pin` in the requests above and is never in an error text or in the console.
+- **Freshness:** data count as new for 30 seconds and are asked again every minute while a screen is visible, and when the app comes back. With the 30 seconds of the server, a change shows after about
+  90 seconds at most. If that fails, the old data stay, with a note.
+- **Pictures:** only an address in exactly the processed form is used. A 404, 503 or missing connection gives the drawing; newer data try the picture again.
+- **Search:** 2 to 100 characters, 0.4 seconds after typing. A newer search cancels the older one.
+- **Choices on a dish** show a price as a preview. They are sent only when the customer adds the dish to the food cart, as ids and without any price ([32](32-food-cart.md)).
+
+**Missing in the contract:**
+
+| What | What the app does |
+|---|---|
+| The list has no picture of an outlet | Draws a bowl or a chef's hat, never the picture of some dish |
+| The list has no licence number | Shows it on the outlet's page only |
+
+**A trap on Android:** the menu list must keep `removeClippedSubviews={false}`. React Native turns this off by itself for a fixed heading; if that happens when the menu arrives, the app crashes. A test checks it.

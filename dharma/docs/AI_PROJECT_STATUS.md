@@ -102,7 +102,8 @@ mobile/app/
   (protected)/              home, samagri, cart, order-review, address-create, address-select,
                             orders/index, orders/[orderId],
                             pandits/index, pandits/[panditId], service-selected, select-date,
-                            available-times, time-selected
+                            available-times, time-selected,
+                            food/index, food/[outletId], food/[outletId]/items/[itemId] (§29)
 mobile/src/
   api/          axios client (single-flight 401 refresh), addresses, cart, catalog, orders, pandits, errors
   auth/         Zustand auth store, SecureStore storage (localStorage fallback on web), device id
@@ -148,7 +149,7 @@ mobile/src/
 | Order | Partial | Staff can confirm, process, mark ready and cancel; customers can cancel while `Pending` (Phase 6 stage A, §27, accepted 2026-12-19, uncommitted). Stock is reserved, released and deducted, and dispatch and expiry work (stages B and C). Staff can list, search, filter, count and read orders in the Admin API (Admin Orders phase 1, accepted 2026-12-21). Order pages in the portal: phase 2, accepted 2026-12-21. Administrators and shop owners can mark a dispatched order as delivered, in the Admin API and in the portal (2026-12-21, doc 28 §20.8, validated end to end). Not deployed. No payment, no failed deliveries and no returns yet. Delivery fee and tax are hard-coded to 0. |
 | Pandit | Read-only | Slots come from the dev seeder only. No availability rules or exceptions, no reviews. |
 | Booking | **Missing** | No reservation, hold, state machine or `bookings` table. `booking_slots` has no unique (pandit, start) constraint and no row version. |
-| Payment | **Missing** | No Stripe, payments tables or webhooks. |
+| Payment | Food only (2026-12-29) | No provider is chosen, so nothing can be paid online yet. Cash, payment states, webhooks and worker for food orders: [35](architecture/35-food-payments.md); in the app: [37](architecture/37-food-ordering-app.md). Nothing for bookings and Pooja Samagri. |
 | Restaurant | Domain rules, 14 tables, APIs on the admin host, portal pages, menus (2026-12-27) | Phases 1A to 1D and 2 (menus) are accepted. Phases 3A, the public read-only API, and 3B, delivery by PIN code, are accepted; 3C, pictures, awaits review (§29). The tables are on no Development or Production database. No app screens. |
 | Delivery / Notification | **Missing** | Empty projects. |
 | Outbox / events | Tables only | `JsonEventPublisher` can enqueue, but nothing calls it. No dispatcher or SNS/SQS. |
@@ -428,7 +429,7 @@ From `17-approved-v1-decisions.md` unless noted:
 8. **Admin portal:** follow the phased admin scope in §14: E-commerce Admin (roadmap in
    `architecture/24-ecommerce-admin-gap-analysis.md`), then Pandit Management, then Booking
    Management.
-9. **Food:** review of Phase 3C, pictures (§29). Before the launch: requirements L1 to L4 ([31](architecture/31-food-catalogue.md) §7).
+9. **Food:** review of Phase 4E, the checkout in the app, and the choice of a payment provider ([36](architecture/36-payment-provider-comparison.md)). Before the launch: requirements L1 to L4 ([31](architecture/31-food-catalogue.md) §7).
 10. **Later:** Delivery → Notifications (FCM) →
    reviews/favorites/profile/settings → OpenSearch search → E2E tests → Partner app.
 
@@ -1605,18 +1606,27 @@ Top priority since 2026-12-26. Production OTP onboarding and the Azure deploymen
 | Phase | Implemented | Tested | Accepted |
 |---|---|---|---|
 | 0. Discovery (report only) | – | – | Yes. Decisions 1–6 approved; 7–12 open |
-| 1A. Domain rules | Yes, uncommitted | Yes, unit tests | **Yes, 2026-12-26** |
-| Admin API baseline repair (two outdated tests) | Yes, uncommitted | Yes | **Yes, 2026-12-26** |
-| Migration protection (authorisation 7) | Yes, uncommitted | Yes, full MySQL regression | **Yes, 2026-12-26** |
+| 1A. Domain rules | Yes | Yes, unit tests | **Yes, 2026-12-26** |
+| Admin API baseline repair (two outdated tests) | Yes | Yes | **Yes, 2026-12-26** |
+| Migration protection (authorisation 7) | Yes | Yes, full MySQL regression | **Yes, 2026-12-26** |
 | 1B design with its six decisions | Report only | – | **Yes, 2026-12-26** |
-| 1B. Domain rules and database foundation, seven tables | Yes, uncommitted; on no Development or Production database | Yes, isolated MySQL server | **Yes, 2026-12-27** |
-| 1C. Partner APIs on the admin host, with the repaired application rule | Yes, uncommitted | Yes, also on the isolated MySQL server | **Yes, 2026-12-27** |
-| 1D. Portal pages for administrators and partners | Yes, uncommitted | Yes, portal tests and browser | **Yes, 2026-12-27** |
-| 2. Menus: rules, six tables, APIs, portal | Yes, uncommitted; on no Development or Production database | Yes, also on the isolated MySQL server and in a browser | Decisions D1 to D9 approved 2026-12-27, **result accepted 2026-12-27** |
-| 3A. Public read-only customer API | Yes, uncommitted | Yes, also on the isolated MySQL server | **Yes, 2026-12-27** |
-| 3B. Delivery by PIN code: one table, partner and administrator screens, customer API | Yes, uncommitted; on no Development or Production database | Yes, also on the isolated MySQL server | Yes, 2026-12-27 |
-| 3C. Pictures: processed at upload, two sizes, customer API | Yes, uncommitted; no migration; no storage in Production | Yes, also on the isolated MySQL server and on Linux | Awaits review |
-| Later phases: app, cart, orders | No | No | Not authorised |
+| 1B. Domain rules and database foundation, seven tables | Yes; on no Development or Production database | Yes, isolated MySQL server | **Yes, 2026-12-27** |
+| 1C. Partner APIs on the admin host, with the repaired application rule | Yes | Yes, also on the isolated MySQL server | **Yes, 2026-12-27** |
+| 1D. Portal pages for administrators and partners | Yes | Yes, portal tests and browser | **Yes, 2026-12-27** |
+| 2. Menus: rules, six tables, APIs, portal | Yes; on no Development or Production database | Yes, also on the isolated MySQL server and in a browser | Decisions D1 to D9 approved 2026-12-27, **result accepted 2026-12-27** |
+| 3A. Public read-only customer API | Yes | Yes, also on the isolated MySQL server | **Yes, 2026-12-27** |
+| 3B. Delivery by PIN code: one table, partner and administrator screens, customer API | Yes; on no Development or Production database | Yes, also on the isolated MySQL server | **Yes, 2026-12-27** |
+| 3C. Pictures: processed at upload, two sizes, customer API | Yes; no migration; no storage in Production | Yes, also on the isolated MySQL server and on Linux | **Yes, 2026-12-27** |
+| 3D. Customer app: food screens, reading only | Yes, uncommitted | Yes, app tests, browser and Android emulator; not on iOS or a real phone | **Yes, 2026-12-28** |
+| 3E. Regression of all parts | – | Yes, 4,105 automated tests passed, 0 failed, 1 skipped as before | **Yes, 2026-12-28** |
+| 4A. Food cart: three tables, customer API, app | Yes, uncommitted; on no Development or Production database | Yes, also on the isolated MySQL server, in a browser and on the Android emulator | **Yes, 2026-12-28** |
+| 4B. Checkout quote: one table, three columns, customer API, order terms in the portal | Yes, uncommitted; on no Development or Production database | Yes, also on the isolated MySQL server | **Yes, 2026-12-28** |
+| 4C. Orders: five tables, one column, customer API | Yes, uncommitted; on no Development or Production database | Yes, also on the isolated MySQL server | **Yes, 2026-12-28** |
+| 4D. Payments: three tables, five columns, customer API, cash settings in the portal; no provider | Yes, uncommitted; on no Development or Production database | Yes, also on the isolated MySQL server; online payment with a test double only | **Yes, 2026-12-29**, provider open |
+| 4E. Customer app: checkout, payment, orders; list of orders in the customer API; no migration | Yes, uncommitted | Yes, app tests, browser and Android emulator against the real API; online payment with a test double only; not on iOS or a real phone | Awaits review |
+| 5: partner orders, kitchen, dispatch, tracking | No | No | After the review of 4E |
+
+Phases 1A to 3C are in commit `576b32d` (2026-12-27). "Uncommitted" further below describes the day of the entry.
 
 - **Phase 1A:** outlet kinds and services, status of businesses and outlets, opening hours, the decision whether an outlet takes an order, members
   and permissions, money in paise. All in `backend/src/Restaurant/Domain/`.
@@ -1633,7 +1643,7 @@ Top priority since 2026-12-26. Production OTP onboarding and the Azure deploymen
 - **Tests of Phase 1A (2026-12-26):** unit 1056 passed (168 of them new), architecture 46, Admin API 875 with 0 failures and 1 older skipped test, integration 214,
   portal 633, mobile 490.
 - **Admin API baseline repair:** two tests did not know the committed administrator password feature. Only the tests changed, no authorization rule.
-- **Known problems, older than this work:** the mobile `typecheck` reports TS5101; Jest does not exit by itself.
+- **Known problems, older than this work:** the mobile `typecheck` reported TS5101 (repaired 2026-12-28); Jest does not exit by itself.
 - **Evidence:** `test-results/restaurant-cloud-kitchen-phase-1a/`, `test-results/admin-api-baseline-repair/`, `test-results/restaurant-cloud-kitchen-phase-1b-design/`.
 - **Phase 1B decisions (2026-12-26):** approval only on the business; one role per user and business; always at least one active owner; rejection and
   archive are separate; administrators add members; opening hours included; the `RESTAURANT` role was planned for 1C and then dropped, no such role is needed; orders only with a valid FSSAI licence; staged
@@ -1668,4 +1678,41 @@ Top priority since 2026-12-26. Production OTP onboarding and the Azure deploymen
   ([31](architecture/31-food-catalogue.md) §7, L1 to L4).
 - **Phase 3C (2026-12-27):** uploads are decoded and encoded again with SkiaSharp into two WebP files without any metadata; the original is not kept. Customers fetch pictures only through the API and only of
   dishes on a public menu. Production has no storage, so uploads answer 503 there. Rules: [30](architecture/30-restaurant-menus.md) §6. Evidence: `test-results/restaurant-cloud-kitchen-phase-3c/`.
-- **Next task:** review of step 3C. Steps 3D and 3E are not authorised.
+- **Phase 3C accepted (2026-12-27).**
+- **Phases 3D and 3E (2026-12-27 and 28):** the customer app shows restaurants and cloud kitchens, menus and dishes. A switch on Home changes between Pooja Samagri and Food; the five tabs are unchanged.
+  Nothing can be ordered. No backend, portal or database change, no new package. Rules: [`architecture/31-food-catalogue.md`](architecture/31-food-catalogue.md) §8 and [`ux/navigation.md`](ux/navigation.md).
+  Evidence: `test-results/restaurant-cloud-kitchen-phase-3d-3e/`.
+- **Release blockers for food:** L1 to L4 ([31](architecture/31-food-catalogue.md) §7), picture storage in Production, the food-law and tax confirmations, a payment provider with a sandbox test, and fourteen pending migrations.
+  Until then food is switched off in Production.
+- **Phases 3D and 3E accepted (2026-12-28).** Close-out tasks of the same day, uncommitted, await review: `test-results/restaurant-cloud-kitchen-phase-3-closeout/`.
+  - **`FOOD_MARKETPLACE_ENABLED`** (`EXPO_PUBLIC_FOOD_MARKETPLACE_ENABLED`, `mobile/src/features/food/foodEnabled.ts`): on in Development and Test, off in Production and for every missing or
+    invalid value. **Food must stay off in Production until phases 4 and 5 are accepted, all launch blockers are cleared and the product owner has approved it.** Details: [31](architecture/31-food-catalogue.md) §7a.
+  - **`npm run typecheck` of the app works again** and checks all sources and tests: 0 errors.
+  - Commit `576b32d` contains phases 1A to 3C and nothing of 3D or 3E. It is on both remotes and holds 76 MB of test logs.
+- **Master order for phases 4A to 5 (2026-12-28):** one phase after the other, each with its own review. Payment provider and tax rules are open. Customers must not order food in Production before phase 5 is
+  accepted.
+- **Phase 4A accepted (2026-12-28):** food cart in the customer API and in the app, separate from the cart of Pooja Samagri. One cart for each customer, one outlet for each cart, 30 minutes, prices only
+  from the server, replacing another cart only after a question. Migration `AddFoodCarts` (three new tables), no new package. Rules, all confirmed:
+  [`architecture/32-food-cart.md`](architecture/32-food-cart.md) §2. Evidence: `test-results/restaurant-cloud-kitchen-phase-4-5/phase-4a/`.
+- **Phase 4B (2026-12-28), accepted:** the server checks and prices the food cart for delivery or takeaway and answers with a quote that counts for 10 minutes. Changed prices need the consent of the
+  customer. Outlets have a minimum order, a delivery fee and collection instructions, which partners set in the portal. Migration `AddFoodCheckout`, no new package. **No order, no payment, no app screen.**
+  Rules, open defaults and what the tax adviser must confirm: [`architecture/33-food-checkout.md`](architecture/33-food-checkout.md). Evidence: `test-results/restaurant-cloud-kitchen-phase-4-5/phase-4b/`.
+- **Phase 4C (2026-12-28), accepted with its six decisions:** a confirmed quote becomes exactly one order, in one transaction and with everything copied. Cash orders are placed; online orders wait for a
+  payment. Orders are off outside Development and Test (`FoodOrdering:Enabled`). Migration `AddFoodOrders`, no new package. **No partner screen, no app screen.** Rules:
+  [`architecture/34-food-orders.md`](architecture/34-food-orders.md). Evidence: `test-results/restaurant-cloud-kitchen-phase-4-5/phase-4c/`.
+- **Phase 4D (2026-12-29), accepted with decisions 1 to 7; the provider is open:** each outlet decides whether it takes cash and up to which total; cash is off until then. Online payment has ten minutes, up to five attempts, and counts only after
+  our server has asked the provider. Money that arrives too late is kept for a review and never makes an order. **No provider is chosen; only a test double was used.** Migration `AddFoodPayments`, no new package.
+  Rules: [`architecture/35-food-payments.md`](architecture/35-food-payments.md). Providers: [`architecture/36-payment-provider-comparison.md`](architecture/36-payment-provider-comparison.md). Evidence:
+  `test-results/restaurant-cloud-kitchen-phase-4-5/phase-4d/`.
+- **Phase 4E (2026-12-30), accepted:** customers can order in the app: checkout, change of price, cash, orders and their states. The way to an online payment is built, but without a provider the app does
+  not offer it. The customer API got a list of orders. No migration, no new package. Food stays off in Production. Rules: [`architecture/37-food-ordering-app.md`](architecture/37-food-ordering-app.md). Evidence:
+  `test-results/restaurant-cloud-kitchen-phase-4-5/phase-4e/`.
+- **Phase 5 (2026-12-30), accepted:** outlets accept, prepare, hand over, reject and cancel food orders in the portal, with an order list, a kitchen board and a view for administrators. Orders that
+  nobody accepts in ten minutes end by themselves. The app shows the real state and its history. Notices are written to the outbox, but **nothing is sent, because no provider is chosen**. Migration
+  `AddFoodOrderProgress`, no new package. Food stays off in Production. Rules: [`architecture/38-food-order-management.md`](architecture/38-food-order-management.md). Evidence:
+  `test-results/restaurant-cloud-kitchen-phase-4-5/phase-5/`.
+- **Archive protection (2026-12-30), accepted:** an outlet or business with food orders that have not ended cannot be archived. No migration. Rules: doc 38 §4. Evidence:
+  `test-results/restaurant-cloud-kitchen-phase-4-5/archive-protection/`.
+- **Core development of the food marketplace is complete** (product owner, 2026-12-30): phases 1A to 5 and the archive protection are accepted. **This is no approval for Production.** Food stays off there, the
+  migrations are not applied to Development or Production, no provider for payments or messages is chosen, and the blockers in section 11 of the phase 5 report are open.
+- **Next task:** Production Readiness, a separate programme. It has not started and needs an order of its own.

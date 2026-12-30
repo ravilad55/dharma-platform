@@ -105,6 +105,8 @@ const codeMessages: Record<string, string> = {
   business_owner_required:
     "The business needs an owner with an active account before it can be approved.",
   business_has_outlets: "Archive all outlets of the business first.",
+  business_has_open_orders:
+    "The business still has food orders that have not ended, or that wait for their payment. Archive it when they have ended.",
   archive_reason_conflict: "This archive reason does not fit the current status of the business.",
   previous_application_not_rejected: "A new application can follow only a rejected one.",
   business_not_approved: "The business is not approved yet.",
@@ -112,12 +114,17 @@ const codeMessages: Record<string, string> = {
   outlet_status_conflict:
     "The current status of the outlet does not allow this. Refresh and check it.",
   outlet_archived: "The outlet is archived, so it cannot be changed any more.",
+  outlet_has_open_orders:
+    "The outlet still has food orders that have not ended, or that wait for their payment. Archive it when they have ended.",
   outlet_not_configured: "The outlet needs services and opening hours.",
   outlet_no_service: "Choose at least one service.",
   cloud_kitchen_dine_in: "A cloud kitchen cannot offer dine-in.",
   pin_code_invalid: "A PIN code has six digits and does not start with 0.",
   pin_code_repeated: "A PIN code is in the list twice.",
   delivery_area_too_large: "An outlet can deliver to at most 200 PIN codes.",
+  minimum_order_invalid: "The minimum order must be from ₹0 to ₹10,000.",
+  delivery_fee_invalid: "The delivery fee must be from ₹0 to ₹1,000.",
+  cash_maximum_invalid: "The highest order value for cash must be from ₹0.01 to ₹50,000.",
   time_zone_unknown: "The time zone is unknown. Use a name such as Asia/Kolkata.",
   opening_period_invalid:
     "Opening and closing times must differ. Use 00:00 to 00:00 for a whole day.",
@@ -142,6 +149,15 @@ const codeMessages: Record<string, string> = {
   if_match_invalid: "This item could not be updated safely. Refresh and try again.",
   food_busy: "This is being changed by someone else right now. Try again in a moment.",
   food_outcome_unknown: "It is not known yet whether this change was saved. Refresh and check.",
+  // Food orders (Dharma.Admin.Api food order endpoints, doc 38).
+  food_order_not_found: "The order was not found, or you have no access to it.",
+  food_order_step_not_possible:
+    "This is not possible for the order as it is now. Look at it again.",
+  food_order_accept_too_late:
+    "The time to accept this order is over. The customer sees in the app that it was not accepted.",
+  food_order_not_paid: "This order is not paid, so nobody may work on it.",
+  outlet_not_operating:
+    "This outlet cannot accept orders at the moment. You can still reject the order.",
   // Menus of food outlets (Dharma.Admin.Api menu endpoints, doc 30).
   menu_not_found: "This outlet has no menu yet.",
   menu_category_not_found: "The category was not found. It may have been deleted.",

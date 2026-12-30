@@ -20,6 +20,8 @@ internal interface IFoodMenuStore
     Task<IReadOnlyList<FoodMenuItemHead>> GetItemHeadsAsync(Guid outletId, CancellationToken cancellationToken);
     /// <summary>Null also for a dish of another outlet.</summary>
     Task<FoodMenuItem?> FindItemAsync(Guid outletId, Guid itemId, CancellationToken cancellationToken);
+    /// <summary>Those of these dishes that this outlet has, in no order.</summary>
+    Task<IReadOnlyList<FoodMenuItem>> FindItemsAsync(Guid outletId, IReadOnlyCollection<Guid> itemIds, CancellationToken cancellationToken);
     Task<FoodMenu?> GetMenuAsync(Guid outletId, CancellationToken cancellationToken);
 
     void StageNewMenu(Guid outletId, FoodMenuHead head, DateTimeOffset now);

@@ -72,7 +72,7 @@ public sealed class FoodBusinessTests
     {
         var rejected = In(BusinessStatus.Rejected);
 
-        var archived = rejected.Archive(Food.Admin with { UserId = NewId }, ArchiveReason.Rejected, null, Later, 0);
+        var archived = rejected.Archive(Food.Admin with { UserId = NewId }, ArchiveReason.Rejected, null, Later, 0, 0);
 
         Assert.Equal(BusinessStatus.Rejected, archived.Status);
         Assert.Same(rejected.Rejection, archived.Rejection);
@@ -97,15 +97,27 @@ public sealed class FoodBusinessTests
     public void WithdrawnAndRejected_MustAgreeWithTheStatus(ArchiveReason reason, BusinessStatus only)
     {
         foreach (var status in new[] { BusinessStatus.PendingApproval, BusinessStatus.Suspended, BusinessStatus.Rejected })
-            if (status == only) Assert.NotNull(In(status).Archive(Food.Admin, reason, null, Later, 0).Archived);
-            else AssertRefused(FoodBusiness.ArchiveReasonMismatch, () => In(status).Archive(Food.Admin, reason, null, Later, 0));
+            if (status == only) Assert.NotNull(In(status).Archive(Food.Admin, reason, null, Later, 0, 0).Archived);
+            else AssertRefused(FoodBusiness.ArchiveReasonMismatch, () => In(status).Archive(Food.Admin, reason, null, Later, 0, 0));
     }
 
     [Fact]
     public void ABusinessWithOutlets_CannotBeArchived()
     {
-        AssertRefused(FoodBusiness.HasOutlets, () => In(BusinessStatus.Suspended).Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Later, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => In(BusinessStatus.Suspended).Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Later, -1));
+        AssertRefused(FoodBusiness.HasOutlets, () => In(BusinessStatus.Suspended).Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Later, 1, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => In(BusinessStatus.Suspended).Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Later, -1, 0));
+    }
+
+    /// <summary>Its outlets can be archived already and still have an order, if that happened before this rule.</summary>
+    [Fact]
+    public void ABusinessWithOpenOrders_CannotBeArchived()
+    {
+        var suspended = In(BusinessStatus.Suspended);
+        AssertRefused(FoodBusiness.HasOpenOrders, () => suspended.Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Later, 0, 1));
+        AssertRefused(FoodBusiness.HasOutlets, () => suspended.Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Later, 1, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => suspended.Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Later, 0, -1));
+        Assert.Null(suspended.Archived);
+        Assert.NotNull(suspended.Archive(Food.Admin, ArchiveReason.BusinessClosed, null, Later, 0, 0).Archived);
     }
 
     [Fact]
@@ -167,7 +179,7 @@ public sealed class FoodBusinessTests
     public void ArchiveReasons_HaveStableCodes_AndOnlyOtherNeedsANote(ArchiveReason reason, string code, BusinessStatus status)
     {
         Assert.Equal(code, DecisionCodes.Of(reason));
-        AssertNoteRule(reason == ArchiveReason.Other, note => In(status).Archive(Food.Admin, reason, note, Later, 0).Archived!.Note);
+        AssertNoteRule(reason == ArchiveReason.Other, note => In(status).Archive(Food.Admin, reason, note, Later, 0, 0).Archived!.Note);
     }
 
     [Fact]
@@ -176,7 +188,7 @@ public sealed class FoodBusinessTests
         Assert.Equal(6, Enum.GetValues<RejectionReason>().Select(DecisionCodes.Of).Distinct().Count());
         Assert.Equal(4, Enum.GetValues<ArchiveReason>().Select(DecisionCodes.Of).Distinct().Count());
         Assert.Throws<ArgumentOutOfRangeException>(() => In(BusinessStatus.PendingApproval).Reject(Food.Admin, 0, "note", Food.Noon));
-        Assert.Throws<ArgumentOutOfRangeException>(() => In(BusinessStatus.Suspended).Archive(Food.Admin, 0, "note", Later, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => In(BusinessStatus.Suspended).Archive(Food.Admin, 0, "note", Later, 0, 0));
     }
 
     private static void AssertNoteRule(bool required, Func<string?, string?> decide)
@@ -205,7 +217,7 @@ public sealed class FoodBusinessTests
         BusinessAction.Suspend => business.Suspend(by),
         BusinessAction.Reinstate => business.Reinstate(by),
         BusinessAction.Reject => business.Reject(by, RejectionReason.NotEligible, null, Food.Noon),
-        BusinessAction.Archive => business.Archive(by, ArchiveReason.Other, "test", Later, 0),
+        BusinessAction.Archive => business.Archive(by, ArchiveReason.Other, "test", Later, 0, 0),
         _ => throw new ArgumentOutOfRangeException(nameof(action))
     };
 

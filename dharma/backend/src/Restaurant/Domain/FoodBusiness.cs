@@ -35,6 +35,7 @@ public sealed record FoodBusiness
     public const string AlreadyArchived = "business_archived";
     public const string OwnerRequired = "business_owner_required";
     public const string HasOutlets = "business_has_outlets";
+    public const string HasOpenOrders = "business_has_open_orders";
     public const string ArchiveReasonMismatch = "archive_reason_conflict";
     public const string PreviousNotRejected = "previous_application_not_rejected";
 
@@ -101,9 +102,11 @@ public sealed record FoodBusiness
     /// <param name="note">Required for <see cref="ArchiveReason.Other"/>.</param>
     /// <param name="at">The current instant.</param>
     /// <param name="outletsNotArchived">How many of its outlets are not archived yet.</param>
-    public FoodBusiness Archive(ActingUser by, ArchiveReason reason, string? note, DateTimeOffset at, int outletsNotArchived)
+    /// <param name="openOrders">How many orders of all its outlets have not ended yet, also of archived ones.</param>
+    public FoodBusiness Archive(ActingUser by, ArchiveReason reason, string? note, DateTimeOffset at, int outletsNotArchived, int openOrders)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(outletsNotArchived);
+        ArgumentOutOfRangeException.ThrowIfNegative(openOrders);
         Require(BusinessAction.Archive, by);
         if (Status == BusinessStatus.Approved) throw Conflict(BusinessAction.Archive);
         var entry = new ArchiveEntry(reason, note, by, at);
@@ -111,6 +114,7 @@ public sealed record FoodBusiness
         if ((reason == ArchiveReason.Rejected && Status != BusinessStatus.Rejected) || (reason == ArchiveReason.Withdrawn && Status != BusinessStatus.PendingApproval))
             throw new FoodRuleException(ArchiveReasonMismatch, $"The reason {entry.Code} does not fit a business that is {Status}.");
         if (outletsNotArchived > 0) throw new FoodRuleException(HasOutlets, "Archive all outlets of the business first.");
+        if (openOrders > 0) throw new FoodRuleException(HasOpenOrders, "The business still has orders that have not ended. Archive it when they have.");
         return this with { Archived = entry };
     }
 

@@ -1,0 +1,51 @@
+PASS Samagri product in its own cart 
+PASS retail cart read 
+PASS empty food cart 
+PASS leads to the food list 
+PASS still five tabs 
+PASS no cart bar while it is empty 
+PASS asks for the size first 
+PASS cannot be added before 
+PASS added 
+PASS bar with the sum of the server 
+PASS only ids and a quantity are sent 
+PASS line with size and add-ons 
+PASS subtotal 
+PASS quantity 3 makes ₹693 
+PASS quantity 2 again 
+PASS back to the menu of the same place 
+PASS simple dish without size 
+PASS new price is shown 
+PASS new subtotal 
+PASS sold out in the cart 
+PASS not in the subtotal 
+PASS one dish removed 
+PASS cart is kept on the server 
+PASS asks before replacing 
+PASS names the old cart 
+PASS kept after No 
+PASS replaced after Yes 
+PASS only the new place 
+PASS Closed Example: refused 
+PASS Paused Example: refused 
+PASS Dine-in Example: refused 
+PASS refusals changed nothing 
+PASS expired 
+PASS nothing can be changed 
+PASS asks before a new cart 
+PASS new cart 
+PASS uncertain answer is not success 
+PASS nothing is sent again by itself 
+PASS failure with retry 
+PASS recovers 
+PASS no sideways scrolling at 320 px 
+PASS asks before emptying 
+PASS empty again 
+PASS the retail cart is unchanged to the letter 
+PASS tab Cart is still Pooja Samagri 
+PASS without food 
+PASS filled again 
+PASS next customer 
+PASS the next customer has no food cart 
+PASS no unexpected browser messages 
+all 50 passed

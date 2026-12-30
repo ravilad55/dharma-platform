@@ -1,0 +1,15 @@
+== Unit
+Passed!  - Failed:     0, Passed:  1268, Skipped:     0, Total:  1268, Duration: 9 s - Dharma.Unit.Tests.dll (net8.0)
+exit code 0 after 16 s
+== Architecture
+Passed!  - Failed:     0, Passed:    83, Skipped:     0, Total:    83, Duration: 11 s - Dharma.Architecture.Tests.dll (net8.0)
+exit code 0 after 16 s
+== Admin.Api
+Passed!  - Failed:     0, Passed:  1251, Skipped:     1, Total:  1252, Duration: 13 m 59 s - Dharma.Admin.Api.Tests.dll (net8.0)
+exit code 0 after 846 s
+== Integration
+Passed!  - Failed:     0, Passed:   230, Skipped:     0, Total:   230, Duration: 4 m 29 s - Dharma.Integration.Tests.dll (net8.0)
+exit code 0 after 276 s
+== MigrationSafety
+Passed!  - Failed:     0, Passed:    76, Skipped:     0, Total:    76, Duration: 3 m 41 s - Dharma.MigrationSafety.Tests.dll (net8.0)
+exit code 0 after 226 s
