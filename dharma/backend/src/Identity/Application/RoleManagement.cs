@@ -70,7 +70,7 @@ public sealed record AdminUserQuery
         if (term?.Length > MaxSearchLength)
             throw new RoleManagementException("users_query_invalid", 400, "Use a search term of at most 100 characters.");
         var roleCode = string.IsNullOrWhiteSpace(role) ? null : role.Trim().ToUpperInvariant();
-        if (roleCode is not null && roleCode is not (RoleCodes.Admin or RoleCodes.PoojaShop or RoleCodes.Customer))
+        if (roleCode is not null && roleCode is not (RoleCodes.Admin or RoleCodes.PoojaShop or RoleCodes.Customer or RoleCodes.ContentApprover))
             throw new RoleManagementException("users_query_invalid", 400, "Unknown role filter.");
         AdminUserSort parsedSort;
         if (string.IsNullOrWhiteSpace(sort)) parsedSort = AdminUserSort.CreatedNewest;
@@ -148,7 +148,7 @@ public interface IRoleManagementService
 }
 
 /// <summary>
-/// Grants and removes the ADMIN and POOJA_SHOP roles. Rules, all checked on the server:
+/// Grants and removes the ADMIN, POOJA_SHOP and CONTENT_APPROVER roles. Rules, all checked on the server:
 /// <list type="bullet">
 /// <item>Only an active ADMIN may change roles (the API policy, re-checked inside the transaction).</item>
 /// <item>Nobody grants roles to themselves. Removing one of your own roles is allowed, so an
@@ -177,7 +177,8 @@ public sealed partial class RoleManagementService(
     private static readonly IReadOnlyDictionary<string, Role> Manageable = new Dictionary<string, Role>(StringComparer.Ordinal)
     {
         [RoleCodes.Admin] = Role.Admin,
-        [RoleCodes.PoojaShop] = Role.PoojaShop
+        [RoleCodes.PoojaShop] = Role.PoojaShop,
+        [RoleCodes.ContentApprover] = Role.ContentApprover
     };
 
     public IReadOnlyList<ManagedRoleDto> ListManageableRoles() =>
@@ -214,7 +215,7 @@ public sealed partial class RoleManagementService(
         ArgumentNullException.ThrowIfNull(actor);
         var code = roleCode?.Trim().ToUpperInvariant() ?? string.Empty;
         if (!Manageable.TryGetValue(code, out var role))
-            throw new RoleManagementException("role_not_manageable", 400, "Only ADMIN and POOJA_SHOP can be granted or removed here.");
+            throw new RoleManagementException("role_not_manageable", 400, "Only ADMIN, POOJA_SHOP and CONTENT_APPROVER can be granted or removed here.");
         if (string.IsNullOrWhiteSpace(expectedVersion))
             throw new RoleManagementException("precondition_required", 428, "Send the user's current version in the If-Match header.");
 

@@ -99,15 +99,17 @@ public sealed class TwoHosts : IAsyncLifetime, IDisposable
         return id;
     }
 
-    internal async Task<Person> NewCustomerAsync()
+    internal Task<Person> NewCustomerAsync() => NewCustomerAsync(customerHost!, Customers);
+
+    internal static async Task<Person> NewCustomerAsync(CustomerHost host, HttpClient client)
     {
         var number = Interlocked.Increment(ref phones);
         var (phone, deviceId) = ($"+9192000{number:D5}", $"c6-{number}");
-        var challenge = (await RequestAsync(Customers, HttpMethod.Post, "/api/v1/auth/request-otp", null, new { phoneNumber = phone, deviceId })).Body.GetProperty("challengeId").GetGuid();
-        Assert.True(customerHost!.Otp.TryGetOtp(phone, out var otp));
-        var session = AssertOk(await RequestAsync(Customers, HttpMethod.Post, "/api/v1/auth/verify-otp", null, new { challengeId = challenge, phoneNumber = phone, otp, deviceId })).Body;
+        var challenge = (await RequestAsync(client, HttpMethod.Post, "/api/v1/auth/request-otp", null, new { phoneNumber = phone, deviceId })).Body.GetProperty("challengeId").GetGuid();
+        Assert.True(host.Otp.TryGetOtp(phone, out var otp));
+        var session = AssertOk(await RequestAsync(client, HttpMethod.Post, "/api/v1/auth/verify-otp", null, new { challengeId = challenge, phoneNumber = phone, otp, deviceId })).Body;
         var token = session.GetProperty("accessToken").GetString()!;
-        var address = await RequestAsync(Customers, HttpMethod.Post, "/api/v1/addresses", token, new
+        var address = await RequestAsync(client, HttpMethod.Post, "/api/v1/addresses", token, new
         {
             label = "Home", contactName = "Asha Rao", contactPhone = "+919876543210", addressLine1 = "Flat 101", city = "Thane", state = "Maharashtra", postalCode = "400601", country = "IN",
             latitude = 19.2, longitude = 72.9, isDefault = true
@@ -185,6 +187,9 @@ public sealed class TwoHosts : IAsyncLifetime, IDisposable
         return await worker.RunAsync(new ReservationExpiryLimits(Math.Min(maxOrders, 100), maxOrders));
     }
 
+    /// <summary>Another customer host on the same database, with the Pooja catalogue switched as given. It signs tokens with a key of its own.</summary>
+    internal CustomerHost OtherCustomerHost(string poojaCatalogue) => new CustomerHost(Database.Name, poojaCatalogue);
+
     // ---------------------------------------------------------------- HTTP
 
     internal static string NewKey() => Guid.NewGuid().ToString("N");
@@ -210,7 +215,7 @@ public sealed class TwoHosts : IAsyncLifetime, IDisposable
         return new ApiReply(response.StatusCode, parsed, response.Headers.ETag?.ToString(), response.Headers.TryGetValues("X-Correlation-ID", out var ids) ? ids.Single() : string.Empty, mediaType);
     }
 
-    private sealed class CustomerHost(string database) : WebApplicationFactory<CustomerApi::Program>
+    internal sealed class CustomerHost(string database, string? poojaCatalogue = null) : WebApplicationFactory<CustomerApi::Program>
     {
         public CapturingOtpProvider Otp { get; } = new();
 
@@ -218,6 +223,7 @@ public sealed class TwoHosts : IAsyncLifetime, IDisposable
         {
             var (mySql, redis) = IsolatedTestInfrastructure.Resolve(database);
             builder.UseEnvironment("Test");
+            if (poojaCatalogue is not null) builder.UseSetting("PoojaCatalogue:Enabled", poojaCatalogue);
             builder.UseSetting("ConnectionStrings:Default", mySql);
             builder.UseSetting("Redis:ConnectionString", redis);
             builder.ConfigureTestServices(services =>

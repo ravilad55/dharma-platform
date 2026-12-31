@@ -14,6 +14,12 @@ public static class AdminAuthorization
     /// <summary>Central administration. Requires ADMIN in <c>user_roles</c> now.</summary>
     public const string AdminOnly = "AdminOnly";
 
+    /// <summary>
+    /// Approving and publishing content for customers (decision D20). Requires ADMIN and CONTENT_APPROVER now: not every administrator decides what
+    /// customers read, and nobody does without being an administrator.
+    /// </summary>
+    public const string ContentApprover = "ContentApprover";
+
     /// <summary>Shop-owner operations. Requires POOJA_SHOP now, plus the per-shop ownership check in the application service.</summary>
     public const string PoojaShopOnly = "PoojaShopOnly";
 
@@ -22,6 +28,12 @@ public static class AdminAuthorization
     /// services read on every request. It never gives administrator rights, and an administrator has no special rights behind it.
     /// </summary>
     public const string FoodPartner = "FoodPartner";
+
+    /// <summary>
+    /// Pandits. Like <see cref="FoodPartner"/> it requires only an active account and session: the Pandit services read the membership on every
+    /// request. It is a policy of its own, so neither of the two ever opens an endpoint of the other.
+    /// </summary>
+    public const string PanditPartner = "PanditPartner";
 
     /// <summary>Any portal user (ADMIN or POOJA_SHOP now). The default for <c>[Authorize]</c> and for endpoints with no attribute.</summary>
     public const string PortalUser = "PortalUser";
@@ -40,8 +52,11 @@ public static class AdminAuthorization
         {
             var portalUser = Build(new CurrentAccessRequirement(RoleCodes.Portal, RequireActiveAccount: true));
             options.AddPolicy(AdminOnly, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.Admin }, RequireActiveAccount: true)));
+            options.AddPolicy(ContentApprover, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.Admin }, RequireActiveAccount: true),
+                new CurrentAccessRequirement(new HashSet<string> { RoleCodes.ContentApprover }, RequireActiveAccount: true)));
             options.AddPolicy(PoojaShopOnly, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.PoojaShop }, RequireActiveAccount: true)));
             options.AddPolicy(FoodPartner, Build(new CurrentAccessRequirement(null, RequireActiveAccount: true)));
+            options.AddPolicy(PanditPartner, Build(new CurrentAccessRequirement(null, RequireActiveAccount: true)));
             options.AddPolicy(PortalUser, portalUser);
             options.AddPolicy(ActiveSession, Build(new CurrentAccessRequirement(null, RequireActiveAccount: false)));
             options.DefaultPolicy = portalUser;
@@ -49,6 +64,7 @@ public static class AdminAuthorization
         });
     }
 
-    private static AuthorizationPolicy Build(CurrentAccessRequirement requirement) =>
-        new AuthorizationPolicyBuilder().RequireCurrentAccess(requirement).Build();
+    /// <summary>Every requirement must be met.</summary>
+    private static AuthorizationPolicy Build(params CurrentAccessRequirement[] requirements) =>
+        requirements.Aggregate(new AuthorizationPolicyBuilder(), (builder, requirement) => builder.RequireCurrentAccess(requirement)).Build();
 }

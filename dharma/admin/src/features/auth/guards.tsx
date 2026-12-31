@@ -22,6 +22,12 @@ export function RequireFoodPartner({ children }: { children: ReactNode }) {
   return isFoodPartner ? children : <ForbiddenPage />;
 }
 
+/** The own page of a Pandit: for accounts that an administrator linked to one. */
+export function RequirePanditPartner({ children }: { children: ReactNode }) {
+  const { isPanditPartner } = useAuth();
+  return isPanditPartner ? children : <ForbiddenPage />;
+}
+
 /** Hides a page from roles that may not use it. The API must enforce the same rule. */
 export function RequireRole({
   allowed,

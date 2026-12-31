@@ -15,10 +15,10 @@ import { useAuth } from "@/features/auth/authContext";
 import { navigationFor } from "./navigation";
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { roles, isFoodPartner } = useAuth();
+  const { roles, isFoodPartner, isPanditPartner } = useAuth();
   const { pathname } = useLocation();
   const id = useId();
-  const sections = navigationFor(roles, isFoodPartner);
+  const sections = navigationFor(roles, isFoodPartner, isPanditPartner);
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>

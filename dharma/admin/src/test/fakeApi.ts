@@ -9,6 +9,7 @@ export interface SentRequest {
   params: Record<string, unknown>;
   body: unknown;
   ifMatch: string | undefined;
+  idempotencyKey: string | undefined;
 }
 
 /** A refusal of the API, as its controllers answer it. */
@@ -43,6 +44,7 @@ export function serveApi(routes: Routes) {
       params: (config.params ?? {}) as Record<string, unknown>,
       body: typeof config.data === "string" ? JSON.parse(config.data) : config.data,
       ifMatch: config.headers.get("If-Match")?.toString(),
+      idempotencyKey: config.headers.get("Idempotency-Key")?.toString(),
     };
     requests.push(request);
     const key = `${request.method} ${request.path}`;

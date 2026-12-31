@@ -2799,6 +2799,37 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.ToTable("outbox_messages", (string)null);
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditCreationRequestRecord", b =>
+                {
+                    b.Property<string>("RequestKey")
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("RequestKey");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("PanditId")
+                        .IsUnique();
+
+                    b.ToTable("pandit_creation_requests", (string)null);
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2836,6 +2867,9 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<Guid?>("OrganizationId")
+                        .HasColumnType("char(36)");
+
                     b.Property<decimal>("Rating")
                         .HasPrecision(3, 2)
                         .HasColumnType("decimal(3,2)");
@@ -2855,13 +2889,52 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("UpdatedAtUtc")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int>("VerificationNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("VerificationStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset?>("VerifiedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("VerifiedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId")
+                        .IsUnique();
+
+                    b.HasIndex("VerifiedByUserId");
 
                     b.HasIndex("IsActive", "State");
 
+                    b.HasIndex("VerificationStatus", "CreatedAtUtc");
+
                     b.HasIndex("IsActive", "City", "IsAvailable");
 
-                    b.ToTable("pandits", (string)null);
+                    b.ToTable("pandits", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pandits_not_public", "`OrganizationId` IS NULL OR `IsActive` = 0");
+
+                            t.HasCheckConstraint("CK_pandits_provider", "(`OrganizationId` IS NULL) = (`VerificationStatus` IS NULL) AND (`OrganizationId` IS NULL) = (`VerificationNumber` = 0) AND `VerificationNumber` >= 0");
+
+                            t.HasCheckConstraint("CK_pandits_verification_status", "`VerificationStatus` IS NULL OR CAST(`VerificationStatus` AS BINARY) IN ('Pending', 'Verified', 'Rejected', 'Revoked')");
+
+                            t.HasCheckConstraint("CK_pandits_verified", "(`VerificationStatus` IS NOT NULL AND CAST(`VerificationStatus` AS BINARY) = 'Verified') = (`VerifiedAtUtc` IS NOT NULL) AND (`VerifiedAtUtc` IS NULL) = (`VerifiedByUserId` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pandits_version", "`Version` >= 1");
+                        });
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditServiceRecord", b =>
@@ -2908,6 +2981,80 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.HasIndex("PanditId", "IsActive");
 
                     b.ToTable("pandit_services", (string)null);
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditVerificationCheckRecord", b =>
+                {
+                    b.Property<Guid>("VerificationId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("CheckCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<bool>("Passed")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("VerificationId", "CheckCode");
+
+                    b.ToTable("pandit_verification_checks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pandit_verification_checks_code", "CAST(`CheckCode` AS BINARY) IN ('identity_seen', 'phone_confirmed', 'conversation_held', 'reference_contacted')");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditVerificationRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("DecidedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ReasonCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedByUserId");
+
+                    b.HasIndex("PanditId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("pandit_verifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pandit_verifications_note", "(`Note` IS NULL OR TRIM(`Note`) <> '') AND (`ReasonCode` IS NULL OR `ReasonCode` <> 'other' OR `Note` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_pandit_verifications_number", "`Number` >= 1 AND (`Number` = 1) = (`FromStatus` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pandit_verifications_reason", "(CAST(`ToStatus` AS BINARY) IN ('Rejected', 'Revoked')) = (`ReasonCode` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_pandit_verifications_step", "(`FromStatus` IS NULL AND CAST(`ToStatus` AS BINARY) = 'Pending') OR (`FromStatus` IS NOT NULL AND ((CAST(`FromStatus` AS BINARY) = 'Pending' AND CAST(`ToStatus` AS BINARY) IN ('Verified', 'Rejected')) OR (CAST(`FromStatus` AS BINARY) = 'Verified' AND CAST(`ToStatus` AS BINARY) = 'Revoked') OR (CAST(`FromStatus` AS BINARY) IN ('Rejected', 'Revoked') AND CAST(`ToStatus` AS BINARY) = 'Pending')))");
+                        });
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PartnerMembershipRecord", b =>
@@ -3003,6 +3150,362 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.ToTable("partner_organizations", null, t =>
                         {
                             t.HasCheckConstraint("CK_partner_organizations_version", "`Version` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaCategoryRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive", "DisplayOrder");
+
+                    b.ToTable("pooja_categories", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_categories_name", "TRIM(`Name`) <> ''");
+
+                            t.HasCheckConstraint("CK_pooja_categories_order", "`DisplayOrder` BETWEEN 0 AND 10000");
+
+                            t.HasCheckConstraint("CK_pooja_categories_version", "`Version` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaChargeRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("AmountMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RevisionId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RevisionId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("pooja_charges", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_charges_amount", "`AmountMinor` BETWEEN 1 AND 100000000");
+
+                            t.HasCheckConstraint("CK_pooja_charges_position", "`Position` >= 1");
+
+                            t.HasCheckConstraint("CK_pooja_charges_text", "TRIM(`Name`) <> '' AND TRIM(`Description`) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaEventRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<Guid>("PoojaId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("PoojaVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("RevisionNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("PoojaId", "PoojaVersion")
+                        .IsUnique();
+
+                    b.ToTable("pooja_events", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_events_note", "(`Note` IS NULL OR TRIM(`Note`) <> '') AND (CAST(`Step` AS BINARY) <> 'Rejected' OR `Note` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_pooja_events_numbers", "`PoojaVersion` >= 1 AND `RevisionNumber` >= 1");
+
+                            t.HasCheckConstraint("CK_pooja_events_step", "CAST(`Step` AS BINARY) IN ('Created', 'RevisionStarted', 'Submitted', 'Withdrawn', 'Approved', 'Rejected', 'Published', 'Unpublished', 'Archived')");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("LastRevisionNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LiveRevisionNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Publication")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Publication", "UpdatedAtUtc");
+
+                    b.ToTable("poojas", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_poojas_live", "CAST(`Publication` AS BINARY) = 'Archived' OR (CAST(`Publication` AS BINARY) = 'NeverPublished') = (`LiveRevisionNumber` = 0)");
+
+                            t.HasCheckConstraint("CK_poojas_publication", "CAST(`Publication` AS BINARY) IN ('NeverPublished', 'Published', 'Unpublished', 'Archived')");
+
+                            t.HasCheckConstraint("CK_poojas_revisions", "`LiveRevisionNumber` >= 0 AND `LastRevisionNumber` >= 1 AND `LastRevisionNumber` - `LiveRevisionNumber` IN (0, 1)");
+
+                            t.HasCheckConstraint("CK_poojas_version", "`Version` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaRevisionRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("BasePriceMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Instructions")
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
+
+                    b.Property<string>("Languages")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("LocationNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PoojaId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("RequiredPandits")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SamagriArrangement")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("ShortDescription")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CategoryId", "DisplayOrder");
+
+                    b.HasIndex("PoojaId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("pooja_revisions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_revisions_currency", "CAST(`Currency` AS BINARY) = 'INR'");
+
+                            t.HasCheckConstraint("CK_pooja_revisions_duration", "`DurationMinutes` BETWEEN 15 AND 1440");
+
+                            t.HasCheckConstraint("CK_pooja_revisions_number", "`Number` >= 1");
+
+                            t.HasCheckConstraint("CK_pooja_revisions_order", "`DisplayOrder` BETWEEN 0 AND 10000");
+
+                            t.HasCheckConstraint("CK_pooja_revisions_pandits", "`RequiredPandits` BETWEEN 1 AND 100");
+
+                            t.HasCheckConstraint("CK_pooja_revisions_price", "`BasePriceMinor` BETWEEN 1 AND 100000000");
+
+                            t.HasCheckConstraint("CK_pooja_revisions_samagri", "CAST(`SamagriArrangement` AS BINARY) IN ('Customer', 'Dharma', 'Pandit')");
+
+                            t.HasCheckConstraint("CK_pooja_revisions_status", "CAST(`Status` AS BINARY) IN ('Draft', 'PendingApproval', 'Rejected', 'Approved', 'Released')");
+
+                            t.HasCheckConstraint("CK_pooja_revisions_text", "TRIM(`Name`) <> '' AND TRIM(`ShortDescription`) <> '' AND TRIM(`Description`) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaSamagriItemRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<bool>("IsMandatory")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasPrecision(10, 3)
+                        .HasColumnType("decimal(10,3)");
+
+                    b.Property<Guid>("RevisionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("SuppliedBy")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("RevisionId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("pooja_samagri_items", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_samagri_items_name", "TRIM(`Name`) <> ''");
+
+                            t.HasCheckConstraint("CK_pooja_samagri_items_position", "`Position` >= 1");
+
+                            t.HasCheckConstraint("CK_pooja_samagri_items_quantity", "(`Quantity` IS NULL OR `Quantity` > 0) AND (`Unit` IS NULL OR (`Quantity` IS NOT NULL AND TRIM(`Unit`) <> ''))");
+
+                            t.HasCheckConstraint("CK_pooja_samagri_items_supplier", "CAST(`SuppliedBy` AS BINARY) IN ('Customer', 'Dharma', 'Pandit')");
                         });
                 });
 
@@ -3168,6 +3671,74 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.HasIndex("CategoryId", "IsActive", "IsAvailable");
 
                     b.ToTable("products", (string)null);
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.ServiceProviderRecord", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("DeactivatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("DeactivatedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("DeactivationNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("DeactivationReasonCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("OrganizationId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("DeactivatedByUserId");
+
+                    b.HasIndex("Status", "CreatedAtUtc");
+
+                    b.ToTable("service_providers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_service_providers_active", "CAST(`Status` AS BINARY) <> 'Active' OR `DeactivatedAtUtc` IS NULL");
+
+                            t.HasCheckConstraint("CK_service_providers_deactivation", "(`DeactivatedAtUtc` IS NULL) = (`DeactivatedByUserId` IS NULL) AND (`DeactivatedAtUtc` IS NULL) = (`DeactivationReasonCode` IS NULL)");
+
+                            t.HasCheckConstraint("CK_service_providers_deactivation_note", "(`DeactivationNote` IS NULL OR (`DeactivationReasonCode` IS NOT NULL AND TRIM(`DeactivationNote`) <> '')) AND (`DeactivationReasonCode` IS NULL OR `DeactivationReasonCode` <> 'other' OR `DeactivationNote` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_service_providers_kind", "CAST(`Kind` AS BINARY) = 'Individual'");
+
+                            t.HasCheckConstraint("CK_service_providers_status", "CAST(`Status` AS BINARY) IN ('Inactive', 'Active')");
+
+                            t.HasCheckConstraint("CK_service_providers_version", "`Version` >= 1");
+                        });
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.AdminPasswordCredentialRecord", b =>
@@ -3741,6 +4312,34 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditCreationRequestRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Dharma.Infrastructure.Persistence.PanditCreationRequestRecord", "PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.ServiceProviderRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Dharma.Infrastructure.Persistence.PanditRecord", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("VerifiedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditServiceRecord", b =>
                 {
                     b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", "Pandit")
@@ -3750,6 +4349,30 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Pandit");
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditVerificationCheckRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditVerificationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("VerificationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditVerificationRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PartnerMembershipRecord", b =>
@@ -3763,6 +4386,74 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaCategoryRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaChargeRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaRevisionRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaEventRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PoojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaRevisionRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaCategoryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PoojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaSamagriItemRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.ProductRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaRevisionRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -3792,6 +4483,26 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Shop");
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.ServiceProviderRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DeactivatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PartnerOrganizationRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Dharma.Infrastructure.Persistence.ServiceProviderRecord", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

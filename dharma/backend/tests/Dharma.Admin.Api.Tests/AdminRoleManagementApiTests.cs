@@ -41,7 +41,7 @@ public sealed class AdminRoleManagementApiTests(AdminApiFactory factory) : IClas
 
         using var roles = await SendAsync(HttpMethod.Get, "/api/v1/admin/roles", admin.Token);
         var codes = (await roles.Content.ReadFromJsonAsync<ManagedRoleDto[]>(JsonOptions))!.Select(role => role.Code);
-        Assert.Equal([RoleCodes.Admin, RoleCodes.PoojaShop], codes.Order(StringComparer.Ordinal));
+        Assert.Equal([RoleCodes.Admin, RoleCodes.ContentApprover, RoleCodes.PoojaShop], codes.Order(StringComparer.Ordinal));
 
         Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(HttpMethod.Get, "/api/v1/admin/users?pageSize=500", admin.Token)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(HttpMethod.Get, "/api/v1/admin/users?role=ROOT", admin.Token)).StatusCode);

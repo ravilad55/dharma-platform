@@ -27,7 +27,7 @@ function initials(name: string | null | undefined): string {
 }
 
 export function Header({ onOpenNavigation }: { onOpenNavigation: () => void }) {
-  const { user, roles, isFoodPartner, signOut } = useAuth();
+  const { user, roles, isFoodPartner, isPanditPartner, signOut } = useAuth();
   const navigate = useNavigate();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const displayName = user?.displayName?.trim() || (roles.length > 0 ? "Admin user" : "Partner");
@@ -35,6 +35,7 @@ export function Header({ onOpenNavigation }: { onOpenNavigation: () => void }) {
   const roleLabel = [
     ...roles.map((role) => roleLabels[role]),
     ...(isFoodPartner ? ["Food partner"] : []),
+    ...(isPanditPartner ? ["Pandit"] : []),
   ].join(", ");
 
   return (

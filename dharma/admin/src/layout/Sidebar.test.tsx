@@ -37,6 +37,12 @@ describe("Sidebar", () => {
     expect(navLinks()).not.toContain("ShopsPlanned");
   });
 
+  it("offers Pandits as available, and the own profile only to a linked account", () => {
+    renderAsSignedIn(<Sidebar />, [PortalRole.Admin]);
+    expect(navLinks()).toContain("Pandits");
+    expect(navLinks()).not.toContain("My profile");
+  });
+
   it("offers orders as available, and bookings still as planned", () => {
     renderAsSignedIn(<Sidebar />, [PortalRole.Admin]);
     expect(navLinks()).toContain("Orders");

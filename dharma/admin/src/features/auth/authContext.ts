@@ -14,6 +14,8 @@ export interface AuthContextValue {
    * businesses and what the user may do there comes from the partner API on every request.
    */
   isFoodPartner?: boolean;
+  /** The account was linked to a Pandit when the user signed in. Not a role either. */
+  isPanditPartner?: boolean;
   /** Why the last session ended, when it was not the user's choice. */
   signOutReason: "expired" | null;
   /** Stores the tokens, confirms the access with the server and rejects other accounts. */

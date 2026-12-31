@@ -46,7 +46,8 @@ export const dashboardMetrics: DashboardMetric[] = [
     label: "Total pandits",
     icon: <SelfImprovementOutlinedIcon />,
     roles: admin,
-    unavailableReason: "Only the customer discovery API exists, and it lists active pandits only.",
+    unavailableReason:
+      "Pandits are listed on the Pandits page, but the API has no summary for the dashboard yet.",
   },
   {
     key: "orders",
@@ -74,6 +75,7 @@ export const dashboardMetrics: DashboardMetric[] = [
     label: "Pending approvals",
     icon: <HowToRegOutlinedIcon />,
     roles: admin,
-    unavailableReason: "No approval workflow exists for pandits or shops.",
+    unavailableReason:
+      "Pandits awaiting verification are listed on the Pandits page. Shops have no approval workflow.",
   },
 ];

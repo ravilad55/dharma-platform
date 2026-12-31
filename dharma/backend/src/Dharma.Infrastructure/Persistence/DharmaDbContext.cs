@@ -41,6 +41,20 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         public DbSet<PanditServiceRecord> PanditServices => Set<PanditServiceRecord>();
         public DbSet<BookingSlotRecord> BookingSlots => Set<BookingSlotRecord>();
 
+    // Providers of Pandits and the history of their verification: only EfPanditStore uses them.
+    internal DbSet<ServiceProviderRecord> ServiceProviders => Set<ServiceProviderRecord>();
+    internal DbSet<PanditVerificationRecord> PanditVerifications => Set<PanditVerificationRecord>();
+    internal DbSet<PanditVerificationCheckRecord> PanditVerificationChecks => Set<PanditVerificationCheckRecord>();
+    internal DbSet<PanditCreationRequestRecord> PanditCreationRequests => Set<PanditCreationRequestRecord>();
+
+    // The catalogue of Poojas: EfPoojaStore writes it, and EfPoojaCatalogue reads it for customers.
+    internal DbSet<PoojaCategoryRecord> PoojaCategories => Set<PoojaCategoryRecord>();
+    internal DbSet<PoojaRecord> Poojas => Set<PoojaRecord>();
+    internal DbSet<PoojaRevisionRecord> PoojaRevisions => Set<PoojaRevisionRecord>();
+    internal DbSet<PoojaChargeRecord> PoojaCharges => Set<PoojaChargeRecord>();
+    internal DbSet<PoojaSamagriItemRecord> PoojaSamagriItems => Set<PoojaSamagriItemRecord>();
+    internal DbSet<PoojaEventRecord> PoojaEvents => Set<PoojaEventRecord>();
+
     // Food partners: only EfPartnerMembers uses the first two, only EfFoodStore the others.
     internal DbSet<PartnerOrganizationRecord> PartnerOrganizations => Set<PartnerOrganizationRecord>();
     internal DbSet<PartnerMembershipRecord> PartnerMemberships => Set<PartnerMembershipRecord>();
@@ -120,6 +134,15 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             throw new InvalidOperationException("The events of food payments are append-only and cannot be modified or deleted.");
         if (HasModifiedOrDeleted<FoodPaymentNotificationRecord>())
             throw new InvalidOperationException("The notifications of payment providers are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<PanditVerificationRecord>())
+            throw new InvalidOperationException("The history of a verification is append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<PanditVerificationCheckRecord>())
+            throw new InvalidOperationException("The checks of a verification are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<PanditCreationRequestRecord>())
+            throw new InvalidOperationException("The keys of creation requests are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<PoojaEventRecord>())
+            throw new InvalidOperationException("The history of a Pooja is append-only and cannot be modified or deleted.");
+        PoojaCatalogueModel.GuardReleasedContent(ChangeTracker);
     }
 
     private bool HasModifiedOrDeleted<TRecord>() where TRecord : class =>
@@ -643,6 +666,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         FoodQuoteModel.Configure(modelBuilder);
         FoodOrderModel.Configure(modelBuilder);
         FoodPaymentModel.Configure(modelBuilder);
+        PanditProviderModel.Configure(modelBuilder);
+        PoojaCatalogueModel.Configure(modelBuilder);
     }
 }
 

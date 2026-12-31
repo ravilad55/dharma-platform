@@ -21,6 +21,7 @@ namespace Dharma.Admin.Api.Tests;
 /// <item><c>/admin</c> and catalog endpoints require ADMIN; <c>/partner</c> endpoints require
 /// POOJA_SHOP and are scoped to a shop the caller owns.</item>
 /// <item><c>/partner/food</c> belongs to food partners and has a policy and sweeps of its own (<see cref="FoodEndpointPolicyTests"/>).</item>
+/// <item><c>/partner/pandits</c> belongs to Pandits, likewise (<see cref="PanditProviderApiMySqlTests"/>).</item>
 /// </list>
 /// </summary>
 public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : IClassFixture<AdminApiFactory>
@@ -115,7 +116,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
 
     private static readonly HashSet<string> KnownPolicies = new(StringComparer.Ordinal)
     {
-        AdminAuthorization.AdminOnly, AdminAuthorization.PoojaShopOnly, AdminAuthorization.PortalUser, AdminAuthorization.ActiveSession, AdminAuthorization.FoodPartner
+        AdminAuthorization.AdminOnly, AdminAuthorization.ContentApprover, AdminAuthorization.PoojaShopOnly, AdminAuthorization.PortalUser, AdminAuthorization.ActiveSession, AdminAuthorization.FoodPartner, AdminAuthorization.PanditPartner
     };
 
     /// <summary>
@@ -202,6 +203,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
             }
             // It checks no role, so it is allowed only where the food services check the membership.
             if (endpoint.Policies.Contains(AdminAuthorization.FoodPartner) && !IsFoodPartner(endpoint)) problems.Add($"{endpoint.Key}: {AdminAuthorization.FoodPartner} is reserved for {FoodPartnerRoot}");
+            if (endpoint.Policies.Contains(AdminAuthorization.PanditPartner) && !IsPanditPartner(endpoint)) problems.Add($"{endpoint.Key}: {AdminAuthorization.PanditPartner} is reserved for {PanditPartnerRoot}");
             foreach (var policy in endpoint.Policies)
                 if (RestrictedPolicyUse.TryGetValue(policy, out var allowed) && !allowed.Contains(endpoint.Key))
                     problems.Add($"{endpoint.Key}: {policy} is reserved for {string.Join(", ", allowed)}");
@@ -267,6 +269,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         foreach (var endpoint in Endpoints().Where(endpoint => !endpoint.Anonymous && !endpoint.Pattern.StartsWith("api/v1/auth/", StringComparison.Ordinal)))
         {
             var required = IsFoodPartner(endpoint) ? AdminAuthorization.FoodPartner
+                : IsPanditPartner(endpoint) ? AdminAuthorization.PanditPartner
                 : endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal) ? AdminAuthorization.PoojaShopOnly : AdminAuthorization.AdminOnly;
             if (!endpoint.Policies.Contains(required)) problems.Add($"{endpoint.Key}: requires {required}");
         }
@@ -275,6 +278,42 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         // The fallback policy itself still requires an active portal account; it is never anonymous.
         var options = factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<AuthorizationOptions>>().Value;
         Assert.NotNull(options.FallbackPolicy);
+    }
+
+    /// <summary>Every endpoint that decides what customers read. A new one fails this test until it is added here; the refusals are tested below.</summary>
+    private static readonly string[] ContentApproverEndpoints =
+    [
+        "POST api/v1/admin/pooja-categories",
+        "PUT api/v1/admin/pooja-categories/{categoryId:guid}",
+        "POST api/v1/admin/pooja-categories/{categoryId:guid}/activate",
+        "POST api/v1/admin/pooja-categories/{categoryId:guid}/deactivate",
+        "POST api/v1/admin/poojas/{poojaId:guid}/approve",
+        "POST api/v1/admin/poojas/{poojaId:guid}/reject",
+        "POST api/v1/admin/poojas/{poojaId:guid}/publish",
+        "POST api/v1/admin/poojas/{poojaId:guid}/unpublish",
+        "POST api/v1/admin/poojas/{poojaId:guid}/archive"
+    ];
+
+    [Fact]
+    public async Task EveryContentApproverEndpoint_RefusesOrdinaryAdministrators_EvenWithAForgedClaim()
+    {
+        var endpoints = Endpoints().Where(endpoint => endpoint.Policies.Contains(AdminAuthorization.ContentApprover)).ToArray();
+        Assert.Equal(ContentApproverEndpoints.Order(StringComparer.Ordinal), endpoints.Select(endpoint => endpoint.Key).Order(StringComparer.Ordinal));
+        var admin = await factory.SeedUserAsync("+919420000041", RoleCodes.Admin);
+        var approverOnly = await factory.SeedUserAsync("+919420000042", RoleCodes.ContentApprover);
+        using var client = factory.CreateClient();
+        foreach (var user in new[] { admin, approverOnly })
+        {
+            var forged = AdminApiFactory.MintAccessToken(user, await factory.SeedSessionAsync(user), AuthPolicyOptions.AdminAudience, RoleCodes.Admin, RoleCodes.ContentApprover);
+            foreach (var endpoint in endpoints)
+            {
+                using var request = new HttpRequestMessage(new HttpMethod(endpoint.Method), "/" + FillRoute(endpoint.Pattern, Guid.NewGuid()));
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", forged);
+                request.Headers.TryAddWithoutValidation("If-Match", "\"p1-1\"");
+                using var response = await client.SendAsync(request);
+                Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{endpoint.Key} answered {(int)response.StatusCode}");
+            }
+        }
     }
 
     [Fact]
@@ -300,7 +339,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
     [Fact]
     public async Task EveryPartnerEndpoint_IsKnown_ShopScoped_AndRefusesAnotherOwnersShop()
     {
-        var partner = Endpoints().Where(endpoint => endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal) && !IsFoodPartner(endpoint)).ToArray();
+        var partner = Endpoints().Where(endpoint => endpoint.Pattern.StartsWith("api/v1/partner/", StringComparison.Ordinal) && !IsFoodPartner(endpoint) && !IsPanditPartner(endpoint)).ToArray();
         Assert.Equal(KnownPartnerEndpoints.Order(StringComparer.Ordinal), partner.Select(endpoint => endpoint.Key).Order(StringComparer.Ordinal));
         Assert.All(partner.Where(endpoint => !OwnerFilteredPartnerEndpoints.Contains(endpoint.Key)),
             endpoint => Assert.Contains("{shopId:guid}", endpoint.Pattern, StringComparison.Ordinal));
@@ -414,6 +453,10 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
     }
 
     private const string FoodPartnerRoot = "api/v1/partner/food/";
+
+    private const string PanditPartnerRoot = "api/v1/partner/pandits";
+
+    private static bool IsPanditPartner(EndpointInfo endpoint) => endpoint.Pattern == PanditPartnerRoot || endpoint.Pattern.StartsWith(PanditPartnerRoot + "/", StringComparison.Ordinal);
 
     private static bool IsFoodPartner(EndpointInfo endpoint) => endpoint.Pattern.StartsWith(FoodPartnerRoot, StringComparison.Ordinal);
 

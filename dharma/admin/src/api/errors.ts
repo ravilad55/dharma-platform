@@ -149,6 +149,45 @@ const codeMessages: Record<string, string> = {
   if_match_invalid: "This item could not be updated safely. Refresh and try again.",
   food_busy: "This is being changed by someone else right now. Try again in a moment.",
   food_outcome_unknown: "It is not known yet whether this change was saved. Refresh and check.",
+  // Pandits, their verification and accounts (Dharma.Admin.Api Pandit endpoints).
+  pandit_request_invalid: "Please check the highlighted fields and try again.",
+  private_data_not_allowed:
+    "Do not enter phone numbers, email addresses or numbers of identity documents.",
+  pandit_not_found: "The Pandit was not found, or you have no access to it.",
+  verification_status_conflict:
+    "The current verification status does not allow this. Refresh and check it.",
+  verification_checks_incomplete: "All four checks must be passed.",
+  verification_checks_invalid: "Each check can be recorded only once.",
+  verification_own_profile:
+    "Your account is or was linked to this Pandit. Another administrator has to decide.",
+  verification_required: "The Pandit must be verified first.",
+  account_required: "Link an account that can sign in first.",
+  provider_status_conflict: "The Pandit has this status already. Refresh and check it.",
+  provider_is_active: "Deactivate the Pandit before its only account is taken away.",
+  member_limit_reached: "This Pandit has an account already. Replace it instead.",
+  account_has_pandit: "This account is linked to another Pandit.",
+  account_is_verifier:
+    "This account belongs to the administrator who verified the Pandit. Choose another account.",
+  replacement_own_account:
+    "You cannot move a verified Pandit to your own account. Another administrator has to do it.",
+  pandit_is_verified:
+    "This Pandit is verified. Revoke the verification before an account is linked or restored.",
+  pandit_busy: "This is being changed by someone else right now. Try again in a moment.",
+  pandit_outcome_unknown: "It is not known yet whether this change was saved. Refresh and check.",
+  // The Pooja catalogue (Dharma.Admin.Api Pooja endpoints).
+  pooja_request_invalid: "Please check the highlighted fields and try again.",
+  pooja_not_found: "The Pooja was not found.",
+  pooja_category_not_found: "The category was not found.",
+  pooja_category_name_taken: "Another category already uses this name.",
+  pooja_category_inactive: "The category is inactive. Activate it before you publish.",
+  pooja_step_not_possible:
+    "The current status of the Pooja does not allow this. Refresh and check it.",
+  pooja_archived: "The Pooja is archived, so it cannot be changed any more.",
+  pooja_draft_exists:
+    "A new version of this Pooja is already being worked on. Refresh and check it.",
+  actor_inactive: "Your account is deactivated.",
+  pooja_busy: "This is being changed by someone else right now. Try again in a moment.",
+  pooja_outcome_unknown: "It is not known yet whether this change was saved. Refresh and check.",
   // Food orders (Dharma.Admin.Api food order endpoints, doc 38).
   food_order_not_found: "The order was not found, or you have no access to it.",
   food_order_step_not_possible:

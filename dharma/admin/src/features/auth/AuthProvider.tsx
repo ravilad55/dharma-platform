@@ -18,11 +18,12 @@ interface SignedInState {
   user: CurrentUser;
   roles: PortalRole[];
   isFoodPartner: boolean;
+  isPanditPartner: boolean;
 }
 
 /**
  * What the server grants this session. The server, not the sign-in response, decides which portal roles
- * it carries. `/auth/me` answers 403 to an account without one, which may still be a food partner.
+ * it carries. `/auth/me` answers 403 to an account without one, which may still be a food partner or a Pandit.
  */
 async function readAccess(session: AuthSession): Promise<SignedInState> {
   const portalUser = async () => {
@@ -33,21 +34,24 @@ async function readAccess(session: AuthSession): Promise<SignedInState> {
       throw error;
     }
   };
-  const [me, membership] = await Promise.allSettled([
+  const [me, food, pandit] = await Promise.allSettled([
     portalUser(),
     (async () => authApi.hasFoodMembership())(),
+    (async () => authApi.hasPanditMembership())(),
   ]);
   if (me.status === "rejected") throw me.reason;
 
   const roles = me.value ? getPortalRoles(me.value) : [];
-  const isFoodPartner = membership.status === "fulfilled" && membership.value;
-  if (roles.length === 0 && !isFoodPartner) {
+  const isFoodPartner = food.status === "fulfilled" && food.value;
+  const isPanditPartner = pandit.status === "fulfilled" && pandit.value;
+  if (roles.length === 0 && !isFoodPartner && !isPanditPartner) {
     // Refused by /auth/me and unknown to us whether a partner: say that it failed, not "no access".
-    if (!me.value && membership.status === "rejected") throw membership.reason;
+    if (!me.value && food.status === "rejected") throw food.reason;
+    if (!me.value && pandit.status === "rejected") throw pandit.reason;
     await authApi.logout(session.sessionId).catch(() => undefined);
     throw new PortalAccessDeniedError();
   }
-  return { user: me.value ?? session.user, roles, isFoodPartner };
+  return { user: me.value ?? session.user, roles, isFoodPartner, isPanditPartner };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -98,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: signedIn?.user ?? null,
       roles: signedIn?.roles ?? [],
       isFoodPartner: signedIn?.isFoodPartner ?? false,
+      isPanditPartner: signedIn?.isPanditPartner ?? false,
       signOutReason,
       completeSignIn,
       signOut,

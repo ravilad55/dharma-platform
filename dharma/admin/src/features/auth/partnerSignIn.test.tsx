@@ -3,12 +3,14 @@ import userEvent from "@testing-library/user-event";
 
 import { routes as portalRoutes } from "@/app/routes";
 import { businessId, outletRow, partnerBusiness } from "@/features/food/testData";
+import { ownPandit } from "@/features/pandits/testData";
 import { noAnswer, Refusal, type Routes, serveApi } from "@/test/fakeApi";
 import { renderRoutes } from "@/test/render";
 
 import { getSessionTokens } from "./session";
 
 const businesses = "GET /partner/food/businesses";
+const pandits = "GET /partner/pandits";
 
 function user(roles: string[]) {
   return { id: "user-1", displayName: "Tara Test", scope: "", roles, sessionId: "session-1" };
@@ -34,6 +36,7 @@ async function signIn(answers: Routes, roles: string[] = []) {
       tokenType: "Bearer",
     },
     "POST /auth/logout": {},
+    [pandits]: [],
     ...answers,
   });
   const actor = userEvent.setup();
@@ -46,6 +49,37 @@ async function signIn(answers: Routes, roles: string[] = []) {
 }
 
 const navigation = () => screen.findByRole("navigation", { name: "Main navigation" });
+
+describe("sign-in of Pandits", () => {
+  const linked = {
+    "GET /auth/me": new Refusal(403),
+    [businesses]: [],
+    [pandits]: [ownPandit()],
+  };
+
+  it("leads a linked account to the own profile, and offers nothing else", async () => {
+    const { router, api } = await signIn(linked, ["ADMIN"]);
+    expect(await screen.findByRole("heading", { level: 1, name: "My profile" })).toBeVisible();
+    expect(router.state.location.pathname).toBe("/partner/pandit");
+    expect(await screen.findByRole("heading", { name: "Pandit Asha Joshi" })).toBeVisible();
+    expect(await navigation()).toHaveTextContent(/^PanditMy profile$/);
+    expect(api.unexpected).toEqual([]);
+  });
+
+  it("does not call a failed check a missing access", async () => {
+    const { api } = await signIn({ ...linked, [pandits]: noAnswer });
+    expect(await screen.findByText(/unable to reach the dharma server/i)).toBeVisible();
+    expect(api.sent("POST /auth/logout")).toHaveLength(0);
+    expect(getSessionTokens()).toBeNull();
+  });
+
+  it("keeps the food pages of somebody who is both", async () => {
+    await signIn({ ...linked, [businesses]: [partnerBusiness()] });
+    expect(await screen.findByRole("heading", { level: 1, name: "My business" })).toBeVisible();
+    expect(await navigation()).toHaveTextContent("My food business");
+    expect(await navigation()).toHaveTextContent("PanditMy profile");
+  });
+});
 
 describe("sign-in of food partners", () => {
   const partner = {

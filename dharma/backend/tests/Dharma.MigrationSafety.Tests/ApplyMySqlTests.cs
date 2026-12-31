@@ -151,13 +151,15 @@ public sealed class ApplyMySqlTests
 
     /// <summary>
     /// Adds the ids of the missing migrations to the history without running them: these tests must not apply them. The seeders and the
-    /// schema check need only the history and tables that already exist.
+    /// schema check need only the history and tables that already exist, and the columns that AddPanditProviders adds to one of them.
     /// </summary>
     internal static async Task PretendToBeCompleteAsync(SafetyDatabase database)
     {
         await using var context = DharmaDbContextFactory.CreateOffline();
         foreach (var id in context.Database.GetMigrations().Except(await database.HistoryAsync()))
             await database.ExecuteAsync($"INSERT INTO `__EFMigrationsHistory` VALUES ('{id}', '8.0.20')");
+        await database.ExecuteAsync("ALTER TABLE `pandits` ADD `OrganizationId` char(36) NULL, ADD `VerificationStatus` varchar(20) NULL, ADD `VerificationNumber` int NOT NULL DEFAULT 0, " +
+            "ADD `VerifiedAtUtc` datetime(6) NULL, ADD `VerifiedByUserId` char(36) NULL, ADD `Version` bigint NOT NULL DEFAULT 1");
     }
 
     private static async Task<List<string>> DefinitionsAsync(SafetyDatabase database) =>

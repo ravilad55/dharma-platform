@@ -6,6 +6,10 @@ public static class RoleCodes
     public const string Customer = "CUSTOMER";
     public const string PoojaShop = "POOJA_SHOP";
     public const string Admin = "ADMIN";
+    /// <summary>
+    /// In addition to ADMIN: may approve and publish what customers read in the Pooja catalogue (decision D20). Alone it opens nothing, not even the portal.
+    /// </summary>
+    public const string ContentApprover = "CONTENT_APPROVER";
 
     /// <summary>Roles that may sign in through the admin login mode. Active members of a partner organisation may too, without a role.</summary>
     public static readonly IReadOnlySet<string> Portal = new HashSet<string>(StringComparer.Ordinal) { Admin, PoojaShop };
@@ -26,6 +30,7 @@ public sealed record Role(Guid Id, string Code, string? Description = null)
     public static readonly Role Customer = new(Guid.Parse("11111111-1111-1111-1111-111111111111"), RoleCodes.Customer, "Customer");
     public static readonly Role PoojaShop = new(Guid.Parse("22222222-2222-2222-2222-222222222222"), RoleCodes.PoojaShop, "Pooja shop owner");
     public static readonly Role Admin = new(Guid.Parse("33333333-3333-3333-3333-333333333333"), RoleCodes.Admin, "Platform administrator");
+    public static readonly Role ContentApprover = new(Guid.Parse("44444444-4444-4444-4444-444444444444"), RoleCodes.ContentApprover, "Content approver (administrators only)");
 }
 
 public sealed class UserRole

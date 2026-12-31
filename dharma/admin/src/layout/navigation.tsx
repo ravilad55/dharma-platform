@@ -1,4 +1,5 @@
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
+import AutoStoriesOutlinedIcon from "@mui/icons-material/AutoStoriesOutlined";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
@@ -26,6 +27,8 @@ export interface NavSection {
   title?: string;
   /** For members of a food business instead of for roles. */
   foodPartner?: boolean;
+  /** For accounts that are linked to a Pandit. */
+  panditPartner?: boolean;
   items: NavItem[];
 }
 
@@ -60,7 +63,7 @@ export const navSections: NavSection[] = [
         path: "/pandits",
         icon: <SelfImprovementOutlinedIcon />,
         roles: admin,
-        availability: "planned",
+        availability: "available",
       },
     ],
   },
@@ -78,6 +81,20 @@ export const navSections: NavSection[] = [
         label: "Food businesses",
         path: "/food/businesses",
         icon: <RestaurantOutlinedIcon />,
+        roles: admin,
+        availability: "available",
+      },
+      {
+        label: "Poojas",
+        path: "/poojas",
+        icon: <AutoStoriesOutlinedIcon />,
+        roles: admin,
+        availability: "available",
+      },
+      {
+        label: "Pooja categories",
+        path: "/pooja-categories",
+        icon: <CategoryOutlinedIcon />,
         roles: admin,
         availability: "available",
       },
@@ -172,6 +189,19 @@ export const navSections: NavSection[] = [
     ],
   },
   {
+    title: "Pandit",
+    panditPartner: true,
+    items: [
+      {
+        label: "My profile",
+        path: "/partner/pandit",
+        icon: <SelfImprovementOutlinedIcon />,
+        roles: [],
+        availability: "available",
+      },
+    ],
+  },
+  {
     title: "Administration",
     items: [
       {
@@ -186,15 +216,17 @@ export const navSections: NavSection[] = [
 ];
 
 /** Navigation filtered to what the signed-in user may open; empty sections are dropped. */
-export function navigationFor(roles: readonly PortalRole[], isFoodPartner = false): NavSection[] {
+export function navigationFor(
+  roles: readonly PortalRole[],
+  isFoodPartner = false,
+  isPanditPartner = false,
+): NavSection[] {
+  const itemsOf = (section: NavSection) => {
+    if (section.foodPartner) return isFoodPartner ? section.items : [];
+    if (section.panditPartner) return isPanditPartner ? section.items : [];
+    return section.items.filter((item) => hasAnyRole(roles, item.roles));
+  };
   return navSections
-    .map((section) => ({
-      ...section,
-      items: section.foodPartner
-        ? isFoodPartner
-          ? section.items
-          : []
-        : section.items.filter((item) => hasAnyRole(roles, item.roles)),
-    }))
+    .map((section) => ({ ...section, items: itemsOf(section) }))
     .filter((section) => section.items.length > 0);
 }

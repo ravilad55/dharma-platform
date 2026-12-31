@@ -5,6 +5,13 @@
     <ProjectReference Include="..\..\Dharma.Shared\Dharma.Shared.csproj" />
   </ItemGroup>
 
+  <!-- IPanditStore and IPanditTransactions are internal: only their implementation and the tests may see them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dharma.Infrastructure" />
+    <InternalsVisibleTo Include="Dharma.Admin.Api.Tests" />
+    <InternalsVisibleTo Include="Dharma.Unit.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

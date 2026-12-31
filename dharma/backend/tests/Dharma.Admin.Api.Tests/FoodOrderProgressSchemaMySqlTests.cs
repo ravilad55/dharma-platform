@@ -65,7 +65,7 @@ public sealed class FoodOrderProgressSchemaMySqlTests(ITestOutputHelper output)
         Assert.Empty(await ShopMigrationKit.OrphansAsync(connection));
         await using (var db = database.CreateContext())
         {
-            Assert.Equal([PreviousMigration, ProgressMigration], db.Database.GetMigrations().TakeLast(2));
+            Assert.Equal([PreviousMigration, ProgressMigration], db.Database.GetMigrations().SkipWhile(migration => migration != PreviousMigration).Take(2));
             Assert.Equal(ProgressMigration, (await db.Database.GetAppliedMigrationsAsync()).Last());
             Assert.False(db.Database.HasPendingModelChanges());
         }

@@ -20,6 +20,16 @@ public sealed class PanditRecord
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }
+
+    // Only of Pandits with a provider (see PanditProviderModel). A row of the old catalogue has none of these values, and is not a Pandit that Dharma works with.
+    /// <summary>The provider. Null for a row of the old catalogue.</summary>
+    public Guid? OrganizationId { get; set; }
+    public Dharma.Pandit.Domain.VerificationStatus? VerificationStatus { get; set; }
+    /// <summary>The number of the last row in <c>pandit_verifications</c>; 0 without a provider.</summary>
+    public int VerificationNumber { get; set; }
+    public DateTimeOffset? VerifiedAtUtc { get; set; }
+    public Guid? VerifiedByUserId { get; set; }
+    public long Version { get; set; } = 1;
 }
 
 /// <summary>Persistence record for a service offered by a Pandit. Money uses decimal(18,2).</summary>

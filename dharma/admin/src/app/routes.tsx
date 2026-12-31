@@ -2,7 +2,12 @@ import type { RouteObject } from "react-router";
 
 import { AccessControlPage } from "@/features/access-control/AccessControlPage";
 import { LoginPage } from "@/features/auth/LoginPage";
-import { RequireAuth, RequireFoodPartner, RequireRole } from "@/features/auth/guards";
+import {
+  RequireAuth,
+  RequireFoodPartner,
+  RequirePanditPartner,
+  RequireRole,
+} from "@/features/auth/guards";
 import { PortalRole } from "@/features/auth/roles";
 import { CategoriesPage } from "@/features/catalog/CategoriesPage";
 import { MyShopProductsPage } from "@/features/catalog/MyShopProductsPage";
@@ -25,7 +30,14 @@ import { MyShopOrderDetailPage } from "@/features/orders/MyShopOrderDetailPage";
 import { MyShopOrdersPage } from "@/features/orders/MyShopOrdersPage";
 import { OrderDetailPage } from "@/features/orders/OrderDetailPage";
 import { OrdersPage } from "@/features/orders/OrdersPage";
+import { MyPanditPage } from "@/features/pandits/MyPanditPage";
+import { PanditDetailPage } from "@/features/pandits/PanditDetailPage";
+import { PanditsPage } from "@/features/pandits/PanditsPage";
 import { PlannedModulePage } from "@/features/planned/PlannedModulePage";
+import { PoojaCategoriesPage } from "@/features/poojas/PoojaCategoriesPage";
+import { PoojaDetailPage } from "@/features/poojas/PoojaDetailPage";
+import { EditPoojaPage, NewPoojaPage } from "@/features/poojas/PoojaEditorPage";
+import { PoojasPage } from "@/features/poojas/PoojasPage";
 import { ShopsPage } from "@/features/shops/ShopsPage";
 import { AdminLayout } from "@/layout/AdminLayout";
 
@@ -55,7 +67,63 @@ export const routes: RouteObject[] = [
             path: "pandits",
             element: (
               <RequireRole allowed={admin}>
-                <PlannedModulePage moduleKey="pandits" />
+                <PanditsPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "pandits/:panditId",
+            element: (
+              <RequireRole allowed={admin}>
+                <PanditDetailPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "partner/pandit",
+            element: (
+              <RequirePanditPartner>
+                <MyPanditPage />
+              </RequirePanditPartner>
+            ),
+          },
+          {
+            path: "poojas",
+            element: (
+              <RequireRole allowed={admin}>
+                <PoojasPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "poojas/new",
+            element: (
+              <RequireRole allowed={admin}>
+                <NewPoojaPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "poojas/:poojaId",
+            element: (
+              <RequireRole allowed={admin}>
+                <PoojaDetailPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "poojas/:poojaId/edit",
+            element: (
+              <RequireRole allowed={admin}>
+                <EditPoojaPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: "pooja-categories",
+            element: (
+              <RequireRole allowed={admin}>
+                <PoojaCategoriesPage />
               </RequireRole>
             ),
           },

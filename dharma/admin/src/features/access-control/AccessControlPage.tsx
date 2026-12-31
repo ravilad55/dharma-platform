@@ -31,13 +31,18 @@ const filterSchema = z.object({
 type FilterValues = z.infer<typeof filterSchema>;
 
 /** Roles an administrator can grant or remove (the server accepts only these). */
-const manageableRoles = [PortalRole.Admin, PortalRole.PoojaShop] as const;
+const manageableRoles = [
+  PortalRole.Admin,
+  PortalRole.PoojaShop,
+  PortalRole.ContentApprover,
+] as const;
 const admin = [PortalRole.Admin] as const;
 
 const roleFilterOptions = [
   { value: "", label: "All roles" },
   { value: PortalRole.Admin, label: roleLabels.ADMIN },
   { value: PortalRole.PoojaShop, label: roleLabels.POOJA_SHOP },
+  { value: PortalRole.ContentApprover, label: roleLabels.CONTENT_APPROVER },
   { value: "CUSTOMER", label: "Customer" },
 ];
 
@@ -152,7 +157,11 @@ export function AccessControlPage() {
                 ? "You cannot grant roles to yourself."
                 : action === "assign" && !user.isActive
                   ? "Roles cannot be granted to an inactive account."
-                  : undefined;
+                  : action === "assign" &&
+                      code === PortalRole.ContentApprover &&
+                      !user.roles.includes(PortalRole.Admin)
+                    ? "Only an administrator can approve content. Grant that role first."
+                    : undefined;
             const label = `${has ? "Remove" : "Grant"} ${roleLabels[code]}`;
             return (
               <PermissionAction key={code} allowed={admin} blockedReason={blockedReason}>
@@ -183,7 +192,7 @@ export function AccessControlPage() {
     <>
       <PageHeader
         title="Roles & permissions"
-        description="Grant and remove administrator and Pooja shop owner access."
+        description="Grant and remove administrator, Pooja shop owner and content approver access."
       />
       <InfoNotice>
         Changes apply on the user&apos;s next request and are recorded in the audit log. You cannot

@@ -21,16 +21,6 @@ export const plannedModules = {
       "Activate or suspend a customer account (audited)",
     ],
   },
-  pandits: {
-    title: "Pandits",
-    summary: "Onboard and verify pandits, manage their services, availability and visibility.",
-    requiredCapabilities: [
-      "List all pandits, including inactive ones",
-      "Create and edit pandit profiles and services",
-      "Approve, activate or deactivate pandits (audited)",
-      "Manage availability slots",
-    ],
-  },
   bookings: {
     title: "Bookings",
     summary: "Monitor pandit bookings, reschedules, cancellations and refunds.",

@@ -5,7 +5,7 @@ import type { AuthSession, CurrentUser, OtpChallenge } from "./types";
 
 /**
  * Repository for `/api/v1/auth` on Dharma.Admin.Api. That API sends a code only to existing ADMIN or
- * POOJA_SHOP accounts and to active members of a food business, never registers anyone, and issues
+ * POOJA_SHOP accounts, to active members of a food business and to accounts linked to a Pandit, never registers anyone, and issues
  * admin-audience tokens.
  */
 export const authApi = {
@@ -41,6 +41,12 @@ export const authApi = {
    */
   async hasFoodMembership(): Promise<boolean> {
     const response = await apiClient.get<unknown[]>("/partner/food/businesses");
+    return response.data.length > 0;
+  },
+
+  /** Whether an administrator linked this account to a Pandit. Read from the partner API like the above. */
+  async hasPanditMembership(): Promise<boolean> {
+    const response = await apiClient.get<unknown[]>("/partner/pandits");
     return response.data.length > 0;
   },
 

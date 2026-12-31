@@ -16,7 +16,8 @@ public sealed class AppendOnlyGuardTests
     {
         "auth_audit_events", "admin_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records",
         "food_order_items", "food_order_item_addons", "food_order_contacts", "food_order_events",
-        "food_payment_events", "food_payment_notifications"
+        "food_payment_events", "food_payment_notifications",
+        "pandit_verifications", "pandit_verification_checks", "pandit_creation_requests", "pooja_events"
     };
 
     [Fact]
@@ -56,11 +57,13 @@ public sealed class AppendOnlyGuardTests
         {
             "inventory_reservations" => ("CreatedAtUtc", DateTimeOffset.UtcNow),
             "order_status_history" => ("Actor", (object)"changed"),
-            "order_idempotency_records" => ("RequestFingerprint", "changed"),
+            "order_idempotency_records" or "pandit_creation_requests" => ("RequestFingerprint", "changed"),
             "food_order_items" => ("ItemName", "changed"),
             "food_order_item_addons" => ("AddOnName", "changed"),
             "food_order_contacts" => ("ContactPhone", "changed"),
             "food_payment_notifications" => ("Kind", "changed"),
+            "pandit_verifications" or "pooja_events" => ("Note", "changed"),
+            "pandit_verification_checks" => ("Passed", true),
             _ => ("CorrelationId", "changed")
         };
         entry.Property(property).CurrentValue = value;
@@ -114,6 +117,10 @@ public sealed class AppendOnlyGuardTests
             "food_order_events" => FoodRecord(table, ("OrderId", Guid.NewGuid()), ("Sequence", 1), ("CorrelationId", "c")),
             "food_payment_events" => FoodRecord(table, ("AttemptId", Guid.NewGuid()), ("Sequence", 1), ("CorrelationId", "c")),
             "food_payment_notifications" => FoodRecord(table, ("Id", Guid.NewGuid()), ("Kind", "payment.captured")),
+            "pandit_verifications" => FoodRecord(table, ("Id", Guid.NewGuid()), ("PanditId", Guid.NewGuid()), ("Number", 1)),
+            "pandit_verification_checks" => FoodRecord(table, ("VerificationId", Guid.NewGuid()), ("CheckCode", "identity_seen")),
+            "pandit_creation_requests" => FoodRecord(table, ("RequestKey", "client:k"), ("RequestFingerprint", "f"), ("PanditId", Guid.NewGuid()), ("CreatedByUserId", Guid.NewGuid())),
+            "pooja_events" => FoodRecord(table, ("Id", Guid.NewGuid()), ("PoojaId", Guid.NewGuid()), ("PoojaVersion", 1L)),
             _ => throw new ArgumentOutOfRangeException(nameof(table), table, null)
         };
         using var db = CreateContext(new StopBeforeTheDatabase());
@@ -121,7 +128,7 @@ public sealed class AppendOnlyGuardTests
         return record;
     }
 
-    /// <summary>The records of the food orders are internal, so they are made from the model.</summary>
+    /// <summary>The records of the food orders and of the verifications are internal, so they are made from the model.</summary>
     private static object FoodRecord(string table, params (string Property, object Value)[] values)
     {
         using var db = CreateContext(new StopBeforeTheDatabase());

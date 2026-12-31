@@ -53,6 +53,18 @@ public static class DependencyInjection
         AddProductImageStorage(services, configuration, environment);
         services.AddScoped<IPanditQueryService, EfPanditQueryService>();
         services.AddScoped<IAvailabilityQueryService, EfAvailabilityQueryService>();
+        // Providers of Pandits. Only the admin API has endpoints for them.
+        services.AddScoped<IPanditStore, EfPanditStore>();
+        services.AddScoped<IPanditTransactions, EfPanditTransactions>();
+        services.AddScoped<IPanditAdministrationService, PanditAdministrationService>();
+        services.AddScoped<IPanditPartnerService, PanditPartnerService>();
+        // The catalogue of Poojas: the admin API writes it, the customer API reads what is published.
+        services.AddScoped<IPoojaStore, EfPoojaStore>();
+        services.AddScoped<IRetailProductReferences, EfRetailProductReferences>();
+        services.AddScoped<IPoojaAdministrationService, PoojaAdministrationService>();
+        services.AddScoped<IPoojaCatalogue, EfPoojaCatalogue>();
+        // Fail closed, as food: customers get nothing of it outside Development and Test unless somebody turns it on, and that needs the approval of the product owner.
+        services.AddSingleton(new PoojaCatalogueSwitch(configuration.GetValue<bool?>("PoojaCatalogue:Enabled") ?? (environment.IsDevelopment() || environment.IsEnvironment("Test"))));
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<ICartStore, EfCartStore>();
         services.AddScoped<ICartChangeStore, EfCartChangeStore>();

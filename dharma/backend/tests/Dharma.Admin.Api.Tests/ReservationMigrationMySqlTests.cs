@@ -418,7 +418,7 @@ public sealed class ReservationMigrationMySqlTests(ITestOutputHelper output)
         Assert.Empty(await ShopMigrationKit.RowsAsync(root,
             "SELECT `TABLE_NAME`, `CONSTRAINT_NAME`, `DELETE_RULE`, `UPDATE_RULE` FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE `CONSTRAINT_SCHEMA` = DATABASE() " +
             "AND `TABLE_NAME` IN ('admin_audit_events', 'auth_audit_events', 'inventory_movements', 'inventory_stock_counts', 'inventory_reservations', 'order_action_requests', 'order_status_history', 'order_idempotency_records', " +
-            "'food_order_items', 'food_order_item_addons', 'food_order_contacts', 'food_order_events', 'food_payment_events', 'food_payment_notifications') " +
+            "'food_order_items', 'food_order_item_addons', 'food_order_contacts', 'food_order_events', 'food_payment_events', 'food_payment_notifications', 'pandit_verifications', 'pandit_verification_checks', 'pandit_creation_requests', 'pooja_events') " +
             "AND (`DELETE_RULE` NOT IN ('RESTRICT', 'NO ACTION') OR `UPDATE_RULE` NOT IN ('RESTRICT', 'NO ACTION'))"));
     }
 

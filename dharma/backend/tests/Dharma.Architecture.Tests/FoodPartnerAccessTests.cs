@@ -17,7 +17,9 @@ public sealed class FoodPartnerAccessTests
     public void EachTableIsTouchedByOneStoreOnly()
     {
         FilesMatching(@"\b(?:PartnerOrganizations|PartnerMemberships|PartnerOrganizationRecord|PartnerMembershipRecord)\b|partner_(?:organizations|memberships)\b").Should().BeEquivalentTo(
-            Persistence + "DharmaDbContext.cs", Persistence + "FoodPartnerRecords.cs", Persistence + "FoodPartnerModel.cs", Persistence + "EfPartnerMembers.cs");
+            Persistence + "DharmaDbContext.cs", Persistence + "FoodPartnerRecords.cs", Persistence + "FoodPartnerModel.cs", Persistence + "EfPartnerMembers.cs",
+            // A Pandit provider belongs to an organisation: only the foreign key.
+            Persistence + "PanditProviderModel.cs");
         // The mapping of the menu names the outlet once more, for its foreign key.
         FilesMatching(@"\bFood(?:Businesses|Outlets|OutletStaff|OutletHours|OutletClosures|OutletServiceAreas)\b|\bFood(?:Business|Outlet)\w*Record\b|\bfood_(?:businesses|outlets|outlet_\w+)\b").Should().BeEquivalentTo(
             Persistence + "DharmaDbContext.cs", Persistence + "FoodPartnerRecords.cs", Persistence + "FoodPartnerModel.cs", Persistence + "EfFoodStore.cs", Persistence + "FoodMenuModel.cs",
@@ -81,7 +83,9 @@ public sealed class FoodPartnerAccessTests
             "Dharma.Shared/Abstractions/PartnerMembers.cs", "Identity/Application/AuthService.cs", Application + "FoodStore.cs", Application + "FoodBusinessService.cs", Application + "FoodMemberService.cs",
             Application + "FoodOutletService.cs", Application + "FoodPartnerService.cs", Application + "FoodMenuService.cs", Persistence + "EfPartnerMembers.cs", Persistence + "EfFoodTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs",
             // An order takes the lock on the customer's account through it, and nothing else (FoodOrderAccessTests).
-            Application + "FoodOrderStore.cs", Persistence + "EfFoodCartTransactions.cs", Application + "FoodPartnerOrderService.cs");
+            Application + "FoodOrderStore.cs", Persistence + "EfFoodCartTransactions.cs", Application + "FoodPartnerOrderService.cs",
+            // Pandit providers are partner organisations too (PanditProviderAccessTests).
+            "Pandit/Application/PanditProviderStore.cs", "Pandit/Application/PanditAdministrationService.cs", "Pandit/Application/PanditPartnerService.cs", Persistence + "EfPanditTransactions.cs");
         // A membership admits to the sign-in (AuthService), but there is no account role for it.
         FilesMatching(@"""RESTAURANT""|Role\.Restaurant\b").Should().BeEmpty();
     }
