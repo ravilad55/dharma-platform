@@ -20,7 +20,7 @@ internal sealed partial class EfPanditTransactions(IServiceScopeFactory scopes, 
             await using var scope = scopes.CreateAsyncScope();
             var services = scope.ServiceProvider;
             var unit = new PanditUnit(command, services.GetRequiredService<IPanditStore>(), services.GetRequiredService<IPartnerMembers>(), services.GetRequiredService<IAdminAuditTrail>(), clock,
-                services.GetRequiredService<IPoojaStore>(), services.GetRequiredService<IRetailProductReferences>());
+                services.GetRequiredService<IPoojaStore>(), services.GetRequiredService<IRetailProductReferences>(), services.GetRequiredService<IPanditScheduleStore>(), services.GetRequiredService<IPanditReservedTimes>());
             T result = default!;
             await services.GetRequiredService<ITransactionBoundary>().ExecuteAsync(async ct => result = await work(unit, ct), Settings, cancellationToken);
             return result;

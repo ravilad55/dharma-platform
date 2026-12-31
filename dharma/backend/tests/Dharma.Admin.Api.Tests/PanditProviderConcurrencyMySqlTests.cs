@@ -34,6 +34,8 @@ public sealed class PanditProviderConcurrencyMySqlTests(FoodFixture fixture) : I
             services.AddScoped<IPanditStore, EfPanditStore>();
             services.AddScoped<IPoojaStore, EfPoojaStore>();
             services.AddScoped<IRetailProductReferences, EfRetailProductReferences>();
+            services.AddScoped<IPanditScheduleStore, EfPanditScheduleStore>();
+            services.AddScoped<IPanditReservedTimes, NoPanditReservedTimes>();
             services.AddScoped<IPanditTransactions, EfPanditTransactions>();
             services.AddScoped<IPanditAdministrationService, PanditAdministrationService>();
             provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });

@@ -80,7 +80,9 @@ public sealed class PanditProviderAccessTests
         store.Should().NotMatchRegex(@"\b(?:BeginTransaction|SaveChanges|Commit|Rollback|ExecuteUpdate|ExecuteDelete|ExecuteSql|Remove)\w*\s*(?:<[^>]*>)?\(");
         FilesMatching(@"\bIPanditTransactions\b").Should().BeEquivalentTo(Application + "PanditProviderStore.cs", Application + "PanditAdministrationService.cs", Persistence + "EfPanditTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs",
             // The catalogue of Poojas uses the same runner (PoojaCatalogueAccessTests).
-            Application + "PoojaAdministrationService.cs");
+            Application + "PoojaAdministrationService.cs",
+            // So do the schedules (PanditScheduleAccessTests).
+            Application + "PanditScheduleService.cs");
         // Nothing is decided on a state that was not locked.
         Regex.Matches(CodeOf(Application + "PanditAdministrationService.cs"), @"transactions\.RunAsync\(").Should().HaveCount(7);
         Regex.Matches(CodeOf(Application + "PanditAdministrationService.cs"), @"= await LockAsync\(unit, panditId").Should().HaveCount(6, "only creating a Pandit has nothing to lock");

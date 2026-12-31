@@ -1,6 +1,6 @@
 # Phases 4 to 8: technical dependencies and requirements
 
-**Date:** 2026-12-31. **Status:** plan only. Nothing of it was implemented, and no phase is authorised.
+**Date:** 2026-12-31. **Status:** plan. Only step 4A (schedules, backend) is implemented and accepted, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md). Nothing else is authorised.
 Based on the code after Phase 3. Earlier plan: [roadmap](PHASE-0-IMPLEMENTATION-ROADMAP.md). Decisions: [register](PHASE-0-DECISION-REGISTER.md).
 
 ## 1. The most important points
@@ -130,6 +130,8 @@ The client sends only the id of the revision and the ids of the chosen charges. 
 | Money | Paise only. V1: **the customer pays the Pandit directly after the ceremony.** No provider, no status "paid", no refund. The app says so before the request |
 | Personal data | Phone numbers and address only for the people involved and only in the period of D19. Not in logs, audit or history |
 | Coupling | No food or retail order is used. Shared: accounts, addresses, audit, transaction runner |
+
+**Binding acceptance requirement from Phase 4A:** a schedule change must not invalidate, move or silently cancel an actual confirmed booking, also when it happens at the same moment as a confirmation. Tests for simultaneous requests on MySQL must prove it with real bookings. So far it was only validated with simulated ceremonies. Details: [report on 4A](PHASE-4A-IMPLEMENTATION-REPORT.md), section 9.
 
 **Rescheduling** reserves the new time before the old one is released, in one transaction. **Completion** is recorded after the end by the Pandit or an administrator (D21).
 

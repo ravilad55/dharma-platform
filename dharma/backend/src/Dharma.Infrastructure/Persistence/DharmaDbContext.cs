@@ -47,6 +47,12 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     internal DbSet<PanditVerificationCheckRecord> PanditVerificationChecks => Set<PanditVerificationCheckRecord>();
     internal DbSet<PanditCreationRequestRecord> PanditCreationRequests => Set<PanditCreationRequestRecord>();
 
+    // The schedules of Pandits: only EfPanditScheduleStore uses them.
+    internal DbSet<PanditScheduleRecord> PanditSchedules => Set<PanditScheduleRecord>();
+    internal DbSet<PanditWeeklyHoursRecord> PanditWeeklyHours => Set<PanditWeeklyHoursRecord>();
+    internal DbSet<PanditCalendarEntryRecord> PanditCalendarEntries => Set<PanditCalendarEntryRecord>();
+    internal DbSet<PanditScheduleEventRecord> PanditScheduleEvents => Set<PanditScheduleEventRecord>();
+
     // The catalogue of Poojas: EfPoojaStore writes it, and EfPoojaCatalogue reads it for customers.
     internal DbSet<PoojaCategoryRecord> PoojaCategories => Set<PoojaCategoryRecord>();
     internal DbSet<PoojaRecord> Poojas => Set<PoojaRecord>();
@@ -140,6 +146,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             throw new InvalidOperationException("The checks of a verification are append-only and cannot be modified or deleted.");
         if (HasModifiedOrDeleted<PanditCreationRequestRecord>())
             throw new InvalidOperationException("The keys of creation requests are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<PanditScheduleEventRecord>())
+            throw new InvalidOperationException("The history of a schedule is append-only and cannot be modified or deleted.");
         if (HasModifiedOrDeleted<PoojaEventRecord>())
             throw new InvalidOperationException("The history of a Pooja is append-only and cannot be modified or deleted.");
         PoojaCatalogueModel.GuardReleasedContent(ChangeTracker);
@@ -667,6 +675,7 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         FoodOrderModel.Configure(modelBuilder);
         FoodPaymentModel.Configure(modelBuilder);
         PanditProviderModel.Configure(modelBuilder);
+        PanditScheduleModel.Configure(modelBuilder);
         PoojaCatalogueModel.Configure(modelBuilder);
     }
 }

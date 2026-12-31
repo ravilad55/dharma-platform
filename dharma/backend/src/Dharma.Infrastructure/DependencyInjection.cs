@@ -58,6 +58,11 @@ public static class DependencyInjection
         services.AddScoped<IPanditTransactions, EfPanditTransactions>();
         services.AddScoped<IPanditAdministrationService, PanditAdministrationService>();
         services.AddScoped<IPanditPartnerService, PanditPartnerService>();
+        // The schedules of Pandits. Nothing reserves time before phase 5, which has to replace NoPanditReservedTimes.
+        services.AddScoped<IPanditScheduleStore, EfPanditScheduleStore>();
+        services.AddScoped<IPanditReservedTimes, NoPanditReservedTimes>();
+        services.AddScoped<IPanditScheduleAdministration, PanditScheduleService>();
+        services.AddScoped<IOwnPanditSchedule, PanditScheduleService>();
         // The catalogue of Poojas: the admin API writes it, the customer API reads what is published.
         services.AddScoped<IPoojaStore, EfPoojaStore>();
         services.AddScoped<IRetailProductReferences, EfRetailProductReferences>();

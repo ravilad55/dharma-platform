@@ -2799,6 +2799,63 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.ToTable("outbox_messages", (string)null);
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditCalendarEntryRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("CancelledAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("CancelledByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int?>("EndMinute")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("FirstDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateOnly>("LastDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int?>("StartMinute")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CancelledByUserId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("PanditId", "LastDate");
+
+                    b.ToTable("pandit_calendar_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pandit_calendar_entries_cancelled", "(`CancelledAtUtc` IS NULL) = (`CancelledByUserId` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pandit_calendar_entries_days", "`FirstDate` <= `LastDate`");
+
+                            t.HasCheckConstraint("CK_pandit_calendar_entries_kind", "CAST(`Kind` AS BINARY) IN ('DayOff', 'Holiday', 'Unavailable', 'SpecialHours')");
+
+                            t.HasCheckConstraint("CK_pandit_calendar_entries_times", "(CAST(`Kind` AS BINARY) IN ('DayOff', 'Holiday') AND `StartMinute` IS NULL AND `EndMinute` IS NULL) OR (CAST(`Kind` AS BINARY) IN ('Unavailable', 'SpecialHours') AND `FirstDate` = `LastDate` AND `StartMinute` IS NOT NULL AND `EndMinute` IS NOT NULL AND `StartMinute` >= 0 AND `EndMinute` <= 1440 AND `StartMinute` < `EndMinute` AND `StartMinute` % 15 = 0 AND `EndMinute` % 15 = 0)");
+                        });
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditCreationRequestRecord", b =>
                 {
                     b.Property<string>("RequestKey")
@@ -2937,6 +2994,94 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditScheduleEventRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("ActorKind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("ScheduleVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("PanditId", "ScheduleVersion")
+                        .IsUnique();
+
+                    b.ToTable("pandit_schedule_events", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pandit_schedule_events_action", "CAST(`Action` AS BINARY) IN ('SettingsChanged', 'HoursChanged', 'EntryAdded', 'EntryCancelled')");
+
+                            t.HasCheckConstraint("CK_pandit_schedule_events_actor", "CAST(`ActorKind` AS BINARY) IN ('Administrator', 'Pandit')");
+
+                            t.HasCheckConstraint("CK_pandit_schedule_events_settings", "CAST(`Action` AS BINARY) <> 'SettingsChanged' OR CAST(`ActorKind` AS BINARY) = 'Administrator'");
+
+                            t.HasCheckConstraint("CK_pandit_schedule_events_summary", "TRIM(`Summary`) <> ''");
+
+                            t.HasCheckConstraint("CK_pandit_schedule_events_version", "`ScheduleVersion` >= 2");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditScheduleRecord", b =>
+                {
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<int>("TravelBufferMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("PanditId");
+
+                    b.ToTable("pandit_schedules", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pandit_schedules_time_zone", "TRIM(`TimeZoneId`) <> ''");
+
+                            t.HasCheckConstraint("CK_pandit_schedules_travel_buffer", "`TravelBufferMinutes` BETWEEN 0 AND 240 AND `TravelBufferMinutes` % 15 = 0");
+
+                            t.HasCheckConstraint("CK_pandit_schedules_version", "`Version` >= 2");
+                        });
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditServiceRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3054,6 +3199,31 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_pandit_verifications_reason", "(CAST(`ToStatus` AS BINARY) IN ('Rejected', 'Revoked')) = (`ReasonCode` IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_pandit_verifications_step", "(`FromStatus` IS NULL AND CAST(`ToStatus` AS BINARY) = 'Pending') OR (`FromStatus` IS NOT NULL AND ((CAST(`FromStatus` AS BINARY) = 'Pending' AND CAST(`ToStatus` AS BINARY) IN ('Verified', 'Rejected')) OR (CAST(`FromStatus` AS BINARY) = 'Verified' AND CAST(`ToStatus` AS BINARY) = 'Revoked') OR (CAST(`FromStatus` AS BINARY) IN ('Rejected', 'Revoked') AND CAST(`ToStatus` AS BINARY) = 'Pending')))");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditWeeklyHoursRecord", b =>
+                {
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Weekday")
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<int>("StartMinute")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EndMinute")
+                        .HasColumnType("int");
+
+                    b.HasKey("PanditId", "Weekday", "StartMinute");
+
+                    b.ToTable("pandit_weekly_hours", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pandit_weekly_hours_period", "`StartMinute` >= 0 AND `EndMinute` <= 1440 AND `StartMinute` < `EndMinute` AND `StartMinute` % 15 = 0 AND `EndMinute` % 15 = 0");
+
+                            t.HasCheckConstraint("CK_pandit_weekly_hours_weekday", "CAST(`Weekday` AS BINARY) IN ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')");
                         });
                 });
 
@@ -4312,6 +4482,26 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditCalendarEntryRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CancelledByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditScheduleRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditCreationRequestRecord", b =>
                 {
                     b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
@@ -4338,6 +4528,30 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("VerifiedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditScheduleEventRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditScheduleRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditScheduleRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Dharma.Infrastructure.Persistence.PanditScheduleRecord", "PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditServiceRecord", b =>
@@ -4369,6 +4583,15 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PanditWeeklyHoursRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditScheduleRecord", null)
                         .WithMany()
                         .HasForeignKey("PanditId")
                         .OnDelete(DeleteBehavior.Restrict)

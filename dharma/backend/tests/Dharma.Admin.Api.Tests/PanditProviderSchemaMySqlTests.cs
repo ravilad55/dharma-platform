@@ -19,7 +19,7 @@ public sealed class PanditProviderSchemaMySqlTests(ITestOutputHelper output)
     private static string Organization(Guid id) => $"INSERT INTO `partner_organizations` (`Id`, `LegalName`, `DisplayName`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('{id}', 'Asha Joshi', 'Asha Joshi', {Now}, {Now})";
     private static string Provider(Guid organization) => $"INSERT INTO `service_providers` (`OrganizationId`, `Kind`, `Status`, `CreatedByUserId`, `CreatedAtUtc`, `UpdatedAtUtc`) VALUES ('{organization}', 'Individual', 'Inactive', '{Admin}', {Now}, {Now})";
     private const string PanditColumns = "`Id`, `DisplayName`, `ExperienceYears`, `City`, `State`, `Languages`, `Rating`, `ReviewCount`, `IsAvailable`, `IsActive`, `CreatedAtUtc`, `UpdatedAtUtc`";
-    private static string OldPandit(Guid id) => $"INSERT INTO `pandits` ({PanditColumns}) VALUES ('{id}', 'Old catalogue', 10, 'Pune', 'Maharashtra', 'Marathi|Hindi', 4.5, 12, 1, 1, {Now}, {Now})";
+    internal static string OldPandit(Guid id) => $"INSERT INTO `pandits` ({PanditColumns}) VALUES ('{id}', 'Old catalogue', 10, 'Pune', 'Maharashtra', 'Marathi|Hindi', 4.5, 12, 1, 1, {Now}, {Now})";
     private static string Pandit(Guid id, Guid organization) =>
         $"INSERT INTO `pandits` ({PanditColumns}, `OrganizationId`, `VerificationStatus`, `VerificationNumber`) VALUES ('{id}', 'Asha Joshi', 10, 'Pune', 'Maharashtra', 'Marathi', 0, 0, 0, 0, {Now}, {Now}, '{organization}', 'Pending', 1)";
     private static string Step(Guid id, Guid pandit, int number, string? from, string to, string? reason = null, string? note = null) =>

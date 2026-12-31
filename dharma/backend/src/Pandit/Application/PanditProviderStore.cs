@@ -55,7 +55,8 @@ internal sealed record PanditCommand(AuditActor Actor, string Action, string Tar
 }
 
 /// <summary>What one command works with, inside its transaction.</summary>
-internal sealed record PanditUnit(PanditCommand Command, IPanditStore Store, IPartnerMembers Members, IAdminAuditTrail Audit, TimeProvider Clock, IPoojaStore Poojas, IRetailProductReferences Products)
+internal sealed record PanditUnit(PanditCommand Command, IPanditStore Store, IPartnerMembers Members, IAdminAuditTrail Audit, TimeProvider Clock, IPoojaStore Poojas, IRetailProductReferences Products,
+    IPanditScheduleStore Schedules, IPanditReservedTimes Reserved)
 {
     /// <summary>In microseconds, as MySQL stores it. Read it after the locks, because a command may have waited.</summary>
     public DateTimeOffset Now => EntityVersion.Truncate(Clock.GetUtcNow());

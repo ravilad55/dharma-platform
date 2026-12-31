@@ -1,6 +1,8 @@
 # Pandit availability (Phase 4): implementation plan
 
-**Date:** 2026-12-31. **Status:** proposal. **No step is authorised.**
+**Date:** 2026-12-31. **Status:** step 4A is implemented, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md), and was accepted on 2026-12-31. **Phase 4 as a whole is not complete:** 4B to 4D are open and not authorised.
+**Changed by the approval:** everything about *reservations* below, including `AddPanditTimeReservations` and criteria 4 to 6, belongs to Phase 5. Step 4B is the calculation, plus service area and Poojas of a Pandit, which were moved there from 4A.
+
 Based on the [technical design](PHASE-4-TECHNICAL-DESIGN.md) and the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md).
 
 ## 1. Before the first step
@@ -15,13 +17,13 @@ Each step ends with green tests. S, M and L compare with the finished phases and
 
 | Step | Content | Migration | Size |
 |---|---|---|---|
-| **4A** Schedules | Rules for hours, entries, area, Poojas, pause and time zone; store; endpoints for administrators and Pandits; audit and history | `AddPanditSchedules`: six tables | M |
-| **4B** Free times and reservation | Calculation; internal reservation with ordered locks; endpoint "check" for administrators | `AddPanditTimeReservations`: two tables | M |
+| **4A** Schedules | Rules for hours, entries, pause and time zone; store; endpoints for administrators and Pandits; audit and history | `AddPanditSchedules`: four tables | M |
+| **4B** Free times | Service area and Poojas of a Pandit; calculation; endpoint "check" for administrators | One, for area and Poojas: two tables | M |
 | **4C** Portal | Section "Availability" for administrators; editing of hours and exceptions for Pandits, for phones | – | M |
 | **4D** Customers' endpoints and final check | Dates and times, switch, request limit; measurements; complete regression; planted faults; reports | – | S |
 
 - The order matters: 4B needs the data of 4A, 4C shows both, 4D publishes only what is proven.
-- Both migrations only add tables. They are tried only on the isolated test server.
+- The migrations only add tables. They are tried only on the isolated test server.
 - **If you prefer one review at the end,** the four steps can be done in one go. I recommend a stop after 4B, because it holds the highest risk.
 
 ## 3. Acceptance criteria

@@ -34,6 +34,8 @@ public sealed class PoojaCatalogueConcurrencyMySqlTests(FoodFixture fixture) : I
             services.AddScoped<IPanditStore, EfPanditStore>();
             services.AddScoped<IPoojaStore, EfPoojaStore>();
             services.AddScoped<IRetailProductReferences, EfRetailProductReferences>();
+            services.AddScoped<IPanditScheduleStore, EfPanditScheduleStore>();
+            services.AddScoped<IPanditReservedTimes, NoPanditReservedTimes>();
             services.AddScoped<IPanditTransactions, EfPanditTransactions>();
             services.AddScoped<IPoojaAdministrationService, PoojaAdministrationService>();
             provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });

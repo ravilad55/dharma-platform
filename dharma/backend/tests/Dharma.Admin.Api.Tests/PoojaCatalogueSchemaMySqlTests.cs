@@ -62,7 +62,8 @@ public sealed class PoojaCatalogueSchemaMySqlTests(ITestOutputHelper output)
         Assert.Empty(await ShopMigrationKit.OrphansAsync(connection));
         await using (var db = database.CreateContext())
         {
-            Assert.Equal(PoojaMigration, db.Database.GetMigrations().Last());
+            Assert.Equal([PreviousMigration, PoojaMigration], db.Database.GetMigrations().SkipWhile(migration => migration != PreviousMigration).Take(2));
+            Assert.Equal(PoojaMigration, (await db.Database.GetAppliedMigrationsAsync()).Last());
             Assert.False(db.Database.HasPendingModelChanges());
         }
 

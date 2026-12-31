@@ -1,9 +1,42 @@
 # Pandit availability (Phase 4): decision register
 
-**Date:** 2026-12-31. **Status:** every decision below is **open** and needs the product owner. Nothing was decided silently.
+**Date:** 2026-12-31. **Status:** the product owner decided D4 (part), D5, D16, D17, N1 to N4 and N7 to N10 on 2026-12-31. **Section 0 holds the approved text and wins over the recommendations below.** The details for step 4A (section 7) were accepted on the same day. N5 and N6 are open; Phase 4 does not need them.
 Base: [general register](PHASE-0-DECISION-REGISTER.md), [plan for Phases 4 to 8](PHASE-4-8-TECHNICAL-DEPENDENCY-PLAN.md). Effects in detail: [technical design](PHASE-4-TECHNICAL-DESIGN.md).
 
+## 0. Approved on 2026-12-31
+
+| # | Approved |
+|---|---|
+| **D5** | Free times are calculated from the working schedules and the reservations. MySQL is the source of truth |
+| **D16** | No customer ratings in the pilot |
+| **D17** | The published catalogue and the permitted availability can be read without sign-in, with suitable request limits. Booking and everything that belongs to one customer needs a sign-in |
+| **N1** | The catalogue sets the price, whichever suitable Pandit performs the service |
+| **N2** | An authorised administrator records which Poojas a Pandit can perform. Changes are auditable |
+| **N3** | **Changed, differs from the recommendation in section 3.** In the pilot the customer does not choose a Pandit. The system assigns the lead from the suitable verified Pandits (option b). Reason: with N9 there is no public identity to choose from. To be looked at again when the approval of public profiles is designed and approved |
+| **N4** | The system proposes suitable, verified further Pandits. An administrator can exchange an assignment. **Holding time and reservations belong to Phase 5** |
+| **D4** (part) | Bookings from 24 hours to 90 days ahead |
+| **N7** | Pandits manage their own working hours, days off, unavailable periods and special availability. **They cannot silently invalidate confirmed bookings** |
+| **N8** | 60 minutes at the start, adjustable per Pandit. It is the smallest gap between two consecutive services at a customer's place. An assumption for the pilot, not a lasting rule |
+| **N9** | No public profiles in the pilot. Customers see dates and times only |
+| **N10** | No holidays for all. Pandits manage their own holidays and festivals |
+
+**Effect on the plan:** the tables and the function for reservations move from step 4B to Phase 5. Step 4B is the calculation only.
+
+**Accepted for step 4A, also on 2026-12-31:**
+
+| Question | Accepted |
+|---|---|
+| The five details in section 7 | All five |
+| Other changes than a day off that touch a confirmed ceremony | **One rule for every change of a schedule:** it is not saved while a confirmed ceremony would lie outside the working time, and the answer names the times |
+| Scope of 4A | Hours, days off, unavailable periods, special availability, time zone and the travel pause (one number, 0 to 240 minutes, administrators only). Service area and Poojas of a Pandit follow in 4B |
+| Before the verification | A Pandit with a linked account can already prepare the schedule |
+| Help by administrators | Administrators can edit for the Pandit. It is recorded as such |
+| Limits | At most 6 periods per day. Exceptions from today up to 400 days ahead |
+| Time zone | `Asia/Kolkata`. Only administrators can change it |
+
 ## 1. Overview
+
+The recommendations as they were before the decision.
 
 | # | In short | Recommendation | Blocks Phase 4? |
 |---|---|---|---|
@@ -178,9 +211,9 @@ Your order asks for availability, not for profiles. The approved D20 demands tha
 | **N5** | "'Dharma supplies': does the customer order separately in the shop?" | a) Yes, with links from the checklist. b) One combined order | **a** for the pilot: a retail cart holds one shop and has no delivery date | None on Phase 4. Phase 5 and 7: texts and links only |
 | **N6** | "Which administrators see customer data of bookings?" | a) A separate right. b) Every administrator | **a**, as for content approval: names, addresses and phone numbers need few readers | None on Phase 4: reservations contain no customer data. Phase 6: one more role and policy |
 
-## 7. Technical details to be confirmed with the design
+## 7. Technical details, accepted on 2026-12-31
 
-These follow from the design and are easy to change. They are listed so that nothing is hidden.
+The first half of point 1 and point 5 concern the calculation and are built in 4B.
 
 1. Start times are offered every 30 minutes. Hours are entered in steps of 15.
 2. Special hours are added to the weekly hours. Unavailable time always wins.

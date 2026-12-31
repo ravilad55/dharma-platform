@@ -1,6 +1,6 @@
 # Pandit availability (Phase 4): technical design
 
-**Date:** 2026-12-31. **Status:** proposal for review. **Nothing of it is implemented.** It assumes the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md); where another answer changes the design, the text says so.
+**Date:** 2026-12-31. **Status:** the business decisions were approved on 2026-12-31. **Step 4A is implemented and accepted** ([report](PHASE-4A-IMPLEMENTATION-REPORT.md)): the tables for schedules, hours, entries and history, section 3, and the endpoints for them in sections 7.1 and 7.2. The rest is a proposal. Changed by the approval: section 6 and the last two tables of section 2 are built in **Phase 5**, service area and Poojas in 4B, and in the pilot the system names the lead Pandit (N3). It assumes the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md); where another answer changes the design, the text says so.
 Related: [preflight report](PHASE-4-PREFLIGHT-REPORT.md), [implementation plan](PHASE-4-IMPLEMENTATION-PLAN.md).
 
 ## 1. In short

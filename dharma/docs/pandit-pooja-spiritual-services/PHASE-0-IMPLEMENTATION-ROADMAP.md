@@ -74,7 +74,7 @@ Size is relative to the finished food phases, not a promise of time: **S** small
 | Needs | Phase 4, D3, D4, D7, D8, D9, D12, D19, D21 |
 | Delivers | Migration for bookings and reserved quarters. **5A:** request, accept, decline, expire, cancel, complete, not held; copies, history, worker, saved messages. **5B:** reschedule, replacement of the Pandit, cases. The rule that a Pandit with open bookings cannot be archived |
 | Tests | The complete table of states; races with 20 customers for one time; the database rule without help of the code; repeated and interrupted requests; accept against expiry; contact data by time and role; measurements with many reserved quarters (T1); planted faults |
-| Gate | 5A and 5B are reviewed separately |
+| Gate | 5A and 5B are reviewed separately. Schedule changes respect real confirmed bookings, also at the same moment, proven on MySQL ([report on 4A](PHASE-4A-IMPLEMENTATION-REPORT.md), section 9) |
 
 ### Phase 6: Bookings in the portal (M)
 

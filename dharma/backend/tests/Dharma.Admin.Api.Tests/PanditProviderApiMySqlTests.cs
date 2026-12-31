@@ -94,7 +94,9 @@ public sealed class PanditProviderApiMySqlTests(TwoHosts hosts) : IClassFixture<
             .Where(endpoint => endpoint.RoutePattern.RawText!.Contains("pandits", StringComparison.Ordinal))
             .Select(endpoint => $"{endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single()} {endpoint.RoutePattern.RawText} {string.Join(',', endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(data => data.Policy + data.Roles))}");
         var expected = AdminEndpoints.Select(known => $"{known.Method} api/v1/admin/pandits{known.Route} {AdminAuthorization.AdminOnly}")
-            .Append($"GET api/v1/partner/pandits {AdminAuthorization.PanditPartner}").Append($"GET api/v1/partner/pandits/{{panditId:guid}} {AdminAuthorization.PanditPartner}");
+            .Append($"GET api/v1/partner/pandits {AdminAuthorization.PanditPartner}").Append($"GET api/v1/partner/pandits/{{panditId:guid}} {AdminAuthorization.PanditPartner}")
+            // Tested on their own.
+            .Concat(PanditScheduleApiMySqlTests.KnownEndpoints);
         Assert.Equal(expected.Order(StringComparer.Ordinal), Found(hosts.Admin.Services).Order(StringComparer.Ordinal));
     }
 

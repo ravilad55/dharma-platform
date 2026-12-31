@@ -17,7 +17,7 @@ public sealed class AppendOnlyGuardTests
         "auth_audit_events", "admin_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records",
         "food_order_items", "food_order_item_addons", "food_order_contacts", "food_order_events",
         "food_payment_events", "food_payment_notifications",
-        "pandit_verifications", "pandit_verification_checks", "pandit_creation_requests", "pooja_events"
+        "pandit_verifications", "pandit_verification_checks", "pandit_creation_requests", "pooja_events", "pandit_schedule_events"
     };
 
     [Fact]
@@ -64,6 +64,7 @@ public sealed class AppendOnlyGuardTests
             "food_payment_notifications" => ("Kind", "changed"),
             "pandit_verifications" or "pooja_events" => ("Note", "changed"),
             "pandit_verification_checks" => ("Passed", true),
+            "pandit_schedule_events" => ("Summary", "changed"),
             _ => ("CorrelationId", "changed")
         };
         entry.Property(property).CurrentValue = value;
@@ -121,6 +122,7 @@ public sealed class AppendOnlyGuardTests
             "pandit_verification_checks" => FoodRecord(table, ("VerificationId", Guid.NewGuid()), ("CheckCode", "identity_seen")),
             "pandit_creation_requests" => FoodRecord(table, ("RequestKey", "client:k"), ("RequestFingerprint", "f"), ("PanditId", Guid.NewGuid()), ("CreatedByUserId", Guid.NewGuid())),
             "pooja_events" => FoodRecord(table, ("Id", Guid.NewGuid()), ("PoojaId", Guid.NewGuid()), ("PoojaVersion", 1L)),
+            "pandit_schedule_events" => FoodRecord(table, ("Id", Guid.NewGuid()), ("PanditId", Guid.NewGuid()), ("ScheduleVersion", 2L), ("Summary", "none")),
             _ => throw new ArgumentOutOfRangeException(nameof(table), table, null)
         };
         using var db = CreateContext(new StopBeforeTheDatabase());

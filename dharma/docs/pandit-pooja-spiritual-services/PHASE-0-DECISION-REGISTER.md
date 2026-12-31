@@ -119,7 +119,9 @@ Phase 3 was accepted on 2026-12-31. Its details were confirmed as they work now.
 4. A single checklist item may have another supplier than the general arrangement.
 5. A linked product that is not on sale does not prevent publishing. Customers see the item without the link.
 
-**Phase 4:** all open decisions, also the new questions N7 to N10, are in the [decision register for Phase 4](PHASE-4-DECISION-REGISTER.md). N1 to N6 come from the [plan for Phases 4 to 8](PHASE-4-8-TECHNICAL-DEPENDENCY-PLAN.md), section 9.
+**Phase 4:** D5, D16, D17, the booking window of D4, N1 to N4 and N7 to N10 were decided on 2026-12-31. The approved texts, with a changed N3, are in section 0 of the [decision register for Phase 4](PHASE-4-DECISION-REGISTER.md). N1 to N6 come from the [plan for Phases 4 to 8](PHASE-4-8-TECHNICAL-DEPENDENCY-PLAN.md), section 9.
+
+**Phase 4A** (schedules, backend only) was accepted on 2026-12-31, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md). Phase 4 as a whole is not complete; 4B to 4D are not authorised.
 
 **Content approver (D20):** the product owner is the designated approver, confirmed on 2026-12-31. The role is not granted yet, see the [preflight report](PHASE-4-PREFLIGHT-REPORT.md), section 5.
 
