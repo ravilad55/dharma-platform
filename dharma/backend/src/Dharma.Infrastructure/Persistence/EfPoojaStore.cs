@@ -63,6 +63,12 @@ internal sealed class EfPoojaStore(DharmaDbContext dbContext, PartnerLockOrder o
         return ToDetails(pooja, [.. revisions.Select(row => PoojaRows.ToRevision(row, row.Status, charges, samagri))]);
     }
 
+    public async Task LockForBookingAsync(Guid poojaId, CancellationToken cancellationToken)
+    {
+        order.Before(PartnerLock.Outlet);
+        await dbContext.Database.SqlQuery<Guid>($"SELECT `Id` AS `Value` FROM `poojas` WHERE `Id` = {poojaId} FOR SHARE").ToListAsync(cancellationToken);
+    }
+
     public void StageNew(PoojaDetails pooja, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(pooja);

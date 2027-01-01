@@ -17,7 +17,8 @@ public sealed class AppendOnlyGuardTests
         "auth_audit_events", "admin_audit_events", "inventory_movements", "inventory_stock_counts", "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records",
         "food_order_items", "food_order_item_addons", "food_order_contacts", "food_order_events",
         "food_payment_events", "food_payment_notifications",
-        "pandit_verifications", "pandit_verification_checks", "pandit_creation_requests", "pooja_events", "pandit_schedule_events"
+        "pandit_verifications", "pandit_verification_checks", "pandit_creation_requests", "pooja_events", "pandit_schedule_events",
+        "pooja_booking_charges", "pooja_booking_samagri", "pooja_booking_events"
     };
 
     [Fact]
@@ -65,6 +66,8 @@ public sealed class AppendOnlyGuardTests
             "pandit_verifications" or "pooja_events" => ("Note", "changed"),
             "pandit_verification_checks" => ("Passed", true),
             "pandit_schedule_events" => ("Summary", "changed"),
+            "pooja_booking_charges" or "pooja_booking_samagri" => ("Name", "changed"),
+            "pooja_booking_events" => ("PanditId", Guid.NewGuid()),
             _ => ("CorrelationId", "changed")
         };
         entry.Property(property).CurrentValue = value;
@@ -123,6 +126,8 @@ public sealed class AppendOnlyGuardTests
             "pandit_creation_requests" => FoodRecord(table, ("RequestKey", "client:k"), ("RequestFingerprint", "f"), ("PanditId", Guid.NewGuid()), ("CreatedByUserId", Guid.NewGuid())),
             "pooja_events" => FoodRecord(table, ("Id", Guid.NewGuid()), ("PoojaId", Guid.NewGuid()), ("PoojaVersion", 1L)),
             "pandit_schedule_events" => FoodRecord(table, ("Id", Guid.NewGuid()), ("PanditId", Guid.NewGuid()), ("ScheduleVersion", 2L), ("Summary", "none")),
+            "pooja_booking_charges" or "pooja_booking_samagri" => FoodRecord(table, ("BookingId", Guid.NewGuid()), ("Position", 1), ("Name", "Flowers")),
+            "pooja_booking_events" => FoodRecord(table, ("Id", Guid.NewGuid()), ("BookingId", Guid.NewGuid()), ("BookingVersion", 1L)),
             _ => throw new ArgumentOutOfRangeException(nameof(table), table, null)
         };
         using var db = CreateContext(new StopBeforeTheDatabase());

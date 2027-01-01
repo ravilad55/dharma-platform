@@ -21,6 +21,8 @@ internal interface IPoojaStore
     PoojaCategory StageCategory(PoojaCategory category, DateTimeOffset now);
 
     Task<PoojaDetails?> LockAsync(Guid poojaId, CancellationToken cancellationToken);
+    /// <summary>Shared, for a booking: until the end of its transaction the Pooja can be neither withdrawn nor replaced.</summary>
+    Task LockForBookingAsync(Guid poojaId, CancellationToken cancellationToken);
     /// <summary>With its draft 1.</summary>
     void StageNew(PoojaDetails pooja, DateTimeOffset now);
     /// <summary>Only the state. The version increases by one, as with the two below.</summary>

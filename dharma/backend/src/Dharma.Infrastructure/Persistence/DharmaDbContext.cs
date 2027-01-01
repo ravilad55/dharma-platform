@@ -97,6 +97,16 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     internal DbSet<FoodPaymentAttemptRecord> FoodPaymentAttempts => Set<FoodPaymentAttemptRecord>();
     internal DbSet<FoodPaymentEventRecord> FoodPaymentEvents => Set<FoodPaymentEventRecord>();
     internal DbSet<FoodPaymentNotificationRecord> FoodPaymentNotifications => Set<FoodPaymentNotificationRecord>();
+    // Bookings of Poojas: only EfBookingStore and EfPanditReservedTimes use them.
+    internal DbSet<PoojaBookingRecord> PoojaBookings => Set<PoojaBookingRecord>();
+    internal DbSet<PoojaBookingContactRecord> PoojaBookingContacts => Set<PoojaBookingContactRecord>();
+    internal DbSet<PoojaBookingChargeRecord> PoojaBookingCharges => Set<PoojaBookingChargeRecord>();
+    internal DbSet<PoojaBookingSamagriRecord> PoojaBookingSamagri => Set<PoojaBookingSamagriRecord>();
+    internal DbSet<PoojaBookingAssignmentRecord> PoojaBookingAssignments => Set<PoojaBookingAssignmentRecord>();
+    internal DbSet<PoojaBookingQuarterRecord> PoojaBookingQuarters => Set<PoojaBookingQuarterRecord>();
+    internal DbSet<PoojaBookingMoveRecord> PoojaBookingMoves => Set<PoojaBookingMoveRecord>();
+    internal DbSet<PoojaBookingMoveAnswerRecord> PoojaBookingMoveAnswers => Set<PoojaBookingMoveAnswerRecord>();
+    internal DbSet<PoojaBookingEventRecord> PoojaBookingEvents => Set<PoojaBookingEventRecord>();
 
     /// <summary>Saves changes; refuses to modify or delete the append-only records: audit events, inventory movements, stock counts, reservations, order actions, order history, checkout keys, the copies in food orders, and the events and notifications of their payments.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -152,6 +162,12 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
             throw new InvalidOperationException("The history of a schedule is append-only and cannot be modified or deleted.");
         if (HasModifiedOrDeleted<PoojaEventRecord>())
             throw new InvalidOperationException("The history of a Pooja is append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<PoojaBookingChargeRecord>())
+            throw new InvalidOperationException("The charges of a booking are append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<PoojaBookingSamagriRecord>())
+            throw new InvalidOperationException("The checklist of a booking is append-only and cannot be modified or deleted.");
+        if (HasModifiedOrDeleted<PoojaBookingEventRecord>())
+            throw new InvalidOperationException("The history of a booking is append-only and cannot be modified or deleted.");
         PoojaCatalogueModel.GuardReleasedContent(ChangeTracker);
     }
 
@@ -679,6 +695,7 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
         PanditProviderModel.Configure(modelBuilder);
         PanditScheduleModel.Configure(modelBuilder);
         PoojaCatalogueModel.Configure(modelBuilder);
+        PoojaBookingModel.Configure(modelBuilder);
     }
 }
 

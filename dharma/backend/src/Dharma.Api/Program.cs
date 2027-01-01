@@ -22,6 +22,7 @@ builder.Services.AddFoodPayments();
 builder.Services.AddFoodOrderWorker();
 builder.Services.AddFoodCatalogueHttp(builder.Configuration);
 builder.Services.AddPublicPoojas(builder.Configuration);
+builder.Services.AddPoojaBookingWorker();
 
 var app = builder.Build();
 

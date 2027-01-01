@@ -19,6 +19,8 @@
 -- Pandit phase 2, 2026-12-31: the keys of creation requests (pandit_creation_requests) are append-only too.
 -- Pandit phase 3, 2026-12-31: the history of the Pooja catalogue (pooja_events) is append-only too.
 -- Pandit phase 4A, 2026-12-31: the history of the schedules (pandit_schedule_events) is append-only too.
+-- Pandit phase 5A, 2027-01-01: the copies in bookings (pooja_booking_charges, pooja_booking_samagri) and the history
+-- of bookings (pooja_booking_events) are append-only too. The contact data (pooja_booking_contacts) are not: they can be deleted.
 -- =====================================================================================
 -- Result for the runtime user:
 --
@@ -38,7 +40,10 @@
 --   pandit_verification_checks,
 --   pandit_creation_requests,
 --   pooja_events,
---   pandit_schedule_events                     yes     yes     no      no
+--   pandit_schedule_events,
+--   pooja_booking_charges,
+--   pooja_booking_samagri,
+--   pooja_booking_events                       yes     yes     no      no
 --   __EFMigrationsHistory                      yes     no      no      no
 --   every other base table                     yes     yes     yes     yes
 --
@@ -133,7 +138,7 @@ CREATE PROCEDURE dharma_grant_runtime_privileges(IN p_database VARCHAR(64), IN p
     SQL SECURITY INVOKER
 BEGIN
     -- Protected tables, in lower case. Append-only: SELECT and INSERT. History: SELECT.
-    DECLARE v_append_only VARCHAR(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT 'admin_audit_events,auth_audit_events,inventory_movements,inventory_stock_counts,inventory_reservations,order_action_requests,order_status_history,order_idempotency_records,food_order_items,food_order_item_addons,food_order_contacts,food_order_events,food_payment_events,food_payment_notifications,pandit_verifications,pandit_verification_checks,pandit_creation_requests,pooja_events,pandit_schedule_events';
+    DECLARE v_append_only VARCHAR(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT 'admin_audit_events,auth_audit_events,inventory_movements,inventory_stock_counts,inventory_reservations,order_action_requests,order_status_history,order_idempotency_records,food_order_items,food_order_item_addons,food_order_contacts,food_order_events,food_payment_events,food_payment_notifications,pandit_verifications,pandit_verification_checks,pandit_creation_requests,pooja_events,pandit_schedule_events,pooja_booking_charges,pooja_booking_samagri,pooja_booking_events';
     DECLARE v_history VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT '__efmigrationshistory';
 
     -- Binary collation: names are compared exactly, as MySQL compares them.

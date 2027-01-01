@@ -88,7 +88,7 @@ internal sealed class ShopApiDriver(AdminMySqlFactory factory, string phonePrefi
         {
             var now = DateTimeOffset.UtcNow;
             db.IdentityUsers.Add(new IdentityUserRecord { Id = id, PhoneNormalized = phone, PhoneLookupHash = phone, DisplayName = "Step 6", IsActive = active, CreatedAt = now, UpdatedAt = now });
-            foreach (var role in new[] { Role.Admin, Role.PoojaShop, Role.Customer, Role.ContentApprover })
+            foreach (var role in new[] { Role.Admin, Role.PoojaShop, Role.Customer, Role.ContentApprover, Role.BookingContact })
             {
                 if (!await db.IdentityRoles.AnyAsync(r => r.Code == role.Code))
                     db.IdentityRoles.Add(new IdentityRoleRecord { Id = role.Id, Code = role.Code, Description = role.Description });

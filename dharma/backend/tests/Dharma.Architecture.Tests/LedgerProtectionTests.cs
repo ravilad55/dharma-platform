@@ -16,7 +16,8 @@ public sealed class LedgerProtectionTests
         "inventory_reservations", "order_action_requests", "order_status_history", "order_idempotency_records",
         "food_order_items", "food_order_item_addons", "food_order_contacts", "food_order_events",
         "food_payment_events", "food_payment_notifications",
-        "pandit_verifications", "pandit_verification_checks", "pandit_creation_requests", "pooja_events", "pandit_schedule_events"
+        "pandit_verifications", "pandit_verification_checks", "pandit_creation_requests", "pooja_events", "pandit_schedule_events",
+        "pooja_booking_charges", "pooja_booking_samagri", "pooja_booking_events"
     ];
 
     [Fact]
@@ -66,8 +67,8 @@ public sealed class LedgerProtectionTests
             .Should().BeEmpty();
     }
 
-    /// <summary>The mappings of the food orders, of their payments of the Pandit providers and of the Pooja catalogue are in files of their own.</summary>
-    private static readonly string[] MappingFiles = ["DharmaDbContext.cs", "FoodOrderRecords.cs", "FoodPaymentRecords.cs", "PanditProviderModel.cs", "PoojaCatalogueModel.cs", "PanditScheduleModel.cs"];
+    /// <summary>The mappings of the food orders, of their payments of the Pandit providers, of the Pooja catalogue and of the bookings are in files of their own.</summary>
+    private static readonly string[] MappingFiles = ["DharmaDbContext.cs", "FoodOrderRecords.cs", "FoodPaymentRecords.cs", "PanditProviderModel.cs", "PoojaCatalogueModel.cs", "PanditScheduleModel.cs", "PoojaBookingModel.cs"];
 
     private static string ContextAndFoodOrders() => string.Concat(MappingFiles.Select(file => File.ReadAllText(Path.Combine(DependencyRulesTests.BackendRoot(), "src", "Dharma.Infrastructure", "Persistence", file))));
 

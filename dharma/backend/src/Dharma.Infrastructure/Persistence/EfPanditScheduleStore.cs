@@ -108,6 +108,13 @@ internal sealed class EfPanditScheduleStore(DharmaDbContext dbContext, PartnerLo
         await dbContext.PanditPoojas.AsNoTracking().Where(row => row.PoojaId == poojaId && row.IsActive)
             .Join(dbContext.PanditServiceAreas.Where(row => row.PostalCode == postalCode), row => row.PanditId, area => area.PanditId, (row, _) => row.PanditId).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, (IReadOnlySet<Guid> PoojaIds, IReadOnlySet<string> PostalCodes)>> ListServicesAsync(IReadOnlyCollection<Guid> panditIds, CancellationToken cancellationToken)
+    {
+        var poojas = (await dbContext.PanditPoojas.AsNoTracking().Where(row => panditIds.Contains(row.PanditId) && row.IsActive).Select(row => new { row.PanditId, row.PoojaId }).ToListAsync(cancellationToken)).ToLookup(row => row.PanditId, row => row.PoojaId);
+        var codes = (await dbContext.PanditServiceAreas.AsNoTracking().Where(row => panditIds.Contains(row.PanditId)).Select(row => new { row.PanditId, row.PostalCode }).ToListAsync(cancellationToken)).ToLookup(row => row.PanditId, row => row.PostalCode);
+        return panditIds.Distinct().ToDictionary(id => id, id => ((IReadOnlySet<Guid>)poojas[id].ToHashSet(), (IReadOnlySet<string>)codes[id].ToHashSet(StringComparer.Ordinal)));
+    }
+
     public async Task<IReadOnlyDictionary<Guid, PanditSchedule>> ListAsync(IReadOnlyCollection<Guid> panditIds, DateOnly entriesFrom, DateOnly entriesUntil, CancellationToken cancellationToken)
     {
         var schedules = await dbContext.PanditSchedules.AsNoTracking().Where(row => panditIds.Contains(row.PanditId)).ToListAsync(cancellationToken);
@@ -145,11 +152,4 @@ internal sealed class EfPanditScheduleStore(DharmaDbContext dbContext, PartnerLo
             [.. entries.Select(row => CalendarEntry.Restore(row.Id, row.Kind, row.FirstDate, row.LastDate, row.StartMinute, row.EndMinute))]);
 
     private static ScheduleChange ToChange(PanditScheduleEventRecord row) => new(row.ScheduleVersion, row.Action, row.ActorKind, row.ActorUserId, row.Summary, row.CreatedAtUtc);
-}
-
-/// <summary>The truth until phase 5: there are no bookings, so no time is reserved. See <see cref="IPanditReservedTimes"/>.</summary>
-internal sealed class NoPanditReservedTimes : IPanditReservedTimes
-{
-    public Task<ILookup<Guid, TimeSpanUtc>> ListAsync(IReadOnlyCollection<Guid> panditIds, DateTimeOffset endingAfter, CancellationToken cancellationToken) =>
-        Task.FromResult(Array.Empty<TimeSpanUtc>().ToLookup(_ => Guid.Empty));
 }

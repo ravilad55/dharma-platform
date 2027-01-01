@@ -3376,6 +3376,523 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingAssignmentRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("AcceptedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("ActiveBookingId")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("char(36)")
+                        .HasComputedColumnSql("CASE WHEN CAST(`State` AS BINARY) IN ('Asked', 'Accepted') THEN `BookingId` END", false)
+                        .UseCollation("ascii_general_ci");
+
+                    b.Property<DateTimeOffset?>("AgreedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("AgreementConfirmedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("AskedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("EndedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset>("EndsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsLead")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid?>("LedBookingId")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("char(36)")
+                        .HasComputedColumnSql("CASE WHEN `IsLead` AND CAST(`State` AS BINARY) IN ('Asked', 'Accepted') THEN `BookingId` END", false)
+                        .UseCollation("ascii_general_ci");
+
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("PauseMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTimeOffset>("StartsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset?>("UnavailableAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgreementConfirmedByUserId");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("LedBookingId")
+                        .IsUnique();
+
+                    b.HasIndex("ActiveBookingId", "PanditId")
+                        .IsUnique();
+
+                    b.HasIndex("PanditId", "AskedAtUtc");
+
+                    b.HasIndex("PanditId", "State", "EndsAtUtc");
+
+                    b.ToTable("pooja_booking_assignments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_booking_assignments_accepted", "CAST(`State` AS BINARY) <> 'Accepted' OR `AcceptedAtUtc` IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_pooja_booking_assignments_agreement", "(`AgreementConfirmedByUserId` IS NULL) = (`AgreedAtUtc` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pooja_booking_assignments_ended", "(CAST(`State` AS BINARY) IN ('Asked', 'Accepted')) = (`EndedAtUtc` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pooja_booking_assignments_pause", "`PauseMinutes` BETWEEN 0 AND 240 AND `PauseMinutes` % 15 = 0");
+
+                            t.HasCheckConstraint("CK_pooja_booking_assignments_state", "CAST(`State` AS BINARY) IN ('Asked', 'Accepted', 'Declined', 'Replaced', 'Released')");
+
+                            t.HasCheckConstraint("CK_pooja_booking_assignments_time", "MINUTE(`StartsAtUtc`) % 15 = 0 AND SECOND(`StartsAtUtc`) = 0 AND MICROSECOND(`StartsAtUtc`) = 0 AND MINUTE(`EndsAtUtc`) % 15 = 0 AND SECOND(`EndsAtUtc`) = 0 AND MICROSECOND(`EndsAtUtc`) = 0 AND TIMESTAMPDIFF(MINUTE, `StartsAtUtc`, `EndsAtUtc`) BETWEEN 15 AND 1440");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingChargeRecord", b =>
+                {
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<long>("AmountMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("BookingId", "Position");
+
+                    b.ToTable("pooja_booking_charges", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_booking_charges_amount", "`AmountMinor` >= 0 AND `Position` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingContactRecord", b =>
+                {
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("AddressLine1")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("AddressLine2")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Instructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("BookingId");
+
+                    b.ToTable("pooja_booking_contacts", (string)null);
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingEventRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ActorKind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<Guid?>("ActorUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("BookingVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("FromState")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<Guid?>("OtherPanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ToState")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("OtherPanditId");
+
+                    b.HasIndex("PanditId");
+
+                    b.HasIndex("BookingId", "BookingVersion")
+                        .IsUnique();
+
+                    b.ToTable("pooja_booking_events", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_booking_events_actor", "CAST(`ActorKind` AS BINARY) IN ('Customer', 'Pandit', 'Administrator', 'System') AND (CAST(`ActorKind` AS BINARY) = 'System') = (`ActorUserId` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pooja_booking_events_kind", "CAST(`Kind` AS BINARY) IN ('Requested', 'PanditAccepted', 'PanditDeclined', 'PanditReplaced', 'Confirmed', 'Declined', 'Expired', 'Cancelled', 'UnavailabilityReported', 'MoveRequested', 'MoveAnswered', 'Moved', 'MoveDeclined', 'MoveExpired', 'Completed', 'NotHeld')");
+
+                            t.HasCheckConstraint("CK_pooja_booking_events_states", "CAST(`ToState` AS BINARY) IN ('Requested', 'Confirmed', 'Declined', 'Expired', 'Cancelled', 'Completed', 'NotHeld') AND (`FromState` IS NULL OR CAST(`FromState` AS BINARY) IN ('Requested', 'Confirmed', 'Declined', 'Expired', 'Cancelled', 'Completed', 'NotHeld')) AND (`BookingVersion` = 1) = (`FromState` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pooja_booking_events_version", "`BookingVersion` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingMoveAnswerRecord", b =>
+                {
+                    b.Property<Guid>("MoveId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset?>("AcceptedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("PauseMinutes")
+                        .HasColumnType("int");
+
+                    b.HasKey("MoveId", "PanditId");
+
+                    b.HasIndex("PanditId");
+
+                    b.ToTable("pooja_booking_move_answers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_booking_move_answers_pause", "`PauseMinutes` BETWEEN 0 AND 240 AND `PauseMinutes` % 15 = 0");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingMoveRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("DeadlineUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset?>("EndedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset>("EndsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset>("FromStartsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("OpenBookingId")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("char(36)")
+                        .HasComputedColumnSql("CASE WHEN CAST(`State` AS BINARY) = 'Waiting' THEN `BookingId` END", false)
+                        .UseCollation("ascii_general_ci");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("RequestKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTimeOffset>("RequestedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset>("StartsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OpenBookingId")
+                        .IsUnique();
+
+                    b.HasIndex("BookingId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("BookingId", "RequestKey")
+                        .IsUnique();
+
+                    b.HasIndex("State", "DeadlineUtc");
+
+                    b.ToTable("pooja_booking_moves", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_booking_moves_deadline", "`RequestedAtUtc` < `DeadlineUtc` AND `DeadlineUtc` <= `FromStartsAtUtc`");
+
+                            t.HasCheckConstraint("CK_pooja_booking_moves_ended", "(CAST(`State` AS BINARY) = 'Waiting') = (`EndedAtUtc` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pooja_booking_moves_number", "`Number` BETWEEN 1 AND 2");
+
+                            t.HasCheckConstraint("CK_pooja_booking_moves_state", "CAST(`State` AS BINARY) IN ('Waiting', 'Accepted', 'Declined', 'Expired', 'Ended')");
+
+                            t.HasCheckConstraint("CK_pooja_booking_moves_time", "MINUTE(`StartsAtUtc`) % 15 = 0 AND SECOND(`StartsAtUtc`) = 0 AND MICROSECOND(`StartsAtUtc`) = 0 AND TIMESTAMPDIFF(MINUTE, `StartsAtUtc`, `EndsAtUtc`) BETWEEN 15 AND 1440 AND `StartsAtUtc` <> `FromStartsAtUtc`");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingQuarterRecord", b =>
+                {
+                    b.Property<Guid>("PanditId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("StartsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("PanditId", "StartsAtUtc");
+
+                    b.HasIndex("BookingId");
+
+                    b.ToTable("pooja_booking_quarters", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_booking_quarters_whole", "MINUTE(`StartsAtUtc`) % 15 = 0 AND SECOND(`StartsAtUtc`) = 0 AND MICROSECOND(`StartsAtUtc`) = 0");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Absence")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<long>("BasePriceMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("CustomerUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("DeadlineUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTimeOffset?>("EndedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTimeOffset>("EndsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("PoojaId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("PoojaName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("varchar(6)");
+
+                    b.Property<long>("PriceMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RequestKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("RequiredPandits")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RevisionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("StartsAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PoojaId");
+
+                    b.HasIndex("RevisionId");
+
+                    b.HasIndex("CustomerUserId", "RequestKey")
+                        .IsUnique();
+
+                    b.HasIndex("CustomerUserId", "StartsAtUtc");
+
+                    b.HasIndex("State", "DeadlineUtc");
+
+                    b.HasIndex("State", "StartsAtUtc");
+
+                    b.ToTable("pooja_bookings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_bookings_absence", "(CAST(`State` AS BINARY) = 'NotHeld') = (`Absence` IS NOT NULL) AND (`Absence` IS NULL OR CAST(`Absence` AS BINARY) IN ('None', 'Customer', 'Pandit', 'Both'))");
+
+                            t.HasCheckConstraint("CK_pooja_bookings_amounts", "`RequiredPandits` BETWEEN 1 AND 100 AND `BasePriceMinor` >= 0 AND `PriceMinor` >= `BasePriceMinor`");
+
+                            t.HasCheckConstraint("CK_pooja_bookings_cancelled", "(CAST(`State` AS BINARY) = 'Cancelled') = (`EndReason` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_pooja_bookings_deadline", "`CreatedAtUtc` < `DeadlineUtc` AND `DeadlineUtc` <= `StartsAtUtc`");
+
+                            t.HasCheckConstraint("CK_pooja_bookings_ended", "(CAST(`State` AS BINARY) IN ('Requested', 'Confirmed')) = (`EndedAtUtc` IS NULL)");
+
+                            t.HasCheckConstraint("CK_pooja_bookings_postal_code", "REGEXP_LIKE(`PostalCode`, '^[1-9][0-9]{5}$')");
+
+                            t.HasCheckConstraint("CK_pooja_bookings_state", "CAST(`State` AS BINARY) IN ('Requested', 'Confirmed', 'Declined', 'Expired', 'Cancelled', 'Completed', 'NotHeld')");
+
+                            t.HasCheckConstraint("CK_pooja_bookings_time", "MINUTE(`StartsAtUtc`) % 15 = 0 AND SECOND(`StartsAtUtc`) = 0 AND MICROSECOND(`StartsAtUtc`) = 0 AND `DurationMinutes` BETWEEN 15 AND 1440 AND `DurationMinutes` % 15 = 0 AND TIMESTAMPDIFF(MINUTE, `StartsAtUtc`, `EndsAtUtc`) = `DurationMinutes`");
+
+                            t.HasCheckConstraint("CK_pooja_bookings_version", "`Version` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingSamagriRecord", b =>
+                {
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<bool>("IsMandatory")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<string>("SuppliedBy")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.HasKey("BookingId", "Position");
+
+                    b.ToTable("pooja_booking_samagri", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pooja_booking_samagri_quantity", "`Position` >= 1 AND (`Quantity` IS NULL OR `Quantity` > 0)");
+
+                            t.HasCheckConstraint("CK_pooja_booking_samagri_supplier", "CAST(`SuppliedBy` AS BINARY) IN ('customer', 'dharma', 'pandit')");
+                        });
+                });
+
             modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaCategoryRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4698,6 +5215,137 @@ namespace Dharma.Infrastructure.Persistence.Migrations
                     b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingAssignmentRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AgreementConfirmedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaBookingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingChargeRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaBookingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingContactRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaBookingRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Dharma.Infrastructure.Persistence.PoojaBookingContactRecord", "BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingEventRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaBookingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OtherPanditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PanditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingMoveAnswerRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaBookingMoveRecord", null)
+                        .WithMany()
+                        .HasForeignKey("MoveId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingMoveRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaBookingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingQuarterRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaBookingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PanditRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PanditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.IdentityUserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PoojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaRevisionRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dharma.Infrastructure.Persistence.PoojaBookingSamagriRecord", b =>
+                {
+                    b.HasOne("Dharma.Infrastructure.Persistence.PoojaBookingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

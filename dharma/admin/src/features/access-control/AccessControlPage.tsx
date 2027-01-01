@@ -18,7 +18,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { PermissionAction } from "@/components/PermissionGate";
 import { FilterField, SearchFilterBar } from "@/components/SearchFilterBar";
 import { useAuth } from "@/features/auth/authContext";
-import { PortalRole, roleLabels } from "@/features/auth/roles";
+import { administratorExtras, PortalRole, roleLabels } from "@/features/auth/roles";
 
 import { useAdminUsers, useChangeRole } from "./hooks";
 import type { AdminUser, AdminUserQuery, AdminUserSortKey, RoleChange } from "./types";
@@ -35,6 +35,7 @@ const manageableRoles = [
   PortalRole.Admin,
   PortalRole.PoojaShop,
   PortalRole.ContentApprover,
+  PortalRole.BookingContact,
 ] as const;
 const admin = [PortalRole.Admin] as const;
 
@@ -43,6 +44,7 @@ const roleFilterOptions = [
   { value: PortalRole.Admin, label: roleLabels.ADMIN },
   { value: PortalRole.PoojaShop, label: roleLabels.POOJA_SHOP },
   { value: PortalRole.ContentApprover, label: roleLabels.CONTENT_APPROVER },
+  { value: PortalRole.BookingContact, label: roleLabels.BOOKING_CONTACT },
   { value: "CUSTOMER", label: "Customer" },
 ];
 
@@ -158,9 +160,9 @@ export function AccessControlPage() {
                 : action === "assign" && !user.isActive
                   ? "Roles cannot be granted to an inactive account."
                   : action === "assign" &&
-                      code === PortalRole.ContentApprover &&
+                      administratorExtras.includes(code) &&
                       !user.roles.includes(PortalRole.Admin)
-                    ? "Only an administrator can approve content. Grant that role first."
+                    ? "Only an administrator can have this right. Grant that role first."
                     : undefined;
             const label = `${has ? "Remove" : "Grant"} ${roleLabels[code]}`;
             return (

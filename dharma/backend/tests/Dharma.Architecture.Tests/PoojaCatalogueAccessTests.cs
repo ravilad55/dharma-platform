@@ -17,10 +17,12 @@ public sealed class PoojaCatalogueAccessTests
     [Fact]
     public void TheTablesAreWrittenByOneStoreAndReadForCustomersByOneClass()
     {
-        FilesMatching(@"\bPooja(?:Categories|Revisions|Charges|SamagriItems|Events)\b(?!\()|\bPoojas =>|\bPooja(?:Category|Revision|Charge|SamagriItem|Event)?Record\b|`pooja(?:s|_(?!shops`)\w+)`")
-            .Should().BeEquivalentTo(Persistence + "DharmaDbContext.cs", Persistence + "PoojaCatalogueModel.cs", Persistence + "EfPoojaStore.cs", Persistence + "EfPoojaCatalogue.cs", Persistence + "PanditScheduleModel.cs");
+        FilesMatching(@"\bPooja(?:Categories|Revisions|Charges|SamagriItems|Events)\b(?!\()|\bPoojas =>|\bPooja(?:Category|Revision|Charge|SamagriItem|Event)?Record\b|`pooja(?:s|_(?!shops`|booking)\w+)`")
+            .Should().BeEquivalentTo(Persistence + "DharmaDbContext.cs", Persistence + "PoojaCatalogueModel.cs", Persistence + "EfPoojaStore.cs", Persistence + "EfPoojaCatalogue.cs", Persistence + "PanditScheduleModel.cs", Persistence + "PoojaBookingModel.cs");
         // The Poojas of a Pandit only have a foreign key to them.
         Regex.Matches(CodeOf(Persistence + "PanditScheduleModel.cs"), @"\bPoojaRecord\b").Should().ContainSingle();
+        // And bookings one to the Pooja and one to the revision that the customer saw.
+        Regex.Matches(CodeOf(Persistence + "PoojaBookingModel.cs"), @"\bHasOne<Pooja(?:Revision)?Record>").Should().HaveCount(2);
         CodeOf(Persistence + "EfPoojaCatalogue.cs").Should().NotMatchRegex(@"\b(?:SaveChanges|Add|Remove|Update|Attach|ExecuteUpdate|ExecuteDelete|ExecuteSql|FromSql)\w*\(").And.Contain("AsNoTracking");
         Regex.Matches(CodeOf(Persistence + "PoojaCatalogueModel.cs"), @"^(\w+) (?:sealed class|static class|interface) \w+", RegexOptions.Multiline).Select(match => match.Groups[1].Value)
             .Should().HaveCount(8).And.OnlyContain(visibility => visibility == "internal");
@@ -47,11 +49,14 @@ public sealed class PoojaCatalogueAccessTests
             Admin + "AdminPoojasController.cs", Admin + "AdminPoojaCategoriesController.cs");
         FilesMatching(@"\bIPoojaCatalogue\b").Should().BeEquivalentTo(Application + "PoojaContracts.cs", Persistence + "EfPoojaCatalogue.cs", "Dharma.Infrastructure/DependencyInjection.cs", Customer,
             // Free times exist only for what customers see, and with the values of the released revision.
-            Application + "PanditProviderStore.cs", Application + "PanditScheduleService.cs", Application + "PanditAvailabilityService.cs", Persistence + "EfPanditTransactions.cs");
+            Application + "PanditProviderStore.cs", Application + "PanditScheduleService.cs", Application + "PanditAvailabilityService.cs", Persistence + "EfPanditTransactions.cs",
+            // And a booking copies exactly these values.
+            Application + "CeremonyPlanner.cs");
         FilesMatching(@"\bIPoojaStore\b").Should().BeEquivalentTo(Application + "PoojaStore.cs", Application + "PanditProviderStore.cs", Application + "PoojaAdministrationService.cs", Persistence + "EfPoojaStore.cs",
-            Persistence + "EfPanditTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs", Application + "PanditScheduleService.cs", Application + "PanditAvailabilityService.cs");
+            Persistence + "EfPanditTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs", Application + "PanditScheduleService.cs", Application + "PanditAvailabilityService.cs", Application + "CeremonyPlanner.cs");
         // Schedules and free times only look names up there.
         foreach (var reader in new[] { "PanditScheduleService.cs", "PanditAvailabilityService.cs" }) Regex.Matches(CodeOf(Application + reader), @"\b[Pp]oojas\.(\w+Async)\(").Select(match => match.Groups[1].Value).Distinct().Should().BeEquivalentTo("ListReferencesAsync");
+        Regex.Matches(CodeOf(Application + "CeremonyPlanner.cs"), @"\bpoojas\.(\w+Async)\(").Select(match => match.Groups[1].Value).Should().BeEquivalentTo("LockForBookingAsync");
         var customer = CodeOf(Customer);
         customer.Should().NotMatchRegex(@"\[Http(?!Get\b)", "customers only read");
         Regex.Matches(customer, @"\[Http").Should().HaveCount(3);
@@ -106,7 +111,7 @@ public sealed class PoojaCatalogueAccessTests
     {
         var store = CodeOf(Persistence + "EfPoojaStore.cs");
         Regex.Split(store, @"\n    (?=(?:public|private) )").Where(method => method.Contains("FOR UPDATE", StringComparison.Ordinal) || method.Contains("FOR SHARE", StringComparison.Ordinal)).ToArray()
-            .Should().HaveCount(2).And.AllSatisfy(method => method.IndexOf("order.Before(PartnerLock.", StringComparison.Ordinal).Should().BeInRange(0, method.IndexOf("SELECT", StringComparison.Ordinal)));
+            .Should().HaveCount(3, "a category, a Pooja, and a Pooja that is being booked").And.AllSatisfy(method => method.IndexOf("order.Before(PartnerLock.", StringComparison.Ordinal).Should().BeInRange(0, method.IndexOf("SELECT", StringComparison.Ordinal)));
         store.Should().NotMatchRegex(@"\b(?:BeginTransaction|SaveChanges|Commit|Rollback|ExecuteUpdate|ExecuteDelete|ExecuteSql)\w*\s*(?:<[^>]*>)?\(");
         // Three ways into a transaction: a new category, a new Pooja, and one shared method for each kind of change, which locks and compares first.
         var service = CodeOf(Application + "PoojaAdministrationService.cs");

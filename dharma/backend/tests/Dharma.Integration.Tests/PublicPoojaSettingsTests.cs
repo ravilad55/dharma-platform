@@ -35,6 +35,7 @@ public sealed class PublicPoojaSettingsTests
     public void TheLimitsHaveDefaults()
     {
         var limits = PublicPoojaLimits.From(Settings());
+        Assert.Equal(30, limits.BookingRequestsPerHour);
         Assert.Equal((120, 60, 3000, 30, 20, 40, 0), (limits.CatalogueRequestsPerMinute, limits.AvailabilityRequestsPerMinute, limits.AvailabilityDaysPerHour, limits.PostalCodesPerHour, limits.ConcurrentAvailabilityRequests, limits.WaitingAvailabilityRequests, limits.TrustedProxies.Count));
     }
 
@@ -42,6 +43,7 @@ public sealed class PublicPoojaSettingsTests
     [InlineData("CatalogueRequestsPerMinute", "0")]
     [InlineData("AvailabilityRequestsPerMinute", "-1")]
     [InlineData("AvailabilityDaysPerHour", "30")]
+    [InlineData("BookingRequestsPerHour", "0")]
     [InlineData("PostalCodesPerHour", "0")]
     [InlineData("PostalCodesPerHour", "many")]
     [InlineData("ConcurrentAvailabilityRequests", "0")]

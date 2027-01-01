@@ -31,6 +31,8 @@ public sealed record PublicPoojaLimits
     public int AvailabilityDaysPerHour { get; init; } = 3000;
     /// <summary>Different ones. Asking again for the same one is free.</summary>
     public int PostalCodesPerHour { get; init; } = 30;
+    /// <summary>New bookings and wishes for another time of one account, also refused ones. Without it, somebody could hold and release the time of Pandits without end.</summary>
+    public int BookingRequestsPerHour { get; init; } = 30;
     /// <summary>Per instance, for everybody together: protects the database from many callers at once.</summary>
     public int ConcurrentAvailabilityRequests { get; init; } = 20;
     public int WaitingAvailabilityRequests { get; init; } = 40;
@@ -41,7 +43,7 @@ public sealed record PublicPoojaLimits
     public static PublicPoojaLimits From(IConfiguration configuration)
     {
         var limits = configuration.GetSection(Section).Get<PublicPoojaLimits>() ?? new PublicPoojaLimits();
-        if (limits.CatalogueRequestsPerMinute < 1 || limits.AvailabilityRequestsPerMinute < 1 || limits.PostalCodesPerHour < 1 || limits.ConcurrentAvailabilityRequests < 1 || limits.WaitingAvailabilityRequests < 0)
+        if (limits.CatalogueRequestsPerMinute < 1 || limits.AvailabilityRequestsPerMinute < 1 || limits.PostalCodesPerHour < 1 || limits.BookingRequestsPerHour < 1 || limits.ConcurrentAvailabilityRequests < 1 || limits.WaitingAvailabilityRequests < 0)
             throw new InvalidOperationException($"The limits in {Section} must be at least 1, and WaitingAvailabilityRequests at least 0.");
         if (limits.AvailabilityDaysPerHour < PanditAvailability.MaxDaysPerRequest) throw new InvalidOperationException($"{Section}:AvailabilityDaysPerHour must be at least {PanditAvailability.MaxDaysPerRequest}, the longest request.");
         foreach (var network in limits.TrustedProxies) _ = ParseNetwork(network);
@@ -68,6 +70,9 @@ public sealed class PublicPoojaGuard(IRequestBudgets budgets, PublicPoojaLimits 
         new("days", limits.AvailabilityDaysPerHour, TimeSpan.FromHours(1), days),
         new("codes", limits.PostalCodesPerHour, TimeSpan.FromHours(1), DistinctValue: postalCode)
     ]);
+
+    /// <summary>For signed-in customers only, so the account is counted and not the address.</summary>
+    public Task<IActionResult?> RefuseBookingAsync(ControllerBase controller) => RefuseAsync(controller, [new("bookings", limits.BookingRequestsPerHour, TimeSpan.FromHours(1))]);
 
     /// <summary>Null if the request may go on.</summary>
     private async Task<IActionResult?> RefuseAsync(ControllerBase controller, IReadOnlyList<RequestBudget> wanted)

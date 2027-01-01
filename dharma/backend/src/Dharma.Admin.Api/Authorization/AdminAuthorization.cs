@@ -20,6 +20,12 @@ public static class AdminAuthorization
     /// </summary>
     public const string ContentApprover = "ContentApprover";
 
+    /// <summary>
+    /// Reading the contact data of a booking (decision B12). Requires ADMIN and BOOKING_CONTACT now. The endpoint itself asks for it, so that a refusal is
+    /// audited as well.
+    /// </summary>
+    public const string BookingContact = "BookingContact";
+
     /// <summary>Shop-owner operations. Requires POOJA_SHOP now, plus the per-shop ownership check in the application service.</summary>
     public const string PoojaShopOnly = "PoojaShopOnly";
 
@@ -54,6 +60,8 @@ public static class AdminAuthorization
             options.AddPolicy(AdminOnly, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.Admin }, RequireActiveAccount: true)));
             options.AddPolicy(ContentApprover, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.Admin }, RequireActiveAccount: true),
                 new CurrentAccessRequirement(new HashSet<string> { RoleCodes.ContentApprover }, RequireActiveAccount: true)));
+            options.AddPolicy(BookingContact, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.Admin }, RequireActiveAccount: true),
+                new CurrentAccessRequirement(new HashSet<string> { RoleCodes.BookingContact }, RequireActiveAccount: true)));
             options.AddPolicy(PoojaShopOnly, Build(new CurrentAccessRequirement(new HashSet<string> { RoleCodes.PoojaShop }, RequireActiveAccount: true)));
             options.AddPolicy(FoodPartner, Build(new CurrentAccessRequirement(null, RequireActiveAccount: true)));
             options.AddPolicy(PanditPartner, Build(new CurrentAccessRequirement(null, RequireActiveAccount: true)));

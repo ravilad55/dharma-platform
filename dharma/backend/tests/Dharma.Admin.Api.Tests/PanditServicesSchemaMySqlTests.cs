@@ -35,10 +35,14 @@ public sealed class PanditServicesSchemaMySqlTests(ITestOutputHelper output)
         return (pandit, user, pooja);
     }
 
+    private const string ServicesMigration = "20261231135538_AddPanditServicesAndAreas";
+
     private static string NewMigration(MigrationDatabase database)
     {
         using var db = database.CreateContext();
-        return db.Database.GetMigrations().Last();
+        var all = db.Database.GetMigrations().ToList();
+        Assert.Equal(PreviousMigration, all[all.IndexOf(ServicesMigration) - 1]);
+        return ServicesMigration;
     }
 
     [Fact]
@@ -51,7 +55,6 @@ public sealed class PanditServicesSchemaMySqlTests(ITestOutputHelper output)
         await SeedAsync(connection);
         var before = await DatabaseState.CaptureAsync(connection);
         var migration = NewMigration(database);
-        Assert.EndsWith("_AddPanditServicesAndAreas", migration, StringComparison.Ordinal);
 
         await database.MigrateToAsync(migration);
         var up = await DatabaseState.CaptureAsync(connection);
@@ -65,7 +68,7 @@ public sealed class PanditServicesSchemaMySqlTests(ITestOutputHelper output)
         Assert.Equal(LinesOf(before.Tables[History]), LinesOf(up.Tables[History]));
         Assert.Equal(2, before.Tables[History].Definition.Split('\n').Length - LinesOf(before.Tables[History]).Length);
         Assert.Empty(await ShopMigrationKit.OrphansAsync(connection));
-        await using (var db = database.CreateContext()) Assert.False(db.Database.HasPendingModelChanges());
+        // Whether the model agrees is checked with the newest migration, in PoojaBookingSchemaMySqlTests.
 
         await database.MigrateToAsync(PreviousMigration);
         ReservationMigrationMySqlTests.AssertSameState(before, await DatabaseState.CaptureAsync(connection), "after Down");

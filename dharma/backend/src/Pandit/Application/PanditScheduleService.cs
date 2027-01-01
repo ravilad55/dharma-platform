@@ -197,10 +197,10 @@ internal sealed class PanditScheduleService(IPanditTransactions transactions, IP
             throw new PanditException(ChangeLimit, 429, $"The schedule was changed {ScheduleLimits.MaxOwnChangesPerDay} times today, which is the limit. Try again tomorrow, or ask Dharma for the change.", audited: false);
     }
 
-    /// <summary>One rule for every change: nobody can take the time of a confirmed ceremony away by editing a schedule.</summary>
+    /// <summary>One rule for every change: nobody can take the time of a ceremony away by editing a schedule, whether it is confirmed or still waits for an answer.</summary>
     private static async Task RequireNoReservedTimeOutsideAsync(PanditUnit unit, Guid panditId, PanditSchedule schedule, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var outside = (await unit.Reserved.ListAsync([panditId], now, cancellationToken))[panditId].Where(time => !schedule.Covers(time)).OrderBy(time => time.StartsAtUtc).ToList();
+        var outside = (await unit.Reserved.ListAsync([panditId], now, cancellationToken))[panditId].Select(other => other.Time).Where(time => !schedule.Covers(time)).OrderBy(time => time.StartsAtUtc).ToList();
         if (outside.Count == 0) return;
         string Describe(TimeSpanUtc time)
         {

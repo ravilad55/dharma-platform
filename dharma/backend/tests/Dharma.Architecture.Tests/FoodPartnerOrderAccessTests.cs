@@ -50,7 +50,7 @@ public sealed class FoodPartnerOrderAccessTests
     {
         FilesMatching(@"\bStageFoodOrderEvent(?:Async)?\(").Should().BeEquivalentTo(Store, Persistence + "EfFoodOrderStore.cs");
         FilesMatching(@"\bnew FoodOrderEventRecord\b").Should().BeEquivalentTo(Store);
-        FilesMatching(@"\bdbContext\.Outbox\.Add\(").Should().BeEquivalentTo(Store, "Dharma.Infrastructure/Messaging/EfOutboxStore.cs");
+        FilesMatching(@"\bdbContext\.Outbox\.Add\(").Should().BeEquivalentTo(Store, "Dharma.Infrastructure/Messaging/EfOutboxStore.cs", Persistence + "EfBookingStore.cs");
         // Events are only added.
         FilesMatching(@"FoodOrderEvents\.(?:Remove|Update|ExecuteUpdate|ExecuteDelete)").Should().BeEmpty();
         FilesMatching(@"\bFoodOrderLifecycle\.Next\(").Should().BeEquivalentTo(Service);

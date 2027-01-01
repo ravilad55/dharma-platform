@@ -37,7 +37,7 @@ public sealed class ApiStartupMySqlTests
     public async Task Start_AgainstAnEmptyDatabase_CreatesNothing(bool admin, string environment)
     {
         await using var database = await SafetyDatabase.CreateAsync();
-        await StartAsync(admin, environment, database.ConnectionString, "lacks 33 migration(s)");
+        await StartAsync(admin, environment, database.ConnectionString, "lacks 34 migration(s)");
         Assert.Equal("no tables", await database.FingerprintAsync());
     }
 
@@ -47,7 +47,7 @@ public sealed class ApiStartupMySqlTests
     {
         await using var database = await SafetyDatabase.CreateAsync(SafetyDatabase.Last);
         var before = await database.FingerprintAsync();
-        await StartAsync(admin, environment, database.ConnectionString, "lacks 19 migration(s)");
+        await StartAsync(admin, environment, database.ConnectionString, "lacks 20 migration(s)");
         Assert.Equal(before, await database.FingerprintAsync());
         Assert.Equal(14, (await database.HistoryAsync()).Count);
     }
@@ -65,8 +65,8 @@ public sealed class ApiStartupMySqlTests
         {
             await database.ServerAsync($"GRANT SELECT ON `{database.Name}`.* TO '{account}'@'%'");
             var connection = new MySqlConnectionStringBuilder(database.ConnectionString) { UserID = account, Password = account, Pooling = false }.ConnectionString;
-            await StartAsync(admin, "Development", connection, "lacks 19 migration(s)");
-            await StartAsync(admin, "Test", connection, "lacks 19 migration(s)");
+            await StartAsync(admin, "Development", connection, "lacks 20 migration(s)");
+            await StartAsync(admin, "Test", connection, "lacks 20 migration(s)");
         }
         finally
         {

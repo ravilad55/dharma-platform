@@ -2,6 +2,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Domain\Dharma.Booking.Domain.csproj" />
+    <ProjectReference Include="..\..\Dharma.Shared\Dharma.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- The store and the transactions are internal: only their implementation and the tests may see them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dharma.Infrastructure" />
+    <InternalsVisibleTo Include="Dharma.Admin.Api.Tests" />
+    <InternalsVisibleTo Include="Dharma.Unit.Tests" />
   </ItemGroup>
 
   <PropertyGroup>

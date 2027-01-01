@@ -85,7 +85,9 @@ public sealed class FoodPartnerAccessTests
             // An order takes the lock on the customer's account through it, and nothing else (FoodOrderAccessTests).
             Application + "FoodOrderStore.cs", Persistence + "EfFoodCartTransactions.cs", Application + "FoodPartnerOrderService.cs",
             // Pandit providers are partner organisations too (PanditProviderAccessTests).
-            "Pandit/Application/PanditProviderStore.cs", "Pandit/Application/PanditAdministrationService.cs", "Pandit/Application/PanditPartnerService.cs", "Pandit/Application/PanditScheduleService.cs", "Pandit/Application/PanditAvailabilityService.cs", Persistence + "EfPanditTransactions.cs");
+            "Pandit/Application/PanditProviderStore.cs", "Pandit/Application/PanditAdministrationService.cs", "Pandit/Application/PanditPartnerService.cs", "Pandit/Application/PanditScheduleService.cs", "Pandit/Application/PanditAvailabilityService.cs", Persistence + "EfPanditTransactions.cs",
+            // A Pandit answers a booking as a member of the provider (PoojaBookingAccessTests).
+            "Booking/Application/BookingStore.cs", "Booking/Application/BookingService.cs", Persistence + "EfBookingTransactions.cs");
         // A membership admits to the sign-in (AuthService), but there is no account role for it.
         FilesMatching(@"""RESTAURANT""|Role\.Restaurant\b").Should().BeEmpty();
     }

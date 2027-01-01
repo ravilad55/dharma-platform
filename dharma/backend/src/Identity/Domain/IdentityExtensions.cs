@@ -11,6 +11,12 @@ public static class RoleCodes
     /// </summary>
     public const string ContentApprover = "CONTENT_APPROVER";
 
+    /// <summary>
+    /// In addition to ADMIN: may read name, phone number, address and instructions of a Pooja booking (decision B12). Nobody has it until an administrator
+    /// grants it, and alone it opens nothing, not even the portal.
+    /// </summary>
+    public const string BookingContact = "BOOKING_CONTACT";
+
     /// <summary>Roles that may sign in through the admin login mode. Active members of a partner organisation may too, without a role.</summary>
     public static readonly IReadOnlySet<string> Portal = new HashSet<string>(StringComparer.Ordinal) { Admin, PoojaShop };
 
@@ -31,6 +37,7 @@ public sealed record Role(Guid Id, string Code, string? Description = null)
     public static readonly Role PoojaShop = new(Guid.Parse("22222222-2222-2222-2222-222222222222"), RoleCodes.PoojaShop, "Pooja shop owner");
     public static readonly Role Admin = new(Guid.Parse("33333333-3333-3333-3333-333333333333"), RoleCodes.Admin, "Platform administrator");
     public static readonly Role ContentApprover = new(Guid.Parse("44444444-4444-4444-4444-444444444444"), RoleCodes.ContentApprover, "Content approver (administrators only)");
+    public static readonly Role BookingContact = new(Guid.Parse("55555555-5555-5555-5555-555555555555"), RoleCodes.BookingContact, "Contact data of bookings (administrators only)");
 }
 
 public sealed class UserRole

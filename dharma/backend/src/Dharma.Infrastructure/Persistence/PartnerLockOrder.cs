@@ -11,7 +11,9 @@ internal enum PartnerLock
     Business = 2,
     Membership = 3,
     User = 4,
-    Outlet = 5
+    /// <summary>A booking of a Pooja. Pooja and Pandits come after it, on the last level.</summary>
+    Booking = 5,
+    Outlet = 6
 }
 
 /// <summary>

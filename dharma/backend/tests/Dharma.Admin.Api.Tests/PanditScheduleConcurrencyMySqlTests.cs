@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Dharma.Admin.Api.Tests;
 
-/// <summary>Ceremonies that the tests place, because bookings do not exist before phase 5.</summary>
+/// <summary>Ceremonies that the tests place without bookings. With real ones, see <c>PoojaBookingConcurrencyMySqlTests</c>.</summary>
 internal sealed class PlacedReservedTimes : IPanditReservedTimes
 {
     public ConcurrentDictionary<Guid, List<TimeSpanUtc>> Times { get; } = new();
@@ -17,10 +17,10 @@ internal sealed class PlacedReservedTimes : IPanditReservedTimes
     /// <summary>Runs while a calculation or a change is under way, before the answer.</summary>
     public Func<Task>? Asked { get; set; }
 
-    public async Task<ILookup<Guid, TimeSpanUtc>> ListAsync(IReadOnlyCollection<Guid> panditIds, DateTimeOffset endingAfter, CancellationToken cancellationToken)
+    public async Task<ILookup<Guid, ReservedTime>> ListAsync(IReadOnlyCollection<Guid> panditIds, DateTimeOffset endingAfter, CancellationToken cancellationToken)
     {
         if (Asked is { } asked) await asked();
-        return panditIds.SelectMany(id => Times.GetValueOrDefault(id, []).Where(time => time.EndsAtUtc > endingAfter).Select(time => (id, time))).ToLookup(entry => entry.id, entry => entry.time);
+        return panditIds.SelectMany(id => Times.GetValueOrDefault(id, []).Where(time => time.EndsAtUtc > endingAfter).Select(time => (id, time))).ToLookup(entry => entry.id, entry => new ReservedTime(entry.time, 0, Guid.Empty));
     }
 }
 

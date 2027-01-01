@@ -3,6 +3,7 @@ using Dharma.Infrastructure.Media;
 using Dharma.Infrastructure.Messaging;
 using Dharma.Infrastructure.Persistence;
 using Dharma.Infrastructure.Redis;
+using Dharma.Booking.Application;
 using Dharma.Identity.Application;
 using Dharma.Identity.Infrastructure;
 using Dharma.Pandit.Application;
@@ -58,14 +59,24 @@ public static class DependencyInjection
         services.AddScoped<IPanditTransactions, EfPanditTransactions>();
         services.AddScoped<IPanditAdministrationService, PanditAdministrationService>();
         services.AddScoped<IPanditPartnerService, PanditPartnerService>();
-        // The schedules of Pandits. Nothing reserves time before phase 5, which has to replace NoPanditReservedTimes.
+        // The schedules of Pandits.
         services.AddScoped<IPanditScheduleStore, EfPanditScheduleStore>();
-        services.AddScoped<IPanditReservedTimes, NoPanditReservedTimes>();
+        services.AddScoped<IPanditReservedTimes, EfPanditReservedTimes>();
         services.AddScoped<IPanditScheduleAdministration, PanditScheduleService>();
         services.AddScoped<IOwnPanditSchedule, PanditScheduleService>();
         // Free times: Dharma.Api asks for customers, the admin API checks one Pandit for administrators.
         services.AddScoped<IPanditAvailability, PanditAvailabilityService>();
         services.AddScoped<IPanditScheduleCheck, PanditAvailabilityService>();
+        // Bookings of Poojas. They ask the Pandit module only through ICeremonyPlanner.
+        services.AddSingleton(PoojaBookingSwitch.From(configuration[PoojaBookingSwitch.Setting]));
+        services.AddScoped<IPanditTimeCheck, PanditAvailabilityService>();
+        services.AddScoped<ICeremonyPlanner, CeremonyPlanner>();
+        services.AddScoped<IBookingStore, EfBookingStore>();
+        services.AddScoped<IBookingTransactions, EfBookingTransactions>();
+        services.AddScoped<ICustomerBookings, BookingService>();
+        services.AddScoped<IPanditBookings, BookingService>();
+        services.AddScoped<IBookingAdministration, BookingService>();
+        services.AddScoped<IBookingExpiry, BookingService>();
         // The catalogue of Poojas: the admin API writes it, the customer API reads what is published.
         services.AddScoped<IPoojaStore, EfPoojaStore>();
         services.AddScoped<IRetailProductReferences, EfRetailProductReferences>();

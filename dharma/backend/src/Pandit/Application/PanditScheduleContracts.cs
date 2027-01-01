@@ -105,21 +105,21 @@ internal interface IPanditScheduleStore
     Task<bool> HasOwnChangesAsync(Guid panditId, int count, DateTimeOffset since, CancellationToken cancellationToken);
     /// <summary>Who performs the Pooja and comes to the PIN code, whatever else stands in the way.</summary>
     Task<IReadOnlyList<Guid>> ListCandidatesAsync(Guid poojaId, string postalCode, CancellationToken cancellationToken);
+    /// <summary>What these Pandits perform and where they come to. Those without either may be missing.</summary>
+    Task<IReadOnlyDictionary<Guid, (IReadOnlySet<Guid> PoojaIds, IReadOnlySet<string> PostalCodes)>> ListServicesAsync(IReadOnlyCollection<Guid> panditIds, CancellationToken cancellationToken);
     /// <summary>For the calculation of times: settings, hours and the exceptions that touch these days, but neither area nor Poojas. A Pandit without a schedule is missing.</summary>
     Task<IReadOnlyDictionary<Guid, PanditSchedule>> ListAsync(IReadOnlyCollection<Guid> panditIds, DateOnly entriesFrom, DateOnly entriesUntil, CancellationToken cancellationToken);
 }
 
 /// <summary>
 /// The time that ceremonies occupy, for the rule that no change of a schedule may leave one outside the working time, and for the calculation of free
-/// times. Bookings do not exist before
-/// phase 5; until then the answer is always empty (<c>NoPanditReservedTimes</c>). Phase 5 must replace it together with its first booking, and an
-/// architecture test insists on that.
+/// times. It reads the stored bookings: those that wait for an answer, the confirmed ones, and in addition the new time of an open move.
 /// </summary>
 internal interface IPanditReservedTimes
 {
     /// <summary>
-    /// Ceremonies of these Pandits that end after the moment, without the pause for travel. For a change it is called inside its transaction, after the
+    /// Ceremonies of these Pandits that end after the moment. For a change it is called inside its transaction, after the
     /// lock of the Pandit, and for the calculation inside its snapshot, so it must read through the database context of its scope.
     /// </summary>
-    Task<ILookup<Guid, TimeSpanUtc>> ListAsync(IReadOnlyCollection<Guid> panditIds, DateTimeOffset endingAfter, CancellationToken cancellationToken);
+    Task<ILookup<Guid, ReservedTime>> ListAsync(IReadOnlyCollection<Guid> panditIds, DateTimeOffset endingAfter, CancellationToken cancellationToken);
 }

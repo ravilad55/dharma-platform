@@ -73,6 +73,8 @@ public sealed class PanditScheduleAccessTests
         FilesMatching(@"\bIPanditAvailability\b").Should().BeEquivalentTo(Calculation, "Dharma.Infrastructure/DependencyInjection.cs", PublicTimes);
         FilesMatching(@"\bIPanditScheduleCheck\b").Should().BeEquivalentTo(Calculation, "Dharma.Infrastructure/DependencyInjection.cs", Controllers + "AdminPanditScheduleController.cs");
         FilesMatching(@"\bPanditAvailability\.(?:Starts|StatesOf|Offered)\(").Should().BeEquivalentTo(Calculation);
+        // Bookings ask the same calculation, under their own locks.
+        FilesMatching(@"\bIPanditTimeCheck\b").Should().BeEquivalentTo(Calculation, "Dharma.Infrastructure/DependencyInjection.cs", Application + "CeremonyPlanner.cs");
         var code = CodeOf(Calculation);
         Regex.Matches(code, @"transactions\.ExecuteAsync\(.*Snapshot, cancellationToken\)").Should().HaveCount(2);
         Regex.Matches(code, @"transactions\.").Should().HaveCount(2);
@@ -106,19 +108,19 @@ public sealed class PanditScheduleAccessTests
     }
 
     /// <summary>
-    /// The rule for confirmed ceremonies is only as good as the answer about reserved time. Before there are bookings it is empty. The first table
-    /// for them must come with an implementation that reads it: this test then fails until NoPanditReservedTimes is gone.
+    /// The rule for confirmed ceremonies is only as good as the answer about reserved time. There is one implementation, it reads the tables of the
+    /// bookings in the transaction of the caller, and both parts of it: the assignments and the new times that are still waiting for an answer.
     /// </summary>
     [Fact]
-    public void ReservedTimeIsEmptyOnlyAsLongAsThereAreNoBookingsOfPandits()
+    public void ReservedTimeComesFromTheTablesOfTheBookings()
     {
-        var tables = Files().Where(file => file.StartsWith(Persistence, StringComparison.Ordinal)).SelectMany(file => Regex.Matches(CodeOf(file), @"ToTable\(""(\w+)""")).Select(match => match.Groups[1].Value).ToArray();
-        tables.Should().Contain("pandit_schedules").And.Contain("booking_slots");
-        // booking_slots is the old catalogue, which nothing can book.
-        var bookings = tables.Where(table => table != "booking_slots" && Regex.IsMatch(table, "booking|ceremon|pandit_\\w*(?:reserv|hold)|pooja_\\w*(?:reserv|hold|order)")).ToArray();
-        var empty = FilesMatching(@"\bNoPanditReservedTimes\b");
-        if (bookings.Length > 0) empty.Should().BeEmpty("a change of a schedule must respect {0}", string.Join(", ", bookings));
-        else empty.Should().BeEquivalentTo(Persistence + "EfPanditScheduleStore.cs", "Dharma.Infrastructure/DependencyInjection.cs");
+        FilesMatching(@":\s*IPanditReservedTimes\b").Should().BeEquivalentTo(Persistence + "EfBookingStore.cs");
+        FilesMatching(@"\bNoPanditReservedTimes\b").Should().BeEmpty();
+        CodeOf("Dharma.Infrastructure/DependencyInjection.cs").Should().Contain("AddScoped<IPanditReservedTimes, EfPanditReservedTimes>()");
+        var store = CodeOf(Persistence + "EfBookingStore.cs");
+        var reader = store[store.IndexOf("class EfPanditReservedTimes(DharmaDbContext dbContext)", StringComparison.Ordinal)..];
+        reader.Should().Contain("dbContext.PoojaBookingAssignments").And.Contain("dbContext.PoojaBookingMoveAnswers").And.Contain("MoveState.Waiting").And.Contain("AssignmentState.Asked").And.Contain("AssignmentState.Accepted")
+            .And.NotMatchRegex(@"\b(?:Add|Remove|Update|SaveChanges|Execute\w*|CreateScope|CreateAsyncScope)\w*\(");
     }
 
     private static string Source => Path.Combine(DependencyRulesTests.BackendRoot(), "src");

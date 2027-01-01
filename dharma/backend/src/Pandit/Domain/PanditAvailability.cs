@@ -12,6 +12,11 @@ public enum StartState
     Reserved = 4
 }
 
+/// <param name="Time">A ceremony, without any pause.</param>
+/// <param name="PauseMinutes">For travel before and after it, as agreed when it was booked.</param>
+/// <param name="BookingId">The booking.</param>
+public readonly record struct ReservedTime(TimeSpanUtc Time, int PauseMinutes, Guid BookingId);
+
 /// <summary>
 /// Which times are free. Everything is worked out when somebody asks, and nothing is stored: the answer is a statement about this moment and no
 /// promise. Whoever reserves a time has to check it again.
@@ -49,27 +54,36 @@ public static class PanditAvailability
     /// <param name="reserved">Ceremonies of the Pandit, without the pause.</param>
     /// <param name="starts">In ascending order.</param>
     /// <param name="durationMinutes">In real time, also when the clocks change.</param>
-    public static IReadOnlyList<StartState> StatesOf(PanditSchedule schedule, IEnumerable<TimeSpanUtc> reserved, IReadOnlyList<DateTimeOffset> starts, int durationMinutes)
+    public static IReadOnlyList<StartState> StatesOf(PanditSchedule schedule, IEnumerable<TimeSpanUtc> reserved, IReadOnlyList<DateTimeOffset> starts, int durationMinutes) =>
+        StatesOf(schedule, reserved?.Select(time => new ReservedTime(time, 0, Guid.Empty))!, starts, durationMinutes);
+
+    /// <summary>The same with the pause that every other ceremony brings along. Between two ceremonies the longer pause counts.</summary>
+    public static IReadOnlyList<StartState> StatesOf(PanditSchedule schedule, IEnumerable<ReservedTime> reserved, IReadOnlyList<DateTimeOffset> starts, int durationMinutes)
     {
         ArgumentNullException.ThrowIfNull(schedule);
         ArgumentNullException.ThrowIfNull(reserved);
         ArgumentNullException.ThrowIfNull(starts);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(durationMinutes);
         if (starts.Count == 0) return [];
-        var (duration, pause) = (TimeSpan.FromMinutes(durationMinutes), TimeSpan.FromMinutes(schedule.TravelBufferMinutes));
+        var duration = TimeSpan.FromMinutes(durationMinutes);
         // One day more on both sides, because work can run over midnight.
         var working = schedule.WorkingTimes(schedule.TimeZone.DateAt(starts[0]).AddDays(-1), schedule.TimeZone.DateAt(starts[^1] + duration).AddDays(1));
-        var occupied = PanditSchedule.Join(reserved);
+        // Each ceremony with its pause on both sides.
+        var occupied = PanditSchedule.Join(reserved.Select(other =>
+        {
+            var pause = TimeSpan.FromMinutes(Math.Max(schedule.TravelBufferMinutes, other.PauseMinutes));
+            return new TimeSpanUtc(other.Time.StartsAtUtc - pause, other.Time.EndsAtUtc + pause);
+        }));
         var states = new StartState[starts.Count];
         var (part, ceremony) = (0, 0);
         for (var index = 0; index < starts.Count; index++)
         {
             var (start, end) = (starts[index], starts[index] + duration);
             while (part < working.Count && working[part].EndsAtUtc <= start) part++;
-            while (ceremony < occupied.Count && occupied[ceremony].EndsAtUtc + pause <= start) ceremony++;
+            while (ceremony < occupied.Count && occupied[ceremony].EndsAtUtc <= start) ceremony++;
             states[index] = part == working.Count || working[part].StartsAtUtc >= end ? StartState.NotWorking
                 : working[part].StartsAtUtc > start || working[part].EndsAtUtc < end ? StartState.TooShort
-                : ceremony < occupied.Count && occupied[ceremony].StartsAtUtc < end + pause ? StartState.Reserved
+                : ceremony < occupied.Count && occupied[ceremony].StartsAtUtc < end ? StartState.Reserved
                 : StartState.Free;
         }
         return states;

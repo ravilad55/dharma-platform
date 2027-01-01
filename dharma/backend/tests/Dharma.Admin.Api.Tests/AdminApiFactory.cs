@@ -117,6 +117,7 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
         RoleCodes.PoojaShop => Role.PoojaShop,
         RoleCodes.Customer => Role.Customer,
         RoleCodes.ContentApprover => Role.ContentApprover,
+        RoleCodes.BookingContact => Role.BookingContact,
         _ => throw new ArgumentOutOfRangeException(nameof(code))
     };
 }

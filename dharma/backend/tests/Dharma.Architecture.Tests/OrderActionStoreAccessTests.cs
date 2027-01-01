@@ -83,7 +83,7 @@ public sealed class OrderActionStoreAccessTests
         const string Worker = "Dharma.Api/Reservations/ReservationExpiryWorker.cs";
         const string Registration = "Dharma.Api/Reservations/ReservationExpiryRegistration.cs";
         const string Service = "Order/Application/ReservationExpiry.cs";
-        FilesMatching(@"\b(?:BackgroundService|IHostedService|AddHostedService)\b").Should().BeEquivalentTo(Worker, Registration, "Dharma.Api/Payments/FoodPaymentWorker.cs", "Dharma.Api/Food/FoodOrderWorker.cs");
+        FilesMatching(@"\b(?:BackgroundService|IHostedService|AddHostedService)\b").Should().BeEquivalentTo(Worker, Registration, "Dharma.Api/Payments/FoodPaymentWorker.cs", "Dharma.Api/Food/FoodOrderWorker.cs", "Dharma.Api/Poojas/PoojaBookingWorker.cs");
         FilesMatching(@"\bAddReservationExpiry\b").Should().BeEquivalentTo(Registration, "Dharma.Api/Program.cs");
         FilesMatching(@"\bIReservationExpiryService\b").Should().BeEquivalentTo(Service, "Dharma.Infrastructure/DependencyInjection.cs", Worker);
         foreach (var file in new[] { Worker, Service, "Order/Application/OrderExpiry.cs", "Dharma.Api/Reservations/ReservationExpiryHealth.cs" })

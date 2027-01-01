@@ -224,24 +224,23 @@ describe("AccessControlPage", () => {
     expect(await screen.findByText("No users found")).toBeInTheDocument();
   });
 
-  it("offers the content approver role only for an administrator", async () => {
+  it.each([
+    ["Content approver", "CONTENT_APPROVER"],
+    ["Booking contact data", "BOOKING_CONTACT"],
+  ])("offers the additional right %s only for an administrator", async (label, code) => {
     const colleague: AdminUser = { ...self, id: "user-9", displayName: "Chitra Colleague" };
     vi.mocked(accessControlApi.getUsers).mockResolvedValue(page([colleague, shopOwner]));
     const user = userEvent.setup();
     renderAsSignedIn(<AccessControlPage />, [PortalRole.Admin]);
     await screen.findByRole("cell", { name: "Chitra Colleague" });
-    expect(
-      screen.getByRole("button", { name: "Grant Content approver for Ravi Shop" }),
-    ).toBeDisabled();
-    await user.click(
-      screen.getByRole("button", { name: "Grant Content approver for Chitra Colleague" }),
-    );
+    expect(screen.getByRole("button", { name: `Grant ${label} for Ravi Shop` })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: `Grant ${label} for Chitra Colleague` }));
     vi.mocked(accessControlApi.changeRole).mockResolvedValue(colleague);
     await user.click(await screen.findByRole("button", { name: "Grant role" }));
     await waitFor(() => expect(accessControlApi.changeRole).toHaveBeenCalledTimes(1));
     expect(vi.mocked(accessControlApi.changeRole).mock.calls[0]![0]).toMatchObject({
       user: { id: "user-9" },
-      roleCode: "CONTENT_APPROVER",
+      roleCode: code,
       action: "assign",
     });
   });

@@ -1723,5 +1723,6 @@ This supersedes the older statements above that Pandit management has not starte
 
 - **Phases 0 to 3, 4A to 4C:** accepted and committed (4B as `b900716`, 4C as `3aba762`, the latter local only). Pandit profiles with verification, Pooja catalogue with approval, schedules, service areas and the calculation of free times.
 - **Phase 4D:** accepted, committed locally. Phase 4 is complete. Everybody can read published Poojas and free times without signing in, within limits counted in Redis. Free times are off in Production.
-- **Phase 5 (bookings):** decisions approved, implementation begins with 5A. Nothing is applied to Development or Production.
-- Documents: [`pandit-pooja-spiritual-services/`](pandit-pooja-spiritual-services/PHASE-4D-IMPLEMENTATION-REPORT.md).
+- **Phase 5 (bookings), backend implemented, awaits review, not committed:** customers request a ceremony, the system chooses the Pandits and holds their time, and the last acceptance confirms. Moving, cancelling, exchange and the end of a ceremony are included, with endpoints for customers, Pandits and administrators. Contact data need the new role `BOOKING_CONTACT`, which nobody has, and every access is recorded. One new migration (`20270101154843_AddPoojaBookings`).
+- **Bookings are off everywhere** (`PoojaBooking:Enabled`). No pages, no app screens, no messages, no payment. Nothing is applied to Development or Production. Open before a pilot: A4, A5, D24, B7.
+- Documents: [`pandit-pooja-spiritual-services/`](pandit-pooja-spiritual-services/PHASE-5-IMPLEMENTATION-REPORT.md).

@@ -51,12 +51,20 @@ public interface IPanditScheduleCheck
     Task<ScheduleCheck> CheckAsync(Guid panditId, Guid poojaId, string? postalCode, DateOnly day, CancellationToken cancellationToken = default);
 }
 
+/// <summary>For bookings, inside their transaction and under their locks. The same calculation as for everybody else.</summary>
+internal interface IPanditTimeCheck
+{
+    bool IsStart(DateTimeOffset startsAt, DateTimeOffset now);
+    /// <inheritdoc cref="ICeremonyPlanner.ListFreeAsync"/>
+    Task<IReadOnlyDictionary<Guid, int>> ListFreeAsync(CeremonyNeed need, IReadOnlyDictionary<Guid, int?> pauses, CancellationToken cancellationToken);
+}
+
 /// <summary>
 /// Both answers come from the same calculation. All of it is read in one snapshot (<c>REPEATABLE READ</c>, without locks): otherwise parts of two
 /// states of a schedule could add up to a time that was never free.
 /// </summary>
 internal sealed class PanditAvailabilityService(ITransactionBoundary transactions, IPoojaStore poojas, IPoojaCatalogue catalogue, IPanditStore pandits, IPartnerMembers members, IPanditScheduleStore schedules,
-    IPanditReservedTimes reserved, TimeProvider clock) : IPanditAvailability, IPanditScheduleCheck
+    IPanditReservedTimes reserved, TimeProvider clock) : IPanditAvailability, IPanditScheduleCheck, IPanditTimeCheck
 {
     private static readonly TransactionSettings Snapshot = new(IsolationLevel.RepeatableRead, LockWaitSeconds: 5);
 
@@ -110,6 +118,31 @@ internal sealed class PanditAvailabilityService(ITransactionBoundary transaction
         if (!states.Contains(StartState.Free))
             missing.Add(states.Contains(StartState.Reserved) ? IPanditScheduleCheck.TimeReserved : states.Contains(StartState.TooShort) ? IPanditScheduleCheck.WorkingTimeTooShort : IPanditScheduleCheck.NoWorkingTime);
         return new ScheduleCheck(terms, missing.Count > 0 ? [] : Times(PanditAvailability.Offered([states], starts, 1), terms), missing);
+    }
+
+    public bool IsStart(DateTimeOffset startsAt, DateTimeOffset now)
+    {
+        var date = PanditAvailability.Place.DateAt(startsAt);
+        return PanditAvailability.Starts(PanditAvailability.Place, date, date, now).Contains(startsAt);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, int>> ListFreeAsync(CeremonyNeed need, IReadOnlyDictionary<Guid, int?> pauses, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(need);
+        ArgumentNullException.ThrowIfNull(pauses);
+        var asked = pauses.Keys.ToArray();
+        if (need.ChecksServices) asked = [.. asked.Intersect(await schedules.ListCandidatesAsync(need.PoojaId, need.PostalCode, cancellationToken))];
+        var ready = (await MissingAsync(await pandits.ListAsync(asked, cancellationToken), cancellationToken)).Where(pandit => pandit.Value.Count == 0).Select(pandit => pandit.Key).ToArray();
+        var (start, free) = (need.StartsAtUtc, new Dictionary<Guid, int>());
+        if (ready.Length == 0) return free;
+        var occupied = await reserved.ListAsync(ready, start.AddMinutes(-ScheduleLimits.MaxTravelBufferMinutes), cancellationToken);
+        foreach (var (id, schedule) in await schedules.ListAsync(ready, DateOnly.FromDateTime(start.UtcDateTime).AddDays(-3), DateOnly.FromDateTime(start.AddMinutes(need.DurationMinutes).UtcDateTime).AddDays(3), cancellationToken))
+        {
+            // A pause that was agreed stays as it was agreed.
+            var pause = pauses[id] ?? schedule.TravelBufferMinutes;
+            if (PanditAvailability.StatesOf(schedule with { TravelBufferMinutes = pause }, occupied[id].Where(other => other.BookingId != need.BookingId), [start], need.DurationMinutes)[0] == StartState.Free) free.Add(id, pause);
+        }
+        return free;
     }
 
     /// <summary>What <see cref="PanditReadiness"/> says about each of them. No other rule decides whether Dharma works with a Pandit.</summary>

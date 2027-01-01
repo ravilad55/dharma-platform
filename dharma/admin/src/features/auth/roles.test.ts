@@ -18,16 +18,14 @@ describe("getPortalRoles", () => {
     ]);
   });
 
-  it("counts a content approver only together with the administrator role", () => {
-    expect(getPortalRoles({ roles: ["CONTENT_APPROVER"] })).toEqual([]);
-    expect(getPortalRoles({ roles: ["POOJA_SHOP", "CONTENT_APPROVER"] })).toEqual([
-      PortalRole.PoojaShop,
-    ]);
-    expect(getPortalRoles({ roles: ["CONTENT_APPROVER", "ADMIN"] })).toEqual([
-      PortalRole.ContentApprover,
-      PortalRole.Admin,
-    ]);
-  });
+  it.each(["CONTENT_APPROVER", "BOOKING_CONTACT"])(
+    "counts %s only together with the administrator role",
+    (extra) => {
+      expect(getPortalRoles({ roles: [extra] })).toEqual([]);
+      expect(getPortalRoles({ roles: ["POOJA_SHOP", extra] })).toEqual([PortalRole.PoojaShop]);
+      expect(getPortalRoles({ roles: [extra, "ADMIN"] })).toEqual([extra, PortalRole.Admin]);
+    },
+  );
 
   it("is case-sensitive and rejects unknown codes", () => {
     expect(getPortalRoles({ roles: ["admin", ""] })).toEqual([]);

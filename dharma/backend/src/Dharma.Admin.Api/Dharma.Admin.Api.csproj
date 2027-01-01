@@ -17,6 +17,7 @@
     <ProjectReference Include="..\Order\Application\Dharma.Order.Application.csproj" />
     <ProjectReference Include="..\Restaurant\Application\Dharma.Restaurant.Application.csproj" />
     <ProjectReference Include="..\Pandit\Application\Dharma.Pandit.Application.csproj" />
+    <ProjectReference Include="..\Booking\Application\Dharma.Booking.Application.csproj" />
     <ProjectReference Include="..\Dharma.Infrastructure\Dharma.Infrastructure.csproj" />
     <ProjectReference Include="..\Dharma.Api.Hosting\Dharma.Api.Hosting.csproj" />
   </ItemGroup>
