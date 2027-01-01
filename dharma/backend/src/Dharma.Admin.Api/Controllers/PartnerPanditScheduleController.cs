@@ -10,7 +10,8 @@ namespace Dharma.Admin.Api.Controllers;
 /// <summary>
 /// The own working time of the signed-in Pandit (decision N7): hours and exceptions, also before the verification. The policy only checks account and
 /// session; the service reads the membership on every request, and a Pandit without an active membership of the caller answers 404
-/// <c>pandit_not_found</c>, also to an administrator. Time zone and travel pause can only be read. A change after which a confirmed ceremony would lie
+/// <c>pandit_not_found</c>, also to an administrator. Time zone, travel pause, area and Poojas can only be read.
+/// After 200 changes on one day a further one is 429 <c>schedule_change_limit</c>. A change after which a confirmed ceremony would lie
 /// outside the working time is 409 <c>schedule_time_reserved</c> and changes nothing.
 /// </summary>
 [ApiController]
@@ -23,6 +24,7 @@ namespace Dharma.Admin.Api.Controllers;
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status412PreconditionFailed)]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status428PreconditionRequired)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
 public sealed class PartnerPanditScheduleController(IOwnPanditSchedule schedules) : ControllerBase
 {
     [HttpGet]
@@ -35,7 +37,7 @@ public sealed class PartnerPanditScheduleController(IOwnPanditSchedule schedules
     public Task<IActionResult> SetHours(Guid panditId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] WeeklyHoursRequest? request, [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
         AnswerAsync(() => schedules.SetHoursAsync(this.Actor(), panditId, (request ?? throw PanditException.InvalidField("periods")).ToInput(), ifMatch, cancellationToken));
 
-    /// <summary>Adds an exception. Unavailable time always wins over working time. Refusal: 400 <c>schedule_entry_invalid</c>.</summary>
+    /// <summary>Adds an exception. Unavailable time always wins over working time. Refusals: 400 <c>schedule_entry_invalid</c>, 409 <c>schedule_entry_limit</c>.</summary>
     [HttpPost("entries")]
     [ProducesResponseType(typeof(PanditScheduleDto), StatusCodes.Status200OK)]
     public Task<IActionResult> AddEntry(Guid panditId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CalendarEntryRequest? request, [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>

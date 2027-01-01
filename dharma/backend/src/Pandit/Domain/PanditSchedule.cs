@@ -31,6 +31,9 @@ public sealed class PanditTimeZone
 
     public DateTimeOffset LocalTimeAt(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, zone);
 
+    /// <summary>The first moment of a day.</summary>
+    public DateTimeOffset StartOf(DateOnly date) => BeginOf(date, 0);
+
     /// <summary>When a period begins that starts at this minute of the day.</summary>
     internal DateTimeOffset BeginOf(DateOnly date, int minute) => InstantOf(date, minute, last: false);
 
@@ -67,6 +70,12 @@ public static class ScheduleLimits
     /// <summary>Decision N8, an assumption for the pilot.</summary>
     public const int DefaultTravelBufferMinutes = 60;
     public const int MaxTravelBufferMinutes = 240;
+    /// <summary>Days off and holidays together that are not over or cancelled. This and the next three were decided for phase 4B.</summary>
+    public const int MaxWholeDayEntries = 60;
+    public const int MaxUnavailableEntries = 200;
+    public const int MaxSpecialHoursEntries = 200;
+    /// <summary>Changes of a Pandit on one day in the time zone of the schedule. Those of administrators do not count.</summary>
+    public const int MaxOwnChangesPerDay = 200;
 
     public static bool IsPeriod(int startMinute, int endMinute) =>
         startMinute >= 0 && endMinute <= MinutesPerDay && startMinute < endMinute && startMinute % StepMinutes == 0 && endMinute % StepMinutes == 0;
@@ -129,6 +138,7 @@ public enum CalendarEntryKind
 public sealed record CalendarEntry
 {
     public const string Invalid = "schedule_entry_invalid";
+    public const string TooMany = "schedule_entry_limit";
 
     private CalendarEntry(Guid id, CalendarEntryKind kind, DateOnly firstDate, DateOnly lastDate, int? startMinute, int? endMinute) =>
         (Id, Kind, FirstDate, LastDate, StartMinute, EndMinute) = (id, kind, firstDate, lastDate, startMinute, endMinute);
@@ -178,14 +188,33 @@ public readonly record struct TimeSpanUtc(DateTimeOffset StartsAtUtc, DateTimeOf
 
 /// <summary>
 /// When a Pandit works: the weekly hours, plus special hours, minus everything unavailable. Unavailable time always wins. Reservations are not part of
-/// it, and neither is the pause for travel, which only separates two ceremonies.
+/// it, and neither is the pause for travel, which only separates two ceremonies. Where the Pandit works and what for belongs to it as well, but says
+/// nothing about the time: a PIN code or Pooja can be taken away although a ceremony is confirmed, which then stays as it is.
 /// </summary>
 public sealed record PanditSchedule(PanditTimeZone TimeZone, int TravelBufferMinutes, WeeklyHours Hours, IReadOnlyList<CalendarEntry> Entries)
 {
     /// <summary>What applies until something is entered: no hours at all.</summary>
     public static PanditSchedule Initial { get; } = new(PanditTimeZone.Find(PanditTimeZone.DefaultId), ScheduleLimits.DefaultTravelBufferMinutes, WeeklyHours.None, []);
 
+    public ServiceArea Area { get; init; } = ServiceArea.None;
+    public PerformedPoojas Poojas { get; init; } = PerformedPoojas.None;
+
     public static bool IsTravelBuffer(int minutes) => minutes is >= 0 and <= ScheduleLimits.MaxTravelBufferMinutes && minutes % ScheduleLimits.StepMinutes == 0;
+
+    /// <summary>One exception more. Those that are over do not count towards the limit of its kind.</summary>
+    public PanditSchedule With(CalendarEntry entry, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        var (limit, named) = entry.Kind switch
+        {
+            CalendarEntryKind.Unavailable => (ScheduleLimits.MaxUnavailableEntries, "unavailable times"),
+            CalendarEntryKind.SpecialHours => (ScheduleLimits.MaxSpecialHoursEntries, "special hours"),
+            _ => (ScheduleLimits.MaxWholeDayEntries, "days off and holidays")
+        };
+        bool Counts(CalendarEntry other) => other.LastDate >= today && (other.Kind == entry.Kind || (!CalendarEntry.HasTimes(entry.Kind) && !CalendarEntry.HasTimes(other.Kind)));
+        if (Entries.Count(Counts) >= limit) throw new PanditRuleException(CalendarEntry.TooMany, $"There are {limit} {named} already, which is the limit. Cancel one that is no longer needed, or enter several days as one.");
+        return this with { Entries = [.. Entries, entry] };
+    }
 
     /// <summary>The working time that belongs to these days, in order, joined where two parts touch.</summary>
     public IReadOnlyList<TimeSpanUtc> WorkingTimes(DateOnly firstDate, DateOnly lastDate)
@@ -212,7 +241,8 @@ public sealed record PanditSchedule(PanditTimeZone TimeZone, int TravelBufferMin
         if (part.StartsAtUtc < part.EndsAtUtc) parts.Add(part);
     }
 
-    private static List<TimeSpanUtc> Join(List<TimeSpanUtc> parts)
+    /// <summary>In order, and joined where two parts touch or overlap.</summary>
+    internal static List<TimeSpanUtc> Join(IEnumerable<TimeSpanUtc> parts)
     {
         var joined = new List<TimeSpanUtc>();
         foreach (var part in parts.OrderBy(part => part.StartsAtUtc))
@@ -246,7 +276,9 @@ public enum ScheduleAction
     SettingsChanged = 1,
     HoursChanged = 2,
     EntryAdded = 3,
-    EntryCancelled = 4
+    EntryCancelled = 4,
+    ServiceAreaChanged = 5,
+    PoojasChanged = 6
 }
 
 /// <summary>On whose side somebody changed a schedule. It is decided by the endpoint, not by the roles of the account.</summary>
@@ -287,6 +319,8 @@ public static class ScheduleCodes
         ScheduleAction.HoursChanged => "hours_changed",
         ScheduleAction.EntryAdded => "entry_added",
         ScheduleAction.EntryCancelled => "entry_cancelled",
+        ScheduleAction.ServiceAreaChanged => "service_area_changed",
+        ScheduleAction.PoojasChanged => "poojas_changed",
         _ => throw Unknown(nameof(action), action)
     };
 

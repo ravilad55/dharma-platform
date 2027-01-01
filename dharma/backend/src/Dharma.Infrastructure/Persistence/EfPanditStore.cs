@@ -134,6 +134,9 @@ internal sealed class EfPanditStore(DharmaDbContext dbContext, PartnerLockOrder 
     public async Task<IReadOnlyList<PanditDetails>> ListByOrganizationsAsync(IReadOnlyCollection<Guid> organizationIds, CancellationToken cancellationToken) =>
         organizationIds.Count == 0 ? [] : await ReadAsync(dbContext.Pandits.Where(row => row.OrganizationId != null && organizationIds.Contains(row.OrganizationId.Value)), cancellationToken);
 
+    public async Task<IReadOnlyList<PanditDetails>> ListAsync(IReadOnlyCollection<Guid> panditIds, CancellationToken cancellationToken) =>
+        panditIds.Count == 0 ? [] : await ReadAsync(dbContext.Pandits.Where(row => panditIds.Contains(row.Id)), cancellationToken);
+
     public async Task<IReadOnlyList<VerificationStep>> ListStepsAsync(Guid panditId, CancellationToken cancellationToken)
     {
         var steps = await dbContext.PanditVerifications.AsNoTracking().Where(row => row.PanditId == panditId).OrderBy(row => row.Number).ToListAsync(cancellationToken);

@@ -27,7 +27,10 @@ public sealed class PanditException(string code, int status, string message, boo
     public static PanditException From(PanditRuleException refusal) => refusal.Code switch
     {
         PanditNote.Required or PanditNote.TooLong or PanditVerification.ChecksInvalid or PanditVerification.ChecksIncomplete
-            or PanditTimeZone.Unknown or WeeklyHours.Invalid or WeeklyHours.Overlap or CalendarEntry.Invalid => new PanditException(refusal.Code, 400, refusal.Message, audited: false),
+            or PanditTimeZone.Unknown or WeeklyHours.Invalid or WeeklyHours.Overlap or CalendarEntry.Invalid
+            or ServiceArea.InvalidPostalCode or ServiceArea.RepeatedPostalCode or ServiceArea.TooManyPostalCodes or PerformedPoojas.Invalid => new PanditException(refusal.Code, 400, refusal.Message, audited: false),
+        // Not audited: the audit cannot be cleared either, and the limit is there to keep such tables small.
+        CalendarEntry.TooMany => new PanditException(refusal.Code, 409, refusal.Message, audited: false),
         PanditVerification.OwnProfile => new PanditException(refusal.Code, 403, refusal.Message),
         _ => new PanditException(refusal.Code, 409, refusal.Message)
     };
@@ -41,7 +44,7 @@ public static partial class PanditETag
     /// <summary>Active or inactive.</summary>
     public static string Provider(long version) => Of('v', version);
     public static string Member(long version) => Of('m', version);
-    /// <summary>Hours, exceptions and settings together.</summary>
+    /// <summary>Everything about the schedule together, also area and Poojas.</summary>
     public static string Schedule(long version) => Of('s', version);
 
     internal static long Require(string? ifMatch, char kind)

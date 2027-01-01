@@ -141,7 +141,12 @@ public interface IPoojaCatalogue
     Task<PublishedPoojaPage> ListAsync(PublishedPoojaQuery query, CancellationToken cancellationToken = default);
     /// <summary>Null for everything that is not published now, whatever the reason.</summary>
     Task<PublishedPooja?> FindAsync(Guid poojaId, CancellationToken cancellationToken = default);
+    /// <summary>Those of the Poojas that are published now, with what a free time depends on.</summary>
+    Task<IReadOnlyDictionary<Guid, PoojaTerms>> FindTermsAsync(IReadOnlyCollection<Guid> poojaIds, CancellationToken cancellationToken = default);
 }
+
+/// <summary>From the released revision. A client never sends these values.</summary>
+public sealed record PoojaTerms(Guid RevisionId, int DurationMinutes, int RequiredPandits);
 
 /// <param name="IsOn">Whether customers can read the catalogue at all. Administrators always can.</param>
 public sealed record PoojaCatalogueSwitch(bool IsOn);

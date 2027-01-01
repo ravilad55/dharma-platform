@@ -62,8 +62,9 @@ public sealed class PanditScheduleSchemaMySqlTests(ITestOutputHelper output)
         Assert.Empty(await ShopMigrationKit.OrphansAsync(connection));
         await using (var db = database.CreateContext())
         {
-            Assert.Equal(ScheduleMigration, db.Database.GetMigrations().Last());
-            Assert.False(db.Database.HasPendingModelChanges());
+            // The newest migration is the subject of PanditServicesSchemaMySqlTests.
+            var all = db.Database.GetMigrations().ToList();
+            Assert.Equal(PreviousMigration, all[all.IndexOf(ScheduleMigration) - 1]);
         }
 
         await database.MigrateToAsync(PreviousMigration);

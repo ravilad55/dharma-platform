@@ -57,4 +57,8 @@ internal sealed class EfPoojaCatalogue(DharmaDbContext dbContext, IRetailProduct
         var linked = await products.FindAsync([.. revision.Content.Samagri.Select(item => item.ProductId).OfType<Guid>().Distinct()], cancellationToken);
         return new PublishedPooja(poojaId, revision, found.CategoryName, linked.Values.Where(product => product.IsVisibleToCustomers).Select(product => product.Id).ToHashSet());
     }
+
+    public async Task<IReadOnlyDictionary<Guid, PoojaTerms>> FindTermsAsync(IReadOnlyCollection<Guid> poojaIds, CancellationToken cancellationToken = default) =>
+        await Visible().Where(row => poojaIds.Contains(row.PoojaId)).Select(row => new { row.PoojaId, row.Revision.Id, row.Revision.DurationMinutes, row.Revision.RequiredPandits })
+            .ToDictionaryAsync(row => row.PoojaId, row => new PoojaTerms(row.Id, row.DurationMinutes, row.RequiredPandits), cancellationToken);
 }

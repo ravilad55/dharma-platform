@@ -14,17 +14,19 @@ public sealed class PanditScheduleApiMySqlTests(TwoHosts hosts) : IClassFixture<
     private static readonly string[] Languages = ["Marathi"];
     private static readonly DateOnly Today = PanditTimeZone.Find("Asia/Kolkata").DateAt(DateTimeOffset.UtcNow);
 
-    /// <summary>Both sides, with a body that would be accepted. Only administrators have the last two.</summary>
+    /// <summary>Both sides, with a body that would be accepted. Only administrators have the last ones; the check has its own tests in <see cref="PanditAvailabilityApiMySqlTests"/>.</summary>
     private static readonly (string Method, string Route, object? Body, bool Both)[] Endpoints =
     [
         ("GET", "", null, true), ("PUT", "/weekly-hours", Week(("monday", "09:00", "12:00")), true), ("POST", "/entries", Off(20), true), ("POST", "/entries/{entryId:guid}/cancel", null, true),
-        ("PUT", "/settings", new { timeZone = "Asia/Kolkata", travelBufferMinutes = 90 }, false), ("GET", "/history", null, false)
+        ("PUT", "/settings", new { timeZone = "Asia/Kolkata", travelBufferMinutes = 90 }, false), ("GET", "/history", null, false),
+        ("PUT", "/service-area", new { postalCodes = new[] { "411001" } }, false), ("PUT", "/poojas", new { poojaIds = Array.Empty<Guid>() }, false)
     ];
 
     /// <summary>For the list of all endpoints about Pandits in <see cref="PanditProviderApiMySqlTests"/>.</summary>
     internal static IEnumerable<string> KnownEndpoints =>
         Endpoints.Select(known => $"{known.Method} api/v1/admin/pandits/{{panditId:guid}}/schedule{known.Route} {AdminAuthorization.AdminOnly}")
-            .Concat(Endpoints.Where(known => known.Both).Select(known => $"{known.Method} api/v1/partner/pandits/{{panditId:guid}}/schedule{known.Route} {AdminAuthorization.PanditPartner}"));
+            .Concat(Endpoints.Where(known => known.Both).Select(known => $"{known.Method} api/v1/partner/pandits/{{panditId:guid}}/schedule{known.Route} {AdminAuthorization.PanditPartner}"))
+            .Append($"GET api/v1/admin/pandits/{{panditId:guid}}/schedule/check {AdminAuthorization.AdminOnly}");
 
     private static string Date(int days) => ScheduleCodes.Date(Today.AddDays(days));
     private static object Week(params (string Day, string From, string Until)[] periods) => new { periods = periods.Select(period => new { day = period.Day, from = period.From, until = period.Until }).ToArray() };
@@ -85,7 +87,7 @@ public sealed class PanditScheduleApiMySqlTests(TwoHosts hosts) : IClassFixture<
         var world = await LinkedAsync(admin);
         var reply = await SendAsync("GET", world.OwnUrl, world.Token);
         Assert.Equal((HttpStatusCode.OK, "\"s1-1\""), (reply.Status, reply.ETag));
-        Assert.Equal(["panditId", "timeZone", "travelBufferMinutes", "periods", "entries", "lastChange", "version"], reply.Body.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(["panditId", "timeZone", "travelBufferMinutes", "periods", "entries", "serviceArea", "poojas", "lastChange", "version"], reply.Body.EnumerateObject().Select(property => property.Name));
         Assert.Equal(("Asia/Kolkata", 60, 0, 0, JsonValueKind.Null), (reply.Body.GetProperty("timeZone").GetString(), reply.Body.GetProperty("travelBufferMinutes").GetInt32(), Periods(reply.Body).Length, Entries(reply.Body).Length, reply.Body.GetProperty("lastChange").ValueKind));
 
         var schedule = await OkAsync("PUT", world.OwnUrl + "/weekly-hours", world.Token, Week(("saturday", "20:00", "24:00"), ("monday", "15:00", "18:00"), ("monday", "09:00", "12:00"), ("sunday", "00:00", "02:00")), "\"s1-1\"");

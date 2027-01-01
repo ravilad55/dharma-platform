@@ -63,6 +63,9 @@ public static class DependencyInjection
         services.AddScoped<IPanditReservedTimes, NoPanditReservedTimes>();
         services.AddScoped<IPanditScheduleAdministration, PanditScheduleService>();
         services.AddScoped<IOwnPanditSchedule, PanditScheduleService>();
+        // Free times. Only the check for administrators has an endpoint; the one for customers is phase 4D.
+        services.AddScoped<IPanditAvailability, PanditAvailabilityService>();
+        services.AddScoped<IPanditScheduleCheck, PanditAvailabilityService>();
         // The catalogue of Poojas: the admin API writes it, the customer API reads what is published.
         services.AddScoped<IPoojaStore, EfPoojaStore>();
         services.AddScoped<IRetailProductReferences, EfRetailProductReferences>();

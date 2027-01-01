@@ -2,6 +2,11 @@ using Dharma.Pandit.Domain;
 
 namespace Dharma.Pandit.Application;
 
+/// <param name="Id">The Pooja.</param>
+/// <param name="Name">Of the released revision, or of the first draft as long as there is none.</param>
+/// <param name="IsArchived">Final.</param>
+internal sealed record PoojaReference(Guid Id, string Name, bool IsArchived);
+
 /// <summary>
 /// The tables of the Pooja catalogue. Locks and stages work inside the transaction of <see cref="IPanditTransactions"/>; everything staged is saved with
 /// it. A command locks its Pooja before a category. The content of a released revision can never be staged again.
@@ -30,6 +35,8 @@ internal interface IPoojaStore
     Task<IReadOnlyList<PoojaCategory>> ListCategoriesAsync(CancellationToken cancellationToken);
     Task<PoojaDetails?> GetAsync(Guid poojaId, CancellationToken cancellationToken);
     Task<(IReadOnlyList<PoojaListItem> Items, int TotalCount)> SearchAsync(PoojaSearch query, CancellationToken cancellationToken);
+    /// <summary>Those that exist, by name.</summary>
+    Task<IReadOnlyList<PoojaReference>> ListReferencesAsync(IReadOnlyCollection<Guid> poojaIds, CancellationToken cancellationToken);
     Task<IReadOnlyList<PoojaRevision>> ListRevisionsAsync(Guid poojaId, CancellationToken cancellationToken);
     Task<IReadOnlyList<PoojaEvent>> ListEventsAsync(Guid poojaId, CancellationToken cancellationToken);
 }

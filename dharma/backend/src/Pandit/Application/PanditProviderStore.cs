@@ -37,6 +37,8 @@ internal interface IPanditStore
     Task<(IReadOnlyList<PanditDetails> Items, int TotalCount)> SearchAsync(PanditSearch query, CancellationToken cancellationToken);
     /// <summary>The Pandits of those organisations that are Pandit providers, by name.</summary>
     Task<IReadOnlyList<PanditDetails>> ListByOrganizationsAsync(IReadOnlyCollection<Guid> organizationIds, CancellationToken cancellationToken);
+    /// <summary>Those that have a provider, by name.</summary>
+    Task<IReadOnlyList<PanditDetails>> ListAsync(IReadOnlyCollection<Guid> panditIds, CancellationToken cancellationToken);
     Task<IReadOnlyList<VerificationStep>> ListStepsAsync(Guid panditId, CancellationToken cancellationToken);
 }
 
@@ -55,7 +57,7 @@ internal sealed record PanditCommand(AuditActor Actor, string Action, string Tar
 }
 
 /// <summary>What one command works with, inside its transaction.</summary>
-internal sealed record PanditUnit(PanditCommand Command, IPanditStore Store, IPartnerMembers Members, IAdminAuditTrail Audit, TimeProvider Clock, IPoojaStore Poojas, IRetailProductReferences Products,
+internal sealed record PanditUnit(PanditCommand Command, IPanditStore Store, IPartnerMembers Members, IAdminAuditTrail Audit, TimeProvider Clock, IPoojaStore Poojas, IPoojaCatalogue Catalogue, IRetailProductReferences Products,
     IPanditScheduleStore Schedules, IPanditReservedTimes Reserved)
 {
     /// <summary>In microseconds, as MySQL stores it. Read it after the locks, because a command may have waited.</summary>

@@ -51,6 +51,8 @@ public sealed class DharmaDbContext(DbContextOptions<DharmaDbContext> options) :
     internal DbSet<PanditScheduleRecord> PanditSchedules => Set<PanditScheduleRecord>();
     internal DbSet<PanditWeeklyHoursRecord> PanditWeeklyHours => Set<PanditWeeklyHoursRecord>();
     internal DbSet<PanditCalendarEntryRecord> PanditCalendarEntries => Set<PanditCalendarEntryRecord>();
+    internal DbSet<PanditServiceAreaRecord> PanditServiceAreas => Set<PanditServiceAreaRecord>();
+    internal DbSet<PanditPoojaRecord> PanditPoojas => Set<PanditPoojaRecord>();
     internal DbSet<PanditScheduleEventRecord> PanditScheduleEvents => Set<PanditScheduleEventRecord>();
 
     // The catalogue of Poojas: EfPoojaStore writes it, and EfPoojaCatalogue reads it for customers.

@@ -48,6 +48,12 @@ public sealed record CalendarEntryRequest(string? Kind, string? FirstDate, strin
 /// <param name="TravelBufferMinutes">The smallest gap between two ceremonies: 0 to 240 in steps of 15.</param>
 public sealed record ScheduleSettingsRequest(string? TimeZone, int? TravelBufferMinutes);
 
+/// <param name="PostalCodes">All of them, at most 200. Empty for none.</param>
+public sealed record ServiceAreaRequest(IReadOnlyList<string?>? PostalCodes);
+
+/// <param name="PoojaIds">All of them, at most 200. Empty for none.</param>
+public sealed record PerformedPoojasRequest(IReadOnlyList<Guid>? PoojaIds);
+
 internal static class ScheduleRequest
 {
     public static int Minute(string? time, string field) => ScheduleCodes.FindMinute(time) ?? throw PanditException.InvalidField(field);
@@ -66,19 +72,28 @@ public sealed record CalendarEntryDto(Guid Id, string Kind, string FirstDate, st
 /// <param name="AtUtc">When.</param>
 public sealed record LastScheduleChangeDto(string By, DateTimeOffset AtUtc);
 
+/// <param name="PoojaId">The Pooja.</param>
+/// <param name="Name">Its name.</param>
+/// <param name="IsPublished">There are no times for a Pooja that is not published.</param>
+public sealed record PerformedPoojaDto(Guid PoojaId, string Name, bool IsPublished);
+
 /// <summary>The same for administrators and for the Pandit: nothing in it is internal.</summary>
 /// <param name="PanditId">The Pandit.</param>
 /// <param name="TimeZone">In which all times are meant.</param>
 /// <param name="TravelBufferMinutes">Set by Dharma.</param>
 /// <param name="Periods">The normal week, from Monday on.</param>
 /// <param name="Entries">Exceptions that end today or later.</param>
+/// <param name="ServiceArea">The PIN codes to which the Pandit comes. Set by Dharma, as the Poojas.</param>
+/// <param name="Poojas">By name.</param>
 /// <param name="LastChange">Null until something is entered.</param>
 /// <param name="Version">For <c>If-Match</c>.</param>
-public sealed record PanditScheduleDto(Guid PanditId, string TimeZone, int TravelBufferMinutes, IReadOnlyList<WorkingPeriodDto> Periods, IReadOnlyList<CalendarEntryDto> Entries, LastScheduleChangeDto? LastChange, string Version)
+public sealed record PanditScheduleDto(Guid PanditId, string TimeZone, int TravelBufferMinutes, IReadOnlyList<WorkingPeriodDto> Periods, IReadOnlyList<CalendarEntryDto> Entries,
+    IReadOnlyList<string> ServiceArea, IReadOnlyList<PerformedPoojaDto> Poojas, LastScheduleChangeDto? LastChange, string Version)
 {
     internal static PanditScheduleDto Of(PanditScheduleDetails details) => new(details.PanditId, details.Schedule.TimeZone.Id, details.Schedule.TravelBufferMinutes,
         [.. details.Schedule.Hours.Periods.Select(period => new WorkingPeriodDto(ScheduleCodes.Of(period.Day), ScheduleCodes.Time(period.StartMinute), ScheduleCodes.Time(period.EndMinute)))],
         [.. details.Schedule.Entries.Select(entry => new CalendarEntryDto(entry.Id, ScheduleCodes.Of(entry.Kind), ScheduleCodes.Date(entry.FirstDate), ScheduleCodes.Date(entry.LastDate), TimeOrNull(entry.StartMinute), TimeOrNull(entry.EndMinute)))],
+        details.Schedule.Area.PostalCodes, [.. details.Poojas.Select(pooja => new PerformedPoojaDto(pooja.PoojaId, pooja.Name, pooja.IsPublished))],
         details.LastChange is { } change ? new LastScheduleChangeDto(ScheduleCodes.Of(change.ActorKind), change.AtUtc) : null, details.ETag);
 
     private static string? TimeOrNull(int? minute) => minute is { } value ? ScheduleCodes.Time(value) : null;
@@ -86,7 +101,7 @@ public sealed record PanditScheduleDto(Guid PanditId, string TimeZone, int Trave
 
 /// <summary>For administrators only.</summary>
 /// <param name="ScheduleVersion">The number of the version that it led to.</param>
-/// <param name="Action"><c>settings_changed</c>, <c>hours_changed</c>, <c>entry_added</c> or <c>entry_cancelled</c>.</param>
+/// <param name="Action"><c>settings_changed</c>, <c>hours_changed</c>, <c>entry_added</c>, <c>entry_cancelled</c>, <c>service_area_changed</c> or <c>poojas_changed</c>.</param>
 /// <param name="By"><c>administrator</c> or <c>pandit</c>.</param>
 /// <param name="ByUserId">The account.</param>
 /// <param name="Summary">What was entered or cancelled, in a short form.</param>
@@ -94,4 +109,19 @@ public sealed record PanditScheduleDto(Guid PanditId, string TimeZone, int Trave
 public sealed record ScheduleChangeDto(long ScheduleVersion, string Action, string By, Guid ByUserId, string Summary, DateTimeOffset AtUtc)
 {
     internal static ScheduleChangeDto Of(ScheduleChange change) => new(change.Version, ScheduleCodes.Of(change.Action), ScheduleCodes.Of(change.ActorKind), change.ActorUserId, change.Summary, change.AtUtc);
+}
+
+public sealed record AvailableTimeDto(DateTimeOffset StartsAt, DateTimeOffset EndsAt);
+
+/// <summary>For administrators only.</summary>
+/// <param name="DurationMinutes">Null as long as the Pooja is not published.</param>
+/// <param name="RequiredPandits">Likewise. If it is more than one, customers see a time only if enough Pandits are free.</param>
+/// <param name="Times">When this Pandit is free on that day, with the offset at the place of the ceremony.</param>
+/// <param name="Missing">
+/// Why there are none: <c>provider_inactive</c>, <c>not_verified</c>, <c>no_active_member</c>, <c>pooja_not_published</c>, <c>pooja_not_performed</c>, <c>pin_code_not_served</c>,
+/// <c>outside_booking_window</c>, <c>no_working_time</c>, <c>working_time_too_short</c>, <c>time_reserved</c>.
+/// </param>
+public sealed record ScheduleCheckDto(int? DurationMinutes, int? RequiredPandits, IReadOnlyList<AvailableTimeDto> Times, IReadOnlyList<string> Missing)
+{
+    internal static ScheduleCheckDto Of(ScheduleCheck check) => new(check.Terms?.DurationMinutes, check.Terms?.RequiredPandits, [.. check.Times.Select(time => new AvailableTimeDto(time.StartsAt, time.EndsAt))], check.Missing);
 }

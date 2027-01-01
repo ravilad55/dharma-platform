@@ -1,6 +1,6 @@
 # Pandit availability (Phase 4): decision register
 
-**Date:** 2026-12-31. **Status:** the product owner decided D4 (part), D5, D16, D17, N1 to N4 and N7 to N10 on 2026-12-31. **Section 0 holds the approved text and wins over the recommendations below.** The details for step 4A (section 7) were accepted on the same day. N5 and N6 are open; Phase 4 does not need them.
+**Date:** 2026-12-31. **Status:** the product owner decided D4 (part), D5, D16, D17, N1 to N4 and N7 to N10 on 2026-12-31. **Section 0 holds the approved text and wins over the recommendations below.** The details in section 7 and four questions for step 4B were answered on the same day. N5 and N6 are open; Phase 4 does not need them.
 Base: [general register](PHASE-0-DECISION-REGISTER.md), [plan for Phases 4 to 8](PHASE-4-8-TECHNICAL-DEPENDENCY-PLAN.md). Effects in detail: [technical design](PHASE-4-TECHNICAL-DESIGN.md).
 
 ## 0. Approved on 2026-12-31
@@ -33,6 +33,18 @@ Base: [general register](PHASE-0-DECISION-REGISTER.md), [plan for Phases 4 to 8]
 | Help by administrators | Administrators can edit for the Pandit. It is recorded as such |
 | Limits | At most 6 periods per day. Exceptions from today up to 400 days ahead |
 | Time zone | `Asia/Kolkata`. Only administrators can change it |
+
+**Decided for step 4B, also on 2026-12-31:**
+
+| Question | Decided |
+|---|---|
+| How many exceptions one Pandit can have at the same time | 60 days off and holidays together, 200 unavailable periods, 200 special hours. Only those count that are neither over nor cancelled. A further one is refused with a clear message, for Pandits and administrators alike |
+| How often a Pandit can change the own schedule | 200 times per calendar day. A further change is refused until the next day. Administrators are not limited |
+| Taking away a PIN code or a Pooja while a confirmed booking exists | Allowed. The booking stays, and no new times are offered. **Phase 5 must show such bookings to administrators** |
+| Size of the lists | At most 200 PIN codes and 200 Poojas per Pandit |
+| Which Poojas can be assigned | Every one that is not archived. Times exist only while it is published |
+| Booking window | The calculation already applies 24 hours to 90 days ahead |
+| Before the verification | Area and Poojas can be entered |
 
 ## 1. Overview
 
@@ -213,7 +225,7 @@ Your order asks for availability, not for profiles. The approved D20 demands tha
 
 ## 7. Technical details, accepted on 2026-12-31
 
-The first half of point 1 and point 5 concern the calculation and are built in 4B.
+The first half of point 1 and point 5 concern the calculation and were built in 4B.
 
 1. Start times are offered every 30 minutes. Hours are entered in steps of 15.
 2. Special hours are added to the weekly hours. Unavailable time always wins.

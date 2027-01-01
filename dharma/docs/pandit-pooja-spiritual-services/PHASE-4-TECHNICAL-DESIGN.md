@@ -1,6 +1,6 @@
 # Pandit availability (Phase 4): technical design
 
-**Date:** 2026-12-31. **Status:** the business decisions were approved on 2026-12-31. **Step 4A is implemented and accepted** ([report](PHASE-4A-IMPLEMENTATION-REPORT.md)): the tables for schedules, hours, entries and history, section 3, and the endpoints for them in sections 7.1 and 7.2. The rest is a proposal. Changed by the approval: section 6 and the last two tables of section 2 are built in **Phase 5**, service area and Poojas in 4B, and in the pilot the system names the lead Pandit (N3). It assumes the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md); where another answer changes the design, the text says so.
+**Date:** 2026-12-31. **Status:** the business decisions were approved on 2026-12-31. **Step 4A is implemented and accepted** ([report](PHASE-4A-IMPLEMENTATION-REPORT.md)): the tables for schedules, hours, entries and history, section 3, and the endpoints for them in sections 7.1 and 7.2. **Step 4B is implemented and awaits review** ([report](PHASE-4B-IMPLEMENTATION-REPORT.md)): service area, Poojas, sections 4 and 5, and the check in section 7.1. Section 5.1 describes the calculation as it was built. The rest is a proposal. Changed by the approval: section 6 and the last two tables of section 2 are built in **Phase 5**, service area and Poojas in 4B, and in the pilot the system names the lead Pandit (N3). It assumes the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md); where another answer changes the design, the text says so.
 Related: [preflight report](PHASE-4-PREFLIGHT-REPORT.md), [implementation plan](PHASE-4-IMPLEMENTATION-PLAN.md).
 
 ## 1. In short
@@ -116,6 +116,26 @@ All input is read in one consistent read. The result is a statement about this m
 
 **Midnight:** the row of quarters is longer than the asked day, so a Pooja may end on the next day.
 
+### 5.1 As built in 4B
+
+| Topic | Rule |
+|---|---|
+| Data | Read in one `REPEATABLE READ` snapshot without locks. A change at the same moment is either completely in the answer or not at all |
+| Dates | Of the place of the ceremony, `Asia/Kolkata`. The time zone of a Pandit only gives the own hours their meaning |
+| Starts | Every 30 minutes of real time from midnight on. From exactly 24 hours to exactly 90 × 24 hours ahead, both included |
+| Working time | Weekly hours, plus special hours, minus everything unavailable. Parts that touch are one stretch, also over midnight |
+| Free | The whole ceremony lies in one stretch, and at least the own pause lies between it and every other ceremony, before and after |
+| Offered | As many Pandits are free as the released revision requires |
+| Entries read | From 3 days before to 3 days after the request, so that night work and other time zones are complete |
+| Ceremonies read | All that end later than 4 hours (the longest pause) before the first start |
+| Clocks change | The length of a ceremony is real time. A skipped hour has no starts, a repeated one has them twice |
+| Two exceptions for the same time | Unavailable wins, in whatever order they were entered |
+| Outdated version | Only changes compare versions. A calculation has none and is no promise |
+
+Existing ceremonies come through `IPanditReservedTimes`. In the running program that answer is empty until Phase 5.
+
+The free time of a Pandit is worked out from the pause that applies **now**. If Phase 5 stores a pause with each booking, as section 2 proposes, the calculation must use the stored one.
+
 ## 6. No double booking
 
 ### 6.1 Rule
@@ -220,6 +240,8 @@ The service reads the membership on each request. Another Pandit answers like an
 ### 7.4 Versions and repetition
 
 Each schedule has **one** version, `s1-…`, for hours, entries, area and Poojas together. Missing: 428. Outdated: 412, nothing is changed. A repeated `POST` therefore cannot add an entry twice, and no separate key is needed. Sending the stored values again changes nothing and creates no event.
+
+Added in 4B: `pin_code_repeated`, `service_area_too_large`, `schedule_poojas_invalid`, `pooja_archived` (409), `schedule_entry_limit` (409) and `schedule_change_limit` (429).
 
 New codes: `schedule_hours_invalid`, `schedule_hours_overlap`, `schedule_entry_invalid`, `schedule_time_reserved` (names the times, no customer), `pin_code_invalid`, `time_zone_unknown`, `time_not_available`.
 

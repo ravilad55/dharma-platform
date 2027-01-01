@@ -18,17 +18,17 @@ public sealed class PanditScheduleAccessTests
     [Fact]
     public void TheTablesAreTouchedByOneStoreOnlyAndNoRecordLeavesInfrastructure()
     {
-        FilesMatching(@"\bPandit(?:Schedules|WeeklyHours|CalendarEntries|ScheduleEvents)\b|\bPandit(?:Schedule|WeeklyHours|CalendarEntry|ScheduleEvent)Record\b|\bpandit_(?:schedule\w*|weekly_hours|calendar_entries)\b")
+        FilesMatching(@"\bPandit(?:Schedules|WeeklyHours|CalendarEntries|ServiceAreas|Poojas|ScheduleEvents)\b|\bPandit(?:Schedule|WeeklyHours|CalendarEntry|ServiceArea|Pooja|ScheduleEvent)Record\b|\bpandit_(?:schedule\w*|weekly_hours|calendar_entries|service_areas|poojas)\b")
             .Should().BeEquivalentTo(Persistence + "DharmaDbContext.cs", Persistence + "PanditScheduleModel.cs", Persistence + "EfPanditScheduleStore.cs");
         Regex.Matches(CodeOf(Persistence + "PanditScheduleModel.cs"), @"^(\w+) (?:sealed class|static class|enum) \w+", RegexOptions.Multiline).Select(match => match.Groups[1].Value)
-            .Should().HaveCount(5).And.OnlyContain(visibility => visibility == "internal");
-        Regex.Matches(CodeOf(Persistence + "DharmaDbContext.cs"), @"^\s*(\w+) DbSet<Pandit(?:Schedule|WeeklyHours|CalendarEntry|ScheduleEvent)Record>", RegexOptions.Multiline).Select(match => match.Groups[1].Value)
-            .Should().HaveCount(4).And.OnlyContain(visibility => visibility == "internal");
+            .Should().HaveCount(7).And.OnlyContain(visibility => visibility == "internal");
+        Regex.Matches(CodeOf(Persistence + "DharmaDbContext.cs"), @"^\s*(\w+) DbSet<Pandit(?:Schedule|WeeklyHours|CalendarEntry|ServiceArea|Pooja|ScheduleEvent)Record>", RegexOptions.Multiline).Select(match => match.Groups[1].Value)
+            .Should().HaveCount(6).And.OnlyContain(visibility => visibility == "internal");
         var store = CodeOf(Persistence + "EfPanditScheduleStore.cs");
         store.Should().MatchRegex(@"\ninternal sealed class EfPanditScheduleStore\(").And.NotMatchRegex(@"\b(?:BeginTransaction|SaveChanges|Commit|Rollback|ExecuteUpdate|ExecuteDelete|ExecuteSql)\w*\s*(?:<[^>]*>)?\(");
-        // Only a period of the normal week is ever removed; the history keeps what it was.
-        Regex.Matches(store, @"\.Remove(?:Range)?\((?!\()").Should().ContainSingle();
-        store.Should().Contain("dbContext.PanditWeeklyHours.Remove(row)");
+        // Only a period of the normal week and a PIN code are ever removed; the history keeps what they were.
+        Regex.Matches(store, @"\.Remove(?:Range)?\((?!\()").Should().HaveCount(2);
+        store.Should().Contain("dbContext.PanditWeeklyHours.Remove(row)").And.Contain("dbContext.PanditServiceAreas.RemoveRange(");
         store.IndexOf("order.Before(PartnerLock.Outlet)", StringComparison.Ordinal).Should().BeInRange(0, store.IndexOf("FOR UPDATE", StringComparison.Ordinal));
     }
 
@@ -39,7 +39,7 @@ public sealed class PanditScheduleAccessTests
         var service = CodeOf(Service);
         Regex.Matches(service, @"transactions\.RunAsync\(").Should().ContainSingle();
         Regex.Matches(service, @"\.StageAsync\(").Should().ContainSingle();
-        string[] steps = ["RequireActiveAdministratorAsync(ct)", "LockActiveMemberAsync(", "Schedules.LockAsync(", "Schedules.GetAsync(", "PanditETag.RequireCurrent(", "await RequireNoReservedTimeOutsideAsync(unit", ".StageAsync(", "unit.Record("];
+        string[] steps = ["RequireActiveAdministratorAsync(ct)", "LockActiveMemberAsync(", "Schedules.LockAsync(", "Schedules.GetAsync(", "PanditETag.RequireCurrent(", "await RequireChangesLeftAsync(unit", "await RequireNoReservedTimeOutsideAsync(unit", ".StageAsync(", "unit.Record("];
         steps.Select(step => service.IndexOf(step, StringComparison.Ordinal)).Should().NotContain(-1).And.BeInAscendingOrder();
         FilesMatching(@"\.StageAsync\(before, after").Should().BeEquivalentTo(Service);
     }
@@ -50,10 +50,10 @@ public sealed class PanditScheduleAccessTests
         string[] shared = [Application + "PanditScheduleContracts.cs", Service, "Dharma.Infrastructure/DependencyInjection.cs"];
         FilesMatching(@"\bIPanditScheduleAdministration\b").Should().BeEquivalentTo([.. shared, Controllers + "AdminPanditScheduleController.cs"]);
         FilesMatching(@"\bIOwnPanditSchedule\b").Should().BeEquivalentTo([.. shared, Controllers + "PartnerPanditScheduleController.cs"]);
-        // Time zone and travel pause belong to administrators.
+        // Time zone, travel pause, area and Poojas belong to administrators.
         var own = Regex.Match(CodeOf(Application + "PanditScheduleContracts.cs"), @"interface IOwnPanditSchedule\s*\{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
-        own.Should().Contain("SetHoursAsync").And.NotMatchRegex("(?i)settings|zone|buffer");
-        CodeOf(Controllers + "PartnerPanditScheduleController.cs").Should().NotMatchRegex("(?i)settings|history|AdminOnly");
+        own.Should().Contain("SetHoursAsync").And.NotMatchRegex("(?i)settings|zone|buffer|area|pooja|check");
+        CodeOf(Controllers + "PartnerPanditScheduleController.cs").Should().NotMatchRegex("(?i)settings|history|AdminOnly|SetServiceArea|SetPoojas|ScheduleCheck");
         Files().Where(file => file.StartsWith("Dharma.Api/", StringComparison.Ordinal)).Should().AllSatisfy(file => CodeOf(file).Should().NotMatchRegex(@"\b(?:PanditSchedule|IOwnPanditSchedule|IPanditSchedule)\w*\b", file));
         // The answer for both names a side, never an account; and nobody can enter a reason for an absence.
         var models = CodeOf(Controllers + "PanditScheduleModels.cs");
@@ -61,10 +61,29 @@ public sealed class PanditScheduleAccessTests
         foreach (var file in new[] { Domain, Persistence + "PanditScheduleModel.cs", Controllers + "PanditScheduleModels.cs" }) CodeOf(file).Should().NotMatchRegex(@"\b(?:Reason|Note|Comment|Remark)\b", file);
     }
 
+    /// <summary>
+    /// Free times come from one calculation, read in one snapshot. Until phase 4D only the check for administrators can be asked, and nothing reserves:
+    /// the calculation cannot write at all.
+    /// </summary>
+    [Fact]
+    public void FreeTimesHaveOneCalculationWithoutLocksOrWritesAndNoEndpointForCustomers()
+    {
+        const string Calculation = Application + "PanditAvailabilityService.cs";
+        FilesMatching(@"\bIPanditAvailability\b").Should().BeEquivalentTo(Calculation, "Dharma.Infrastructure/DependencyInjection.cs");
+        FilesMatching(@"\bIPanditScheduleCheck\b").Should().BeEquivalentTo(Calculation, "Dharma.Infrastructure/DependencyInjection.cs", Controllers + "AdminPanditScheduleController.cs");
+        FilesMatching(@"\bPanditAvailability\.(?:Starts|StatesOf|Offered)\(").Should().BeEquivalentTo(Calculation);
+        var code = CodeOf(Calculation);
+        Regex.Matches(code, @"transactions\.ExecuteAsync\(.*Snapshot, cancellationToken\)").Should().HaveCount(2);
+        Regex.Matches(code, @"transactions\.").Should().HaveCount(2);
+        code.Should().Contain("IsolationLevel.RepeatableRead").And.Contain("PanditReadiness.Missing(").And.NotMatchRegex(@"\b(?:Stage|Lock(?!WaitSeconds)|Record|Save|Reserve)\w*\(|\bIPanditTransactions\b|ProviderStatus|VerificationStatus");
+        // What customers will get says nothing about Pandits.
+        Regex.Match(code, @"record PoojaAvailability\((.*?)\)").Groups[1].Value.Should().Be("PoojaTerms Terms, bool IsAreaServed, IReadOnlyList<AvailableTime> Times");
+    }
+
     [Fact]
     public void SchedulesDoNotUseTheOldSlotsNorFoodNorTheShop()
     {
-        string[] own = [Domain, Application + "PanditScheduleContracts.cs", Service, Persistence + "PanditScheduleModel.cs", Persistence + "EfPanditScheduleStore.cs", Controllers + "AdminPanditScheduleController.cs", Controllers + "PartnerPanditScheduleController.cs", Controllers + "PanditScheduleModels.cs"];
+        string[] own = [Domain, "Pandit/Domain/PanditServices.cs", "Pandit/Domain/PanditAvailability.cs", Application + "PanditAvailabilityService.cs", Application + "PanditScheduleContracts.cs", Service, Persistence + "PanditScheduleModel.cs", Persistence + "EfPanditScheduleStore.cs", Controllers + "AdminPanditScheduleController.cs", Controllers + "PartnerPanditScheduleController.cs", Controllers + "PanditScheduleModels.cs"];
         own.Should().AllSatisfy(file => CodeOf(file).Should().NotMatchRegex(@"\b(?:I?Food\w+|OutletTimeZone|BookingSlot\w*|booking_slots|pandit_services|Ef(?:Food|Shop|Order|Cart)\w+|Dharma\.(?:Restaurant|PoojaSamagri|Order|Customer))\b", file));
         // The time of the server plays no part.
         own.Should().AllSatisfy(file => CodeOf(file).Should().NotMatchRegex(@"\bDateTime(?:Offset)?\.(?:UtcNow|Now|Today)\b|TimeZoneInfo\.Local", file));

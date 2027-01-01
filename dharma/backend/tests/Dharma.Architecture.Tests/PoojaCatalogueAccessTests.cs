@@ -18,7 +18,9 @@ public sealed class PoojaCatalogueAccessTests
     public void TheTablesAreWrittenByOneStoreAndReadForCustomersByOneClass()
     {
         FilesMatching(@"\bPooja(?:Categories|Revisions|Charges|SamagriItems|Events)\b(?!\()|\bPoojas =>|\bPooja(?:Category|Revision|Charge|SamagriItem|Event)?Record\b|`pooja(?:s|_(?!shops`)\w+)`")
-            .Should().BeEquivalentTo(Persistence + "DharmaDbContext.cs", Persistence + "PoojaCatalogueModel.cs", Persistence + "EfPoojaStore.cs", Persistence + "EfPoojaCatalogue.cs");
+            .Should().BeEquivalentTo(Persistence + "DharmaDbContext.cs", Persistence + "PoojaCatalogueModel.cs", Persistence + "EfPoojaStore.cs", Persistence + "EfPoojaCatalogue.cs", Persistence + "PanditScheduleModel.cs");
+        // The Poojas of a Pandit only have a foreign key to them.
+        Regex.Matches(CodeOf(Persistence + "PanditScheduleModel.cs"), @"\bPoojaRecord\b").Should().ContainSingle();
         CodeOf(Persistence + "EfPoojaCatalogue.cs").Should().NotMatchRegex(@"\b(?:SaveChanges|Add|Remove|Update|Attach|ExecuteUpdate|ExecuteDelete|ExecuteSql|FromSql)\w*\(").And.Contain("AsNoTracking");
         Regex.Matches(CodeOf(Persistence + "PoojaCatalogueModel.cs"), @"^(\w+) (?:sealed class|static class|interface) \w+", RegexOptions.Multiline).Select(match => match.Groups[1].Value)
             .Should().HaveCount(8).And.OnlyContain(visibility => visibility == "internal");
@@ -35,7 +37,7 @@ public sealed class PoojaCatalogueAccessTests
         var code = CodeOf(Persistence + "EfPoojaCatalogue.cs");
         Regex.Matches(code, @"dbContext\.Poojas\b").Should().ContainSingle();
         Regex.Match(code, @"IQueryable<Row> Visible\(\) =>.*?;", RegexOptions.Singleline).Value.Should().Contain("PoojaPublication.Published").And.Contain("PoojaRevisionStatus.Released").And.Contain("category.IsActive");
-        Regex.Matches(code, @"\bVisible\(\)").Should().HaveCount(4, "its declaration, the numbers of the categories, the list and the details");
+        Regex.Matches(code, @"\bVisible\(\)").Should().HaveCount(5, "its declaration, the numbers of the categories, the list, the details and the terms for free times");
     }
 
     [Fact]
@@ -43,9 +45,13 @@ public sealed class PoojaCatalogueAccessTests
     {
         FilesMatching(@"\bIPoojaAdministrationService\b").Should().BeEquivalentTo(Application + "PoojaContracts.cs", Application + "PoojaAdministrationService.cs", "Dharma.Infrastructure/DependencyInjection.cs",
             Admin + "AdminPoojasController.cs", Admin + "AdminPoojaCategoriesController.cs");
-        FilesMatching(@"\bIPoojaCatalogue\b").Should().BeEquivalentTo(Application + "PoojaContracts.cs", Persistence + "EfPoojaCatalogue.cs", "Dharma.Infrastructure/DependencyInjection.cs", Customer);
+        FilesMatching(@"\bIPoojaCatalogue\b").Should().BeEquivalentTo(Application + "PoojaContracts.cs", Persistence + "EfPoojaCatalogue.cs", "Dharma.Infrastructure/DependencyInjection.cs", Customer,
+            // Free times exist only for what customers see, and with the values of the released revision.
+            Application + "PanditProviderStore.cs", Application + "PanditScheduleService.cs", Application + "PanditAvailabilityService.cs", Persistence + "EfPanditTransactions.cs");
         FilesMatching(@"\bIPoojaStore\b").Should().BeEquivalentTo(Application + "PoojaStore.cs", Application + "PanditProviderStore.cs", Application + "PoojaAdministrationService.cs", Persistence + "EfPoojaStore.cs",
-            Persistence + "EfPanditTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs");
+            Persistence + "EfPanditTransactions.cs", "Dharma.Infrastructure/DependencyInjection.cs", Application + "PanditScheduleService.cs", Application + "PanditAvailabilityService.cs");
+        // Schedules and free times only look names up there.
+        foreach (var reader in new[] { "PanditScheduleService.cs", "PanditAvailabilityService.cs" }) Regex.Matches(CodeOf(Application + reader), @"\b[Pp]oojas\.(\w+Async)\(").Select(match => match.Groups[1].Value).Distinct().Should().BeEquivalentTo("ListReferencesAsync");
         var customer = CodeOf(Customer);
         customer.Should().NotMatchRegex(@"\[Http(?!Get\b)", "customers only read");
         Regex.Matches(customer, @"\[Http").Should().HaveCount(3);

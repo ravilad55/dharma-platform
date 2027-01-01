@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 namespace Dharma.Admin.Api.Controllers;
 
 /// <summary>
-/// The working time of any Pandit, ADMIN only. Hours and exceptions are entered on behalf of the Pandit and recorded as such; time zone and travel
-/// pause belong to administrators alone. Every change needs <c>If-Match</c> with the version of the schedule. A change after which a confirmed
+/// The working time of any Pandit, ADMIN only. Hours and exceptions are entered on behalf of the Pandit and recorded as such; time zone, travel
+/// pause, area and Poojas belong to administrators alone, and can be entered before the verification. Every change needs <c>If-Match</c> with the version of the schedule. A change after which a confirmed
 /// ceremony would lie outside the working time is 409 <c>schedule_time_reserved</c> and changes nothing.
 /// </summary>
 [ApiController]
@@ -22,7 +22,7 @@ namespace Dharma.Admin.Api.Controllers;
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status412PreconditionFailed)]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status428PreconditionRequired)]
-public sealed class AdminPanditScheduleController(IPanditScheduleAdministration schedules) : ControllerBase
+public sealed class AdminPanditScheduleController(IPanditScheduleAdministration schedules, IPanditScheduleCheck check) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(PanditScheduleDto), StatusCodes.Status200OK)]
@@ -34,7 +34,7 @@ public sealed class AdminPanditScheduleController(IPanditScheduleAdministration 
     public Task<IActionResult> SetHours(Guid panditId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] WeeklyHoursRequest? request, [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
         AnswerAsync(() => schedules.SetHoursAsync(this.Actor(), panditId, (request ?? throw PanditException.InvalidField("periods")).ToInput(), ifMatch, cancellationToken));
 
-    /// <summary>Adds an exception. Unavailable time always wins over working time. Refusal: 400 <c>schedule_entry_invalid</c>.</summary>
+    /// <summary>Adds an exception. Unavailable time always wins over working time. Refusals: 400 <c>schedule_entry_invalid</c>, 409 <c>schedule_entry_limit</c>.</summary>
     [HttpPost("entries")]
     [ProducesResponseType(typeof(PanditScheduleDto), StatusCodes.Status200OK)]
     public Task<IActionResult> AddEntry(Guid panditId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CalendarEntryRequest? request, [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
@@ -52,6 +52,29 @@ public sealed class AdminPanditScheduleController(IPanditScheduleAdministration 
     public Task<IActionResult> SetSettings(Guid panditId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ScheduleSettingsRequest? request, [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
         AnswerAsync(() => schedules.SetSettingsAsync(this.Actor(), panditId, request?.TimeZone ?? throw PanditException.InvalidField("timeZone"),
             request.TravelBufferMinutes ?? throw PanditException.InvalidField("travelBufferMinutes"), ifMatch, cancellationToken));
+
+    /// <summary>
+    /// Replaces all PIN codes. Confirmed ceremonies stay. Refusals: 400 <c>pin_code_invalid</c>, <c>pin_code_repeated</c>, <c>service_area_too_large</c>.
+    /// </summary>
+    [HttpPut("service-area")]
+    [ProducesResponseType(typeof(PanditScheduleDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> SetServiceArea(Guid panditId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ServiceAreaRequest? request, [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
+        AnswerAsync(() => schedules.SetServiceAreaAsync(this.Actor(), panditId, request?.PostalCodes ?? throw PanditException.InvalidField("postalCodes"), ifMatch, cancellationToken));
+
+    /// <summary>
+    /// Replaces the list of Poojas that this Pandit performs. Confirmed ceremonies stay. Refusals: 400 <c>schedule_poojas_invalid</c>,
+    /// 404 <c>pooja_not_found</c>, 409 <c>pooja_archived</c>.
+    /// </summary>
+    [HttpPut("poojas")]
+    [ProducesResponseType(typeof(PanditScheduleDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> SetPoojas(Guid panditId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] PerformedPoojasRequest? request, [FromHeader(Name = "If-Match")] string? ifMatch, CancellationToken cancellationToken) =>
+        AnswerAsync(() => schedules.SetPoojasAsync(this.Actor(), panditId, request?.PoojaIds ?? throw PanditException.InvalidField("poojaIds"), ifMatch, cancellationToken));
+
+    /// <summary>The times of this Pandit on one day (<c>yyyy-MM-dd</c>, at the place of the ceremony), or why there are none. It reserves nothing.</summary>
+    [HttpGet("check")]
+    [ProducesResponseType(typeof(ScheduleCheckDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> Check(Guid panditId, [FromQuery] Guid? poojaId, [FromQuery] string? postalCode, [FromQuery] string? date, CancellationToken cancellationToken) =>
+        this.RunPanditAsync(async () => ScheduleCheckDto.Of(await check.CheckAsync(panditId, poojaId ?? throw PanditException.InvalidField("poojaId"), postalCode, ScheduleRequest.Date(date, "date"), cancellationToken)));
 
     /// <summary>Every change, the newest first.</summary>
     [HttpGet("history")]

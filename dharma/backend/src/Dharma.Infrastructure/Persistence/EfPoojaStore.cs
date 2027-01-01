@@ -193,6 +193,13 @@ internal sealed class EfPoojaStore(DharmaDbContext dbContext, PartnerLockOrder o
             pair.Revision.RequiredPandits, pair.Revision.BasePriceMinor, pair.Pooja.UpdatedAtUtc))], total);
     }
 
+    public async Task<IReadOnlyList<PoojaReference>> ListReferencesAsync(IReadOnlyCollection<Guid> poojaIds, CancellationToken cancellationToken) =>
+        [.. (await dbContext.Poojas.AsNoTracking().Where(row => poojaIds.Contains(row.Id))
+                // Without a released revision the first one is the only one.
+                .Join(dbContext.PoojaRevisions, pooja => new { PoojaId = pooja.Id, Number = pooja.LiveRevisionNumber == 0 ? 1 : pooja.LiveRevisionNumber }, revision => new { revision.PoojaId, revision.Number },
+                    (pooja, revision) => new { pooja.Id, revision.Name, pooja.Publication })
+                .OrderBy(row => row.Name).ThenBy(row => row.Id).ToListAsync(cancellationToken)).Select(row => new PoojaReference(row.Id, row.Name, row.Publication == PoojaPublication.Archived))];
+
     public async Task<IReadOnlyList<PoojaRevision>> ListRevisionsAsync(Guid poojaId, CancellationToken cancellationToken) =>
         await PoojaRows.ReadAsync(dbContext, dbContext.PoojaRevisions.Where(row => row.PoojaId == poojaId), row => row.Status, cancellationToken);
 

@@ -41,6 +41,25 @@ internal sealed class PanditCalendarEntryRecord
     public DateTimeOffset? CancelledAtUtc { get; set; }
 }
 
+/// <summary>A PIN code to which the Pandit comes. The row goes when the PIN code is taken away; the history keeps the change.</summary>
+internal sealed class PanditServiceAreaRecord
+{
+    public Guid PanditId { get; set; }
+    public string PostalCode { get; set; } = string.Empty;
+    public Guid CreatedByUserId { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+}
+
+/// <summary>A Pooja that the Pandit performs, or performed until the last change.</summary>
+internal sealed class PanditPoojaRecord
+{
+    public Guid PanditId { get; set; }
+    public Guid PoojaId { get; set; }
+    public bool IsActive { get; set; }
+    public Guid UpdatedByUserId { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
+}
+
 /// <summary>One change of a schedule. Append-only.</summary>
 internal sealed class PanditScheduleEventRecord
 {
@@ -112,14 +131,34 @@ internal static class PanditScheduleModel
             entity.HasOne<IdentityUserRecord>().WithMany().HasForeignKey(entry => entry.CancelledByUserId).OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<PanditServiceAreaRecord>(entity =>
+        {
+            entity.ToTable("pandit_service_areas", table => table.HasCheckConstraint("CK_pandit_service_areas_postal_code", "REGEXP_LIKE(`PostalCode`, '^[1-9][0-9]{5}$')"));
+            entity.HasKey(area => new { area.PanditId, area.PostalCode });
+            entity.Property(area => area.PostalCode).HasMaxLength(6);
+            entity.HasIndex(area => new { area.PostalCode, area.PanditId });
+            entity.HasOne<PanditScheduleRecord>().WithMany().HasForeignKey(area => area.PanditId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<IdentityUserRecord>().WithMany().HasForeignKey(area => area.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PanditPoojaRecord>(entity =>
+        {
+            entity.ToTable("pandit_poojas");
+            entity.HasKey(performed => new { performed.PanditId, performed.PoojaId });
+            entity.HasIndex(performed => new { performed.PoojaId, performed.IsActive, performed.PanditId });
+            entity.HasOne<PanditScheduleRecord>().WithMany().HasForeignKey(performed => performed.PanditId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<PoojaRecord>().WithMany().HasForeignKey(performed => performed.PoojaId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<IdentityUserRecord>().WithMany().HasForeignKey(performed => performed.UpdatedByUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<PanditScheduleEventRecord>(entity =>
         {
             entity.ToTable("pandit_schedule_events", table =>
             {
-                table.HasCheckConstraint("CK_pandit_schedule_events_action", "CAST(`Action` AS BINARY) IN ('SettingsChanged', 'HoursChanged', 'EntryAdded', 'EntryCancelled')");
+                table.HasCheckConstraint("CK_pandit_schedule_events_action", "CAST(`Action` AS BINARY) IN ('SettingsChanged', 'HoursChanged', 'EntryAdded', 'EntryCancelled', 'ServiceAreaChanged', 'PoojasChanged')");
                 table.HasCheckConstraint("CK_pandit_schedule_events_actor", "CAST(`ActorKind` AS BINARY) IN ('Administrator', 'Pandit')");
-                // Time zone and pause belong to administrators.
-                table.HasCheckConstraint("CK_pandit_schedule_events_settings", "CAST(`Action` AS BINARY) <> 'SettingsChanged' OR CAST(`ActorKind` AS BINARY) = 'Administrator'");
+                // Time zone, pause, area and Poojas belong to administrators.
+                table.HasCheckConstraint("CK_pandit_schedule_events_settings", "CAST(`Action` AS BINARY) NOT IN ('SettingsChanged', 'ServiceAreaChanged', 'PoojasChanged') OR CAST(`ActorKind` AS BINARY) = 'Administrator'");
                 table.HasCheckConstraint("CK_pandit_schedule_events_version", "`ScheduleVersion` >= 2");
                 table.HasCheckConstraint("CK_pandit_schedule_events_summary", "TRIM(`Summary`) <> ''");
             });

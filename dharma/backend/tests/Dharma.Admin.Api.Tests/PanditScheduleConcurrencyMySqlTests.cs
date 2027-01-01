@@ -14,8 +14,14 @@ internal sealed class PlacedReservedTimes : IPanditReservedTimes
 {
     public ConcurrentDictionary<Guid, List<TimeSpanUtc>> Times { get; } = new();
 
-    public Task<IReadOnlyList<TimeSpanUtc>> ListAsync(Guid panditId, DateTimeOffset endingAfter, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<TimeSpanUtc>>([.. Times.GetValueOrDefault(panditId, []).Where(time => time.EndsAtUtc > endingAfter)]);
+    /// <summary>Runs while a calculation or a change is under way, before the answer.</summary>
+    public Func<Task>? Asked { get; set; }
+
+    public async Task<ILookup<Guid, TimeSpanUtc>> ListAsync(IReadOnlyCollection<Guid> panditIds, DateTimeOffset endingAfter, CancellationToken cancellationToken)
+    {
+        if (Asked is { } asked) await asked();
+        return panditIds.SelectMany(id => Times.GetValueOrDefault(id, []).Where(time => time.EndsAtUtc > endingAfter).Select(time => (id, time))).ToLookup(entry => entry.id, entry => entry.time);
+    }
 }
 
 /// <summary>Changes of schedules at the same moment, and the rule for confirmed ceremonies, on real MySQL with the real services.</summary>
@@ -24,7 +30,8 @@ public sealed class PanditScheduleConcurrencyMySqlTests(FoodFixture fixture) : I
     private static readonly PanditRegistration Registration = new("Asha Ramesh Joshi", new PanditProfile("Asha Joshi", null, 12, "Pune", "Maharashtra", ["Marathi"]));
     private static readonly WorkingPeriod[] AllDays = [.. Enum.GetValues<DayOfWeek>().Select(day => new WorkingPeriod(day, 540, 1080))];
 
-    private sealed class ScheduleHost : IAsyncDisposable
+    /// <summary>Also for <see cref="PanditAvailabilityMySqlTests"/>.</summary>
+    internal sealed class ScheduleHost : IAsyncDisposable
     {
         private readonly ServiceProvider provider;
 
@@ -42,6 +49,7 @@ public sealed class PanditScheduleConcurrencyMySqlTests(FoodFixture fixture) : I
             services.AddScoped<IPartnerMembers, EfPartnerMembers>();
             services.AddScoped<IPanditStore, EfPanditStore>();
             services.AddScoped<IPoojaStore, EfPoojaStore>();
+            services.AddScoped<IPoojaCatalogue, EfPoojaCatalogue>();
             services.AddScoped<IRetailProductReferences, EfRetailProductReferences>();
             services.AddScoped<IPanditScheduleStore, EfPanditScheduleStore>();
             services.AddSingleton<IPanditReservedTimes>(Reserved);
@@ -49,6 +57,9 @@ public sealed class PanditScheduleConcurrencyMySqlTests(FoodFixture fixture) : I
             services.AddScoped<IPanditAdministrationService, PanditAdministrationService>();
             services.AddScoped<IPanditScheduleAdministration, PanditScheduleService>();
             services.AddScoped<IOwnPanditSchedule, PanditScheduleService>();
+            services.AddScoped<IPoojaAdministrationService, PoojaAdministrationService>();
+            services.AddScoped<IPanditAvailability, PanditAvailabilityService>();
+            services.AddScoped<IPanditScheduleCheck, PanditAvailabilityService>();
             provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         }
 
@@ -109,7 +120,7 @@ public sealed class PanditScheduleConcurrencyMySqlTests(FoodFixture fixture) : I
     }
 
     private static readonly DateOnly Day = PanditTimeZone.Find("Asia/Kolkata").DateAt(DateTimeOffset.UtcNow).AddDays(10);
-    private static TimeSpanUtc Ceremony(DateOnly day, int from, int until)
+    internal static TimeSpanUtc Ceremony(DateOnly day, int from, int until)
     {
         var midnight = new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue), TimeSpan.FromMinutes(330));
         return new TimeSpanUtc(midnight.AddMinutes(from).ToUniversalTime(), midnight.AddMinutes(until).ToUniversalTime());
@@ -117,7 +128,7 @@ public sealed class PanditScheduleConcurrencyMySqlTests(FoodFixture fixture) : I
     private static CalendarEntryInput DayOff(DateOnly day) => new(CalendarEntryKind.DayOff, day, day, null, null);
     private static CalendarEntryInput Part(CalendarEntryKind kind, DateOnly day, int from, int until) => new(kind, day, day, from, until);
 
-    private static async Task<string> StoredAsync(ScheduleHost host, Guid pandit) => string.Join('\n', (await host.Food.RowsAsync(
+    internal static async Task<string> StoredAsync(ScheduleHost host, Guid pandit) => string.Join('\n', (await host.Food.RowsAsync(
         $"SELECT CONCAT_WS('|', `Version`, `TimeZoneId`, `TravelBufferMinutes`, `UpdatedAtUtc`) FROM `pandit_schedules` WHERE `PanditId` = '{pandit}' " +
         $"UNION ALL SELECT * FROM (SELECT CONCAT_WS('|', `Weekday`, `StartMinute`, `EndMinute`) AS `x` FROM `pandit_weekly_hours` WHERE `PanditId` = '{pandit}' ORDER BY `x`) `h` " +
         $"UNION ALL SELECT * FROM (SELECT CONCAT_WS('|', `Id`, `Kind`, `FirstDate`, `LastDate`, `CancelledAtUtc`) AS `x` FROM `pandit_calendar_entries` WHERE `PanditId` = '{pandit}' ORDER BY `x`) `e` " +
