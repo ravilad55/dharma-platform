@@ -1,6 +1,6 @@
 # Phases 4 to 8: technical dependencies and requirements
 
-**Date:** 2026-12-31. **Status:** plan. Step 4A (schedules, backend) is implemented and accepted, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md). Step 4B (area, Poojas and free times, backend) is functionally accepted, see the [report](PHASE-4B-IMPLEMENTATION-REPORT.md). Step 4C (portal) is implemented and awaits review, see the [report](PHASE-4C-IMPLEMENTATION-REPORT.md). Nothing else is authorised.
+**Date:** 2026-12-31. **Status:** plan. Step 4A (schedules, backend) is implemented and accepted, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md). Step 4B (area, Poojas and free times, backend) is functionally accepted, see the [report](PHASE-4B-IMPLEMENTATION-REPORT.md). Step 4C (portal) is accepted and committed (`3aba762`, local), see the [report](PHASE-4C-IMPLEMENTATION-REPORT.md). Step 4D (endpoints for customers) is accepted and committed (local), see the [report](PHASE-4D-IMPLEMENTATION-REPORT.md). Phase 5 has a [decision register](PHASE-5-DECISION-REGISTER.md) and a [design](PHASE-5-BOOKING-TECHNICAL-DESIGN.md), which replace section 4 where they differ. Both are approved.
 Based on the code after Phase 3. Earlier plan: [roadmap](PHASE-0-IMPLEMENTATION-ROADMAP.md). Decisions: [register](PHASE-0-DECISION-REGISTER.md).
 
 ## 1. The most important points

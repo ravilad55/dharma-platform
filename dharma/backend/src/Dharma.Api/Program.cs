@@ -2,6 +2,7 @@ using Dharma.Api.Authorization;
 using Dharma.Api.Food;
 using Dharma.Api.Hosting;
 using Dharma.Api.Payments;
+using Dharma.Api.Poojas;
 using Dharma.Api.Reservations;
 using Dharma.Identity.Application;
 using Dharma.Infrastructure;
@@ -20,12 +21,14 @@ builder.Services.AddReservationExpiry();
 builder.Services.AddFoodPayments();
 builder.Services.AddFoodOrderWorker();
 builder.Services.AddFoodCatalogueHttp(builder.Configuration);
+builder.Services.AddPublicPoojas(builder.Configuration);
 
 var app = builder.Build();
 
 await app.Services.CheckDatabaseSchemaAsync();
 
 app.UseDharmaHost(hostOptions);
+app.UsePublicPoojas();
 app.UseFoodCatalogueHttp();
 app.Run();
 

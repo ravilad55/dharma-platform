@@ -1,6 +1,6 @@
 # Pandit availability (Phase 4): technical design
 
-**Date:** 2026-12-31. **Status:** the business decisions were approved on 2026-12-31. **Step 4A is implemented and accepted** ([report](PHASE-4A-IMPLEMENTATION-REPORT.md)): the tables for schedules, hours, entries and history, section 3, and the endpoints for them in sections 7.1 and 7.2. **Step 4B is implemented and functionally accepted** ([report](PHASE-4B-IMPLEMENTATION-REPORT.md)): service area, Poojas, sections 4 and 5, and the check in section 7.1. Section 5.1 describes the calculation as it was built. **Step 4C, section 8, is implemented and awaits review** ([report](PHASE-4C-IMPLEMENTATION-REPORT.md)). The rest is a proposal. Changed by the approval: section 6 and the last two tables of section 2 are built in **Phase 5**, service area and Poojas in 4B, and in the pilot the system names the lead Pandit (N3). It assumes the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md); where another answer changes the design, the text says so.
+**Date:** 2026-12-31. **Status:** the business decisions were approved on 2026-12-31. **Step 4A is implemented and accepted** ([report](PHASE-4A-IMPLEMENTATION-REPORT.md)): the tables for schedules, hours, entries and history, section 3, and the endpoints for them in sections 7.1 and 7.2. **Step 4B is implemented and functionally accepted** ([report](PHASE-4B-IMPLEMENTATION-REPORT.md)): service area, Poojas, sections 4 and 5, and the check in section 7.1. Section 5.1 describes the calculation as it was built. **Step 4C, section 8, is accepted** ([report](PHASE-4C-IMPLEMENTATION-REPORT.md)). **Step 4D, section 7.3, is accepted** ([report](PHASE-4D-IMPLEMENTATION-REPORT.md)). The rest is a proposal. Changed by the approval: section 6 and the last two tables of section 2 are built in **Phase 5**, service area and Poojas in 4B, and in the pilot the system names the lead Pandit (N3). It assumes the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md); where another answer changes the design, the text says so.
 Related: [preflight report](PHASE-4-PREFLIGHT-REPORT.md), [implementation plan](PHASE-4-IMPLEMENTATION-PLAN.md).
 
 ## 1. In short
@@ -229,13 +229,14 @@ The service reads the membership on each request. Another Pandit answers like an
 | `GET /times?postalCode=&date=` | Start times with offset, end, `timeZone`, `revisionId` |
 
 ```json
-{ "revisionId": "…", "timeZone": "Asia/Kolkata", "areaServed": true,
+{ "revisionId": "…", "timeZone": "Asia/Kolkata",
   "times": [{ "startsAt": "2027-03-01T09:00:00+05:30", "endsAt": "2027-03-01T11:00:00+05:30" }] }
 ```
 
 - **Never in an answer:** Pandits, their number, reasons, reservations, ratings, internal states.
-- Behind a switch `PanditAvailability:Enabled`, by default on only in Development and Test, as in Phase 3. Off or an invisible Pooja: 404.
-- With D17 a): no sign-in, with a request limit. The existing limiter of Food counts simultaneous requests for all visitors together; whether a limit per visitor is needed depends on the hosting and is tested then.
+- Behind a switch `PanditAvailability:Enabled`. **As built:** off unless it is exactly `true`, in every environment; set only for Development. Off or an invisible Pooja: 404.
+- **As built:** no field `areaServed`. An area that nobody serves looks like a full calendar.
+- With D17 a): no sign-in. **As built:** budgets per account or address, counted in Redis for all instances; without Redis 503. Behind a load balancer its networks must be configured. Numbers: [report](PHASE-4D-IMPLEMENTATION-REPORT.md), section 3.
 - The number of Pandits, times or reasons sent by a client is never used.
 
 ### 7.4 Versions and repetition

@@ -48,9 +48,9 @@ public sealed class PanditProviderAccessTests
             Controllers + "AdminPanditsController.cs");
         FilesMatching(@"\bIPanditPartnerService\b").Should().BeEquivalentTo(Application + "PanditProviderContracts.cs", Application + "PanditPartnerService.cs", "Dharma.Infrastructure/DependencyInjection.cs",
             Controllers + "PartnerPanditsController.cs");
-        // What customers can reach is the old read-only catalogue, and nothing about verification or membership.
+        // What customers can reach is the old read-only catalogue and free times without a name, and nothing about verification or membership.
         Files().Where(file => file.StartsWith("Dharma.Api/", StringComparison.Ordinal))
-            .Should().AllSatisfy(file => CodeOf(file).Should().NotMatchRegex(@"\bPandit(?:Verification|Provider|Overview|Member|Details)\b|\bIPandit(?!QueryService\b)\w+", file));
+            .Should().AllSatisfy(file => CodeOf(file).Should().NotMatchRegex(@"\bPandit(?:Verification|Provider|Overview|Member|Details)\b|\bIPandit(?!QueryService\b|Availability\b)\w+", file));
         // The Pandit's own answer has no reason, note, check, legal name or administrator.
         var own = Regex.Match(CodeOf(Controllers + "PanditModels.cs"), @"record PartnerPanditDto\((.*?)\)\s*\{", RegexOptions.Singleline).Groups[1].Value;
         own.Should().NotBeEmpty().And.NotMatchRegex(@"(?i)reason|note|check|legal|userid|version");

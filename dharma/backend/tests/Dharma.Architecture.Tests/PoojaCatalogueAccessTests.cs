@@ -56,6 +56,7 @@ public sealed class PoojaCatalogueAccessTests
         customer.Should().NotMatchRegex(@"\[Http(?!Get\b)", "customers only read");
         Regex.Matches(customer, @"\[Http").Should().HaveCount(3);
         Regex.Matches(customer, @"catalogueSwitch\.IsOn").Should().HaveCount(3, "each of them is off outside Development and Test");
+        Regex.Matches(customer, @"if \(!catalogueSwitch\.IsOn\) return Hidden\(\);\s+if \(await guard\.RefuseCatalogueAsync\(this\) is \{ \} refusal\) return refusal;").Should().HaveCount(3, "nobody reads without a counted request");
         foreach (var answer in Regex.Matches(customer, @"public sealed record (Pooja\w+Dto)\((.*?)\)\s*[;\{]", RegexOptions.Singleline).Select(match => match.Groups[2].Value))
             answer.Should().NotBeEmpty().And.NotMatchRegex(@"(?i)status|version|note(?!s\b)|userid|createdby|publication|stock|reject|audit|shopname");
         Regex.Matches(customer, @"public sealed record Pooja\w+Dto").Should().HaveCount(6);

@@ -12,19 +12,19 @@ public sealed record AvailableTime(DateTimeOffset StartsAt, DateTimeOffset EndsA
 /// <param name="PostalCode">Of the place of the ceremony.</param>
 /// <param name="FirstDate">There.</param>
 /// <param name="LastDate">Included. At most 31 days.</param>
-internal sealed record FreeTimesQuery(Guid PoojaId, string? PostalCode, DateOnly FirstDate, DateOnly LastDate);
+public sealed record FreeTimesQuery(Guid PoojaId, string? PostalCode, DateOnly FirstDate, DateOnly LastDate);
 
 /// <summary>Nothing in it says who is free, how many are, or why nobody is.</summary>
 /// <param name="Terms">What the times were worked out with.</param>
 /// <param name="IsAreaServed">Whether enough Pandits perform this Pooja there at all.</param>
 /// <param name="Times">By start.</param>
-internal sealed record PoojaAvailability(PoojaTerms Terms, bool IsAreaServed, IReadOnlyList<AvailableTime> Times);
+public sealed record PoojaAvailability(PoojaTerms Terms, bool IsAreaServed, IReadOnlyList<AvailableTime> Times);
 
 /// <summary>
-/// The times at which as many Pandits are free as a Pooja needs. It has no endpoint: phase 4D adds one for customers, with a limit of requests, and
-/// phase 5 must check a time again under the locks before it reserves it.
+/// The times at which as many Pandits are free as a Pooja needs. Customers ask for them through
+/// Dharma.Api, with a limit of requests. Phase 5 must check a time again under the locks before it reserves it.
 /// </summary>
-internal interface IPanditAvailability
+public interface IPanditAvailability
 {
     /// <summary>Null for a Pooja that customers cannot see.</summary>
     Task<PoojaAvailability?> FindAsync(FreeTimesQuery query, CancellationToken cancellationToken = default);

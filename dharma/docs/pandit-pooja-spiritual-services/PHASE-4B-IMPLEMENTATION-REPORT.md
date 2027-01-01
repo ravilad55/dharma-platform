@@ -1,7 +1,7 @@
 # Area, Poojas and free times of Pandits (Phase 4B): implementation and test report
 
 **Date:** 2026-12-31. **Status:** functionally accepted; committed on 2027-01-01 as `b900716` and on the remote branch. Backend only. Base: commit `21fb486`.
-**Corrected on 2027-01-01, not yet committed:** the audit now keeps the complete lists, see section 5.
+**Corrected on 2027-01-01, commit `3aba762`:** the audit now keeps the complete lists, see section 5.
 Decisions: [register](PHASE-4-DECISION-REGISTER.md), section 0. Design: [technical design](PHASE-4-TECHNICAL-DESIGN.md), sections 4, 5 and 7.1.
 
 ## 1. In short

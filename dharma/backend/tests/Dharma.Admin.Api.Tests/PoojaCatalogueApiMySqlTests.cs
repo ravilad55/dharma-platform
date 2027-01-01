@@ -204,8 +204,9 @@ public sealed class PoojaCatalogueApiMySqlTests(TwoHosts hosts) : IClassFixture<
         // A customer reaches none of it, and an administrator is no customer.
         var customer = await hosts.NewCustomerAsync();
         Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync("GET", Poojas, customer.Token)).Status);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await TwoHosts.RequestAsync(hosts.Customers, HttpMethod.Get, Public, approver)).Status);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await TwoHosts.RequestAsync(hosts.Customers, HttpMethod.Get, Public, null)).Status);
+        // Reading what is published needs no sign-in (D17), and a token of the other API counts as none.
+        Assert.Equal(HttpStatusCode.OK, (await TwoHosts.RequestAsync(hosts.Customers, HttpMethod.Get, Public, approver)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await TwoHosts.RequestAsync(hosts.Customers, HttpMethod.Get, Public, null)).Status);
     }
 
     [Fact]
@@ -463,10 +464,16 @@ public sealed class PoojaCatalogueApiMySqlTests(TwoHosts hosts) : IClassFixture<
     // ---------------------------------------------------------------- the switch, and what was there before
 
     [Fact]
-    public async Task WithoutAToken_NothingAnswers()
+    public async Task WithoutAToken_TheCatalogueAnswersAsToACustomer()
     {
-        foreach (var url in new[] { Public, $"{Public}/categories", $"{Public}/{Guid.NewGuid()}" })
-            Assert.Equal(HttpStatusCode.Unauthorized, (await TwoHosts.RequestAsync(hosts.Customers, HttpMethod.Get, url, null)).Status);
+        var (_, admin) = await ApproverAsync();
+        var customer = await hosts.NewCustomerAsync();
+        var category = Id(await CategoryAsync(admin));
+        var id = await PublishedAsync(admin, Content(category));
+        foreach (var url in new[] { $"{Public}?categoryId={category}", $"{Public}/{id}" })
+            Assert.Equal(TwoHosts.AssertOk(await CustomerAsync(customer, url)).Body.ToString(), TwoHosts.AssertOk(await TwoHosts.RequestAsync(hosts.Customers, HttpMethod.Get, url, null)).Body.ToString());
+        Assert.Contains(TwoHosts.AssertOk(await TwoHosts.RequestAsync(hosts.Customers, HttpMethod.Get, $"{Public}/categories", null)).Body.EnumerateArray(), row => Id(row) == category);
+        ShopApiDriver.AssertProblem(await TwoHosts.RequestAsync(hosts.Customers, HttpMethod.Get, $"{Public}/{Guid.NewGuid()}", null), HttpStatusCode.NotFound, "pooja_not_found");
     }
 
     [Fact]

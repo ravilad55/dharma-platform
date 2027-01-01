@@ -63,7 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IPanditReservedTimes, NoPanditReservedTimes>();
         services.AddScoped<IPanditScheduleAdministration, PanditScheduleService>();
         services.AddScoped<IOwnPanditSchedule, PanditScheduleService>();
-        // Free times. Only the check for administrators has an endpoint; the one for customers is phase 4D.
+        // Free times: Dharma.Api asks for customers, the admin API checks one Pandit for administrators.
         services.AddScoped<IPanditAvailability, PanditAvailabilityService>();
         services.AddScoped<IPanditScheduleCheck, PanditAvailabilityService>();
         // The catalogue of Poojas: the admin API writes it, the customer API reads what is published.
@@ -155,6 +155,8 @@ public static class DependencyInjection
             services.AddHealthChecks().AddCheck<DatabaseSchemaHealthCheck>(DatabaseSchemaHealthCheck.Name);
         }
 
+        // Always there: without Redis it refuses instead of letting everything through.
+        services.AddSingleton<IRequestBudgets, RedisRequestBudgets>();
         var redisConnection = configuration["Redis:ConnectionString"];
         if (!string.IsNullOrWhiteSpace(redisConnection))
         {

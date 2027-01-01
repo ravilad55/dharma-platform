@@ -1,6 +1,6 @@
 # Pandit availability (Phase 4): implementation plan
 
-**Date:** 2026-12-31. **Status:** step 4A is implemented, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md), and was accepted on 2026-12-31. Step 4B is functionally accepted and committed (`b900716`), see its [report](PHASE-4B-IMPLEMENTATION-REPORT.md). Step 4C is implemented and **awaits review**, see its [report](PHASE-4C-IMPLEMENTATION-REPORT.md). **Phase 4 as a whole is not complete:** 4D is open and not authorised.
+**Date:** 2026-12-31. **Status:** step 4A is implemented, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md), and was accepted on 2026-12-31. Step 4B is functionally accepted and committed (`b900716`), see its [report](PHASE-4B-IMPLEMENTATION-REPORT.md). Step 4C is accepted and committed (`3aba762`, local), see its [report](PHASE-4C-IMPLEMENTATION-REPORT.md). Step 4D is accepted and committed (local), see its [report](PHASE-4D-IMPLEMENTATION-REPORT.md). **Phase 4 is complete.**
 **Changed by the approval:** everything about *reservations* below, including `AddPanditTimeReservations` and criteria 4 to 6, belongs to Phase 5. Step 4B is the calculation, plus service area and Poojas of a Pandit, which were moved there from 4A.
 
 Based on the [technical design](PHASE-4-TECHNICAL-DESIGN.md) and the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md).

@@ -5,7 +5,7 @@ namespace Dharma.Architecture.Tests;
 
 /// <summary>
 /// The schedules of Pandits: one store, one service, and a check of reserved time in every change. The old booking slots, food and the shop have no
-/// part in it, and customers cannot reach it yet.
+/// part in it, and customers reach only free times without anybody's name.
 /// </summary>
 public sealed class PanditScheduleAccessTests
 {
@@ -14,6 +14,7 @@ public sealed class PanditScheduleAccessTests
     private const string Persistence = "Dharma.Infrastructure/Persistence/";
     private const string Controllers = "Dharma.Admin.Api/Controllers/";
     private const string Service = Application + "PanditScheduleService.cs";
+    private const string PublicTimes = "Dharma.Api/Controllers/PoojaAvailabilityController.cs";
 
     [Fact]
     public void TheTablesAreTouchedByOneStoreOnlyAndNoRecordLeavesInfrastructure()
@@ -62,22 +63,37 @@ public sealed class PanditScheduleAccessTests
     }
 
     /// <summary>
-    /// Free times come from one calculation, read in one snapshot. Until phase 4D only the check for administrators can be asked, and nothing reserves:
+    /// Free times come from one calculation, read in one snapshot. Customers and administrators ask the same one, and nothing reserves:
     /// the calculation cannot write at all.
     /// </summary>
     [Fact]
-    public void FreeTimesHaveOneCalculationWithoutLocksOrWritesAndNoEndpointForCustomers()
+    public void FreeTimesHaveOneCalculationWithoutLocksOrWrites()
     {
         const string Calculation = Application + "PanditAvailabilityService.cs";
-        FilesMatching(@"\bIPanditAvailability\b").Should().BeEquivalentTo(Calculation, "Dharma.Infrastructure/DependencyInjection.cs");
+        FilesMatching(@"\bIPanditAvailability\b").Should().BeEquivalentTo(Calculation, "Dharma.Infrastructure/DependencyInjection.cs", PublicTimes);
         FilesMatching(@"\bIPanditScheduleCheck\b").Should().BeEquivalentTo(Calculation, "Dharma.Infrastructure/DependencyInjection.cs", Controllers + "AdminPanditScheduleController.cs");
         FilesMatching(@"\bPanditAvailability\.(?:Starts|StatesOf|Offered)\(").Should().BeEquivalentTo(Calculation);
         var code = CodeOf(Calculation);
         Regex.Matches(code, @"transactions\.ExecuteAsync\(.*Snapshot, cancellationToken\)").Should().HaveCount(2);
         Regex.Matches(code, @"transactions\.").Should().HaveCount(2);
         code.Should().Contain("IsolationLevel.RepeatableRead").And.Contain("PanditReadiness.Missing(").And.NotMatchRegex(@"\b(?:Stage|Lock(?!WaitSeconds)|Record|Save|Reserve)\w*\(|\bIPanditTransactions\b|ProviderStatus|VerificationStatus");
-        // What customers will get says nothing about Pandits.
+        // What the customer API gets says nothing about Pandits.
         Regex.Match(code, @"record PoojaAvailability\((.*?)\)").Groups[1].Value.Should().Be("PoojaTerms Terms, bool IsAreaServed, IReadOnlyList<AvailableTime> Times");
+    }
+
+    /// <summary>The public endpoints: reading only, behind the switch and a counted request, and without a word about Pandits or reasons.</summary>
+    [Fact]
+    public void ThePublicTimesAreSwitchedCountedAndSilentAboutPandits()
+    {
+        var code = CodeOf(PublicTimes);
+        Regex.Matches(code, @"\[Http\w+").Select(match => match.Value).Should().Equal("[HttpGet", "[HttpGet");
+        Regex.Matches(code, @"AnswerAsync\(poojaId,").Should().HaveCount(2);
+        string[] steps = ["!catalogueSwitch.IsOn || !availabilitySwitch.IsOn", "guard.RefuseAvailabilityAsync(", "availability.FindAsync("];
+        steps.Select(step => code.IndexOf(step, StringComparison.Ordinal)).Should().NotContain(-1).And.BeInAscendingOrder();
+        Regex.Matches(code, @"availability\.\w+\(").Should().ContainSingle();
+        code.Should().NotMatchRegex(@"IsAreaServed|RequiredPandits|IPanditScheduleCheck|ScheduleCheck|PanditReadiness|ILogger");
+        foreach (var answer in Regex.Matches(code, @"public sealed record (Available\w+Dto)\((.*?)\);").Select(match => match.Groups[2].Value)) answer.Should().NotMatchRegex("(?i)pandit|missing|reason|count|area|name");
+        Regex.Matches(code, @"public sealed record Available\w+Dto").Should().HaveCount(3);
     }
 
     [Fact]

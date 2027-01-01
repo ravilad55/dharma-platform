@@ -46,6 +46,8 @@ Base: [general register](PHASE-0-DECISION-REGISTER.md), [plan for Phases 4 to 8]
 | Booking window | The calculation already applies 24 hours to 90 days ahead |
 | Before the verification | Area and Poojas can be entered |
 
+**Implemented in step 4D (2027-01-01), accepted:** D17 for catalogue and free times. The limits are accepted: per minute 120 catalogue and 60 availability requests, per hour 3,000 days and 30 different PIN codes. They are settings. Details: [report](PHASE-4D-IMPLEMENTATION-REPORT.md), section 3.
+
 ## 1. Overview
 
 The recommendations as they were before the decision.

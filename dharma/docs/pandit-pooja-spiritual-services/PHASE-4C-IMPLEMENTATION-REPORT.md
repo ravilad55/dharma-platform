@@ -1,6 +1,6 @@
 # Schedule and availability of Pandits in the portal (Phase 4C): implementation and test report
 
-**Date:** 2027-01-01. **Status:** implemented, **awaits review by the product owner**. Not committed. Base: commit `b900716` (Phase 4B).
+**Date:** 2027-01-01. **Status:** **accepted by the product owner** and committed locally as `3aba762`, together with the correction in section 2. Base: commit `b900716` (Phase 4B). The text below describes the state at the handover.
 Decisions: [register](PHASE-4-DECISION-REGISTER.md), section 0. Design: [technical design](PHASE-4-TECHNICAL-DESIGN.md), sections 7 to 9.
 
 ## 1. In short

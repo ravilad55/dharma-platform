@@ -12,11 +12,13 @@ using Dharma.Identity.Infrastructure;
 using Dharma.PoojaSamagri.Application;
 using Dharma.SharedKernel.Abstractions;
 using Dharma.Tests.Isolation;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Dharma.Admin.Api.Tests;
 
@@ -190,6 +192,9 @@ public sealed class TwoHosts : IAsyncLifetime, IDisposable
     /// <summary>Another customer host on the same database, with the Pooja catalogue switched as given. It signs tokens with a key of its own.</summary>
     internal CustomerHost OtherCustomerHost(string poojaCatalogue) => new CustomerHost(Database.Name, poojaCatalogue);
 
+    /// <summary>Another customer host on the same database and Redis, with these settings. A request can name its address in <see cref="CustomerHost.AddressHeader"/>.</summary>
+    internal CustomerHost OtherCustomerHost(Dictionary<string, string?> settings) => new(Database.Name) { Settings = settings };
+
     // ---------------------------------------------------------------- HTTP
 
     internal static string NewKey() => Guid.NewGuid().ToString("N");
@@ -217,7 +222,12 @@ public sealed class TwoHosts : IAsyncLifetime, IDisposable
 
     internal sealed class CustomerHost(string database, string? poojaCatalogue = null) : WebApplicationFactory<CustomerApi::Program>
     {
+        /// <summary>Stands for the connection, which a test server does not have. Only test hosts know it.</summary>
+        public const string AddressHeader = "X-Test-Connection-Address";
+
         public CapturingOtpProvider Otp { get; } = new();
+        public Dictionary<string, string?> Settings { get; init; } = [];
+        public ILoggerProvider? Log { get; init; }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -226,11 +236,27 @@ public sealed class TwoHosts : IAsyncLifetime, IDisposable
             if (poojaCatalogue is not null) builder.UseSetting("PoojaCatalogue:Enabled", poojaCatalogue);
             builder.UseSetting("ConnectionStrings:Default", mySql);
             builder.UseSetting("Redis:ConnectionString", redis);
+            foreach (var (key, value) in Settings) builder.UseSetting(key, value);
+            if (Log is not null) builder.ConfigureLogging(logging => logging.AddProvider(Log));
             builder.ConfigureTestServices(services =>
             {
                 services.AddSingleton<IOtpProvider>(Otp);
+                services.AddSingleton<IStartupFilter, ConnectionAddress>();
                 services.AddSingleton<IAuthRateLimiter, NoOpAuthRateLimiter>();
             });
         }
+    }
+
+    private sealed class ConnectionAddress : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, following) =>
+            {
+                if (context.Request.Headers.TryGetValue(CustomerHost.AddressHeader, out var address)) context.Connection.RemoteIpAddress = IPAddress.Parse(address.ToString());
+                return following(context);
+            });
+            next(app);
+        };
     }
 }

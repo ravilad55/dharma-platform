@@ -1,5 +1,5 @@
-using Dharma.Api.Authorization;
 using Dharma.Api.Hosting;
+using Dharma.Api.Poojas;
 using Dharma.Pandit.Application;
 using Dharma.Pandit.Domain;
 using Microsoft.AspNetCore.Authorization;
@@ -8,25 +8,30 @@ using Microsoft.AspNetCore.Mvc;
 namespace Dharma.Api.Controllers;
 
 /// <summary>
-/// The published catalogue of Poojas. Reading only: there is no choice of a Pandit, no booking and no payment here. Requires a CUSTOMER token like
-/// the other catalogue of Pandits. Whatever is not published now is 404, without a reason, and everything is while the catalogue is
+/// The published catalogue of Poojas. Reading only: there is no choice of a Pandit, no booking and no payment here. Everybody can
+/// read it without a sign-in (D17), within the limits of <see cref="PublicPoojaGuard"/>. Whatever is not published now is 404, without a reason, and everything is while the catalogue is
 /// switched off (<c>PoojaCatalogue:Enabled</c>).
 /// </summary>
 [ApiController]
-[Authorize(Policy = AuthorizationPolicies.CustomerOnly)]
+[AllowAnonymous]
 [Route("api/v1/poojas")]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
-[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-public sealed class PoojasController(IPoojaCatalogue catalogue, PoojaCatalogueSwitch catalogueSwitch) : ControllerBase
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
+public sealed class PoojasController(IPoojaCatalogue catalogue, PoojaCatalogueSwitch catalogueSwitch, PublicPoojaGuard guard) : ControllerBase
 {
     private const string Title = "Pooja request could not be completed";
 
     /// <summary>The active categories, in order of display.</summary>
     [HttpGet("categories")]
     [ProducesResponseType(typeof(IReadOnlyList<PoojaCategoryDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetCategories(CancellationToken cancellationToken) =>
-        catalogueSwitch.IsOn ? Ok((await catalogue.ListCategoriesAsync(cancellationToken)).Select(category => new PoojaCategoryDto(category.Id, category.Input.Name, category.Input.Description, category.PublishedPoojas)).ToArray()) : Hidden();
+    public async Task<IActionResult> GetCategories(CancellationToken cancellationToken)
+    {
+        if (!catalogueSwitch.IsOn) return Hidden();
+        if (await guard.RefuseCatalogueAsync(this) is { } refusal) return refusal;
+        return Ok((await catalogue.ListCategoriesAsync(cancellationToken)).Select(category => new PoojaCategoryDto(category.Id, category.Input.Name, category.Input.Description, category.PublishedPoojas)).ToArray());
+    }
 
     /// <summary>In order of display. <c>search</c> looks in the name and the short description; <c>page</c> and <c>pageSize</c> (1–100).</summary>
     [HttpGet]
@@ -34,21 +39,26 @@ public sealed class PoojasController(IPoojaCatalogue catalogue, PoojaCatalogueSw
     public async Task<IActionResult> GetPoojas([FromQuery] string? search, [FromQuery] Guid? categoryId, [FromQuery] int page = 1, [FromQuery] int pageSize = PanditSearch.DefaultPageSize, CancellationToken cancellationToken = default)
     {
         if (!catalogueSwitch.IsOn) return Hidden();
+        if (await guard.RefuseCatalogueAsync(this) is { } refusal) return refusal;
         try
         {
             var found = await catalogue.ListAsync(PublishedPoojaQuery.Create(search, categoryId, page, pageSize), cancellationToken);
             return Ok(new PoojaPageDto([.. found.Items.Select(PoojaSummaryDto.Of)], found.Page, found.PageSize, found.TotalCount));
         }
-        catch (PanditException refusal)
+        catch (PanditException invalid)
         {
-            return this.Problem(refusal.Code, refusal.Status, Title, refusal.Message);
+            return this.Problem(invalid.Code, invalid.Status, Title, invalid.Message);
         }
     }
 
     [HttpGet("{poojaId:guid}")]
     [ProducesResponseType(typeof(PoojaDetailsDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetPooja(Guid poojaId, CancellationToken cancellationToken) =>
-        catalogueSwitch.IsOn && await catalogue.FindAsync(poojaId, cancellationToken) is { } pooja ? Ok(PoojaDetailsDto.Of(pooja)) : Hidden();
+    public async Task<IActionResult> GetPooja(Guid poojaId, CancellationToken cancellationToken)
+    {
+        if (!catalogueSwitch.IsOn) return Hidden();
+        if (await guard.RefuseCatalogueAsync(this) is { } refusal) return refusal;
+        return await catalogue.FindAsync(poojaId, cancellationToken) is { } pooja ? Ok(PoojaDetailsDto.Of(pooja)) : Hidden();
+    }
 
     private ObjectResult Hidden() => this.Problem("pooja_not_found", StatusCodes.Status404NotFound, Title, "This Pooja is not available.");
 }

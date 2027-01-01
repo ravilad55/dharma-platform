@@ -78,7 +78,7 @@ There is no `DELETE`. Categories have no approval step of their own; customers s
 
 ## 4. Customer endpoints
 
-Base `/api/v1/poojas`, customer sign-in, reading only.
+Base `/api/v1/poojas`, reading only. **Since Phase 4D no sign-in is needed (D17), and requests are limited** ([report](PHASE-4D-IMPLEMENTATION-REPORT.md)).
 
 | Method and path | Answer |
 |---|---|
