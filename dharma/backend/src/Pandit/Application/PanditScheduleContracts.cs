@@ -15,9 +15,19 @@ public sealed record CalendarEntryInput(CalendarEntryKind Kind, DateOnly FirstDa
 /// <param name="Action">What was changed.</param>
 /// <param name="ActorKind">On whose side.</param>
 /// <param name="ActorUserId">For administrators only.</param>
-/// <param name="Summary">The new hours, the entry or the settings, in a short form.</param>
+/// <param name="Summary">The new hours, the entry or the settings, in a short form. Long lists are cut off in it; see <see cref="ScheduleChangeLists"/>.</param>
 /// <param name="AtUtc">When.</param>
 public sealed record ScheduleChange(long Version, ScheduleAction Action, ScheduleActorKind ActorKind, Guid ActorUserId, string Summary, DateTimeOffset AtUtc);
+
+public sealed record NamedPooja(Guid PoojaId, string Name);
+
+public sealed record BeforeAndAfter<T>(IReadOnlyList<T> Before, IReadOnlyList<T> After);
+
+/// <summary>One change with the whole lists before and after it, from its audit record, which can never be changed or deleted.</summary>
+/// <param name="Change">The change.</param>
+/// <param name="ServiceArea">Null if this was not about PIN codes, or if the record does not hold all of them.</param>
+/// <param name="Poojas">Likewise for Poojas. With the names of today.</param>
+public sealed record ScheduleChangeLists(ScheduleChange Change, BeforeAndAfter<string>? ServiceArea, BeforeAndAfter<NamedPooja>? Poojas);
 
 /// <param name="PoojaId">The Pooja.</param>
 /// <param name="Name">As customers know it, or its first draft.</param>
@@ -56,6 +66,8 @@ public interface IPanditScheduleAdministration
     Task<PanditScheduleDetails> SetPoojasAsync(AuditActor administrator, Guid panditId, IReadOnlyCollection<Guid> poojaIds, string? ifMatch, CancellationToken cancellationToken = default);
     /// <summary>The newest first.</summary>
     Task<IReadOnlyList<ScheduleChange>> ListChangesAsync(Guid panditId, CancellationToken cancellationToken = default);
+    /// <summary>The change that led to this version, in full. 404 <c>schedule_change_not_found</c>.</summary>
+    Task<ScheduleChangeLists> GetChangeAsync(Guid panditId, long version, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -86,6 +98,9 @@ internal interface IPanditScheduleStore
     /// <summary>Everything that differs between the two, and the change itself. The version increases by one.</summary>
     Task StageAsync(PanditScheduleDetails before, PanditScheduleDetails after, CancellationToken cancellationToken);
     Task<IReadOnlyList<ScheduleChange>> ListChangesAsync(Guid panditId, CancellationToken cancellationToken);
+    Task<ScheduleChange?> FindChangeAsync(Guid panditId, long version, CancellationToken cancellationToken);
+    /// <summary>The values before and after in the audit record that was saved together with this change. Null if there is none.</summary>
+    Task<(IReadOnlyDictionary<string, string?> Before, IReadOnlyDictionary<string, string?> After)?> FindRecordedAsync(Guid panditId, ScheduleChange change, CancellationToken cancellationToken);
     /// <summary>Whether the Pandit has made at least so many changes since then. Those of administrators do not count.</summary>
     Task<bool> HasOwnChangesAsync(Guid panditId, int count, DateTimeOffset since, CancellationToken cancellationToken);
     /// <summary>Who performs the Pooja and comes to the PIN code, whatever else stands in the way.</summary>

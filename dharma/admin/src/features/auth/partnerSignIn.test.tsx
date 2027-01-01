@@ -62,7 +62,7 @@ describe("sign-in of Pandits", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "My profile" })).toBeVisible();
     expect(router.state.location.pathname).toBe("/partner/pandit");
     expect(await screen.findByRole("heading", { name: "Pandit Asha Joshi" })).toBeVisible();
-    expect(await navigation()).toHaveTextContent(/^PanditMy profile$/);
+    expect(await navigation()).toHaveTextContent(/^PanditMy profileWorking times$/);
     expect(api.unexpected).toEqual([]);
   });
 

@@ -2,7 +2,10 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Dharma.Identity.Domain;
+using Dharma.Infrastructure.Persistence;
 using Dharma.Pandit.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Dharma.Admin.Api.Tests;
 
@@ -171,6 +174,79 @@ public sealed class PanditAvailabilityApiMySqlTests(TwoHosts hosts) : IClassFixt
         Assert.StartsWith("200 in total; added 400000, 400001, ", summary, StringComparison.Ordinal);
         Assert.EndsWith(" and 145 more", summary, StringComparison.Ordinal);
         Assert.Empty(Texts(await OkAsync("PUT", area, admin, Codes(), Quote(schedule)), "serviceArea"));
+    }
+
+    private static (string[] Before, string[] After) Lists(JsonElement change, string name, Func<JsonElement, string> textOf)
+    {
+        string[] Side(string side) => [.. change.GetProperty(name).GetProperty(side).EnumerateArray().Select(textOf)];
+        return (Side("before"), Side("after"));
+    }
+
+    /// <summary>The summary of a long list is cut off, and one value of an audit record as well. The record as a whole must not be.</summary>
+    [Fact]
+    public async Task TheHistory_HoldsTheWholeListsBeforeAndAfter_HoweverLongTheyAre()
+    {
+        var admin = await ApproverAsync();
+        var (world, other) = (await LinkedAsync(admin), await LinkedAsync(admin));
+        string[] Many(int from) => [.. Enumerable.Range(from, 200).Select(code => code.ToString(CultureInfo.InvariantCulture))];
+        var (first, second) = (Many(400000), Many(500000));
+        var schedule = await OkAsync("PUT", world.AdminUrl + "/service-area", admin, Codes(first), "\"s1-1\"");
+        schedule = await OkAsync("PUT", world.AdminUrl + "/service-area", admin, Codes(second), Quote(schedule));
+        schedule = await OkAsync("PUT", world.AdminUrl + "/service-area", admin, Codes(), Quote(schedule));
+
+        // 60 Poojas: several values of a record, and more names than a summary holds. The limit of 200 is in the unit tests.
+        var category = (await OkAsync("POST", Categories, admin, new { name = PoojaSql.Unique("Category"), description = "For the home", displayOrder = 1 })).GetProperty("id").GetString()!;
+        var poojas = new List<string>();
+        for (var index = 0; index < 60; index++)
+            poojas.Add((await OkAsync("POST", Poojas, admin, new
+            {
+                categoryId = category, name = PoojaSql.Unique("Pooja"), shortDescription = "For the family", description = "The whole description", durationMinutes = 90, requiredPandits = 1, languages = Languages,
+                basePriceMinor = 210000, charges = Array.Empty<object>(), samagriArrangement = "customer", samagri = Array.Empty<object>(), displayOrder = 1
+            })).GetProperty("id").GetString()!);
+        schedule = await OkAsync("PUT", world.AdminUrl + "/poojas", admin, Ids([.. poojas]), Quote(schedule));
+        schedule = await OkAsync("PUT", world.AdminUrl + "/poojas", admin, Ids([.. poojas.Skip(1)]), Quote(schedule));
+        schedule = await OkAsync("PUT", world.AdminUrl + "/weekly-hours", admin, new { periods = new[] { new { day = "monday", from = "09:00", until = "12:00" } } }, Quote(schedule));
+        // A later change, also of another Pandit, does not touch what was recorded.
+        await OkAsync("PUT", other.AdminUrl + "/service-area", admin, Codes("411001"), "\"s1-1\"");
+
+        Task<JsonElement> ChangeAsync(int version) => OkAsync("GET", $"{world.AdminUrl}/history/{version}", admin);
+        foreach (var (version, before, after) in new[] { (2, Array.Empty<string>(), first), (3, first, second), (4, second, []) })
+        {
+            var change = await ChangeAsync(version);
+            var lists = Lists(change, "serviceArea", code => code.GetString()!);
+            Assert.Equal(before, lists.Before);
+            Assert.Equal(after, lists.After);
+            Assert.Equal(JsonValueKind.Null, change.GetProperty("poojas").ValueKind);
+            Assert.Equal((version, "service_area_changed"), (change.GetProperty("change").GetProperty("scheduleVersion").GetInt32(), change.GetProperty("change").GetProperty("action").GetString()));
+        }
+        foreach (var (version, before, after) in new[] { (5, 0, 0), (6, 0, 1) })
+        {
+            var lists = Lists(await ChangeAsync(version), "poojas", pooja => pooja.GetProperty("poojaId").GetString()!);
+            Assert.Equal((version == 5 ? [] : poojas.Skip(before)).Order(StringComparer.Ordinal), lists.Before.Order(StringComparer.Ordinal));
+            Assert.Equal(poojas.Skip(after).Order(StringComparer.Ordinal), lists.After.Order(StringComparer.Ordinal));
+        }
+        var hours = await ChangeAsync(7);
+        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null), (hours.GetProperty("serviceArea").ValueKind, hours.GetProperty("poojas").ValueKind));
+
+        // Without the program: every code is in the stored record itself, and nobody can change that record through the program.
+        var stored = Assert.Single(await RowsAsync($"SELECT CAST(JSON_EXTRACT(`Changes`, '$.before') AS CHAR), CAST(JSON_EXTRACT(`Changes`, '$.after') AS CHAR) FROM `admin_audit_events` WHERE `TargetId` = '{world.Id}' AND `Action` = 'pandit.schedule.service_area_changed' AND JSON_UNQUOTE(JSON_EXTRACT(`Changes`, '$.after.version')) = '3'"));
+        Assert.All(first, code => Assert.Contains(code, stored[0], StringComparison.Ordinal));
+        Assert.All(second, code => Assert.Contains(code, stored[1], StringComparison.Ordinal));
+        await using (var scope = hosts.Admin.Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<DharmaDbContext>();
+            var record = await context.AdminAuditEvents.FirstAsync(row => row.TargetId == world.Id && row.Action == "pandit.schedule.service_area_changed");
+            record.Changes = "{}";
+            await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveChangesAsync());
+        }
+
+        await RefusedAsync(HttpStatusCode.NotFound, "schedule_change_not_found", "GET", $"{world.AdminUrl}/history/1", admin);
+        await RefusedAsync(HttpStatusCode.NotFound, "schedule_change_not_found", "GET", $"{other.AdminUrl}/history/3", admin);
+        await RefusedAsync(HttpStatusCode.NotFound, "pandit_not_found", "GET", $"{Admin}/{Guid.NewGuid()}/schedule/history/2", admin);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync("GET", $"{world.AdminUrl}/history/2", world.Token)).Status);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync("GET", $"{world.AdminUrl}/history/2", null)).Status);
+        // A Pandit has no such endpoint, also not for the own schedule.
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync("GET", $"{world.OwnUrl}/history/2", world.Token)).Status);
     }
 
     /// <summary>With the current version and accepted values, so that nothing but the authorization can be the reason for the refusal.</summary>

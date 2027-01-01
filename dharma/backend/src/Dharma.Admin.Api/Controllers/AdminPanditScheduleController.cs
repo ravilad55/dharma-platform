@@ -82,5 +82,11 @@ public sealed class AdminPanditScheduleController(IPanditScheduleAdministration 
     public Task<IActionResult> History(Guid panditId, CancellationToken cancellationToken) =>
         this.RunPanditAsync<IReadOnlyList<ScheduleChangeDto>>(async () => [.. (await schedules.ListChangesAsync(panditId, cancellationToken)).Select(ScheduleChangeDto.Of)]);
 
+    /// <summary>One change with the whole lists of PIN codes or Poojas before and after it. 404 <c>schedule_change_not_found</c>.</summary>
+    [HttpGet("history/{scheduleVersion:long}")]
+    [ProducesResponseType(typeof(ScheduleChangeDetailsDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> Change(Guid panditId, long scheduleVersion, CancellationToken cancellationToken) =>
+        this.RunPanditAsync(async () => ScheduleChangeDetailsDto.Of(await schedules.GetChangeAsync(panditId, scheduleVersion, cancellationToken)));
+
     private Task<IActionResult> AnswerAsync(Func<Task<PanditScheduleDetails>> action) => this.RunPanditAsync(async () => PanditScheduleDto.Of(await action()), schedule => schedule.Version);
 }

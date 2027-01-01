@@ -104,11 +104,29 @@ public sealed record PanditScheduleDto(Guid PanditId, string TimeZone, int Trave
 /// <param name="Action"><c>settings_changed</c>, <c>hours_changed</c>, <c>entry_added</c>, <c>entry_cancelled</c>, <c>service_area_changed</c> or <c>poojas_changed</c>.</param>
 /// <param name="By"><c>administrator</c> or <c>pandit</c>.</param>
 /// <param name="ByUserId">The account.</param>
-/// <param name="Summary">What was entered or cancelled, in a short form.</param>
+/// <param name="Summary">What was entered or cancelled, in a short form. Long lists are cut off, with the number of the rest.</param>
 /// <param name="AtUtc">When.</param>
 public sealed record ScheduleChangeDto(long ScheduleVersion, string Action, string By, Guid ByUserId, string Summary, DateTimeOffset AtUtc)
 {
     internal static ScheduleChangeDto Of(ScheduleChange change) => new(change.Version, ScheduleCodes.Of(change.Action), ScheduleCodes.Of(change.ActorKind), change.ActorUserId, change.Summary, change.AtUtc);
+}
+
+public sealed record NamedPoojaDto(Guid PoojaId, string Name);
+
+public sealed record BeforeAndAfterDto<T>(IReadOnlyList<T> Before, IReadOnlyList<T> After);
+
+/// <summary>For administrators only.</summary>
+/// <param name="Change">The change as in the list.</param>
+/// <param name="ServiceArea">All PIN codes before and after a <c>service_area_changed</c>, otherwise null.</param>
+/// <param name="Poojas">All Poojas before and after a <c>poojas_changed</c>, otherwise null.</param>
+public sealed record ScheduleChangeDetailsDto(ScheduleChangeDto Change, BeforeAndAfterDto<string>? ServiceArea, BeforeAndAfterDto<NamedPoojaDto>? Poojas)
+{
+    internal static ScheduleChangeDetailsDto Of(ScheduleChangeLists lists)
+    {
+        static NamedPoojaDto[] Named(IEnumerable<NamedPooja> poojas) => [.. poojas.Select(pooja => new NamedPoojaDto(pooja.PoojaId, pooja.Name))];
+        return new ScheduleChangeDetailsDto(ScheduleChangeDto.Of(lists.Change), lists.ServiceArea is { } area ? new BeforeAndAfterDto<string>(area.Before, area.After) : null,
+            lists.Poojas is { } poojas ? new BeforeAndAfterDto<NamedPoojaDto>(Named(poojas.Before), Named(poojas.After)) : null);
+    }
 }
 
 public sealed record AvailableTimeDto(DateTimeOffset StartsAt, DateTimeOffset EndsAt);

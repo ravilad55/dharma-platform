@@ -121,7 +121,7 @@ Phase 3 was accepted on 2026-12-31. Its details were confirmed as they work now.
 
 **Phase 4:** D5, D16, D17, the booking window of D4, N1 to N4 and N7 to N10 were decided on 2026-12-31. The approved texts, with a changed N3, are in section 0 of the [decision register for Phase 4](PHASE-4-DECISION-REGISTER.md). N1 to N6 come from the [plan for Phases 4 to 8](PHASE-4-8-TECHNICAL-DEPENDENCY-PLAN.md), section 9.
 
-**Phase 4A** (schedules, backend only) was accepted on 2026-12-31, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md). **Phase 4B** (area, Poojas and calculation of free times, backend only) is implemented and awaits review, see the [report](PHASE-4B-IMPLEMENTATION-REPORT.md). Phase 4 as a whole is not complete; 4C and 4D are not authorised.
+**Phase 4A** (schedules, backend only) was accepted on 2026-12-31, see the [report](PHASE-4A-IMPLEMENTATION-REPORT.md). **Phase 4B** (area, Poojas and calculation of free times, backend only) is functionally accepted and committed (`b900716`), see the [report](PHASE-4B-IMPLEMENTATION-REPORT.md). **Phase 4C** (pages in the portal) is implemented and awaits review, see the [report](PHASE-4C-IMPLEMENTATION-REPORT.md). Phase 4 as a whole is not complete; 4D is not authorised.
 
 **Content approver (D20):** the product owner is the designated approver, confirmed on 2026-12-31. The role is not granted yet, see the [preflight report](PHASE-4-PREFLIGHT-REPORT.md), section 5.
 

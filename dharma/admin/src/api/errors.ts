@@ -174,6 +174,22 @@ const codeMessages: Record<string, string> = {
     "This Pandit is verified. Revoke the verification before an account is linked or restored.",
   pandit_busy: "This is being changed by someone else right now. Try again in a moment.",
   pandit_outcome_unknown: "It is not known yet whether this change was saved. Refresh and check.",
+  // Schedules of Pandits (Dharma.Admin.Api schedule endpoints). Area and PIN code texts are shared with food outlets.
+  schedule_hours_invalid:
+    "A period must end after it starts, on the same day, in steps of 15 minutes. A day has at most 6 periods.",
+  schedule_hours_overlap: "Two periods of the same day overlap.",
+  schedule_entry_invalid:
+    "Choose days from today up to 400 days ahead, and for a part of a day an end after the start.",
+  schedule_entry_limit:
+    "There are as many exceptions of this kind as allowed. Remove one that is no longer needed, or enter several days as one.",
+  schedule_entry_not_found: "This exception is over or was removed already.",
+  schedule_time_reserved:
+    "Nothing was saved, because a confirmed ceremony would lie outside the working time.",
+  schedule_change_limit:
+    "You have reached the number of changes for today. Try again tomorrow, or ask Dharma for the change.",
+  schedule_change_not_found: "This change was not found in the history.",
+  service_area_too_large: "A Pandit can serve at most 200 PIN codes.",
+  schedule_poojas_invalid: "A Pooja is in the list twice, or there are more than 200.",
   // The Pooja catalogue (Dharma.Admin.Api Pooja endpoints).
   pooja_request_invalid: "Please check the highlighted fields and try again.",
   pooja_not_found: "The Pooja was not found.",
@@ -287,7 +303,9 @@ export function getErrorMessage(error: unknown, fallback = genericErrorMessage):
     normalized.status === 503 && normalized.code !== undefined && normalized.code in codeMessages;
   if (normalized.status >= 500 && !knownUnavailable) return fallback;
 
-  if (normalized.status === 429 || normalized.code === "rate_limited") {
+  // This one is a limit per day, so waiting a moment does not help.
+  const isDailyLimit = normalized.code === "schedule_change_limit";
+  if (!isDailyLimit && (normalized.status === 429 || normalized.code === "rate_limited")) {
     return normalized.retryAfterSeconds
       ? `Too many attempts. Please wait ${normalized.retryAfterSeconds} seconds and try again.`
       : "Too many attempts. Please wait a moment and try again.";

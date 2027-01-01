@@ -11,8 +11,9 @@ internal sealed class PanditScheduleService(IPanditTransactions transactions, IP
     public const string TimeReserved = "schedule_time_reserved";
     public const string ChangeLimit = "schedule_change_limit";
     private const int NamedTimes = 5;
-    /// <summary>Two lists of this length and the rest fit into the summary of the history.</summary>
+    /// <summary>Two lists of this length and the rest fit into the summary of the history. The summary is for reading; the whole lists are in the audit record.</summary>
     private const int ListedCharacters = 440;
+    private const string AreaList = "serviceArea", PoojaList = "poojas";
 
     // ---- reading ----
 
@@ -33,6 +34,20 @@ internal sealed class PanditScheduleService(IPanditTransactions transactions, IP
     {
         await RequireAsync(panditId, cancellationToken);
         return await reads.ListChangesAsync(panditId, cancellationToken);
+    }
+
+    public async Task<ScheduleChangeLists> GetChangeAsync(Guid panditId, long version, CancellationToken cancellationToken = default)
+    {
+        await RequireAsync(panditId, cancellationToken);
+        var change = await reads.FindChangeAsync(panditId, version, cancellationToken) ?? throw new PanditException("schedule_change_not_found", 404, "This change does not exist.");
+        var name = change.Action switch { ScheduleAction.ServiceAreaChanged => AreaList, ScheduleAction.PoojasChanged => PoojaList, _ => null };
+        if (name is null || await reads.FindRecordedAsync(panditId, change, cancellationToken) is not var (before, after)
+            || RecordedList.Read(before, name) is not { } old || RecordedList.Read(after, name) is not { } next) return new ScheduleChangeLists(change, null, null);
+        if (name == AreaList) return new ScheduleChangeLists(change, new BeforeAndAfter<string>(old, next), null);
+        // The record holds the ids, which never change. The names are those of today.
+        var known = (await poojas.ListReferencesAsync([.. old.Union(next).Select(Guid.Parse)], cancellationToken)).ToDictionary(pooja => pooja.Id, pooja => pooja.Name);
+        NamedPooja[] Named(IReadOnlyList<string> ids) => [.. ids.Select(Guid.Parse).Select(id => new NamedPooja(id, known[id])).OrderBy(pooja => pooja.Name, StringComparer.Ordinal).ThenBy(pooja => pooja.PoojaId)];
+        return new ScheduleChangeLists(change, null, new BeforeAndAfter<NamedPooja>(Named(old), Named(next)));
     }
 
     private async Task<Guid> RequireAsync(Guid panditId, CancellationToken cancellationToken) =>
@@ -158,10 +173,21 @@ internal sealed class PanditScheduleService(IPanditTransactions transactions, IP
             var after = new PanditScheduleDetails(panditId, changed.Schedule, before.Version + 1, new ScheduleChange(before.Version + 1, action, side, actor.UserId, changed.Summary, now));
             var answer = await WithPoojasAsync(Present(after, now), unit.Poojas, unit.Catalogue, ct);
             await unit.Schedules.StageAsync(before, after, ct);
-            unit.Record(panditId, now, new Dictionary<string, string?> { ["version"] = Text(before.Version) },
-                new Dictionary<string, string?> { ["version"] = Text(after.Version), ["changedBy"] = ScheduleCodes.Of(side), ["change"] = changed.Summary });
+            var (old, next) = (Recorded(action, before), Recorded(action, after));
+            next.Add("changedBy", ScheduleCodes.Of(side));
+            // The whole lists before and after take the place of the summary, which names only the beginning of long ones.
+            if (action is not (ScheduleAction.ServiceAreaChanged or ScheduleAction.PoojasChanged)) next.Add("change", changed.Summary);
+            unit.Record(panditId, now, old, next);
             return answer;
         }, cancellationToken);
+    }
+
+    private static Dictionary<string, string?> Recorded(ScheduleAction action, PanditScheduleDetails details)
+    {
+        var values = new Dictionary<string, string?> { ["version"] = Text(details.Version) };
+        if (action == ScheduleAction.ServiceAreaChanged) RecordedList.Write(values, AreaList, details.Schedule.Area.PostalCodes);
+        if (action == ScheduleAction.PoojasChanged) RecordedList.Write(values, PoojaList, details.Schedule.Poojas.Ids.Order().Select(id => id.ToString()));
+        return values;
     }
 
     /// <summary>The history can never be cleared, so nobody but an administrator may fill it without end. Not audited for the same reason.</summary>

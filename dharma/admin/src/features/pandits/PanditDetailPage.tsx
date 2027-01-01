@@ -1,7 +1,7 @@
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import { useState } from "react";
-import { useParams } from "react-router";
+import { Link as RouterLink, useParams } from "react-router";
 
 import { PageBreadcrumbs } from "@/components/PageBreadcrumbs";
 import { PageHeader } from "@/components/PageHeader";
@@ -27,7 +27,7 @@ import {
   verificationMeaning,
 } from "./labels";
 import { ProviderStatusChip, VerificationStatusChip } from "./PanditChips";
-import { panditsPath } from "./paths";
+import { panditAvailabilityPath, panditsPath } from "./paths";
 import { EditProfileDialog } from "./ProfileDialogs";
 import type { AdminPandit } from "./types";
 import { VerificationHistory } from "./VerificationHistory";
@@ -79,7 +79,15 @@ function PanditDetail({ panditId }: { panditId: string }) {
         parents={[{ label: "Pandits", to: panditsPath }]}
         current={profile.displayName}
       />
-      <PageHeader title={profile.displayName} description={`${profile.city}, ${profile.state}`} />
+      <PageHeader
+        title={profile.displayName}
+        description={`${profile.city}, ${profile.state}`}
+        actions={
+          <Button variant="outlined" component={RouterLink} to={panditAvailabilityPath(pandit.id)}>
+            Availability
+          </Button>
+        }
+      />
       {query.isError ? (
         <Alert severity="warning" role="alert" sx={{ mb: 2 }}>
           The latest data could not be loaded. This may be out of date.

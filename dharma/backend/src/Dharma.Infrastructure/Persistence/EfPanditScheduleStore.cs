@@ -1,5 +1,8 @@
+using System.Globalization;
+using System.Text.Json;
 using Dharma.Pandit.Application;
 using Dharma.Pandit.Domain;
+using Dharma.SharedKernel.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dharma.Infrastructure.Persistence;
@@ -116,6 +119,26 @@ internal sealed class EfPanditScheduleStore(DharmaDbContext dbContext, PartnerLo
 
     public async Task<IReadOnlyList<ScheduleChange>> ListChangesAsync(Guid panditId, CancellationToken cancellationToken) =>
         [.. (await dbContext.PanditScheduleEvents.AsNoTracking().Where(row => row.PanditId == panditId).OrderByDescending(row => row.ScheduleVersion).ToListAsync(cancellationToken)).Select(ToChange)];
+
+    public async Task<ScheduleChange?> FindChangeAsync(Guid panditId, long version, CancellationToken cancellationToken) =>
+        await dbContext.PanditScheduleEvents.AsNoTracking().SingleOrDefaultAsync(row => row.PanditId == panditId && row.ScheduleVersion == version, cancellationToken) is { } row ? ToChange(row) : null;
+
+    public async Task<(IReadOnlyDictionary<string, string?> Before, IReadOnlyDictionary<string, string?> After)?> FindRecordedAsync(Guid panditId, ScheduleChange change, CancellationToken cancellationToken)
+    {
+        // Both were written in one transaction with the same time; the version decides if there should ever be two at one moment.
+        var (target, action) = (panditId.ToString(), "pandit.schedule." + ScheduleCodes.Of(change.Action));
+        var records = await dbContext.AdminAuditEvents.AsNoTracking()
+            .Where(row => row.TargetType == PanditCommand.Pandit && row.TargetId == target && row.OccurredAtUtc == change.AtUtc && row.Action == action && row.Outcome == AdminAuditOutcome.Succeeded && row.Changes != null)
+            .Select(row => row.Changes!).ToListAsync(cancellationToken);
+        var version = change.Version.ToString(CultureInfo.InvariantCulture);
+        foreach (var record in records)
+            if (JsonSerializer.Deserialize<RecordedValues>(record, RecordedJson) is { Before: { } before, After: { } after } && after.GetValueOrDefault("version") == version) return (before, after);
+        return null;
+    }
+
+    private static readonly JsonSerializerOptions RecordedJson = new(JsonSerializerDefaults.Web);
+
+    private sealed record RecordedValues(Dictionary<string, string?>? Before, Dictionary<string, string?>? After);
 
     private static PanditSchedule ToSchedule(PanditScheduleRecord schedule, IEnumerable<PanditWeeklyHoursRecord> periods, IEnumerable<PanditCalendarEntryRecord> entries) =>
         new(PanditTimeZone.Find(schedule.TimeZoneId), schedule.TravelBufferMinutes, WeeklyHours.Create(periods.Select(row => new WorkingPeriod(row.Weekday, row.StartMinute, row.EndMinute))),

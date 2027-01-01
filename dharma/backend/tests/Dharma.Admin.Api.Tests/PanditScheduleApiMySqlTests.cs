@@ -26,7 +26,8 @@ public sealed class PanditScheduleApiMySqlTests(TwoHosts hosts) : IClassFixture<
     internal static IEnumerable<string> KnownEndpoints =>
         Endpoints.Select(known => $"{known.Method} api/v1/admin/pandits/{{panditId:guid}}/schedule{known.Route} {AdminAuthorization.AdminOnly}")
             .Concat(Endpoints.Where(known => known.Both).Select(known => $"{known.Method} api/v1/partner/pandits/{{panditId:guid}}/schedule{known.Route} {AdminAuthorization.PanditPartner}"))
-            .Append($"GET api/v1/admin/pandits/{{panditId:guid}}/schedule/check {AdminAuthorization.AdminOnly}");
+            .Append($"GET api/v1/admin/pandits/{{panditId:guid}}/schedule/check {AdminAuthorization.AdminOnly}")
+            .Append($"GET api/v1/admin/pandits/{{panditId:guid}}/schedule/history/{{scheduleVersion:long}} {AdminAuthorization.AdminOnly}");
 
     private static string Date(int days) => ScheduleCodes.Date(Today.AddDays(days));
     private static object Week(params (string Day, string From, string Until)[] periods) => new { periods = periods.Select(period => new { day = period.Day, from = period.From, until = period.Until }).ToArray() };

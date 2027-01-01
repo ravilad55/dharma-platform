@@ -12,6 +12,9 @@ export const panditKeys = {
   own: ["pandits", "own"] as const,
 };
 
+/** Status and verification decide about free times, so these two always ask again when a page opens. */
+const latest = { staleTime: 0 };
+
 export function usePandits(query: PanditQuery) {
   return useQuery({
     queryKey: panditKeys.list(query),
@@ -23,6 +26,7 @@ export function usePandits(query: PanditQuery) {
 
 export function usePandit(id: string) {
   return useQuery({
+    ...latest,
     queryKey: panditKeys.one(id),
     queryFn: ({ signal }) => panditAdminApi.get(id, signal),
   });
@@ -44,6 +48,7 @@ export function usePanditMembers(id: string) {
 
 export function useOwnPandits() {
   return useQuery({
+    ...latest,
     queryKey: panditKeys.own,
     queryFn: ({ signal }) => panditPartnerApi.listOwn(signal),
   });

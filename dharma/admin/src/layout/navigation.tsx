@@ -199,6 +199,13 @@ export const navSections: NavSection[] = [
         roles: [],
         availability: "available",
       },
+      {
+        label: "Working times",
+        path: "/partner/pandit/schedule",
+        icon: <EventAvailableOutlinedIcon />,
+        roles: [],
+        availability: "available",
+      },
     ],
   },
   {

@@ -1,6 +1,7 @@
 # Area, Poojas and free times of Pandits (Phase 4B): implementation and test report
 
-**Date:** 2026-12-31. **Status:** implemented, **awaits review by the product owner**. Backend only, not committed. Base: commit `21fb486`.
+**Date:** 2026-12-31. **Status:** functionally accepted; committed on 2027-01-01 as `b900716` and on the remote branch. Backend only. Base: commit `21fb486`.
+**Corrected on 2027-01-01, not yet committed:** the audit now keeps the complete lists, see section 5.
 Decisions: [register](PHASE-4-DECISION-REGISTER.md), section 0. Design: [technical design](PHASE-4-TECHNICAL-DESIGN.md), sections 4, 5 and 7.1.
 
 ## 1. In short
@@ -53,6 +54,7 @@ New, administrators only, below `/api/v1/admin/pandits/{panditId}/schedule`:
 - Area and Poojas share the version `s1-…` with the hours. Sending the stored values again changes nothing.
 - Codes in `missing`: `provider_inactive`, `not_verified`, `no_active_member`, `pooja_not_published`, `pooja_not_performed`, `pin_code_not_served`, `outside_booking_window`, `no_working_time`, `working_time_too_short`, `time_reserved`.
 - New refusals: `pin_code_invalid`, `pin_code_repeated`, `service_area_too_large`, `schedule_poojas_invalid` (400), `pooja_not_found` (404), `pooja_archived` (409).
+- **Added on 2027-01-01:** `GET /history/{scheduleVersion}` returns the complete lists of PIN codes or Poojas before and after one change. Administrators only.
 - The calculation for several Pandits has **no endpoint**. It waits for 4D.
 
 ## 4. Database
@@ -80,7 +82,14 @@ Migration `20261231135538_AddPanditServicesAndAreas`, the 33rd:
 | Another Pandit's schedule | 404, as for an unknown one (from 4A, tested again) |
 | Customers | No endpoint. The prepared answer contains no Pandit, number or reason |
 
-Every change of area and Poojas is in the audit and the history. **Long lists are shortened there:** the history names about the first 55 PIN codes and the number of the rest. The tables hold the complete present state.
+Every change of area and Poojas is in the audit and the history.
+
+**Correction of 2027-01-01.** The verification showed that long lists were cut: the history named about the first 55 PIN codes, and the audit cut its text after 500 characters. The full lists could not be recovered. Now:
+
+- The audit record of each change holds **every PIN code and Pooja before and after**, saved in the same transaction. The program cannot change or delete it.
+- The history entry keeps a short text for display only.
+- No migration was needed. Lists are complete for changes made from this correction on.
+- New tests: 200 codes replaced by 200 others and then by none, 60 Poojas, refused access for others, and the way of storing long lists. Results: [report on 4C](PHASE-4C-IMPLEMENTATION-REPORT.md), section 8.
 
 **Simultaneous use:**
 
@@ -102,6 +111,8 @@ Every change of area and Poojas is in the audit and the history. **Long lists ar
 The simulated ceremonies come from memory. Phase 5 must measure again with real bookings.
 
 ## 7. Tests
+
+State of 2026-12-31, before the correction in section 5.
 
 | Suite | Passed | Phase 4A | Failed | Skipped |
 |---|---|---|---|---|
@@ -156,11 +167,11 @@ The simulated ceremonies come from memory. Phase 5 must measure again with real 
 
 | Missing | Planned for |
 |---|---|
-| Pages for administrators and Pandits | 4C |
+| Pages for administrators and Pandits | 4C, implemented since, see its [report](PHASE-4C-IMPLEMENTATION-REPORT.md) |
 | Endpoints for customers, use without sign-in, request limits, switch for Production | 4D |
 | Bookings, holding times, assigning Pandits, cancelling, moving, payment | Phase 5 or later |
 
-**Phase 4 as a whole is not complete.** 4C and 4D are not authorised.
+**Phase 4 as a whole is not complete.** 4D is not authorised.
 
 ## 11. For Phase 5
 

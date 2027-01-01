@@ -483,6 +483,7 @@ public sealed partial class AdminEndpointPolicyTests(AdminApiFactory factory) : 
         RouteParameter().Replace(pattern, match => match.Groups["name"].Value switch
         {
             "roleCode" => RoleCodes.Admin,
+            "scheduleVersion" => "1", // a number: with an id the route would not match, and nothing would be checked
             var name when values.TryGetValue(name, out var value) => value.ToString(),
             _ => (fallback ?? Guid.NewGuid()).ToString()
         });

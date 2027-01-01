@@ -1715,4 +1715,13 @@ Phases 1A to 3C are in commit `576b32d` (2026-12-27). "Uncommitted" further belo
   `test-results/restaurant-cloud-kitchen-phase-4-5/archive-protection/`.
 - **Core development of the food marketplace is complete** (product owner, 2026-12-30): phases 1A to 5 and the archive protection are accepted. **This is no approval for Production.** Food stays off there, the
   migrations are not applied to Development or Production, no provider for payments or messages is chosen, and the blockers in section 11 of the phase 5 report are open.
-- **Next task:** Production Readiness, a separate programme. It has not started and needs an order of its own.
+- **Production Readiness** is a separate programme. It has not started and needs an order of its own.
+
+### Pandit and Pooja services (state of 2027-01-01)
+
+This supersedes the older statements above that Pandit management has not started.
+
+- **Phases 0 to 3, 4A and 4B:** accepted and committed (4B as `b900716`). Pandit profiles with verification, Pooja catalogue with approval, schedules, service areas and the calculation of free times.
+- **Phase 4C:** implemented, awaits review, not committed. Pages for schedules and availability in the portal, and complete lists in the history.
+- **Not started:** 4D (endpoints for customers) and Phase 5 (bookings). Phase 4 as a whole is not complete. Nothing is applied to Development or Production.
+- Documents: [`pandit-pooja-spiritual-services/`](pandit-pooja-spiritual-services/PHASE-4C-IMPLEMENTATION-REPORT.md).

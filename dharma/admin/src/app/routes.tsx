@@ -33,6 +33,7 @@ import { OrdersPage } from "@/features/orders/OrdersPage";
 import { MyPanditPage } from "@/features/pandits/MyPanditPage";
 import { PanditDetailPage } from "@/features/pandits/PanditDetailPage";
 import { PanditsPage } from "@/features/pandits/PanditsPage";
+import { MySchedulePage, PanditAvailabilityPage } from "@/features/pandits/schedule/SchedulePages";
 import { PlannedModulePage } from "@/features/planned/PlannedModulePage";
 import { PoojaCategoriesPage } from "@/features/poojas/PoojaCategoriesPage";
 import { PoojaDetailPage } from "@/features/poojas/PoojaDetailPage";
@@ -80,10 +81,26 @@ export const routes: RouteObject[] = [
             ),
           },
           {
+            path: "pandits/:panditId/availability",
+            element: (
+              <RequireRole allowed={admin}>
+                <PanditAvailabilityPage />
+              </RequireRole>
+            ),
+          },
+          {
             path: "partner/pandit",
             element: (
               <RequirePanditPartner>
                 <MyPanditPage />
+              </RequirePanditPartner>
+            ),
+          },
+          {
+            path: "partner/pandit/schedule",
+            element: (
+              <RequirePanditPartner>
+                <MySchedulePage />
               </RequirePanditPartner>
             ),
           },

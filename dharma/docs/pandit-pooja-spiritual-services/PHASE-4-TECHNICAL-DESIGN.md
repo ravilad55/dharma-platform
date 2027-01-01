@@ -1,6 +1,6 @@
 # Pandit availability (Phase 4): technical design
 
-**Date:** 2026-12-31. **Status:** the business decisions were approved on 2026-12-31. **Step 4A is implemented and accepted** ([report](PHASE-4A-IMPLEMENTATION-REPORT.md)): the tables for schedules, hours, entries and history, section 3, and the endpoints for them in sections 7.1 and 7.2. **Step 4B is implemented and awaits review** ([report](PHASE-4B-IMPLEMENTATION-REPORT.md)): service area, Poojas, sections 4 and 5, and the check in section 7.1. Section 5.1 describes the calculation as it was built. The rest is a proposal. Changed by the approval: section 6 and the last two tables of section 2 are built in **Phase 5**, service area and Poojas in 4B, and in the pilot the system names the lead Pandit (N3). It assumes the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md); where another answer changes the design, the text says so.
+**Date:** 2026-12-31. **Status:** the business decisions were approved on 2026-12-31. **Step 4A is implemented and accepted** ([report](PHASE-4A-IMPLEMENTATION-REPORT.md)): the tables for schedules, hours, entries and history, section 3, and the endpoints for them in sections 7.1 and 7.2. **Step 4B is implemented and functionally accepted** ([report](PHASE-4B-IMPLEMENTATION-REPORT.md)): service area, Poojas, sections 4 and 5, and the check in section 7.1. Section 5.1 describes the calculation as it was built. **Step 4C, section 8, is implemented and awaits review** ([report](PHASE-4C-IMPLEMENTATION-REPORT.md)). The rest is a proposal. Changed by the approval: section 6 and the last two tables of section 2 are built in **Phase 5**, service area and Poojas in 4B, and in the pilot the system names the lead Pandit (N3). It assumes the recommendations of the [decision register](PHASE-4-DECISION-REGISTER.md); where another answer changes the design, the text says so.
 Related: [preflight report](PHASE-4-PREFLIGHT-REPORT.md), [implementation plan](PHASE-4-IMPLEMENTATION-PLAN.md).
 
 ## 1. In short
@@ -208,6 +208,7 @@ All names are proposals. Errors, `If-Match`, correlation id and `no-store` as in
 | `PUT /schedule/service-area` | All PIN codes, at most 200, as for food outlets |
 | `PUT /schedule/poojas` | All Poojas that this Pandit performs |
 | `GET /schedule/history` | Who changed what and when |
+| `GET /schedule/history/{scheduleVersion}` | Added in 4C: complete PIN codes or Poojas before and after one change |
 | `GET /schedule/check?poojaId=&postalCode=&date=` | Times of this Pandit, and **why** there are none |
 
 ### 7.2 Pandits, `/api/v1/partner/pandits/{panditId}`, policy `PanditPartner`
@@ -247,7 +248,7 @@ New codes: `schedule_hours_invalid`, `schedule_hours_overlap`, `schedule_entry_i
 
 ## 8. Portal
 
-**Administrators:** a new section "Availability" on the existing page of the Pandit.
+**Administrators:** as built, a page of its own, `/pandits/{id}/availability`, linked from the page of the Pandit. Eight parts would have made that page too long.
 
 | Part | Content |
 |---|---|
@@ -259,7 +260,7 @@ New codes: `schedule_hours_invalid`, `schedule_hours_overlap`, `schedule_entry_i
 | Check | Choose Pooja, PIN code and date; see times or the reason why there are none |
 | History | Changes with name and time |
 
-**Pandits:** on `/partner/pandit`, hours and exceptions can be edited; area, Poojas and pause are shown. It must be usable on a phone 360 px wide.
+**Pandits:** as built, on `/partner/pandit/schedule` ("Working times"), hours and exceptions can be edited; area, Poojas and pause are shown. It must be usable on a phone 360 px wide.
 
 Conflicts and lost answers are handled as on the pages of Phase 2 and 3. **All queries of these pages ask the server again on opening:** in Phase 3, data kept for 30 seconds led to a real defect.
 
@@ -270,7 +271,7 @@ Conflicts and lost answers are handled as on the pages of Phase 2 and 3. **All q
 | Who decides | The server. Identity comes only from the token |
 | Self-service boundary | Separate request types: a Pandit cannot even send area, Poojas, pause or time zone |
 | Audit | `pandit.schedule.*` in `admin_audit_events`, in the transaction of the change, also for refusals. Actor is the administrator or the Pandit |
-| History | `pandit_schedule_events` with action, kind of actor and a short summary such as the new hours |
+| History | `pandit_schedule_events` with action, kind of actor and a short summary such as the new hours. The summary is for display and can be shortened. The **complete** PIN codes and Poojas before and after are in the audit record |
 | Hidden from Pandits | Notes, reasons and checks of the verification, as today. Changes by Dharma appear as "Dharma", without a name |
 | Movement of a person | Hours and area say when somebody is away from home. Only administrators and this Pandit read them |
 
